@@ -21,6 +21,7 @@
 | [`04-ux/03-contrato-interaccion-pantallas.md`](04-ux/03-contrato-interaccion-pantallas.md) | Contrato de interacción por pantalla (generado; verificado por `verifyScreenContract`) |
 | [`04-ux/04-capacidades-y-comportamientos.md`](04-ux/04-capacidades-y-comportamientos.md) | Capacidades y comportamientos |
 | [`04-ux/05-guia-de-voz.md`](04-ux/05-guia-de-voz.md) | Guía de voz (tuteo) |
+| [`04-ux/04-auditoria-ui-gaps.md`](04-ux/04-auditoria-ui-gaps.md) | Auditoría de gaps críticos UI/UX (estado, correcciones y pruebas) |
 | [`04-ux/06-matriz-trazabilidad-ux.md`](04-ux/06-matriz-trazabilidad-ux.md) | Matriz de trazabilidad especificación → implementación (S01…S19) |
 
 ## Sistema de diseño — Moon
