@@ -97,10 +97,15 @@ internal object AppStrings {
     val SeleccionarTodo = "Seleccionar todo"
     val SeleccionarComprobante = "Seleccionar comprobante"
     val SeleccionarOperacion = "Seleccionar actividad"
+    val SeleccionarDestino = "Seleccionar destino"
     val SeleccionarNinguno = "Seleccionar ninguno"
     val Seleccionados = "seleccionados"
     val OperacionSingular = "actividad"
     val OperacionesPlural = "actividades"
+    /** Plurales propios de destino (D4: el borrado por lote de destinos ya no
+     *  reusa las cadenas de "operación"). */
+    val DestinoSingular = "destino"
+    val DestinosPlural = "destinos"
     val ComprobanteSingular = "comprobante"
     val ComprobantesPlural = "comprobantes"
     val EncuadreElCodigoQr = "Encuadra el código QR" // ADR-0008: tuteo (antes "Encuadre")

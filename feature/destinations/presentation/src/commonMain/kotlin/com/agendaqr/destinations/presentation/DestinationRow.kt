@@ -93,8 +93,12 @@ fun DestinationRow(
     onRequestDelete: ((Destination) -> Unit)? = null,
     /** G3: fila seleccionada (modo selección por lote). */
     selected: Boolean = false,
-    /** G3: alterna la selección en vez de navegar. */
+    /** G3: alterna la selección en vez de navegar (solo en modo selección). */
     onToggle: (() -> Unit)? = null,
+    /** G3: pulsación larga para entrar al modo selección (solo fuera de selección). */
+    onLongClick: (() -> Unit)? = null,
+    /** G3: etiqueta accesible de la pulsación larga (copia del llamador). */
+    onLongClickLabel: String? = null,
     /** G3: las acciones de deslizamiento se deshabilitan en modo selección. */
     swipeEnabled: Boolean = true,
 ) {
@@ -105,9 +109,15 @@ fun DestinationRow(
             title = destination.name.ifBlank { AppStrings.SinNombre },
             subtitle = destinationSubtitle(destination),
             showDivider = showDivider,
+            // D1: fuera de modo selección el tap abre el detalle; en modo
+            // selección el tap alterna la selección (onToggle no nulo).
             onClick = {
                 if (onToggle != null) onToggle() else onAction(DestinationAction.Open(destination.id))
             },
+            // D1: pulsación larga entra al modo selección con etiqueta
+            // accesible (como UnassociatedScreen / OperationListContent).
+            onLongClick = onLongClick,
+            onLongClickLabel = onLongClickLabel,
             leading = {
                 if (selected) {
                     AqCheckbox(

@@ -103,4 +103,55 @@ class AqContrastPairsTest {
             }
         }
     }
+
+    /** D10: todo par texto/fondo semántico cumple AA (>= 4.5:1) en ambos temas.
+     *  `textTertiary` comparte el valor de `textSecondary` (no existe un tercer
+     *  nivel de texto distinto en Moon; el mapeo es explícito y deliberado). */
+    @Test
+    fun text_on_background_meets_aa_in_both_themes() {
+        listOf(
+            "light" to LightAqColorScheme,
+            "dark" to DarkAqColorScheme,
+        ).forEach { (name, scheme) ->
+            listOf(
+                "textPrimary/background" to (scheme.textPrimary to scheme.background),
+                "textPrimary/surface" to (scheme.textPrimary to scheme.surface),
+                "textSecondary/background" to (scheme.textSecondary to scheme.background),
+                "textSecondary/surface" to (scheme.textSecondary to scheme.surface),
+                "textTertiary/background" to (scheme.textTertiary to scheme.background),
+                "textTertiary/surface" to (scheme.textTertiary to scheme.surface),
+            ).forEach { (label, colors) ->
+                assertTrue(
+                    contrastRatio(colors.first, colors.second) >= 4.5,
+                    "$name $label = ${contrastRatio(colors.first, colors.second)} < 4.5:1",
+                )
+            }
+        }
+    }
+
+    /** D10: todo par control/fondo semántico cumple AA (>= 4.5:1 para texto de
+     *  control, >= 3:1 para bordes no textuales) en ambos temas. */
+    @Test
+    fun controls_meet_contrast_against_background_in_both_themes() {
+        listOf(
+            "light" to LightAqColorScheme,
+            "dark" to DarkAqColorScheme,
+        ).forEach { (name, scheme) ->
+            listOf(
+                "brandFill/onBrandFill" to (scheme.onBrandFill to scheme.brandFill),
+                "dangerFill/onDanger" to (scheme.onDanger to scheme.dangerFill),
+                "successFill/onSuccessFill" to (scheme.onSuccessFill to scheme.successFill),
+                "emphasisText/emphasisSurface" to (scheme.emphasisText to scheme.emphasisSurface),
+                "link/surface" to (scheme.link to scheme.surface),
+            ).forEach { (label, colors) ->
+                assertTrue(
+                    contrastRatio(colors.first, colors.second) >= 4.5,
+                    "$name $label = ${contrastRatio(colors.first, colors.second)} < 4.5:1",
+                )
+            }
+            // `border` y `divider` son decorativos (beerus, < 3:1 a propósito por
+            // fidelidad a Moon, ver STATE.md §3 y ADR-0060); solo los bordes
+            // funcionales (functionalBorder) exigen >= 3:1, ya cubierto arriba.
+        }
+    }
 }
