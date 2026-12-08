@@ -133,7 +133,7 @@ fun GlobalSearchScreen(
                 tone = AqTone.Danger,
                 message = state.error.dataStatus,
                 dismissLabel = AppStrings.Cerrar,
-                onDismiss = { },
+                onDismiss = { onAction(GlobalSearchAction.ClearError) },
             )
         }
     }
