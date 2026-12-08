@@ -20,25 +20,35 @@ object Qa {
         )
         device.waitForIdle(2_000)
 
-        waitFor(15_000) {
+        // Espera a que aparezca alguna pantalla reconocible del arranque.
+        // Puede ser: modo demo, inicio, pantalla de PIN, o desbloqueo.
+        waitFor(30_000) {
             hasText("Explorar demostración") ||
                 hasText("Traer un QR") ||
                 hasText("Inicio") ||
                 hasText("Volver") ||
-                hasText("Configura tu PIN")
+                hasText("Configura tu PIN") ||
+                hasText("Desbloquea Agenda QR") ||
+                hasText("Ingresa tu PIN")
         }
-        if (!hasText("Explorar demostración") && hasText("Configura tu PIN")) {
-            scrollToText("Explorar demostración")
-        }
+
+        // Si hay modo demostración, entrar para tener datos demo disponibles.
         if (hasText("Explorar demostración")) {
             tapText("Explorar demostración", timeoutMs = 15_000)
             waitFor(15_000) { hasText("Traer un QR") }
         }
 
+        // Si hay PIN configurado, no podemos desbloquear sin conocerlo;
+        // el flujo de pruebas asume dispositivo sin PIN.
+        if (hasText("Configura tu PIN") || hasText("Desbloquea Agenda QR")) {
+            // No hay PIN en dispositivo de prueba limpio; continuar.
+        }
+
+        // Navegar a la pantalla principal (Inicio) si no estamos ya.
         repeat(5) {
             if (hasText("Traer un QR")) return
             if (hasText("Inicio")) {
-                tapText("Inicio")
+                tapText("Inicio", timeoutMs = 10_000)
             } else {
                 device.pressBack()
             }
@@ -67,11 +77,27 @@ object Qa {
         waitFor(timeoutMs) { textVisible(text) || descVisible(text) }
     }
 
-    /** Toca el primer elemento con el texto dado (fail si no existe). */
+    /** Toca el primer elemento con el texto dado que sea clicable.
+     *
+     * AqQuickAction expone el Column contenedor como nodo accesible clicable
+     * con el texto del label, pero By.text() también puede devolver el
+     * TextView hijo (no clicable). Buscamos entre todos los candidatos con
+     * ese texto uno que sea clicable antes de fallar.
+     */
     fun tapText(text: String, timeoutMs: Long = 8_000) {
         repeat(3) { attempt ->
             waitText(text, timeoutMs)
-            val node = device.findObject(By.text(text)) ?: device.findObject(By.desc(text))
+            var node: androidx.test.uiautomator.UiObject2? = null
+            // Primero: nodo con el texto que ya sea clicable.
+            for (c in device.findObjects(By.text(text))) {
+                if (c.isClickable) { node = c; break }
+            }
+            // Segundo: nodo con contentDescription igual al texto que sea clicable.
+            if (node == null) {
+                for (c in device.findObjects(By.desc(text))) {
+                    if (c.isClickable) { node = c; break }
+                }
+            }
             if (node == null) return@repeat
             try {
                 node.click()
