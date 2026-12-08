@@ -28,6 +28,10 @@ Las puertas, sus comandos y la validación por plataforma están en
 | Permisos de cámara (política de ajustes) | pruebas unitarias + compilación de instrumentados |
 | Accesibilidad (contraste, foco visible, háptica, anuncios, objetivos ≥ 48 dp) | pruebas de `core:ui` + Robolectric |
 | Sistema visual Moon en `core/ui`: tokens semánticos claro/oscuro, Inter 4.0 empaquetado, pares AA, geometría/movimiento; iconografía de producto Phosphor v2.0.8 (39 conceptos AqIcons/37 glifos), vectores Compose locales y avisos MIT | `verifyAgendaQrArchitecture` + `:core:ui:testDebugUnitTest` + `:androidApp:assembleDebug` con `-PallowDebugSigningForRc=true` |
+| **Contraste AA** (D10): pares texto/fondo y control/fondo semánticos en ambos temas (`AqContrastPairsTest`); divisores decorativos `beerus`/`292929` fieles a Moon, compensados con espaciado y documentados en ADR-0060; `textTertiary == textSecondary` (sin tercer nivel de texto en Moon) | `AqContrastPairsTest` en `:core:ui:testDebugUnitTest` |
+| **Inicio S01 (D1-D5, D8, D9):** tap en fila abre el destino; long-press entra al modo selección con `onLongClickLabel` accesible; borrado por lote siempre visible en el dock inferior; "seleccionar todo" sobre los visibles; divisor único (`AqMenuItem.showDivider`); lista virtualizada con `LazyColumn` y claves estables; pull-to-refresh recarga datos locales con feedback `Cargando` | `verifyScreenContract` + `DestinationsScreenA11yTest` + `DestinationSelectionRegressionTest` (regresión D1) + `LayoutReferenceTest` + `:feature:destinations:presentation:testDebugUnitTest` |
+| **Editor de destino (D6, D7):** `rememberAqFormFocus` + foco al primer error; error visible junto al campo QR; anuncio accesible; formulario reordenado QR → nombre → categoría → contexto → nota → favorito | `DestinationEditorContractTest` + `:feature:destinations:presentation:testDebugUnitTest` |
+| **Modales de destino (D4):** borrado individual y por lote nombran el destino y advierten que la acción es irreversible; plurales propios de destino (`DestinoSingular`/`DestinosPlural`) | `:feature:destinations:presentation:testDebugUnitTest` + `LayoutReferenceTest` |
 | **Moon Design como autoridad visual (ADR-0044), Phosphor como catálogo único de iconos (ADR-0052):** Moon rige anatomía, tamaños, radios squircle, bordes, sombras, opacidades, movimiento, foco, color y tipografía; Phosphor rige todos los iconos de producto. Cero `MoonIconVectors`, cero wrappers `AqMoon*`, cero Material en feature/apps/shared. | gates anteriores documentados como verdes; ejecución CI de los commits de migración Phosphor/ADR-0053 pendiente de confirmación |
 | Switch de producto unificado: las pantallas componen `AqSwitch` desde `core/ui`; los estados ON/OFF muestran Check/X Phosphor Bold en el thumb (ADR-0051). No se aceptan interruptores nativos ni variantes locales. | `verifyDesignSystemCompliance` + `AqSwitchRenderTest` + revisión de `captureGallery` |
 
@@ -77,6 +81,7 @@ No se declaran PASS. Requieren Xcode, dispositivo físico, red o backend reales.
 | Revisión estética de la galería en dispositivo | abrir `feature/destinations/presentation/build/captures/gallery/index.html` |
 | Supabase acceptance (JDBC) | `:supabase:acceptance:test` con `DATABASE_URL` |
 | Sincronización real contra Supabase (subida/bajada) | prueba de aceptación contra un proyecto Supabase con cuenta real |
+| Distribución del lab web (`:core:ui-lab:wasmJsBrowserDistribution`) | requiere `yarn` y red para `kotlinWasmYarnSetup` (no disponible sin red en este entorno); `:core:ui:compileKotlinWasmJs` sí pasa |
 
 ## 3. Límites conocidos (decisiones, no defectos)
 
