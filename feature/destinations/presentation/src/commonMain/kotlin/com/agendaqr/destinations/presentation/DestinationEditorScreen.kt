@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import com.agendaqr.core.ui.components.AqAlert
 import com.agendaqr.core.ui.components.AqDockAction
 import com.agendaqr.core.ui.components.AqIcon
@@ -19,6 +20,7 @@ import com.agendaqr.core.ui.components.AqSwitch
 import com.agendaqr.core.ui.components.AqText
 import com.agendaqr.core.ui.components.AqTextArea
 import com.agendaqr.core.ui.components.AqTextInput
+import com.agendaqr.core.ui.components.rememberAqFormFocus
 import com.agendaqr.core.ui.components.AqToastHost
 import com.agendaqr.core.ui.components.AqTone
 import com.agendaqr.core.ui.theme.AqColor
@@ -65,6 +67,7 @@ fun DestinationEditorScreen(
         justCreatedContextId?.let { id -> selection = selection.select(id) }
     }
 
+    val formFocus = rememberAqFormFocus("nombre", "categoria", "contexto", "nota", "favorito")
     val nameError = submitted && name.isBlank()
     val qrError = submitted && qr.encoded.isBlank()
     val overLimits = name.length > FieldLimits.Nombre ||
@@ -83,33 +86,43 @@ fun DestinationEditorScreen(
                 label = if (isSaving) AppStrings.Guardando else if (isNew) AppStrings.Guardar else AppStrings.GuardarCambios,
                 onClick = {
                     submitted = true
-                    if (name.isBlank() || qr.encoded.isBlank() || overLimits) return@AqDockAction
-                    val now = nowMillis()
-                    val base = existing
-                    val updated = if (base != null) {
-                        base.copy(
-                            name = name.trim(),
-                            category = category.trim().ifBlank { null },
-                            note = note.trim().ifBlank { null },
-                            favorite = favorite,
-                            qr = qr,
-                            contextId = selection.contextId,
-                            updatedAt = now,
-                        )
+                    val errors = mutableSetOf<String>()
+                    if (name.isBlank()) errors += "nombre"
+                    if (qr.encoded.isBlank()) errors += "qr"
+                    if (name.length > FieldLimits.Nombre) errors += "nombre"
+                    if (category.length > FieldLimits.Categoria) errors += "categoria"
+                    if (note.length > FieldLimits.Nota) errors += "nota"
+                    if (errors.isEmpty()) {
+                        val now = nowMillis()
+                        val base = existing
+                        val updated = if (base != null) {
+                            base.copy(
+                                name = name.trim(),
+                                category = category.trim().ifBlank { null },
+                                note = note.trim().ifBlank { null },
+                                favorite = favorite,
+                                qr = qr,
+                                contextId = selection.contextId,
+                                updatedAt = now,
+                            )
+                        } else {
+                            Destination(
+                                id = newEntityId("destination"),
+                                name = name.trim(),
+                                qr = qr,
+                                category = category.trim().ifBlank { null },
+                                note = note.trim().ifBlank { null },
+                                favorite = favorite,
+                                contextId = selection.contextId,
+                                createdAt = now,
+                                updatedAt = now,
+                            )
+                        }
+                        onSave(updated)
                     } else {
-                        Destination(
-                            id = newEntityId("destination"),
-                            name = name.trim(),
-                            qr = qr,
-                            category = category.trim().ifBlank { null },
-                            note = note.trim().ifBlank { null },
-                            favorite = favorite,
-                            contextId = selection.contextId,
-                            createdAt = now,
-                            updatedAt = now,
-                        )
+                        // D6: foco al primer campo con error, error visible junto al campo.
+                        formFocus.focusFirstError(errors)
                     }
-                    onSave(updated)
                 },
                 enabled = !isSaving,
                 isLoading = isSaving,
@@ -131,10 +144,27 @@ fun DestinationEditorScreen(
                 onDismiss = bannerDismiss?.onClick ?: onClearError,
             )
         }
+        // §D7: el QR (dato obligatorio y central) va primero, antes del nombre.
+        QrImportControls(onResult = { result ->
+            when {
+                result.assets.size > 1 -> onImportMany(result.assets)
+                result.assets.size == 1 -> qr = result.assets.first()
+            }
+        })
+        if (qr.encoded.isNotBlank()) {
+            AqQrPreview(qr.encoded)
+        } else if (qrError) {
+            AqText(
+                text = AppStrings.FaltaElCodigoQrUsa,
+                size = AqType.Caption,
+                color = AqColor.Danger,
+            )
+        }
         AqTextInput(
             label = AppStrings.LabelNombre,
             value = name,
             onValueChange = { name = it },
+            focusRequester = formFocus.requesterFor("nombre"),
             maxLength = FieldLimits.Nombre,
             isError = nameError || name.length > FieldLimits.Nombre,
             errorMessage = if (nameError) AppStrings.ElNombreEsObligatorio else null,
@@ -143,21 +173,8 @@ fun DestinationEditorScreen(
             label = AppStrings.Categoria,
             value = category,
             onValueChange = { category = it },
+            focusRequester = formFocus.requesterFor("categoria"),
             maxLength = FieldLimits.Categoria,
-        )
-        AqTextArea(
-            label = AppStrings.LabelNota,
-            value = note,
-            onValueChange = { note = it },
-            maxLength = FieldLimits.Nota,
-            // Moon v1 «Textarea»: altura base 132 dp (default del componente).
-        )
-        AqSwitch(
-            label = AppStrings.MarcarComoFavorito,
-            checked = favorite,
-            onCheckedChange = { favorite = it },
-            // Fila de ajuste: etiqueta a la izquierda, control a la derecha.
-            labelFirst = true,
         )
         AqMenuItem(
             title = selection.contextId?.let { id ->
@@ -176,21 +193,20 @@ fun DestinationEditorScreen(
             },
             selected = selection.contextId != null,
         )
-        QrImportControls(onResult = { result ->
-            when {
-                result.assets.size > 1 -> onImportMany(result.assets)
-                result.assets.size == 1 -> qr = result.assets.first()
-            }
-        })
-        if (qr.encoded.isNotBlank()) {
-            AqQrPreview(qr.encoded)
-        } else if (qrError) {
-            AqText(
-                text = AppStrings.FaltaElCodigoQrUsa,
-                size = AqType.Caption,
-                color = AqColor.Danger,
-            )
-        }
+        AqTextArea(
+            label = AppStrings.LabelNota,
+            value = note,
+            onValueChange = { note = it },
+            maxLength = FieldLimits.Nota,
+            // Moon v1 «Textarea»: altura base 132 dp (default del componente).
+        )
+        AqSwitch(
+            label = AppStrings.MarcarComoFavorito,
+            checked = favorite,
+            onCheckedChange = { favorite = it },
+            // Fila de ajuste: etiqueta a la izquierda, control a la derecha.
+            labelFirst = true,
+        )
     }
     if (selection.pickerOpen) {
         ContextPickerDialog(
