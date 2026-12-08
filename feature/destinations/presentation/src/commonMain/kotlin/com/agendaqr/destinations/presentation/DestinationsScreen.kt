@@ -24,7 +24,6 @@ import com.agendaqr.core.ui.components.AqCarouselItem
 import com.agendaqr.core.ui.components.AqCheckbox
 import com.agendaqr.core.ui.components.AqEmptyPlaceholder
 import com.agendaqr.core.ui.components.AqFavoriteToggle
-import com.agendaqr.core.ui.components.AqHairline
 import com.agendaqr.core.ui.components.AqIcon
 import com.agendaqr.core.ui.components.AqIcons
 import com.agendaqr.core.ui.components.AqLoadMore
@@ -98,16 +97,16 @@ fun DestinationsScreen(
         title = AppStrings.Inicio,
         topBar = if (selectionMode) {
             {
-                val selectAll = state.destinations.isNotEmpty() && selectedIds.size == state.destinations.size
+                val selectAll = state.visibleDestinations.isNotEmpty() && selectedIds.size == state.visibleDestinations.size
                 AqSelectionToolbar(
                     closeLabel = AppStrings.CerrarSeleccion,
                     selectAllLabel = if (selectAll) AppStrings.SeleccionarNinguno else AppStrings.SeleccionarTodo,
                     selectedCountLabel = "${selectedIds.size} ${AppStrings.Seleccionados}",
                     selectedCount = selectedIds.size,
-                    totalCount = state.destinations.size,
+                    totalCount = state.visibleDestinations.size,
                     selectAllChecked = selectAll,
                     onSelectAll = {
-                        selectedIds = if (selectAll) emptySet() else state.destinations.map { it.id }.toSet()
+                        selectedIds = if (selectAll) emptySet() else state.visibleDestinations.map { it.id }.toSet()
                     },
                     onClose = { selectedIds = emptySet() },
                 )
@@ -133,7 +132,9 @@ fun DestinationsScreen(
         ),
         overflowLabel = AppStrings.Mas,
         statusContent = appHosts?.status,
-        bottomAction = if (selectionMode && navDestinations.isEmpty()) {
+        // D2: el borrado por lote es siempre alcanzable en modo selección
+        // (dock sobre la barra inferior), como en Actividades y Sin asociar.
+        bottomAction = if (selectionMode) {
             {
                 AqButton(
                     label = AppStrings.EliminarDestino + " (${selectedIds.size})",
@@ -145,183 +146,228 @@ fun DestinationsScreen(
         } else {
             null
         },
-        // D-02: el contenido puede exceder el viewport (acciones rápidas +
-        // segmentado + secciones); sin scroll los hijos que desbordan miden
-        // 0×0 y quedan inalcanzables.
-        scrollable = true,
+        // D8: la lista está virtualizada con LazyColumn (claves estables =
+        // destination.id). La cabecera (búsqueda, acciones, segmentado,
+        // carrusel) son items de la misma lista; el pull-to-refresh la envía
+        // completa y el foco/scroll responde al gesture dentro del contenedor
+        // de scroll resultante.
+        scrollable = false,
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
-        // Trigger de búsqueda global: ancho completo, variante Outlined para no
-        // competir con las acciones rápidas primarias. Mismo copy que el
-        // disparador previo (AppStrings.BuscarEnAgendaQr).
-        AqButton(
-            label = AppStrings.BuscarEnAgendaQr,
-            icon = com.agendaqr.core.ui.components.AqIcons.Search,
-            onClick = onOpenSearch,
-            variant = AqButtonVariant.Outline,
-            size = AqButtonSize.Large,
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        // §10: errores recuperables y contextuales, visibles sin scroll.
-        state.error?.let { error ->
-            val (bannerAction, bannerDismiss) = error.bannerActions(
-                onRetry = { onAction(DestinationAction.RetryFailed) },
-                onClear = { onAction(DestinationAction.ClearError) },
-            )
-            AqAlert(
-                tone = AqTone.Danger,
-                message = error.display(),
-                confirmLabel = bannerAction?.label,
-                onConfirm = bannerAction?.onClick,
-                dismissLabel = bannerDismiss?.label,
-                onDismiss = bannerDismiss?.onClick ?: { },
-            )
-        }
-
-        // Rejilla "King Kong" de acciones rápidas existentes.
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(AqLayout.InGroup),
+        // D9: pull-to-refresh recarga los datos locales (sin cuenta) o refleja
+        // el espejo de sincronización continua (con cuenta/nube). El drenado
+        // de la cola lo gestiona SyncRecoveryCoordinator de forma continua; el
+        // gesto fuerza una nueva lectura local con feedback Cargando.
+        // Ver ADR-0058.
+        AqPullToRefresh(
+            isRefreshing = state.isLoading,
+            onRefresh = { onAction(DestinationAction.Search(state.query)) },
+            refreshingLabel = AppStrings.Cargando,
         ) {
-            AqQuickAction(
-                label = AppStrings.TraerQr,
-                icon = com.agendaqr.core.ui.components.AqIcons.QrCode,
-                onClick = onScanQr,
-                modifier = Modifier.weight(1f),
-            )
-            AqQuickAction(
-                label = AppStrings.RegistrarOperacion,
-                icon = com.agendaqr.core.ui.components.AqIcons.Register,
-                onClick = onRegisterOperation,
-                modifier = Modifier.weight(1f),
-            )
-            AqQuickAction(
-                label = AppStrings.CrearContexto,
-                icon = com.agendaqr.core.ui.components.AqIcons.Context,
-                onClick = { showCreateContext = true },
-                modifier = Modifier.weight(1f),
-            )
-        }
-
-        // Segmentado Todos/Favoritos (S01): filtros reales mutuamente excluyentes.
-        AqSegmentedControl(
-            options = listOf(
-                AqSegmentedOption(
-                    label = AppStrings.Todos,
-                    count = state.destinations.size,
-                ),
-                AqSegmentedOption(
-                    label = AppStrings.Favoritos,
-                    icon = com.agendaqr.core.ui.components.AqIcons.Favorite,
-                    count = favorites.size,
-                ),
-            ),
-            selectedIndex = if (state.favoriteOnly) 1 else 0,
-            onSelect = { index -> onAction(DestinationAction.SetFavoritesOnly(index == 1)) },
-        )
-
-        // Favoritos: carrusel horizontal.
-        if (state.showsFavoritesCarousel) {
-            Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
-                ) {
-                    AqIcon(
-                        imageVector = com.agendaqr.core.ui.components.AqIcons.Favorite,
-                        contentDescription = null,
-                        size = com.agendaqr.core.ui.theme.AqMetrics.IconSizeCompact,
-                        tint = AqColor.SelectionIcon,
-                    )
-                    AqSectionTitle(text = AppStrings.Favoritos)
-                }
-                AqCarousel(
-                    items = favorites.map {
-                        AqCarouselItem(it.id, it.name.ifBlank { AppStrings.SinNombre })
-                    },
-                    itemExtent = com.agendaqr.core.ui.theme.AqMetrics.FavCardWidth,
-                    gap = AqSpacing.Md,
-                ) { item ->
-                    val destination = favorites.find { it.id == item.id }!!
-                    FavoriteDestinationCard(
-                        destination = destination,
-                        onClick = { onAction(DestinationAction.Open(destination.id)) },
+            LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                // Búsqueda global: campo compacto, variante Outline para no
+                // competir con las acciones rápidas primarias.
+                item {
+                    AqButton(
+                        label = AppStrings.BuscarEnAgendaQr,
+                        icon = com.agendaqr.core.ui.components.AqIcons.Search,
+                        onClick = onOpenSearch,
+                        variant = AqButtonVariant.Outline,
+                        size = AqButtonSize.Large,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
-            }
-        }
 
-        // Sección inferior.
-        val showsFavoritesCarousel = state.showsFavoritesCarousel
-        val showsLowerSection = state.isLoading ||
-            state.destinations.isEmpty() ||
-            state.favoriteOnly ||
-            state.hasOtherDestinations ||
-            state.query.isNotBlank()
-        if (showsLowerSection) {
-            Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
-                if (!state.destinations.isEmpty()) {
-                    AqSectionTitle(
-                        text = if (showsFavoritesCarousel) AppStrings.OtrosDestinos else AppStrings.TodosLosDestinos,
+                // §10: banner de error persistente, visible sin scroll y sin
+                // empujar la lista fuera del primer viewport.
+                state.error?.let { error ->
+                    val (bannerAction, bannerDismiss) = error.bannerActions(
+                        onRetry = { onAction(DestinationAction.RetryFailed) },
+                        onClear = { onAction(DestinationAction.ClearError) },
+                    )
+                    item {
+                        AqAlert(
+                            tone = AqTone.Danger,
+                            message = error.display(),
+                            confirmLabel = bannerAction?.label,
+                            onConfirm = bannerAction?.onClick,
+                            dismissLabel = bannerDismiss?.label,
+                            onDismiss = bannerDismiss?.onClick ?: { },
+                        )
+                    }
+                }
+
+                // Rejilla "King Kong" de acciones rápidas existentes.
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(AqLayout.InGroup),
+                    ) {
+                        AqQuickAction(
+                            label = AppStrings.TraerQr,
+                            icon = com.agendaqr.core.ui.components.AqIcons.QrCode,
+                            onClick = onScanQr,
+                            modifier = Modifier.weight(1f),
+                        )
+                        AqQuickAction(
+                            label = AppStrings.RegistrarOperacion,
+                            icon = com.agendaqr.core.ui.components.AqIcons.Register,
+                            onClick = onRegisterOperation,
+                            modifier = Modifier.weight(1f),
+                        )
+                        AqQuickAction(
+                            label = AppStrings.CrearContexto,
+                            icon = com.agendaqr.core.ui.components.AqIcons.Context,
+                            onClick = { showCreateContext = true },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+
+                // Segmentado Todos/Favoritos (S01): filtros reales mutuamente excluyentes.
+                item {
+                    AqSegmentedControl(
+                        options = listOf(
+                            AqSegmentedOption(
+                                label = AppStrings.Todos,
+                                count = state.destinations.size,
+                            ),
+                            AqSegmentedOption(
+                                label = AppStrings.Favoritos,
+                                icon = com.agendaqr.core.ui.components.AqIcons.Favorite,
+                                count = favorites.size,
+                            ),
+                        ),
+                        selectedIndex = if (state.favoriteOnly) 1 else 0,
+                        onSelect = { index -> onAction(DestinationAction.SetFavoritesOnly(index == 1)) },
                     )
                 }
-                when {
-                    state.isLoading -> AqSkeletonBlock(lines = 4)
-                    state.destinations.isEmpty() -> AqEmptyPlaceholder(
-                        icon = com.agendaqr.core.ui.components.AqIcons.QrCode,
-                        title = AppStrings.AunNoHayDestinos,
-                        subtitle = AppStrings.emptyDestinationsHint,
-                        actionLabel = AppStrings.TraerQr,
-                        onAction = onScanQr,
-                    )
-                    state.favoriteOnly && state.visibleDestinations.isEmpty() && state.query.isBlank() -> AqEmptyPlaceholder(
-                        icon = com.agendaqr.core.ui.components.AqIcons.Favorite,
-                        title = AppStrings.AunNoHayFavoritos,
-                        subtitle = AppStrings.MarcaUnDestinoConEstrella,
-                        actionLabel = AppStrings.VerTodos,
-                        onAction = { onAction(DestinationAction.SetFavoritesOnly(false)) },
-                    )
-                    state.visibleDestinations.isEmpty() -> AqEmptyPlaceholder(
-                        icon = com.agendaqr.core.ui.components.AqIcons.QrCode,
-                        title = AppStrings.NoSeEncontraronDestinos,
-                        subtitle = AppStrings.PruebaConOtraBusquedaOLimpia,
-                        actionLabel = AppStrings.LimpiarBusqueda,
-                        onAction = { onAction(DestinationAction.Search("")) },
-                    )
-                    else -> {
-                        AqPullToRefresh(
-                            isRefreshing = state.isLoading,
-                            onRefresh = { onAction(DestinationAction.Search(state.query)) },
-                            refreshingLabel = AppStrings.Cargando,
-                        ) {
-                            paged.forEachIndexed { index, destination ->
-                                DestinationRow(
-                                    destination,
-                                    onAction,
-                                    syncLookup,
-                                    showDivider = index < paged.lastIndex,
-                                    onRequestDelete = { destinationToDelete = it },
-                                    selected = selectedIds.contains(destination.id),
-                                    onToggle = {
+
+                // Favoritos: carrusel horizontal (solo favoritos, spec §S01).
+                if (state.showsFavoritesCarousel) {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
+                            ) {
+                                AqIcon(
+                                    imageVector = com.agendaqr.core.ui.components.AqIcons.Favorite,
+                                    contentDescription = null,
+                                    size = com.agendaqr.core.ui.theme.AqMetrics.IconSizeCompact,
+                                    tint = AqColor.SelectionIcon,
+                                )
+                                AqSectionTitle(text = AppStrings.Favoritos)
+                            }
+                            AqCarousel(
+                                items = favorites.map {
+                                    AqCarouselItem(it.id, it.name.ifBlank { AppStrings.SinNombre })
+                                },
+                                itemExtent = com.agendaqr.core.ui.theme.AqMetrics.FavCardWidth,
+                                gap = AqSpacing.Md,
+                            ) { item ->
+                                val destination = favorites.find { it.id == item.id }!!
+                                FavoriteDestinationCard(
+                                    destination = destination,
+                                    onClick = { onAction(DestinationAction.Open(destination.id)) },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Lista de destinos.
+                val showsLowerSection = state.isLoading ||
+                    state.destinations.isEmpty() ||
+                    state.favoriteOnly ||
+                    state.hasOtherDestinations ||
+                    state.query.isNotBlank()
+                if (showsLowerSection) {
+                    if (state.isLoading) {
+                        item { AqSkeletonBlock(lines = 4) }
+                    } else if (state.destinations.isEmpty()) {
+                        item {
+                            AqEmptyPlaceholder(
+                                icon = com.agendaqr.core.ui.components.AqIcons.QrCode,
+                                title = AppStrings.AunNoHayDestinos,
+                                subtitle = AppStrings.emptyDestinationsHint,
+                                actionLabel = AppStrings.TraerQr,
+                                onAction = onScanQr,
+                                modifier = Modifier.weight(1f),
+                                fillViewport = true,
+                            )
+                        }
+                    } else if (state.favoriteOnly && state.visibleDestinations.isEmpty() && state.query.isBlank()) {
+                        item {
+                            AqEmptyPlaceholder(
+                                icon = com.agendaqr.core.ui.components.AqIcons.Favorite,
+                                title = AppStrings.AunNoHayFavoritos,
+                                subtitle = AppStrings.MarcaUnDestinoConEstrella,
+                                actionLabel = AppStrings.VerTodos,
+                                onAction = { onAction(DestinationAction.SetFavoritesOnly(false)) },
+                                modifier = Modifier.weight(1f),
+                                fillViewport = true,
+                            )
+                        }
+                    } else if (state.visibleDestinations.isEmpty()) {
+                        item {
+                            AqEmptyPlaceholder(
+                                icon = com.agendaqr.core.ui.components.AqIcons.QrCode,
+                                title = AppStrings.NoSeEncontraronDestinos,
+                                subtitle = AppStrings.PruebaConOtraBusquedaOLimpia,
+                                actionLabel = AppStrings.LimpiarBusqueda,
+                                onAction = { onAction(DestinationAction.Search("")) },
+                                modifier = Modifier.weight(1f),
+                                fillViewport = true,
+                            )
+                        }
+                    } else {
+                        // Cabecera de sección (Todos los destinos / Otros destinos).
+                        item {
+                            AqSectionTitle(
+                                text = if (state.showsFavoritesCarousel) AppStrings.OtrosDestinos else AppStrings.TodosLosDestinos,
+                            )
+                        }
+                        // Filas virtualizadas con clave estable.
+                        itemsIndexed(
+                            items = paged,
+                            key = { _, destination -> destination.id },
+                        ) { index, destination ->
+                            DestinationRow(
+                                destination,
+                                onAction,
+                                syncLookup,
+                                showDivider = index < paged.lastIndex,
+                                onRequestDelete = { destinationToDelete = it },
+                                selected = selectedIds.contains(destination.id),
+                                // D1: fuera de modo selección el tap abre el detalle;
+                                // en modo selección el tap alterna. La pulsación larga
+                                // entra al modo selección.
+                                onToggle = if (selectionMode) {
+                                    {
                                         selectedIds = if (selectedIds.contains(destination.id)) {
                                             selectedIds - destination.id
                                         } else {
                                             selectedIds + destination.id
                                         }
-                                    },
-                                    swipeEnabled = !selectionMode,
-                                )
-                                if (index < paged.lastIndex) AqHairline()
-                            }
+                                    }
+                                } else null,
+                                onLongClick = if (selectionMode) null else {
+                                    { selectedIds = selectedIds + destination.id }
+                                },
+                                onLongClickLabel = AppStrings.SeleccionarDestino,
+                                swipeEnabled = !selectionMode,
+                            )
                         }
                         if (paged.size < state.visibleDestinations.size) {
-                            AqLoadMore(
-                                onLoadMore = { visibleCount = (visibleCount + 50).coerceAtMost(state.visibleDestinations.size) },
-                                loadMoreLabel = AppStrings.CargarMas,
-                                loadingLabel = AppStrings.Cargando,
-                                endLabel = AppStrings.NoHayMasElementos,
-                            )
+                            item {
+                                AqLoadMore(
+                                    onLoadMore = { visibleCount = (visibleCount + 50).coerceAtMost(state.visibleDestinations.size) },
+                                    loadMoreLabel = AppStrings.CargarMas,
+                                    loadingLabel = AppStrings.Cargando,
+                                    endLabel = AppStrings.NoHayMasElementos,
+                                )
+                            }
                         }
                     }
                 }
@@ -350,13 +396,29 @@ fun DestinationsScreen(
                 destinationToDelete = null
             },
             onDismissRequest = { destinationToDelete = null },
-            content = { },
+            content = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
+                ) {
+                    AqText(
+                        text = dest.name.ifBlank { AppStrings.SinNombre },
+                        color = AqColor.TextPrimary,
+                    )
+                    AqText(
+                        text = AppStrings.irreversibleActionWarning,
+                        color = AqColor.TextSecondary,
+                    )
+                }
+            },
         )
     }
 
     // G3: confirmación de eliminación por lote en destinos.
     if (confirmarEliminarLote) {
-        val plural = if (selectedIds.size == 1) AppStrings.OperacionSingular else AppStrings.OperacionesPlural
+        val plural = if (selectedIds.size == 1) AppStrings.DestinoSingular else AppStrings.DestinosPlural
+        val nombres = selectedIds
+            .map { id -> state.visibleDestinations.firstOrNull { it.id == id }?.name.orEmpty().ifBlank { AppStrings.SinNombre } }
         AqModal(
             title = AppStrings.EliminarDestino,
             dismissLabel = AppStrings.Cancelar,
@@ -371,10 +433,24 @@ fun DestinationsScreen(
             },
             onDismissRequest = { confirmarEliminarLote = false },
             content = {
-                AqText(
-                    text = AppStrings.irreversibleActionWarning + "\n" + selectedIds.size + " " + plural,
-                    color = AqColor.TextSecondary,
-                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
+                ) {
+                    AqText(
+                        text = AppStrings.irreversibleActionWarning,
+                        color = AqColor.TextSecondary,
+                    )
+                    nombres.joinToString(separator = "\n", prefix = "• ", postfix = "")
+                        .let { nombresTexto ->
+                            if (nombresTexto.isNotBlank()) {
+                                AqText(
+                                    text = nombresTexto,
+                                    color = AqColor.TextPrimary,
+                                )
+                            }
+                        }
+                }
             },
         )
     }

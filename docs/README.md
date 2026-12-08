@@ -21,6 +21,7 @@
 | [`04-ux/03-contrato-interaccion-pantallas.md`](04-ux/03-contrato-interaccion-pantallas.md) | Contrato de interacción por pantalla (generado; verificado por `verifyScreenContract`) |
 | [`04-ux/04-capacidades-y-comportamientos.md`](04-ux/04-capacidades-y-comportamientos.md) | Capacidades y comportamientos |
 | [`04-ux/05-guia-de-voz.md`](04-ux/05-guia-de-voz.md) | Guía de voz (tuteo) |
+| [`04-ux/06-matriz-trazabilidad-ux.md`](04-ux/06-matriz-trazabilidad-ux.md) | Matriz de trazabilidad especificación → implementación (S01…S19) |
 
 ## Sistema de diseño — Moon
 
@@ -74,6 +75,10 @@
 | [`07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md`](07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md) | ADR: una configuración de componentes compartida por Lab, galería y producción |
 | [`07-decisiones/ADR-0054-switch-rectangulo-redondeado.md`](07-decisiones/ADR-0054-switch-rectangulo-redondeado.md) | ADR: `AqSwitch` pasa de cápsula a rectángulo redondeado (radio = alto/4); supersede la geometría de ADR-0051 |
 | [`07-decisiones/ADR-0055-switch-colores-segun-moon.md`](07-decisiones/ADR-0055-switch-colores-segun-moon.md) | ADR: colores de `AqSwitch` según `switch_theme.dart` (pista OFF beerus, ON piccolo); supersede la excepción de color de ADR-0051 |
+| [`07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md`](07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md) | ADR: patrón de selección por lote en Inicio (tap abre, long-press selecciona, borrado visible, "seleccionar todo" sobre visibles) |
+| [`07-decisiones/ADR-0057-orden-formulario-destino.md`](07-decisiones/ADR-0057-orden-formulario-destino.md) | ADR: reorden del formulario de destino (QR primero, nombre, categoría, contexto, nota, favorito) + foco al primer error |
+| [`07-decisiones/ADR-0058-pull-to-refresh-inicio.md`](07-decisiones/ADR-0058-pull-to-refresh-inicio.md) | ADR: pull-to-refresh en Inicio recarga datos locales con feedback |
+| [`07-decisiones/ADR-0060-contraste-y-divisores.md`](07-decisiones/ADR-0060-contraste-y-divisores.md) | ADR: contraste de texto y divisores (textTertiary == textSecondary; divisores decorativos beerus fieles a Moon) |
 
 ## Cómo se mantiene
 
