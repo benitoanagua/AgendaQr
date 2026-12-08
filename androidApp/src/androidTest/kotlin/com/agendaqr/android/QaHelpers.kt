@@ -82,7 +82,10 @@ object Qa {
      * AqQuickAction expone el Column contenedor como nodo accesible clicable
      * con el texto del label, pero By.text() también puede devolver el
      * TextView hijo (no clicable). Buscamos entre todos los candidatos con
-     * ese texto uno que sea clicable antes de fallar.
+     * ese texto uno que sea clicable antes de fallar. Si ninguno lo es,
+     * escaneamos todos los nodos clicables de la pantalla buscando uno cuyo
+     * texto o descripción coincida con el buscado (cubre el caso de
+     * componentes cuyos hijos no son clicables individualmente).
      */
     fun tapText(text: String, timeoutMs: Long = 8_000) {
         repeat(3) { attempt ->
@@ -96,6 +99,15 @@ object Qa {
             if (node == null) {
                 for (c in device.findObjects(By.desc(text))) {
                     if (c.isClickable) { node = c; break }
+                }
+            }
+            // Tercero: entre todos los nodos clicables, buscar uno cuyo
+            // texto o descripción coincida con el buscado.
+            if (node == null) {
+                for (c in device.findObjects(By.clicable(true))) {
+                    val cText = c.text ?: ""
+                    val cDesc = c.contentDescription ?: ""
+                    if (cText == text || cDesc == text) { node = c; break }
                 }
             }
             if (node == null) return@repeat
