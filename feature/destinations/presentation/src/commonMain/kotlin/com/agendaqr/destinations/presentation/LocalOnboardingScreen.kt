@@ -113,7 +113,7 @@ internal fun LocalOnboardingScreen(
                 tone = AqTone.Danger,
                 message = err.toMessage(),
                 dismissLabel = AppStrings.Cerrar,
-                onDismiss = { },
+                onDismiss = { viewModel?.clearError() },
             )
         }
         if (!creating.value) {
@@ -214,7 +214,7 @@ internal fun LocalLockScreen(
                 tone = AqTone.Danger,
                 message = err.toMessage(),
                 dismissLabel = AppStrings.Cerrar,
-                onDismiss = { },
+                onDismiss = { viewModel?.clearError() },
             )
         }
         // El PIN nunca se muestra en un campo de texto libre (ver KDoc de la
