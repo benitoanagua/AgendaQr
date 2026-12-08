@@ -1,0 +1,38 @@
+.gradle/
+build/
+.idea/
+*.iml
+local.properties
+.DS_Store
+app/google-services.json
+
+# Kotlin toolchain artifacts
+.kotlin/
+
+# Android signing
+*.jks
+*.keystore
+*.p12
+keystore.properties
+release.keystore
+
+# Supabase CLI temporary files
+supabase/.temp/
+supabase/.branches/
+
+# El repo no versiona binarios de imagen: la verificación de layout es
+# por aserciones (ADR-0007), no por capturas.
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.bmp
+
+# Los encargos/prompts no se versionan: son entrada local, no documentación
+# normativa. La documentación viva vive en docs/ y se indexa en docs/README.md.
+docs/prompts/
+
+# Andamiaje local de verificación visual (SDK Flutter de referencia,
+# harness moon_design, venv del comparador): no es código del repo.
+tools/
