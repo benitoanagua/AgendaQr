@@ -121,6 +121,11 @@ class LocalAccessViewModel(
         _state.update { it.copy(biometricAvailability = availability) }
     }
 
+    /** Descarta el mensaje de error mostrado en la alerta (acción Cerrar). */
+    fun clearError() {
+        _state.update { it.copy(error = null) }
+    }
+
     /**
      * Resultado del prompt biométrico. Solo [BiometricAuthResult.Success]
      * desbloquea; cualquier otro resultado conserva el bloqueo y muestra

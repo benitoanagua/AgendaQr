@@ -297,6 +297,7 @@ private fun AccountSurface(onBack: () -> Unit) {
         onSignUp = viewModel::submitSignUp,
         title = AppStrings.CuentaYRespaldo,
         onBack = onBack,
+        onClearError = viewModel::clearError,
     )
 }
 

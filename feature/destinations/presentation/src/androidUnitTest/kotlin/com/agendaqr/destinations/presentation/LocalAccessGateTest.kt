@@ -126,6 +126,18 @@ class LocalAccessGateTest {
     }
 
     @Test
+    fun clear_error_descarta_el_mensaje_de_la_alerta() {
+        protection.configure("1234".toCharArray(), "1234".toCharArray())
+        val locked = LocalAccessViewModel(profile, protection)
+        locked.onPinChanged("0000")
+        locked.submitUnlock()
+        assertEquals(LocalAccessError.Incorrect, locked.state.value.error)
+        // La acción Cerrar de la alerta de acceso debe limpiar el error.
+        locked.clearError()
+        assertNull(locked.state.value.error)
+    }
+
+    @Test
     fun lockout_after_max_attempts_blocks_verification() {
         protection.configure("1234".toCharArray(), "1234".toCharArray())
         repeat(PinPolicy.MAX_ATTEMPTS) { protection.verify("0000".toCharArray()) }

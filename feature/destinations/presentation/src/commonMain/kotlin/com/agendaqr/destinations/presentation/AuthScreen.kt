@@ -45,6 +45,8 @@ internal fun AuthScreen(
      *  (AppRoute.Account); vacío en usos embebidos. */
     title: String = "",
     onBack: () -> Unit = {},
+    /** Descarta el error remoto de autenticación (acción Cerrar de la alerta). */
+    onClearError: () -> Unit = {},
 ) {
     val toastHost: com.agendaqr.core.ui.components.AqToastHostState? = null
     // Errores de validación de campo, derivados del state para que
@@ -75,7 +77,7 @@ internal fun AuthScreen(
                 tone = AqTone.Danger,
                 message = it.display(),
                 dismissLabel = AppStrings.Cerrar,
-                onDismiss = { },
+                onDismiss = onClearError,
             )
         }
         AqTextInput(
