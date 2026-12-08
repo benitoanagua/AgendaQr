@@ -104,7 +104,7 @@ object Qa {
             // Tercero: entre todos los nodos clicables, buscar uno cuyo
             // texto o descripción coincida con el buscado.
             if (node == null) {
-                for (c in device.findObjects(By.clicable(true))) {
+                for (c in device.findObjects(By.clickable(true))) {
                     val cText = c.text ?: ""
                     val cDesc = c.contentDescription ?: ""
                     if (cText == text || cDesc == text) { node = c; break }
