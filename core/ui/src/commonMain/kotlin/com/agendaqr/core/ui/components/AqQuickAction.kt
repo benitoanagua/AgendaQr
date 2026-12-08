@@ -9,8 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.importantForAccessibility
-import androidx.compose.ui.platform.ImportantForAccessibility
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +59,7 @@ fun AqQuickAction(
                 contentDescription = label
             }
             .defaultMinSize(minHeight = AqMetrics.ControlMinSize)
+            .padding(vertical = AqSize.X3s, horizontal = AqSize.X4s)
             .then(
                 if (enabled) {
                     Modifier.clickable(
@@ -71,8 +70,7 @@ fun AqQuickAction(
                 } else {
                     Modifier
                 },
-            )
-            .padding(vertical = AqSize.X3s, horizontal = AqSize.X4s),
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(AqSize.X5s),
     ) {
@@ -89,11 +87,6 @@ fun AqQuickAction(
             color = if (enabled) AqColor.TextPrimary else AqColor.OnDisabled,
             textAlign = TextAlign.Center,
             maxLines = 2,
-            // El TextView interno de AqText no debe ser un nodo accesible
-            // separado: UiAutomator/TalkBack deben usar el Column padre
-            // (clicable, con nombre accesible). Ocultar este descendiente
-            // evita que By.text() devuelva un nodo no clicable.
-            modifier = Modifier.importantForAccessibility(ImportantForAccessibility.No),
         )
     }
 }
