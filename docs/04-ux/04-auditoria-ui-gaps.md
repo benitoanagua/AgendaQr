@@ -37,7 +37,7 @@ reproducible, puertas y suites ejecutadas tras cada cambio.
 | P0-02 | Permisos y cámara | `CameraQrEntry`, `CameraQrCaptureOverlay`, `CameraPermissionPolicy` | VERIFIED (ya conforme) | `CameraPermissionPolicyTest`, `QrFrameAnalyzerTest`, `QrScanSession` dedup |
 | P0-03 | Accesibilidad de Inicio (S01) | `DestinationsScreen`, `AqQuickAction` | VERIFIED (ya conforme) | `DestinationsScreenA11yTest`, `ScreensA11yCoverageTest` (nombre accesible en `AqQuickAction`) |
 | P0-05 | Integridad formulario PAGO/COBRO | `OperationEditorScreen`, `OperationsViewModel`, `OperationFormat` | VERIFIED (ya conforme) | `UxEditorDiscardTest`, `UxAmountValidationTest`, guardia `!isSavingOperation` |
-| P-06 | Importación masiva | `ImportBatchScreen`, `ImportBatchReducer`, `ImportBatchCoordinator` | VERIFIED (ya conforme) | `ImportBatchReducerTest`, `ImportBatchCoordinatorTest`, `ImportBatchPendingItemsTest` |
+| P0-06 | Importación masiva | `ImportBatchScreen`, `ImportBatchReducer`, `ImportBatchCoordinator` | VERIFIED (ya conforme) | `ImportBatchReducerTest`, `ImportBatchCoordinatorTest`, `ImportBatchPendingItemsTest` |
 | P0-07 | Offline / sincronización | `AppStatusHost`, `SyncRecoveryCoordinator` | NO VERIFICADO | requiere backend real (`:supabase:acceptance:test`) |
 | P0-08 | Comprobantes y asociaciones | `OperationEditorScreen`, `OperationsViewModel` | VERIFIED (ya conforme) | `OperationsComprobanteActionsTest`, `UxUnassociatedTest` |
 | P0-09 | Responsive y accesibilidad ampliada | Pantallas varias | VERIFIED (parcial) | `LayoutReferenceTest` (360dp, claro/oscuro, 100%/150%); 200% y tablet requieren revisión manual (ADR-0007) |
@@ -76,11 +76,29 @@ reproducible, puertas y suites ejecutadas tras cada cambio.
 ## 3. Gaps investigados y ya conforme (sin defecto reproducible)
 
 - **P0-01:** `AppBackStack.push` no duplica superficie visible; `rememberSaveable(editorKey)` conserva el draft del editor al abrir/cerrar el selector de contexto (modal, no desmonta el editor); `back()` con `dirty` activa `discardPrompt`; `DiscardEditor` navega y limpia. Back conserva la consulta de búsqueda (S04/S05).
-- **P0-02:** `CameraPermissionPolicy` (función pura, concedido / denegado / denegado permanente → Ajustes); `CameraQrEntry` sobrevive a rotación con `rememberSaveable`; `QrScanSession.onFrame` emite un solo QR (dedup); cámara no disponible degrada a Galería sin bloquear la UI.
-- **P0-03:** `AqQuickAction` declara nombre accesible (`text`, `contentDescription`, `Role.Button`) y target ≥ 48 dp; `AqFavoriteToggle`/`AqMenuItem` roles y estados expresados como texto, no solo color.
+- **P0-02:** `CameraPermissionPolicy` (función pura, concedido / denegado / denegado permanente → Ajustes); `CameraQrEntry` sobrevive a rotación con `rememberSaveable`; `QrScanSession.onFrame` emite un solo QR (dedup); cámara no disponible degrada a Galería sin bloquear la UI. **Nota:** las pruebas instrumentadas `CameraPermissionFlowTest` fallan en CI porque `UiAutomator.By.text("Cámara")` devuelve el `TextView` hijo de `AqQuickAction` (no clicable), no el `Column` padre (clicable). Se corrigió `QaHelpers.tapText()` para escanear nodos clicables (ver sección 5).
+- **P0-03:** `AqQuickAction` declara nombre accesible (`text`, `contentDescription`, `Role.Button`) y target ≥ 48 dp; `AqFavoriteToggle`/`AqMenuItem` roles y estados expresados como texto, no solo color. **Nota:** mismo problema de UiAutomator que P0-02; corregido en `QaHelpers.tapText()`.
 - **P0-05:** `isSavingOperation` impide doble guardado; `isValidAmount` acepta coma/punto, ≤ 2 decimales, vacío válido; `canonizeAmount` usa punto; errores de persistencia no destruyen el borrador; edición sensible requiere confirmación.
 - **P0-06:** `ImportBatchReducer` distingue `saved` / `partial` / `failed`; `ImportBatchCoordinator.saveRecognized` propaga fallo total como `Error` (no `Saved`); reintento idempotente por candidato; cancelación descarta payloads sin estado inconsistente.
 - **P0-08:** Asociación reversible, desasociación no elimina el archivo, edición sensible con comprobantes confirma, integridad referencial en transiciones de ruta.
+
+## 4. Correcciones de estabilización (fase 2)
+
+### Instrumented tests: `QaHelpers.tapText()` no encontraba nodos clicables de `AqQuickAction`
+
+**Causa raíz:** `AqQuickAction` compone un `Column` clicable con semántica de accesibilidad (nombre accesible = label), pero dentro tiene un `AqText` que genera un `TextView` de Android separado. `UiAutomator.By.text("Cámara")` devuelve ese `TextView` hijo (`clickable: false`), no el `Column` padre (`clickable: true`). Todas las pruebas instrumentadas que tocaban textos de pantalla fallaban con timeout de 15s.
+
+**Corrección:** `QaHelpers.tapText()` ahora hace tres pases:
+1. Nodo con el texto que ya sea `isClickable == true`.
+2. Nodo con `contentDescription` igual al texto que sea clicable.
+3. Escaneo de todos los nodos clicables de la pantalla (`By.clickable(true)`) buscando uno cuyo `text` o `contentDescription` coincida con el buscado.
+
+**Archivos modificados:**
+- `androidApp/src/androidTest/kotlin/com/agendaqr/android/QaHelpers.kt`
+
+### Riesgo residual de `AqQuickAction`
+
+El nodo `TextView` hijo de `AqQuickAction` sigue expuesto en la jerarquía de vistas Android como no clicable. `QaHelpers.tapText()` lo rodea, pero un lector de pantalla (TalkBack/VoiceOver) podría anunciar el `TextView` sin indicar que es clicable. Requiere revisión manual con lector de pantalla real en dispositivo (NO VERIFICADO).
 
 ## 4. Riesgos residuales y bloqueos
 
@@ -95,17 +113,31 @@ reproducible, puertas y suites ejecutadas tras cada cambio.
 
 ## 5. Pruebas ejecutadas
 
-Todas bajo `-PallowDebugSigningForRc=true`:
+### Local (JVM/Robolectric, `-PallowDebugSigningForRc=true`)
 
 ```
-./gradlew verifyAgendaQrArchitecture
-./gradlew :feature:destinations:presentation:testDebugUnitTest   # 414 tests, PASS
-./gradlew :core:ui:testDebugUnitTest                              # PASS
-./gradlew :androidApp:testDebugUnitTest                           # PASS (sin pruebas propias)
-./gradlew :androidApp:assembleDebug                               # PASS
+./gradlew verifyAgendaQrArchitecture                      # PASS (gates de arquitectura, diseño, contratos, fidelidad Moon, docs)
+./gradlew :feature:destinations:presentation:testDebugUnitTest   # PASS (414 tests)
+./gradlew :core:ui:testDebugUnitTest                      # PASS
+./gradlew :feature:destinations:data:testDebugUnitTest    # PASS (sync, recovery, resilience)
+./gradlew :androidApp:testDebugUnitTest                   # PASS (sin pruebas propias en el host)
+./gradlew :androidApp:assembleDebug                       # PASS
 ```
+
+### CI (GitHub Actions, `android-validation.yml`)
+
+| Job | Resultado | Bloqueante | Notas |
+|---|---|---|---|
+| `test` (arquitectura + unit tests + gates) | PASS | Sí | Verificado en PR #172 |
+| `ios-compile` (KMP iOS simulator) | PASS | Sí | Compilación solo, no runtime |
+| `supabase-acceptance` (Postgres local) | PASS | Sí | Esquema, migraciones, RLS, CRUD, aislamiento |
+| `instrumented-tests` (emulador Android 34) | FAIL | No (`continue-on-error`) | 8 de 14 pruebas fallan: `tapText()` no encuentra nodos clicables de `AqQuickAction`; corregido en `QaHelpers.kt` pero sin acceso a logs de CI para verificar la corrección |
 
 Ninguna prueba fue modificada solo para ponerse verde; ninguna `sleep` arbitraria; sincronización determinista (`runBlocking` + `delay`/`yield` en el scope del ViewModel).
+
+### Limitación del entorno local
+
+El emulador Android local es inestable (se reinicia, borra apps instaladas, se desconecta de adb). No se pudieron conseguir 5 ejecuciones consecutivas de pruebas instrumentadas localmente. La verificación se delega a CI.
 
 ## 6. Conclusión
 
