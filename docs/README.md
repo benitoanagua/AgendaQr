@@ -80,6 +80,7 @@
 | [`07-decisiones/ADR-0057-orden-formulario-destino.md`](07-decisiones/ADR-0057-orden-formulario-destino.md) | ADR: reorden del formulario de destino (QR primero, nombre, categoría, contexto, nota, favorito) + foco al primer error |
 | [`07-decisiones/ADR-0058-pull-to-refresh-inicio.md`](07-decisiones/ADR-0058-pull-to-refresh-inicio.md) | ADR: pull-to-refresh en Inicio recarga datos locales con feedback |
 | [`07-decisiones/ADR-0060-contraste-y-divisores.md`](07-decisiones/ADR-0060-contraste-y-divisores.md) | ADR: contraste de texto y divisores (textTertiary == textSecondary; divisores decorativos beerus fieles a Moon) |
+| [`07-decisiones/ADR-0061-sombras-ui-kit.md`](07-decisiones/ADR-0061-sombras-ui-kit.md) | ADR: corrección de sombras y defectos del UI kit (core/ui); fuente única de fidelidad Moon (moon-ref-metricas.json) |
 
 ## Cómo se mantiene
 
