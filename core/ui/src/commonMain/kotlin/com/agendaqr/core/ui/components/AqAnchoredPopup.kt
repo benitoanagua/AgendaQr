@@ -107,7 +107,7 @@ internal class AqCenteredAnchorPositionProvider(
 @Composable
 internal fun aqAnchorMaxWidthDp(
     anchorCenterXPx: Float?,
-    bleedDp: Dp = 0.dp,
+    bleedDp: Dp,
 ): Dp {
     val density = LocalDensity.current
     val windowWidthPx = LocalWindowInfo.current.containerSize.width.toFloat()
