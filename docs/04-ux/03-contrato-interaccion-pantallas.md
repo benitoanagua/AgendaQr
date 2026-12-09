@@ -266,6 +266,42 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - pruebas a11y: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/ScreensA11yCoverageTest.kt`
 - pruebas: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/ContextPickerDialogTest.kt`, `feature/destinations/presentation/src/commonTest/kotlin/com/agendaqr/destinations/presentation/ContextSelectionTest.kt`, `feature/destinations/presentation/src/commonTest/kotlin/com/agendaqr/destinations/presentation/ContextCreationTest.kt`
 
+### S10 — Revisar comprobante recibido
+
+- superficie: `receipt-review`
+- tipo: `Overlay`
+- ruta: `OperationRoute.ReceiptReview`
+- representa: `OperationRoute.ReceiptReview`
+- fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ReceiptReviewScreen.kt`
+- entradas: `operations-incoming`
+- salidas: `OperationRoute.List`, `OperationRoute.Detail`
+- destinos válidos: `OperationRoute.List`, `OperationRoute.Detail`
+- acción primaria: Guardar sin asociar (`AppStrings.GuardarSinAsociar`)
+- estados: `content`, `error`
+- gestos: —
+- capturas: `content`, `error`
+- componentes: `AqScreen`, `ComprobantePreview`, `AqDockAction`, `AqButton`, `AqSectionTitle`, `AqText`, `AqModal`
+- pruebas a11y: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/ReceiptReviewScreenTest.kt`
+- pruebas: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/ReceiptReviewScreenTest.kt`
+
+### S11 — Resolución de ambigüedad de comprobante
+
+- superficie: `receipt-ambiguity`
+- tipo: `Overlay`
+- ruta: `OperationRoute.ReceiptAmbiguity`
+- representa: `OperationRoute.ReceiptAmbiguity`
+- fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ReceiptAmbiguityScreen.kt`
+- entradas: `receipt-review`
+- salidas: `OperationRoute.Detail`, `OperationRoute.List`
+- destinos válidos: `OperationRoute.Detail`, `OperationRoute.List`
+- acción primaria: Continuar (`AppStrings.Continuar`)
+- estados: `content`, `error`
+- gestos: —
+- capturas: `content`, `error`
+- componentes: `AqScreen`, `ComprobantePreview`, `AqDockAction`, `AqButton`, `AqSectionTitle`, `AqText`, `AqMenuItem`, `AqModal`
+- pruebas a11y: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/ReceiptAmbiguityScreenTest.kt`
+- pruebas: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/ReceiptAmbiguityScreenTest.kt`
+
 ### S12 — Resultado de importación masiva
 
 - superficie: `importbatch`

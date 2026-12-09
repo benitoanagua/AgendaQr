@@ -93,6 +93,8 @@ fun GlobalSearchScreen(
             var selectedFilter by remember { mutableStateOf<AgendaSearchResultType?>(null) }
             val activeFilter = selectedFilter?.takeIf { it in types }
             val visibleResults = if (activeFilter == null) results else results.filter { it.type == activeFilter }
+
+            // Chips de filtro por tipo (cuando hay más de un tipo posible).
             if (types.size > 1) {
                 val filterTypes: List<AgendaSearchResultType?> = listOf<AgendaSearchResultType?>(null) + types
                 AqChipRow(
@@ -103,28 +105,35 @@ fun GlobalSearchScreen(
                     onSelect = { index -> selectedFilter = filterTypes.getOrNull(index) },
                     horizontalScroll = true,
                 )
-            } else if (types.size == 1) {
-                // Encabezado del grupo único con conteo (S04).
-                AqSectionTitle(
-                    text = typeDisplayName(types.first()) + AppStrings.SectionCountOpen + results.size + AppStrings.SectionCountClose
-                )
             }
+
+            // Agrupar resultados por tipo con encabezados y conteos reales (S04).
+            val groupedResults = visibleResults.groupBy { it.type }
+            val orderedTypes = visibleResults.map { it.type }.distinct().sortedBy { it.ordinal }
+
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
             ) {
-                visibleResults.forEachIndexed { index, result ->
-                    AqMenuItem(
-                        title = result.title,
-                        subtitle = result.subtitle.orEmpty(),
-                        onClick = { onSelect(result) },
-                        leading = {
-                            AqIcon(
-                                imageVector = AqIcons.Search,
-                                contentDescription = null,
-                            )
-                        },
+                orderedTypes.forEach { type ->
+                    val typeResults = groupedResults[type] ?: emptyList()
+                    // Encabezado del grupo con conteo real (S04).
+                    AqSectionTitle(
+                        text = typeDisplayName(type) + AppStrings.SectionCountOpen + typeResults.size + AppStrings.SectionCountClose
                     )
+                    typeResults.forEachIndexed { index, result ->
+                        AqMenuItem(
+                            title = result.title,
+                            subtitle = result.subtitle.orEmpty(),
+                            onClick = { onSelect(result) },
+                            leading = {
+                                AqIcon(
+                                    imageVector = AqIcons.Search,
+                                    contentDescription = null,
+                                )
+                            },
+                        )
+                    }
                 }
             }
         }

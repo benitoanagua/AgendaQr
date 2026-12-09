@@ -119,6 +119,16 @@ class OperationsViewModel(
             is OperationAction.CreateOperationFromReceipt -> {
                 if (!state.value.isSavingOperation) createOperationFromReceipt(action.comprobanteId)
             }
+            OperationAction.CreateOperationFromIncoming -> {
+                if (!state.value.isSavingOperation) createOperationFromIncoming()
+            }
+            is OperationAction.AssociateIncoming -> {
+                if (!state.value.isSavingOperation) associateIncoming(action.operationId)
+            }
+            is OperationAction.SetAmbiguityCandidates -> _state.update { it.copy(
+                pendingAmbiguityOperationIds = action.operationIds,
+                route = OperationRoute.ReceiptAmbiguity,
+            ) }
             OperationAction.ClearIncoming -> _state.update { it.copy(pendingIncoming = null, pendingDuplicates = emptyList()) }
             is OperationAction.SaveIncoming -> saveIncoming(action.openInbox, action.allowDuplicate)
             OperationAction.OpenUnassociated -> _state.update { it.copy(route = OperationRoute.Unassociated, error = null) }
@@ -197,7 +207,12 @@ class OperationsViewModel(
     private fun receiveIncoming(incoming: IncomingComprobante) {
         scope.launch {
             val duplicates = runCatching { findDuplicates(incoming.bytes) }.getOrDefault(emptyList())
-            _state.update { it.copy(pendingIncoming = incoming, pendingDuplicates = duplicates, error = null) }
+            _state.update { it.copy(
+                pendingIncoming = incoming,
+                pendingDuplicates = duplicates,
+                error = null,
+                route = OperationRoute.ReceiptReview,
+            ) }
         }
     }
 
@@ -257,6 +272,86 @@ class OperationsViewModel(
                 selectedOperationId = operation.id
                 _state.update { it.copy(route = OperationRoute.Detail(operation.id)) }
             }
+            _state.update { it.copy(isSavingOperation = false) }
+        }
+    }
+
+    /**
+     * Crea una operación PAGO a partir del comprobante entrante, la guarda y la
+     * asocia. Navega al detalle de la operación creada.
+     */
+    private fun createOperationFromIncoming() {
+        val incoming = state.value.pendingIncoming ?: return
+        _state.update { it.copy(isSavingOperation = true, error = null) }
+        retryBlock = { createOperationFromIncoming() }
+        scope.launch {
+            val now = nowMillis()
+            val receipt = Comprobante(
+                id = newEntityId("comprobante"),
+                file = "",
+                createdAt = now,
+                updatedAt = now,
+                provenance = ReceiptProvenance.RECIBIDO,
+            )
+            runCatching {
+                saveComprobante(receipt, incoming.bytes, incoming.extension, incoming.mimeType)
+            }.onSuccess { savedReceipt ->
+                val operation = Operation(
+                    id = newEntityId("operation"),
+                    type = OperationType.PAGO,
+                    occurredAt = now,
+                    createdAt = now,
+                )
+                runCatching {
+                    saveOperation(operation)
+                    associate(savedReceipt.id, operation.id)
+                }.onFailure { showError(it, ErrorFlow.SaveReceipt) }.onSuccess {
+                    retryBlock = null
+                    selectedOperationId = operation.id
+                    _state.update { it.copy(
+                        route = OperationRoute.Detail(operation.id),
+                        pendingIncoming = null,
+                        pendingDuplicates = emptyList(),
+                    ) }
+                }
+            }.onFailure { showError(it, ErrorFlow.SaveReceipt) }
+            _state.update { it.copy(isSavingOperation = false) }
+        }
+    }
+
+    /**
+     * Asocia el comprobante entrante con una operación existente. Guarda el
+     * comprobante si aún no se guardó, ejecuta la asociación y navega al
+     * detalle de la operación.
+     */
+    private fun associateIncoming(operationId: String) {
+        val incoming = state.value.pendingIncoming ?: return
+        _state.update { it.copy(isSavingOperation = true, error = null) }
+        retryBlock = { associateIncoming(operationId) }
+        scope.launch {
+            val now = nowMillis()
+            val receipt = Comprobante(
+                id = newEntityId("comprobante"),
+                file = "",
+                createdAt = now,
+                updatedAt = now,
+                provenance = ReceiptProvenance.RECIBIDO,
+            )
+            runCatching {
+                saveComprobante(receipt, incoming.bytes, incoming.extension, incoming.mimeType)
+            }.onSuccess { savedReceipt ->
+                runCatching {
+                    associate(savedReceipt.id, operationId)
+                }.onFailure { showError(it, ErrorFlow.SaveReceipt) }.onSuccess {
+                    retryBlock = null
+                    selectedOperationId = operationId
+                    _state.update { it.copy(
+                        route = OperationRoute.Detail(operationId),
+                        pendingIncoming = null,
+                        pendingDuplicates = emptyList(),
+                    ) }
+                }
+            }.onFailure { showError(it, ErrorFlow.SaveReceipt) }
             _state.update { it.copy(isSavingOperation = false) }
         }
     }

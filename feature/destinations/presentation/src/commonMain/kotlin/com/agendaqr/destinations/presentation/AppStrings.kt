@@ -119,6 +119,10 @@ internal object AppStrings {
     /** Atajos del selector de fecha del editor. */
     val Hoy = "Hoy"
     val Ayer = "Ayer"
+    val Manana = "Mañana"
+    val Ahora = "Ahora"
+    val MenosUnaHora = "-1h"
+    val MasUnaHora = "+1h"
     /** Confirmar del selector de fecha/hora (sin defaults hardcodeados). */
     val Elegir = "Elegir"
     /** Error en vivo del importe: validación real. */
@@ -149,6 +153,8 @@ internal object AppStrings {
     val GuardarCambios = "Guardar cambios"
     val GuardarDeTodosModos = "Guardar de todos modos"
     val GuardarReconocidos = "Guardar reconocidos"
+    /** Guardar un comprobante sin asociarlo a ninguna actividad. */
+    val GuardarSinAsociar = "Guardar sin asociar"
     val IniciaSesionParaAccederA = "Inicia sesión para acceder a tu agenda."
     val IniciarSesion = "Iniciar sesión"
     val operationKeptOnReceiptDelete = "La actividad asociada se conservará."
@@ -317,6 +323,7 @@ internal object AppStrings {
     /** Subtítulo de fila para destinos importados: origen "importado" + fecha. */
     val ImportadoEl = "Importado el "
     val Contenido = "Contenido"
+    val ContenidoQR = "Contenido del QR"
     val EditarOperacion = "Editar actividad"
     val AunNoHayDestinos = "Aún no hay QR"
     val NoSeEncontraronDestinos = "No se encontraron QR"
