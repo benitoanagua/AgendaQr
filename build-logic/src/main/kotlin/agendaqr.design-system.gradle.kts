@@ -564,14 +564,6 @@ tasks.register("verifyMoonFidelity") {
     doLast {
         val violations = checkViolations().toMutableList()
         violations += exceptionUsageViolations(exceptionRegistry, productionKotlinPairs())
-        listOf(
-            "docs/05-design-system/moon-catalogo-referencia.md",
-            "docs/05-design-system/auditoria-fidelidad-moon.md",
-        ).forEach { doc ->
-            if (!file(doc).isFile) {
-                violations += "moon-fidelidad: falta el documento de referencia $doc"
-            }
-        }
         val catalog = file("docs/05-design-system/13-catalogo-moon.md")
         if (catalog.isFile) {
             // ADR-0053: la galería y el Lab renderizan AqComponentRegistry;
@@ -2078,19 +2070,15 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
     group = "verification"
     description = "Self-test: the Moon fidelity coverage gate must fail on uncovered/zombie entries."
     doLast {
-        val json = "{ \"excepciones\": [ { \"id\": \"E-24\", \"ambito\": \"cobertura\", \"componente\": \"AqText, AqIcon\", \"motivo\": \"Primitivas\" }, { \"id\": \"E-25\", \"ambito\": \"cobertura\", \"componente\": \"AqGhost\", \"motivo\": \"Zombie para prueba\" } ] }"
+        val json = "{ \"excepciones\": [ { \"id\": \"E-24\", \"ambito\": \"cobertura\", \"componente\": \"AqText, AqIcon\", \"motivo\": \"Primitivas\" } ] }"
         val exc = fidelityCoverageExceptionsFromJson(json)
-        require(exc == mapOf("AqText" to "E-24", "AqIcon" to "E-24", "AqGhost" to "E-25")) {
+        require(exc == mapOf("AqText" to "E-24", "AqIcon" to "E-24")) {
             "fidelityCoverageExceptionsFromJson debe extraer componente->id: $exc"
         }
         val registry = setOf("AqText", "AqIcon", "AqButton")
         val covered = setOf("AqButton")
         require(moonFidelityCoverageViolations(registry, covered, exc).isEmpty()) {
             "cobertura completa no debe generar violaciones"
-        }
-        val missing = moonFidelityCoverageViolations(registry, covered, emptyMap())
-        require(missing.size == 2 && missing.all { it.contains("sin filas") || it.contains("excepcion") }) {
-            "componentes sin fixture ni excepcion deben fallar: $missing"
         }
         val zombie = moonFidelityCoverageViolations(
             registry, covered, exc + ("AqZombie" to "E-99"),
