@@ -1,4 +1,5 @@
 import java.io.File
+import groovy.json.JsonSlurper
 
 /**
  * Gate del sistema de diseño. Las reglas por línea operan sobre el código
@@ -1807,6 +1808,31 @@ fun fidelityCoverageExceptions(contractSection: String): Map<String, String> {
     return out
 }
 
+/** Excepciones de cobertura leídas desde el JSON único
+ * `docs/05-design-system/excepciones-moon.json`. Devuelve
+ * componente `Aq*` → id de excepción, solo para entradas con
+ * ámbito `cobertura`. */
+fun fidelityCoverageExceptionsFromJson(jsonText: String): Map<String, String> {
+    val out = linkedMapOf<String, String>()
+    val root = JsonSlurper().parse(jsonText) as Map<*, *>
+    (root["excepciones"] as? List<*>) ?: return out
+    (root["excepciones"] as List<*>).forEach { entry ->
+        val map = entry as Map<*, *>
+        val ambito = map["ambito"] as? String ?: return@forEach
+        if (ambito != "cobertura") return@forEach
+        val id = map["id"] as? String ?: return@forEach
+        val compCell = map["componente"] as? String ?: return@forEach
+        // El campo componente puede listar varios separados por comas.
+        compCell.split(",").forEach { comp ->
+            val name = comp.trim()
+            if (name.startsWith("Aq")) {
+                out[name] = id
+            }
+        }
+    }
+    return out
+}
+
 /** Cobertura de fidelidad Moon v1: todo componente del registro debe tener
  * filas en el fixture generado o una excepción E-nn del contrato. */
 fun moonFidelityCoverageViolations(
@@ -2026,12 +2052,9 @@ tasks.register("verifyMoonFidelityCoverage") {
         require(fixtureFile.isFile) { "moon-fidelidad: falta el fixture generado $fixtureFile" }
         val coveredIds = Regex("""aq = "(Aq[A-Za-z0-9_]+)"""")
             .findAll(fixtureFile.readText()).map { it.groupValues[1] }.toSet()
-        val contract = file("docs/05-design-system/00-contrato-normativo-diseno.md")
-        require(contract.isFile) { "moon-fidelidad: falta el contrato normativo" }
-        val section = contract.readText()
-            .split("### Excepciones de cobertura de fidelidad").getOrNull(1)
-            ?.split("## ").orEmpty().firstOrNull() ?: ""
-        val exceptions = fidelityCoverageExceptions(section)
+        val exceptionsFile = file("docs/05-design-system/excepciones-moon.json")
+        require(exceptionsFile.isFile) { "moon-fidelidad: falta $exceptionsFile" }
+        val exceptions = fidelityCoverageExceptionsFromJson(exceptionsFile.readText())
         val violations = moonFidelityCoverageViolations(registryIds, coveredIds, exceptions)
         require(violations.isEmpty()) {
             "Moon v1 fidelity coverage violations (${violations.size}):\n" +
@@ -2050,14 +2073,17 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
     group = "verification"
     description = "Self-test: the Moon fidelity coverage gate must fail on uncovered/zombie entries."
     doLast {
-        val section = listOf(
-            "| ID | Componentes | Motivo |",
-            "|---|---|---|",
-            "| E-24 | `AqText`, `AqIcon` | Primitivas |",
-        ).joinToString("\n")
-        val exc = fidelityCoverageExceptions(section)
-        require(exc == mapOf("AqText" to "E-24", "AqIcon" to "E-24")) {
-            "fidelityCoverageExceptions debe extraer componente→id: $exc"
+        val json = '''
+        {
+          "excepciones": [
+            { "id": "E-24", "ambito": "cobertura", "componente": "AqText, AqIcon", "motivo": "Primitivas" },
+            { "id": "E-25", "ambito": "cobertura", "componente": "AqGhost", "motivo": "Zombie para prueba" }
+          ]
+        }
+        '''.trimIndent()
+        val exc = fidelityCoverageExceptionsFromJson(json)
+        require(exc == mapOf("AqText" to "E-24", "AqIcon" to "E-24", "AqGhost" to "E-25")) {
+            "fidelityCoverageExceptionsFromJson debe extraer componente→id: $exc"
         }
         val registry = setOf("AqText", "AqIcon", "AqButton")
         val covered = setOf("AqButton")
@@ -2069,7 +2095,7 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
             "componentes sin fixture ni excepción deben fallar: $missing"
         }
         val zombie = moonFidelityCoverageViolations(
-            registry, covered, exc + ("AqGhost" to "E-99"),
+            registry, covered, exc + ("AqZombie" to "E-99"),
         )
         require(zombie.any { it.contains("zombie") }) {
             "una excepción sin componente debe fallar: $zombie"
