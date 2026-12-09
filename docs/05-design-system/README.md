@@ -12,12 +12,10 @@ Agenda QR adopta Moon Design como **única autoridad visual**. Moon define token
 | [09-tokens-moon.md](09-tokens-moon.md) | Valores exactos de color, roles semánticos, tipografía e iconos |
 | [13-catalogo-moon.md](13-catalogo-moon.md) | Componentes Moon, equivalencias `Aq*`, variantes y medidas |
 | [14-mapa-iconos-phosphor.md](14-mapa-iconos-phosphor.md) | Mapa semántico único de los 39 conceptos `AqIcons` hacia Phosphor |
-| [moon-catalogo-referencia.md](moon-catalogo-referencia.md) | Referencia Moon por widget (API, variantes, tamaños, estados); consulta, no norma |
-| [auditoria-fidelidad-moon.md](auditoria-fidelidad-moon.md) | Matriz de cumplimiento del ciclo de fidelidad (registro fechado, no fuente de verdad) |
 | [15-component-lab.md](15-component-lab.md) | Component Lab web (wasmJs): ejecución y registro de componentes |
 | [06-licencias-terceros.md](06-licencias-terceros.md) | Licencias, atribución y distribución de recursos |
 
-No hay otras especificaciones activas del Design System. Las fichas duplicadas, auditorías fechadas, matrices de gaps y decisiones visuales supersedidas se retiraron del árbol activo; la matriz de fidelidad vigente es la de `auditoria-fidelidad-moon.md`, exigida por el contrato de fidelidad y cerrada con 0 desviaciones (ADR-0047). Su historia, cuando sea necesaria, queda en Git.
+No hay otras especificaciones activas del Design System. Las fichas duplicadas, auditorías fechadas, matrices de gaps y decisiones visuales supersedidas se retiraron del árbol activo. La fuente de verdad de fidelidad es `moon-ref-metricas.json` (extraída del código Flutter de moon_design 1.1.0 en `tools/moonref/`). Su historia, cuando sea necesaria, queda en Git.
 
 ## Fuente y port
 

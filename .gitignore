@@ -36,3 +36,10 @@ docs/prompts/
 # Andamiaje local de verificación visual (SDK Flutter de referencia,
 # harness moon_design, venv del comparador): no es código del repo.
 tools/
+# Salvo el harness versionado del comparador (extractor, compare.py, README).
+!tools/moon-compare/
+!tools/moon-compare/harness/
+!tools/moon-compare/harness/test/
+# Ignorado aunque esté dentro de moon-compare: pesado/regenerable.
+tools/moon-compare/.venv/
+tools/moon-compare/out/

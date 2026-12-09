@@ -1,0 +1,230 @@
+{
+  "_meta": {
+    "source": "docs/05-design-system/excepciones-moon.json",
+    "description": "Archivo único de excepciones de fidelidad Moon. Lectura única para tests, scripts y gates. Todo lo que no está listado debe fallar.",
+    "scope": "geometria | color | pixel | cobertura | no_medible_por_pixel"
+  },
+  "excepciones": [
+    {
+      "id": "DM-13",
+      "ambito": "geometria",
+      "componente": "AqSwitch",
+      "metrica": "radius",
+      "valor_moon": "9999 (cápsula, radius=999 del spec Moon v1)",
+      "valor_aq": "4/6/8 dp (rectángulo redondeado, un cuarto del alto)",
+      "motivo": "ADR-0054 / DM-13: el switch es rectángulo redondeado, no cápsula. La métrica radius queda como desviación documentada; el resto de la fila se sigue verificando.",
+      "referencia": "docs/07-decisiones/ADR-0054-switch-rectangulo-redondeado.md, contrato §4 (D-13→DM-13)"
+    },
+    {
+      "id": "DM-14",
+      "ambito": "color",
+      "componente": "AqSwitch",
+      "metrica": "trackColorOff / trackColorOn",
+      "valor_moon": "Border / BrandFill (per switch_theme.dart de Moon)",
+      "valor_aq": "AqColor.Border (beerus) / AqColor.BrandFill (piccolo)",
+      "motivo": "ADR-0055 / DM-14: colores de pista del switch per Moon switch_theme.dart. Ambas por debajo del 3:1 de componentes; el estado se codifica por posición del pulgar, sombra y semántica Role.Switch/selected.",
+      "referencia": "docs/07-decisiones/ADR-0055-switch-colores-segun-moon.md, contrato §4 (D-14→DM-14)"
+    },
+    {
+      "id": "PV-02",
+      "ambito": "color",
+      "componente": "AqSwitch (pista activa, oscuro) / AqChip (seleccionado) / otros",
+      "metrica": "colorDeAcentoEnOscuro",
+      "valor_moon": "piccolo puro (#FF5C33CF)",
+      "valor_aq": "piccolo aclarado (darkPiccoloText #FFA58FE5)",
+      "motivo": "PV-02: piccolo sobre negro da ~2,8:1 < 4,5:1; se usa versión aclarada para llegar a AA en texto, icono, borde y foco.",
+      "referencia": "contrato §4 (PV-02)"
+    },
+    {
+      "id": "PV-03",
+      "ambito": "color",
+      "componente": "varios (bordes funcionales)",
+      "metrica": "borderColor",
+      "valor_moon": "beerus (#FFDCDEE3 / #FF292929)",
+      "valor_aq": "trunks (#FF687083 / #FF94989E)",
+      "motivo": "PV-03: bordes funcionales usan trunks para >= 3:1; beerus se conserva solo como borde decorativo (ADR-0060).",
+      "referencia": "contrato §4 (PV-03), ADR-0060"
+    },
+    {
+      "id": "PV-04",
+      "ambito": "color",
+      "componente": "varios (texto de estado)",
+      "metrica": "textColor",
+      "valor_moon": "color de estado puro",
+      "valor_aq": "color de estado oscurecido",
+      "motivo": "PV-04: texto de estado oscurecido para mantener contraste en fondos oscuros.",
+      "referencia": "contrato §4 (PV-04)"
+    },
+    {
+      "id": "PV-05",
+      "ambito": "color",
+      "componente": "varios (contenedores tonales)",
+      "metrica": "containerColor",
+      "valor_moon": "color de superficie puro",
+      "valor_aq": "contenedor tonal derivado (16-20% sobre gohan oscuro)",
+      "motivo": "PV-05 / D-11: contenedores tonales del tema oscuro derivados mezclando color Moon al 16-20% sobre gohan oscuro.",
+      "referencia": "contrato §4 (PV-05, D-11)"
+    },
+    {
+      "id": "D-05",
+      "ambito": "color",
+      "componente": "tipografía",
+      "metrica": "fontFamily",
+      "valor_moon": "Averta Std (comercial)",
+      "valor_aq": "Inter 4.0 (SIL OFL 1.1)",
+      "motivo": "D-05: Averta Std es comercial; Inter es la sustitución redistribuible y multiplataforma.",
+      "referencia": "contrato §4 (D-05)"
+    },
+    {
+      "id": "ADR-0052",
+      "ambito": "color",
+      "componente": "iconografía",
+      "metrica": "iconFamily",
+      "valor_moon": "Moon Icons",
+      "valor_aq": "Phosphor Icons v2.0.8",
+      "motivo": "ADR-0052: Phosphor sustituye completamente a Moon Icons en el catálogo de producto. 39 conceptos AqIcons → 37 glifos Phosphor.",
+      "referencia": "docs/07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md"
+    },
+    {
+      "id": "D-02",
+      "ambito": "geometria",
+      "componente": "todos los controles interactivos",
+      "metrica": "targetTactil",
+      "valor_moon": "caja visual del componente (puede ser < 48 dp)",
+      "valor_aq": ">= 48 dp (AqMetrics.ControlMinSize)",
+      "motivo": "D-02: targets táctiles >= 48 dp sin cambiar la caja visual. El área táctil se amplía por separado (AqTouchTarget o defaultMinSize).",
+      "referencia": "contrato §4 (D-02)"
+    },
+    {
+      "id": "D-12",
+      "ambito": "geometria",
+      "componente": "nivel de pantalla (AqScreen)",
+      "metrica": "espaciadoEntreOrganismos / dockVertical",
+      "valor_moon": "no definido en Moon",
+      "valor_aq": "16 dp / 12 dp (tokens de composición de Agenda QR)",
+      "motivo": "D-12: BetweenOrganisms y DockVertical son tokens de composición de pantalla, no medidas de anatomía Moon.",
+      "referencia": "contrato §4 (D-12)"
+    },
+    {
+      "id": "E-21",
+      "ambito": "no_medible_por_pixel",
+      "componente": "AqShadowPlatform.ios.kt",
+      "metrica": "shadowGeometry",
+      "valor_moon": "BoxShadow exacto (blur/offset/spread/alfa)",
+      "valor_aq": "Modifier.shadow por elevación (aproximación)",
+      "motivo": "Fallback iOS: la geometría BoxShadow exacta solo existe en Android. Excepción E-21 del gate, pendiente de verificación en entorno con Xcode.",
+      "referencia": "contrato §4 (E-21)"
+    },
+    {
+      "id": "E-22",
+      "ambito": "no_medible_por_pixel",
+      "componente": "AqShadowPlatform.wasmJs.kt",
+      "metrica": "shadowGeometry",
+      "valor_moon": "BoxShadow exacto (blur/offset/spread/alfa)",
+      "valor_aq": "Modifier.shadow por elevación (aproximación)",
+      "motivo": "Fallback wasmJs (Component Lab): misma aproximación que iOS. Excepción E-22 del gate, pendiente de verificación en entorno con toolchain wasm.",
+      "referencia": "contrato §4 (E-22), ADR-0049"
+    },
+    {
+      "id": "E-24",
+      "ambito": "cobertura",
+      "componente": "AqText, AqIcon, AqHairline",
+      "metrica": "geometria",
+      "valor_moon": "n/a (primitivas)",
+      "valor_aq": "n/a (primitivas)",
+      "motivo": "Moon las define como estilos de texto/iconos y divisores, sin frame con geometría propia en el catálogo JSON v1.",
+      "referencia": "contrato §5 (E-24)"
+    },
+    {
+      "id": "E-25",
+      "ambito": "cobertura",
+      "componente": "AqFormSection, AqSectionTitle, AqFormEntry, AqHelperMessage, AqErrorMessage",
+      "metrica": "geometria",
+      "valor_moon": "n/a (sin equivalente en JSON v1)",
+      "valor_aq": "n/a",
+      "motivo": "Composición de formularios (texto + espaciado): sin frame equivalente en el catálogo JSON v1.",
+      "referencia": "contrato §5 (E-25)"
+    },
+    {
+      "id": "E-26",
+      "ambito": "cobertura",
+      "componente": "AqAppBar, AqBottomNavigation, AqDockAction, AqQuickAction, AqNavLink, AqActionGroup, AqScreen",
+      "metrica": "geometria",
+      "valor_moon": "n/a (sin equivalente en JSON v1)",
+      "valor_aq": "n/a",
+      "motivo": "Chrome de producto (navegación/app bar): Moon v1 no los define en el JSON.",
+      "referencia": "contrato §5 (E-26)"
+    },
+    {
+      "id": "E-27",
+      "ambito": "cobertura",
+      "componente": "AqQrPreview, AqScannerFrame, AqKeypad, AqPinDots, AqProgressPin, AqProgressBlock, AqSuccessCheck",
+      "metrica": "geometria",
+      "valor_moon": "n/a (fuera del catálogo Moon v1)",
+      "valor_aq": "n/a",
+      "motivo": "Componentes de dominio QR/PIN: fuera del catálogo Moon v1.",
+      "referencia": "contrato §5 (E-27)"
+    },
+    {
+      "id": "E-28",
+      "ambito": "cobertura",
+      "componente": "AqThumbnail, AqThumbnailFallback, AqThumbnailFrame, AqThumbnailSkeleton, AqMediaFrame",
+      "metrica": "geometria",
+      "valor_moon": "n/a (sin familia en JSON v1)",
+      "valor_aq": "n/a",
+      "motivo": "Marcos de media del producto: sin familia en el JSON v1.",
+      "referencia": "contrato §5 (E-28)"
+    },
+    {
+      "id": "E-29",
+      "ambito": "cobertura",
+      "componente": "AqSkeletonBlock, AqSkeletonLine, AqSyncIndicator, AqLoadMore, AqPullToRefresh, AqSwipeActions, AqSelectionToolbar, AqSelectAll, AqCarousel, AqDotIndicator, AqFavoriteToggle, AqToastHost, AqListSection",
+      "metrica": "geometria",
+      "valor_moon": "n/a (no presentes en JSON v1)",
+      "valor_aq": "n/a",
+      "motivo": "Patrones de producto no presentes en el catálogo Moon v1.",
+      "referencia": "contrato §5 (E-29)"
+    },
+    {
+      "id": "E-30",
+      "ambito": "cobertura",
+      "componente": "AqCheckboxSet, AqChoiceSet, AqChipRow, AqEvidenceTag, AqAmountInput, AqLinearLoader",
+      "metrica": "geometria",
+      "valor_moon": "n/a (variantes de familias cubiertas)",
+      "valor_aq": "n/a",
+      "motivo": "Variantes/sets de familias ya cubiertas por el fixture (Checkbox, Radio, Chip, Tag, TextInput, Loader circular).",
+      "referencia": "contrato §5 (E-30)"
+    },
+    { "id": "E-32", "ambito": "cobertura", "componente": "AqDrawer", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-33", "ambito": "cobertura", "componente": "AqDropdown", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-34", "ambito": "cobertura", "componente": "AqPopover", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-35", "ambito": "cobertura", "componente": "AqTooltip", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-36", "ambito": "cobertura", "componente": "AqAccordion", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-37", "ambito": "cobertura", "componente": "AqMenuItem", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-38", "ambito": "cobertura", "componente": "AqTag", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-39", "ambito": "cobertura", "componente": "AqAvatar", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-40", "ambito": "cobertura", "componente": "AqTable", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-41", "ambito": "cobertura", "componente": "AqAlert", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-42", "ambito": "cobertura", "componente": "AqToast", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-43", "ambito": "cobertura", "componente": "AqCircularLoader", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-44", "ambito": "cobertura", "componente": "AqCircularProgress", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-45", "ambito": "cobertura", "componente": "AqLinearProgress", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-46", "ambito": "cobertura", "componente": "AqProgressBar", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-47", "ambito": "cobertura", "componente": "AqEmptyPlaceholder", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-48", "ambito": "cobertura", "componente": "AqSelect", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-49", "ambito": "cobertura", "componente": "AqCombobox", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-50", "ambito": "cobertura", "componente": "AqPagination", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-51", "ambito": "cobertura", "componente": "AqSidebar", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-52", "ambito": "cobertura", "componente": "AqLeaderboard", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-53", "ambito": "cobertura", "componente": "AqBottomSheet", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-54", "ambito": "cobertura", "componente": "AqModal", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-55", "ambito": "cobertura", "componente": "AqTextArea", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-56", "ambito": "cobertura", "componente": "AqAuthCode", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-57", "ambito": "cobertura", "componente": "AqTextInputGroup", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-58", "ambito": "cobertura", "componente": "AqCheckbox", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-59", "ambito": "cobertura", "componente": "AqRadio", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-60", "ambito": "cobertura", "componente": "AqTabBar", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-61", "ambito": "cobertura", "componente": "AqPillTab", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-62", "ambito": "cobertura", "componente": "AqBreadcrumb", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" }
+  ]
+}

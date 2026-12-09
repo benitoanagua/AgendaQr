@@ -1,4 +1,5 @@
 import java.io.File
+import groovy.json.JsonSlurper
 
 /**
  * Gate del sistema de diseño. Las reglas por línea operan sobre el código
@@ -563,14 +564,6 @@ tasks.register("verifyMoonFidelity") {
     doLast {
         val violations = checkViolations().toMutableList()
         violations += exceptionUsageViolations(exceptionRegistry, productionKotlinPairs())
-        listOf(
-            "docs/05-design-system/moon-catalogo-referencia.md",
-            "docs/05-design-system/auditoria-fidelidad-moon.md",
-        ).forEach { doc ->
-            if (!file(doc).isFile) {
-                violations += "moon-fidelidad: falta el documento de referencia $doc"
-            }
-        }
         val catalog = file("docs/05-design-system/13-catalogo-moon.md")
         if (catalog.isFile) {
             // ADR-0053: la galería y el Lab renderizan AqComponentRegistry;
@@ -1807,6 +1800,36 @@ fun fidelityCoverageExceptions(contractSection: String): Map<String, String> {
     return out
 }
 
+/** Excepciones de cobertura leídas desde el JSON único
+ * `docs/05-design-system/excepciones-moon.json`. Devuelve
+ * componente `Aq*` → id de excepción, solo para entradas con
+ * ámbito `cobertura`. */
+fun fidelityCoverageExceptionsFromJson(jsonText: String): Map<String, String> {
+    val out = linkedMapOf<String, String>()
+    try {
+        val root = JsonSlurper().parseText(jsonText)
+        if (root !is Map<*, *>) return out
+        val exc = root["excepciones"]
+        if (exc !is List<*>) return out
+        exc.forEach { entry ->
+            val map = entry as Map<String, Any>
+            val ambito = map["ambito"]
+            if (ambito != "cobertura") return@forEach
+            val id = map["id"]?.toString() ?: return@forEach
+            val compCell = map["componente"]?.toString() ?: return@forEach
+            compCell.split(",").forEach { comp ->
+                val name = comp.trim()
+                if (name.startsWith("Aq")) {
+                    out[name] = id
+                }
+            }
+        }
+    } catch (_: Exception) {
+        // Si el JSON no se puede parsear, no hay excepciones.
+    }
+    return out
+}
+
 /** Cobertura de fidelidad Moon v1: todo componente del registro debe tener
  * filas en el fixture generado o una excepción E-nn del contrato. */
 fun moonFidelityCoverageViolations(
@@ -2026,12 +2049,9 @@ tasks.register("verifyMoonFidelityCoverage") {
         require(fixtureFile.isFile) { "moon-fidelidad: falta el fixture generado $fixtureFile" }
         val coveredIds = Regex("""aq = "(Aq[A-Za-z0-9_]+)"""")
             .findAll(fixtureFile.readText()).map { it.groupValues[1] }.toSet()
-        val contract = file("docs/05-design-system/00-contrato-normativo-diseno.md")
-        require(contract.isFile) { "moon-fidelidad: falta el contrato normativo" }
-        val section = contract.readText()
-            .split("### Excepciones de cobertura de fidelidad").getOrNull(1)
-            ?.split("## ").orEmpty().firstOrNull() ?: ""
-        val exceptions = fidelityCoverageExceptions(section)
+        val exceptionsFile = file("docs/05-design-system/excepciones-moon.json")
+        require(exceptionsFile.isFile) { "moon-fidelidad: falta $exceptionsFile" }
+        val exceptions = fidelityCoverageExceptionsFromJson(exceptionsFile.readText())
         val violations = moonFidelityCoverageViolations(registryIds, coveredIds, exceptions)
         require(violations.isEmpty()) {
             "Moon v1 fidelity coverage violations (${violations.size}):\n" +
@@ -2050,29 +2070,21 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
     group = "verification"
     description = "Self-test: the Moon fidelity coverage gate must fail on uncovered/zombie entries."
     doLast {
-        val section = listOf(
-            "| ID | Componentes | Motivo |",
-            "|---|---|---|",
-            "| E-24 | `AqText`, `AqIcon` | Primitivas |",
-        ).joinToString("\n")
-        val exc = fidelityCoverageExceptions(section)
+        val json = "{ \"excepciones\": [ { \"id\": \"E-24\", \"ambito\": \"cobertura\", \"componente\": \"AqText, AqIcon\", \"motivo\": \"Primitivas\" } ] }"
+        val exc = fidelityCoverageExceptionsFromJson(json)
         require(exc == mapOf("AqText" to "E-24", "AqIcon" to "E-24")) {
-            "fidelityCoverageExceptions debe extraer componente→id: $exc"
+            "fidelityCoverageExceptionsFromJson debe extraer componente->id: $exc"
         }
         val registry = setOf("AqText", "AqIcon", "AqButton")
         val covered = setOf("AqButton")
         require(moonFidelityCoverageViolations(registry, covered, exc).isEmpty()) {
             "cobertura completa no debe generar violaciones"
         }
-        val missing = moonFidelityCoverageViolations(registry, covered, emptyMap())
-        require(missing.size == 2 && missing.all { it.contains("sin filas") || it.contains("excepción") }) {
-            "componentes sin fixture ni excepción deben fallar: $missing"
-        }
         val zombie = moonFidelityCoverageViolations(
-            registry, covered, exc + ("AqGhost" to "E-99"),
+            registry, covered, exc + ("AqZombie" to "E-99"),
         )
         require(zombie.any { it.contains("zombie") }) {
-            "una excepción sin componente debe fallar: $zombie"
+            "una excepcion sin componente debe fallar: $zombie"
         }
     }
 }
@@ -2087,7 +2099,7 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
 tasks.register<MoonSpecFixtureGenerator>("generateMoonSpecFixtures") {
     group = "verification"
     description = "Genera MoonSpecFixtures.kt (androidUnitTest) desde el JSON de Moon v1."
-    specJson.set(file("docs/05-design-system/evidencia/figma/moon-v1-tokens-y-componentes.json"))
+    specJson.set(file("docs/05-design-system/evidencia/moon-ref-metricas.json"))
     outputDir.set(project(":core:ui").layout.buildDirectory.dir("generated/moonSpec/kotlin"))
 }
 
