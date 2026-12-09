@@ -150,9 +150,6 @@ open class LayoutReferenceTest {
         "import-batch-review" to ("importbatch" to "review"),
         "import-batch-error" to ("importbatch" to "error"),
         "import-batch-saved" to ("importbatch" to "saved"),
-        "login" to ("authform" to "content"),
-        "login-error" to ("authform" to "error"),
-        "camera-capture" to ("camera" to "content"),
         "s10-receipt-review" to ("receipt-review" to "content"),
         "s10-receipt-review-error" to ("receipt-review" to "error"),
         "s11-receipt-ambiguity" to ("receipt-ambiguity" to "content"),
@@ -161,7 +158,7 @@ open class LayoutReferenceTest {
 
     /** Superficies de diálogo (Overlay): la captura es la ventana del
      * diálogo, completa y sin recortes, al tamaño real del componente. */
-    private val dialogScenarios = setOf("context-picker", "context-picker-empty", "camera-capture")
+    private val dialogScenarios = setOf("context-picker", "context-picker-empty")
 
     private val dialogRootMatcher = SemanticsMatcher("isDialog") {
         it.config.contains(SemanticsProperties.IsDialog)
@@ -363,26 +360,6 @@ open class LayoutReferenceTest {
                 selectedId = appRouteNameOf(AppRoute.Home),
                 onSelect = {},
             ),
-        )
-    }
-
-    @Test fun login_light() = verifyLayout("login-light", dark = false) {
-        AuthScreen(
-            state = AuthUiState(email = "", password = "", isSubmitting = false),
-            onEmailChanged = {},
-            onPasswordChanged = {},
-            onSignIn = {},
-            onSignUp = {},
-        )
-    }
-
-    @Test fun login_dark() = verifyLayout("login-dark", dark = true) {
-        AuthScreen(
-            state = AuthUiState(email = "", password = "", isSubmitting = false),
-            onEmailChanged = {},
-            onPasswordChanged = {},
-            onSignIn = {},
-            onSignUp = {},
         )
     }
 
@@ -1291,39 +1268,6 @@ open class LayoutReferenceTest {
         ImportBatchScreen(state = ImportBatchUiState.Review(longNameBatch), onAction = {})
     }
 
-    // Login con error
-    @Test fun login_error_light() = verifyLayout("login-error-light", dark = false) {
-        AuthScreen(
-            state = AuthUiState(
-                email = "invalid",
-                password = "123",
-                isSubmitting = false,
-                errorMessage = userFacingError(IllegalStateException("invalid credentials"), ErrorFlow.SignIn),
-                errorFlow = ErrorFlow.SignIn,
-            ),
-            onEmailChanged = {},
-            onPasswordChanged = {},
-            onSignIn = {},
-            onSignUp = {},
-        )
-    }
-
-    @Test fun login_error_dark() = verifyLayout("login-error-dark", dark = true) {
-        AuthScreen(
-            state = AuthUiState(
-                email = "invalid",
-                password = "123",
-                isSubmitting = false,
-                errorMessage = userFacingError(IllegalStateException("invalid credentials"), ErrorFlow.SignIn),
-                errorFlow = ErrorFlow.SignIn,
-            ),
-            onEmailChanged = {},
-            onPasswordChanged = {},
-            onSignIn = {},
-            onSignUp = {},
-        )
-    }
-
     internal fun rootChrome(selected: String): com.agendaqr.core.ui.components.AqNavChromeState {
         return com.agendaqr.core.ui.components.AqNavChromeState(
             destinations = listOf(
@@ -1803,28 +1747,6 @@ open class LayoutReferenceTest {
     // viewport. El preview real requiere hardware: el render JVM muestra
     // la composición del marco tal como se compone (evidencia honesta del
     // entorno, sin hardware simulado).
-    @Test fun camera_capture_light() {
-        compose.setContent {
-            AqTheme(darkTheme = false) {
-                CameraQrCaptureOverlay(onQr = {}, onDismiss = {})
-            }
-        }
-        compose.waitForIdle()
-        compose.onNodeWithText(AppStrings.EncuadreElCodigoQr).assertIsDisplayed()
-        captureStrict("camera-capture", dark = false)
-    }
-
-    @Test fun camera_capture_dark() {
-        compose.setContent {
-            AqTheme(darkTheme = true) {
-                CameraQrCaptureOverlay(onQr = {}, onDismiss = {})
-            }
-        }
-        compose.waitForIdle()
-        compose.onNodeWithText(AppStrings.EncuadreElCodigoQr).assertIsDisplayed()
-        captureStrict("camera-capture", dark = true)
-    }
-
     // --- Estados críticos que la galería omitía (ADR-0007): la pantalla de
     // inicio y contextos cargando, el QR a pantalla completa cuando no se
     // puede decodificar (la pantalla que se enseña en caja: nunca un

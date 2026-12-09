@@ -333,7 +333,7 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - acción primaria: Iniciar sesión (`AppStrings.IniciarSesion`)
 - estados: `content`, `loading`, `error`, `saving`
 - gestos: `predictive-back`
-- capturas: `content`, `error`
+- capturas: 
 - componentes: `AqScreen`, `AqTextInput`, `AqButton`, `AqAlert`
 - pruebas a11y: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/AccessibilityStatesFormsTest.kt`
 - pruebas: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/AccessibilityStatesFormsTest.kt`, `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/StateRestorationTest.kt`
@@ -367,7 +367,7 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - acción primaria: —
 - estados: `content`, `permission`, `error`
 - gestos: —
-- capturas: `content`
+- capturas: 
 - componentes: `AqScannerFrame`, `AqAppBar`, `AqButton`
 - pruebas a11y: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/ScreensA11yCoverageTest.kt`
 - pruebas: `feature/destinations/presentation/src/commonTest/kotlin/com/agendaqr/destinations/presentation/CameraPermissionPolicyTest.kt`, `androidApp/src/androidTest/kotlin/com/agendaqr/android/CameraPermissionFlowTest.kt`

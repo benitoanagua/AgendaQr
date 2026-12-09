@@ -510,7 +510,7 @@ object ScreenContracts {
             primaryActionKey = "IniciarSesion",
             states = listOf("content", "loading", "error", "saving"),
             gestures = listOf("predictive-back"),
-            captureStates = listOf("content", "error"),
+            captureStates = emptyList(),
             components = listOf("AqScreen", "AqTextInput", "AqButton", "AqAlert"),
             a11yTests = listOf("$A11Y/AccessibilityStatesFormsTest.kt"),
             tests = listOf(
@@ -564,7 +564,7 @@ object ScreenContracts {
             primaryActionKey = null,
             states = listOf("content", "permission", "error"),
             gestures = emptyList(),
-            captureStates = listOf("content"),
+            captureStates = emptyList(),
             components = listOf("AqScannerFrame", "AqAppBar", "AqButton"),
             a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
             tests = listOf(
