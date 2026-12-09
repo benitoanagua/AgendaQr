@@ -2113,7 +2113,7 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
 tasks.register<MoonSpecFixtureGenerator>("generateMoonSpecFixtures") {
     group = "verification"
     description = "Genera MoonSpecFixtures.kt (androidUnitTest) desde el JSON de Moon v1."
-    specJson.set(file("docs/05-design-system/evidencia/figma/moon-v1-tokens-y-componentes.json"))
+    specJson.set(file("docs/05-design-system/evidencia/moon-ref-metricas.json"))
     outputDir.set(project(":core:ui").layout.buildDirectory.dir("generated/moonSpec/kotlin"))
 }
 

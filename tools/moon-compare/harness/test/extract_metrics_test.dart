@@ -9,13 +9,14 @@ void main() {
   test('extrae métricas de referencia de moonref a JSON', () {
     // Busca la raíz del repo subiendo hasta encontrar docs/05-design-system/
     var dir = Directory.current;
-    while (!Directory('${dir.path}/docs/05-design-system/evidencia').existsSync() && dir.parent != null) {
+    while (!Directory('${dir.path}/docs/05-design-system/evidencia').existsSync() &&
+        dir.parent != null) {
       dir = dir.parent!;
     }
     final repoRoot = dir.path;
     final outDir = Directory('$repoRoot/docs/05-design-system/evidencia');
     if (!outDir.existsSync()) {
-      outDir.createSync(recursive: true);
+      outDir.create(recursive: true);
     }
     final outFile = File('${outDir.path}/moon-ref-metricas.json');
 
@@ -30,7 +31,7 @@ void main() {
     buffer.writeln('    "moon_design_commit": "177adb7",');
     buffer.writeln('    "moon_tokens_version": "0.0.6",');
     buffer.writeln(
-        '    "generated_by": "tools/moon-compare/harness/test/extract_metrics_test.dart"');
+        '    "generated_by": "tools/moonref/design/test/extract_metrics_test.dart"');
     buffer.writeln('  },');
     buffer.writeln('  "colors": {');
     buffer.writeln('    "light": ${_colorsJson(light.colors)},');
@@ -85,10 +86,13 @@ void main() {
     buffer.writeln('    "dark": ${_mapJson(_shadowsJson(dark.shadows))}');
     buffer.writeln('  },');
     buffer.writeln('  "widgets": {');
-    final widgets = <String, Map<String, dynamic>>{
-      'button': _buttonWidget(light),
-      'accordion': _accordionWidget(light),
-    };
+    final widgets = <String, Map<String, dynamic>>{};
+    _addButtonSizes(light, widgets);
+    _addChipSizes(light, widgets);
+    _addTextInputSizes(light, widgets);
+    _addSegmentedControlSizes(light, widgets);
+    _addSwitchSizes(light, widgets);
+    _addAccordionShadows(light, widgets);
     final keys = widgets.keys.toList()..sort();
     for (var i = 0; i < keys.length; i++) {
       final k = keys[i];
@@ -109,6 +113,165 @@ void main() {
       throw StateError('JSON de moon-ref-metricas.json no es válido');
     }
   });
+}
+
+// ---------- Extractores específicos por tema ----------
+
+void _addButtonSizes(MoonTokens t, Map<String, Map<String, dynamic>> out) {
+  final theme = MoonButtonTheme(tokens: t);
+  final sizes = <String, dynamic>{};
+  ['xs', 'sm', 'md', 'lg', 'xl'].forEach((s) {
+    final p = _buttonSizeProp(theme, s);
+    sizes[s] = {
+      'height': p.height,
+      'gap': p.gap,
+      'radius': _radiusValue(p.borderRadius),
+      'paddingHorizontal': p.padding.horizontal,
+      'paddingVertical': p.padding.vertical,
+      'iconSizeValue': p.iconSizeValue,
+    };
+  });
+  out['button'] = {'sizes': sizes};
+}
+
+dynamic _buttonSizeProp(MoonButtonTheme theme, String size) {
+  switch (size) {
+    case 'xs': return theme.sizes.xs;
+    case 'sm': return theme.sizes.sm;
+    case 'md': return theme.sizes.md;
+    case 'lg': return theme.sizes.lg;
+    case 'xl': return theme.sizes.xl;
+  }
+  throw ArgumentError('tamaño $size no válido para button');
+}
+
+void _addChipSizes(MoonTokens t, Map<String, Map<String, dynamic>> out) {
+  final theme = MoonChipTheme(tokens: t);
+  final sizes = <String, dynamic>{};
+  ['sm', 'md'].forEach((s) {
+    final p = _chipSizeProp(theme, s);
+    sizes[s] = {
+      'height': p.height,
+      'gap': p.gap,
+      'radius': _radiusValue(p.borderRadius),
+      'iconSizeValue': p.iconSizeValue,
+      'paddingHorizontal': p.padding.horizontal,
+      'paddingVertical': p.padding.vertical,
+    };
+  });
+  out['chip'] = {'sizes': sizes};
+}
+
+dynamic _chipSizeProp(MoonChipTheme theme, String size) {
+  switch (size) {
+    case 'sm': return theme.sizes.sm;
+    case 'md': return theme.sizes.md;
+  }
+  throw ArgumentError('tamaño $size no válido para chip');
+}
+
+void _addTextInputSizes(MoonTokens t, Map<String, Map<String, dynamic>> out) {
+  final theme = MoonTextInputTheme(tokens: t);
+  final sizes = <String, dynamic>{};
+  ['sm', 'md', 'lg', 'xl'].forEach((s) {
+    final p = _textInputSizeProp(theme, s);
+    sizes[s] = {
+      'height': p.height,
+      'gap': p.gap,
+      'radius': _radiusValue(p.borderRadius),
+      'iconSizeValue': p.iconSizeValue,
+      'paddingHorizontal': p.padding.horizontal,
+      'paddingVertical': p.padding.vertical,
+    };
+  });
+  out['text_input'] = {'sizes': sizes};
+}
+
+dynamic _textInputSizeProp(MoonTextInputTheme theme, String size) {
+  switch (size) {
+    case 'sm': return theme.sizes.sm;
+    case 'md': return theme.sizes.md;
+    case 'lg': return theme.sizes.lg;
+    case 'xl': return theme.sizes.xl;
+  }
+  throw ArgumentError('tamaño $size no válido para text_input');
+}
+
+void _addSegmentedControlSizes(
+    MoonTokens t, Map<String, Map<String, dynamic>> out) {
+  final theme = MoonSegmentedControlTheme(tokens: t);
+  final sizes = <String, dynamic>{};
+  ['sm', 'md'].forEach((s) {
+    final p = _segmentedControlSizeProp(theme, s);
+    sizes[s] = {
+      'height': p.height,
+      'gap': p.segmentGap,
+      'radius': _radiusValue(p.segmentBorderRadius),
+      'iconSizeValue': p.iconSizeValue,
+      'paddingHorizontal': p.segmentPadding.horizontal,
+      'paddingVertical': p.segmentPadding.vertical,
+    };
+  });
+  out['segmented_control'] = {'sizes': sizes};
+}
+
+dynamic _segmentedControlSizeProp(
+    MoonSegmentedControlTheme theme, String size) {
+  switch (size) {
+    case 'sm': return theme.sizes.sm;
+    case 'md': return theme.sizes.md;
+  }
+  throw ArgumentError('tamaño $size no válido para segmented_control');
+}
+
+void _addSwitchSizes(MoonTokens t, Map<String, Map<String, dynamic>> out) {
+  final theme = MoonSwitchTheme(tokens: t);
+  final sizes = <String, dynamic>{};
+  ['x2s', 'xs', 'sm'].forEach((s) {
+    final p = _switchSizeProp(theme, s);
+    sizes[s] = {
+      'height': p.height,
+      'width': p.width,
+      'radius': p.thumbSizeValue.toDouble(), // thumbSizeValue como referencia
+      'iconSizeValue': p.iconSizeValue,
+      'paddingHorizontal': p.padding.horizontal,
+      'paddingVertical': p.padding.vertical,
+    };
+  });
+  out['switch'] = {'sizes': sizes};
+}
+
+dynamic _switchSizeProp(MoonSwitchTheme theme, String size) {
+  switch (size) {
+    case 'x2s': return theme.sizes.x2s;
+    case 'xs': return theme.sizes.xs;
+    case 'sm': return theme.sizes.sm;
+  }
+  throw ArgumentError('tamaño $size no válido para switch');
+}
+
+void _addAccordionShadows(
+    MoonTokens t, Map<String, Map<String, dynamic>> out) {
+  final theme = MoonAccordionTheme(tokens: t);
+  out['accordion'] = {
+    'shadows': _shadowListToJson(theme.shadows.shadows),
+  };
+}
+
+// ---------- Utilidades compartidas ----------
+
+List _shadowListToJson(List shadows) {
+  final result = <Map<String, dynamic>>[];
+  for (var i = 0; i < shadows.length; i++) {
+    final sh = shadows[i];
+    result.add({
+      'blurRadius': sh.blurRadius,
+      'spreadRadius': sh.spreadRadius,
+      'offset': {'dx': sh.offset.dx, 'dy': sh.offset.dy},
+      'color': _hex(sh.color),
+    });
+  }
+  return result;
 }
 
 String _colorsJson(MoonColors c) {
@@ -204,7 +367,7 @@ Map<String, dynamic> _shadowsJson(MoonShadows s) {
   final levels = ['sm', 'md', 'lg', 'xl'];
   for (var level in levels) {
     final shadows = _levelShadows(s, level);
-    b[level] = _shadowList(shadows);
+    b[level] = _shadowListToJson(shadows);
   }
   return b;
 }
@@ -217,20 +380,6 @@ List _levelShadows(MoonShadows s, String level) {
     case 'xl': return s.xl;
     default: return const [];
   }
-}
-
-List _shadowList(List shadows) {
-  final result = <Map<String, dynamic>>[];
-  for (var i = 0; i < shadows.length; i++) {
-    final sh = shadows[i];
-    result.add({
-      'blurRadius': sh.blurRadius,
-      'spreadRadius': sh.spreadRadius,
-      'offset': {'dx': sh.offset.dx, 'dy': sh.offset.dy},
-      'color': _hex(sh.color),
-    });
-  }
-  return result;
 }
 
 String _mapJson(Map m) {
@@ -271,197 +420,4 @@ String _listJson(List v) {
   }
   b.write(']');
   return b.toString();
-}
-
-Map<String, dynamic> _buttonWidget(MoonTokens tokens) {
-  final theme = MoonButtonTheme(tokens: tokens);
-  return {
-    'sizes': _buttonSizes(theme),
-    'colors': {
-      'borderColor': _hex(theme.colors.borderColor),
-      'textColor': _hex(theme.colors.textColor),
-      'filledVariantBackgroundColor':
-          _hex(theme.colors.filledVariantBackgroundColor),
-      'filledVariantTextColor': _hex(theme.colors.filledVariantTextColor),
-      'textVariantFocusColor': _hex(theme.colors.textVariantFocusColor),
-      'textVariantHoverColor': _hex(theme.colors.textVariantHoverColor),
-      'textVariantTextColor': _hex(theme.colors.textVariantTextColor),
-    },
-  };
-}
-
-Map<String, dynamic> _buttonSizes(MoonButtonTheme theme) {
-  final s = <String, dynamic>{};
-  ['xs', 'sm', 'md', 'lg', 'xl'].forEach((size) {
-    s[size] = _buttonSizeProperties(theme, size);
-  });
-  return s;
-}
-
-Map<String, dynamic> _buttonSizeProperties(
-    MoonButtonTheme theme, String size) {
-  late final dynamic props;
-  switch (size) {
-    case 'xs': props = theme.sizes.xs; break;
-    case 'sm': props = theme.sizes.sm; break;
-    case 'md': props = theme.sizes.md; break;
-    case 'lg': props = theme.sizes.lg; break;
-    case 'xl': props = theme.sizes.xl; break;
-  }
-  return {
-    'height': props.height,
-    'gap': props.gap,
-    'radius': _radiusValue(props.borderRadius),
-    'paddingHorizontal': props.padding.horizontal,
-    'paddingVertical': props.padding.vertical,
-    'iconSizeValue': props.iconSizeValue,
-  };
-}
-
-Map<String, dynamic> _accordionWidget(MoonTokens tokens) {
-  final theme = MoonAccordionTheme(tokens: tokens);
-  return {
-    'radius': _radiusValue(theme.sizes.sm.borderRadius),
-    'shadows': _shadowList(theme.shadows.shadows),
-  };
-}
-
-Map<String, dynamic> _alertWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _authCodeWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _avatarWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _breadcrumbWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _bottomSheetWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _checkboxWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _chipWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _comboboxWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _drawerWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _dropdownWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _emptyStateWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _leaderboardWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _loaderWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _menuItemWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _modalWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _paginationWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _popoverWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _progressBarWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _circularProgressWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _progressPinWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _radioWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _segmentedControlWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _selectWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _snackbarWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _sidebarWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _switchWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _tableWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _tabsWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _pillTabWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _tagWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _textareaWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _textInputWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _searchInputWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _textInputGroupWidget(MoonTokens tokens) {
-  return {};
-}
-
-Map<String, dynamic> _tooltipWidget(MoonTokens tokens) {
-  return {};
 }
