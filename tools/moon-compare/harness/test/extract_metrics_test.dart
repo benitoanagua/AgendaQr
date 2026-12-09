@@ -126,8 +126,8 @@ void _addButtonSizes(MoonTokens t, Map<String, Map<String, dynamic>> out) {
       'height': p.height,
       'gap': p.gap,
       'radius': _radiusValue(p.borderRadius),
-      'paddingHorizontal': p.padding.horizontal,
-      'paddingVertical': p.padding.vertical,
+      'paddingHorizontal': p.padding.left,
+      'paddingVertical': p.padding.top,
       'iconSizeValue': p.iconSizeValue,
     };
   });
@@ -155,8 +155,8 @@ void _addChipSizes(MoonTokens t, Map<String, Map<String, dynamic>> out) {
       'gap': p.gap,
       'radius': _radiusValue(p.borderRadius),
       'iconSizeValue': p.iconSizeValue,
-      'paddingHorizontal': p.padding.horizontal,
-      'paddingVertical': p.padding.vertical,
+      'paddingHorizontal': p.padding.left,
+      'paddingVertical': p.padding.top,
     };
   });
   out['chip'] = {'sizes': sizes};
@@ -180,8 +180,8 @@ void _addTextInputSizes(MoonTokens t, Map<String, Map<String, dynamic>> out) {
       'gap': p.gap,
       'radius': _radiusValue(p.borderRadius),
       'iconSizeValue': p.iconSizeValue,
-      'paddingHorizontal': p.padding.horizontal,
-      'paddingVertical': p.padding.vertical,
+      'paddingHorizontal': p.padding.left,
+      'paddingVertical': p.padding.top,
     };
   });
   out['text_input'] = {'sizes': sizes};
@@ -208,8 +208,8 @@ void _addSegmentedControlSizes(
       'gap': p.segmentGap,
       'radius': _radiusValue(p.segmentBorderRadius),
       'iconSizeValue': p.iconSizeValue,
-      'paddingHorizontal': p.segmentPadding.horizontal,
-      'paddingVertical': p.segmentPadding.vertical,
+      'paddingHorizontal': p.segmentPadding.left,
+      'paddingVertical': p.segmentPadding.top,
     };
   });
   out['segmented_control'] = {'sizes': sizes};
@@ -234,8 +234,8 @@ void _addSwitchSizes(MoonTokens t, Map<String, Map<String, dynamic>> out) {
       'width': p.width,
       'radius': p.thumbSizeValue.toDouble(), // thumbSizeValue como referencia
       'iconSizeValue': p.iconSizeValue,
-      'paddingHorizontal': p.padding.horizontal,
-      'paddingVertical': p.padding.vertical,
+      'paddingHorizontal': p.padding.left,
+      'paddingVertical': p.padding.top,
     };
   });
   out['switch'] = {'sizes': sizes};

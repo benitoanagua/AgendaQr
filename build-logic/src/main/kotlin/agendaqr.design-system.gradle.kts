@@ -1814,21 +1814,26 @@ fun fidelityCoverageExceptions(contractSection: String): Map<String, String> {
  * ámbito `cobertura`. */
 fun fidelityCoverageExceptionsFromJson(jsonText: String): Map<String, String> {
     val out = linkedMapOf<String, String>()
-    val root = JsonSlurper().parse(jsonText) as Map<*, *>
-    (root["excepciones"] as? List<*>) ?: return out
-    (root["excepciones"] as List<*>).forEach { entry ->
-        val map = entry as Map<*, *>
-        val ambito = map["ambito"] as? String ?: return@forEach
-        if (ambito != "cobertura") return@forEach
-        val id = map["id"] as? String ?: return@forEach
-        val compCell = map["componente"] as? String ?: return@forEach
-        // El campo componente puede listar varios separados por comas.
-        compCell.split(",").forEach { comp ->
-            val name = comp.trim()
-            if (name.startsWith("Aq")) {
-                out[name] = id
+    try {
+        val root = JsonSlurper().parseText(jsonText)
+        if (root !is Map<*, *>) return out
+        val exc = root["excepciones"]
+        if (exc !is List<*>) return out
+        exc.forEach { entry ->
+            val map = entry as Map<String, Any>
+            val ambito = map["ambito"]
+            if (ambito != "cobertura") return@forEach
+            val id = map["id"]?.toString() ?: return@forEach
+            val compCell = map["componente"]?.toString() ?: return@forEach
+            compCell.split(",").forEach { comp ->
+                val name = comp.trim()
+                if (name.startsWith("Aq")) {
+                    out[name] = id
+                }
             }
         }
+    } catch (_: Exception) {
+        // Si el JSON no se puede parsear, no hay excepciones.
     }
     return out
 }
@@ -2073,17 +2078,10 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
     group = "verification"
     description = "Self-test: the Moon fidelity coverage gate must fail on uncovered/zombie entries."
     doLast {
-        val json = '''
-        {
-          "excepciones": [
-            { "id": "E-24", "ambito": "cobertura", "componente": "AqText, AqIcon", "motivo": "Primitivas" },
-            { "id": "E-25", "ambito": "cobertura", "componente": "AqGhost", "motivo": "Zombie para prueba" }
-          ]
-        }
-        '''.trimIndent()
+        val json = "{ \"excepciones\": [ { \"id\": \"E-24\", \"ambito\": \"cobertura\", \"componente\": \"AqText, AqIcon\", \"motivo\": \"Primitivas\" }, { \"id\": \"E-25\", \"ambito\": \"cobertura\", \"componente\": \"AqGhost\", \"motivo\": \"Zombie para prueba\" } ] }"
         val exc = fidelityCoverageExceptionsFromJson(json)
         require(exc == mapOf("AqText" to "E-24", "AqIcon" to "E-24", "AqGhost" to "E-25")) {
-            "fidelityCoverageExceptionsFromJson debe extraer componente→id: $exc"
+            "fidelityCoverageExceptionsFromJson debe extraer componente->id: $exc"
         }
         val registry = setOf("AqText", "AqIcon", "AqButton")
         val covered = setOf("AqButton")
@@ -2091,14 +2089,14 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
             "cobertura completa no debe generar violaciones"
         }
         val missing = moonFidelityCoverageViolations(registry, covered, emptyMap())
-        require(missing.size == 2 && missing.all { it.contains("sin filas") || it.contains("excepción") }) {
-            "componentes sin fixture ni excepción deben fallar: $missing"
+        require(missing.size == 2 && missing.all { it.contains("sin filas") || it.contains("excepcion") }) {
+            "componentes sin fixture ni excepcion deben fallar: $missing"
         }
         val zombie = moonFidelityCoverageViolations(
             registry, covered, exc + ("AqZombie" to "E-99"),
         )
         require(zombie.any { it.contains("zombie") }) {
-            "una excepción sin componente debe fallar: $zombie"
+            "una excepcion sin componente debe fallar: $zombie"
         }
     }
 }

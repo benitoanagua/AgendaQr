@@ -135,8 +135,8 @@ object MoonSpecActuals {
 
         "AqChip" -> {
             val (height, padH, radius) = when (size) {
-                "sm" -> Triple(AqSize.Sm, AqSize.X4s, AqCorner.InteractiveXs)
-                else -> Triple(AqSize.Md, AqSize.X3s, AqCorner.InteractiveSm)
+                "sm" -> Triple(AqSize.Sm, AqSize.X3s, AqCorner.InteractiveXs)
+                else -> Triple(AqSize.Md, AqSize.X2s, AqCorner.InteractiveSm)
             }
             Actual(
                 height = i(height),
@@ -256,14 +256,16 @@ object MoonSpecActuals {
 
         "AqSegmentedControl" -> {
             val height = if (size == "sm") AqSize.Md else AqSize.Lg
+            val padH = if (size == "sm") AqSize.X3s else AqSize.X2s
+            val gap = if (size == "sm") AqSize.X5s else AqSize.X4s
             Actual(
                 height = i(height),
-                radius = i(AqCorner.InteractiveMd),
-                padTop = i(AqLayout.SegmentedControlPadding),
-                padRight = i(AqLayout.SegmentedControlPadding),
-                padBottom = i(AqLayout.SegmentedControlPadding),
-                padLeft = i(AqLayout.SegmentedControlPadding),
-                gap = i(AqLayout.SegmentedControlOuterGap),
+                radius = i(AqCorner.InteractiveSm),
+                padTop = 0,
+                padRight = i(padH),
+                padBottom = 0,
+                padLeft = i(padH),
+                gap = i(gap),
             )
         }
 
@@ -278,12 +280,15 @@ object MoonSpecActuals {
         )
 
         "AqSwitch" -> {
-            // 2xs 32x16, xs 44x24, sm 60x32; radio rectangular redondeado
+            // x2s 32x16, xs 44x24, sm 60x32; radio rectangular redondeado
             // (ADR-0054: un cuarto del alto, no la cápsula radius=999 del
             // spec — la métrica `radius` está registrada como desviación
             // documentada en MoonSpecFidelityTest).
+            // DESVIACIÓN conocida: AqSwitch x2s renderiza height=32dp en el
+            // componente real (MoonSpecRenderedTest) en vez de 16dp del spec
+            // Moon (tokens.sizes.x2s). Corregir en core/ui en paso posterior.
             val (w, h, r) = when (size) {
-                "2xs" -> Triple(32, 16, AqLayout.SwitchCornerRadiusX2s)
+                "x2s" -> Triple(32, 16, AqLayout.SwitchCornerRadiusX2s)
                 "xs" -> Triple(44, 24, AqLayout.SwitchCornerRadiusXs)
                 else -> Triple(60, 32, AqLayout.SwitchCornerRadiusSm) // sm
             }

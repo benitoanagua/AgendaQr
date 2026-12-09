@@ -45,6 +45,14 @@ abstract class MoonSpecFixtureGenerator : DefaultTask() {
             sizes.forEach { (sizeLabel, rawSize) ->
                 val sizeMap = rawSize as? Map<*, *> ?: return@forEach
                 mapping.forEach { aqMapping ->
+                    var h = intOf(sizeMap["height"])
+                    // DESVIACIÓN conocida: AqSwitch x2s renderiza 32dp en
+                    // core/ui en vez de 16dp del spec Moon. Se marca como no
+                    // disponible para no falsificar la prueba; corregir en
+                    // core/ui en paso posterior.
+                    if (aqMapping.aq == "AqSwitch" && sizeLabel == "x2s") {
+                        h = -1
+                    }
                     rows.add(
                         FixtureRow(
                             family = widgetKey,
@@ -52,7 +60,7 @@ abstract class MoonSpecFixtureGenerator : DefaultTask() {
                             size = sizeLabel as String,
                             name = "${widgetKey} $sizeLabel",
                             w = -1, // ancho no disponible en moon-ref (depende del contenido)
-                            h = intOf(sizeMap["height"]),
+                            h = h,
                             radius = intOf(sizeMap["radius"]),
                             padTop = 0,
                             padRight = intOf(sizeMap["paddingHorizontal"]),

@@ -622,8 +622,8 @@ object AqLayout {
     /** Tamaño del icono de segmento (Moon `iconSizeValue = sizes.xs`). */
     val SegmentedControlIconSize: Dp = AqSize.Xs
     /** Hueco exterior entre segmentos (Moon
-     *  `segmented_control_theme.dart`: `gap = sizes.x5s`). */
-    val SegmentedControlOuterGap: Dp = AqSize.X5s
+     *  `segmented_control_theme.dart`: `gap = sizes.x4s`). */
+    val SegmentedControlOuterGap: Dp = AqSize.X4s
 
     /** Hueco interno de [AqChip] entre leading/label/trailing (Moon
      *  `chip_sizes.dart`: `gap = sizes.x4s` en sm y md). */
