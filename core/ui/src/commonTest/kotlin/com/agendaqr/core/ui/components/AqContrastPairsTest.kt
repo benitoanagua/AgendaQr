@@ -142,6 +142,11 @@ class AqContrastPairsTest {
                 "dangerFill/onDanger" to (scheme.onDanger to scheme.dangerFill),
                 "successFill/onSuccessFill" to (scheme.onSuccessFill to scheme.successFill),
                 "emphasisText/emphasisSurface" to (scheme.emphasisText to scheme.emphasisSurface),
+                // 2.1: chip seleccionado, texto e icono en Emphasis sobre la
+                // superficie donde se pinta el chip (fondo tonal Jiren sobre
+                // surface).
+                "chip EmphasisText/surface" to (scheme.emphasisText to scheme.surface),
+                "chip EmphasisIcon/surface" to (scheme.emphasisIcon to scheme.surface),
                 "link/surface" to (scheme.link to scheme.surface),
             ).forEach { (label, colors) ->
                 assertTrue(
@@ -154,4 +159,5 @@ class AqContrastPairsTest {
             // funcionales (functionalBorder) exigen >= 3:1, ya cubierto arriba.
         }
     }
+
 }

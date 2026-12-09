@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -231,6 +232,10 @@ private fun AqButtonImpl(
     val reducedMotion = LocalReducedMotion.current
     val pressScale = if (pressed && enabled && !isLoading && !reducedMotion) AqControlParams().pressEffect else 1f
     val isEnabled = enabled && !isLoading
+    val density = LocalDensity.current
+    // 2.5: permite hasta 2 líneas solo en botones fullWidth (docks) con fuente
+    // grande, creciendo en alto. El resto se mantiene en 1 línea con elipsis.
+    val allowMultiLine = fullWidth && density.fontScale > 1.3f
     val resolved = resolveAqButtonColors(
         variant = variant,
         scheme = LocalAqColorScheme.current,
@@ -292,9 +297,11 @@ private fun AqButtonImpl(
                         },
                     )
                     // Moon fija el alto del botón por tamaño (24/32/40/48/56);
-                    // el contenido nunca lo estira (antes `heightIn` dejaba
-                    // crecer xs/sm por encima del spec).
-                    .height(size.visualHeight)
+                    // el contenido nunca lo estira, salvo botones fullWidth
+                    // con fuente grande (2.5), que crecen hasta 2 líneas.
+                    .then(
+                        if (allowMultiLine) Modifier else Modifier.height(size.visualHeight),
+                    )
                     .background(resolved.container, shape)
                     .then(
                         resolved.border?.let { Modifier.border(AqMetrics.Border, it, shape) } ?: Modifier,
@@ -331,9 +338,9 @@ private fun AqButtonImpl(
                             fontWeight = fontWeight ?: AqWeight.SemiBold,
                             color = foreground,
                         ),
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        maxLines = if (allowMultiLine) 2 else 1,
+                        softWrap = !allowMultiLine,
+                        overflow = if (allowMultiLine) androidx.compose.ui.text.style.TextOverflow.Clip else androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         modifier = Modifier.clearAndSetSemantics {
                             // El texto visible no expone texto accesible propio:
                             // el nodo accesible del botón (target de 48 dp)
