@@ -161,3 +161,67 @@ internal fun aqShadowLayerPaths(
 ): List<Path> = layers.map { layer ->
     layer.outlinePath(shape, size, layoutDirection, density)
 }
+
+/**
+ * Calcula el rectángulo de límites (bounds) de la sombra de cada capa, en el
+ * espacio de coordenadas del componente, sin dibujar en canvas. Es el
+ * equivalente analítico de `outlinePath(...).computeBounds()` y es testeable
+ * sin rasterizar blur ni depender de `android.graphics.Path` (que Robolectric
+ * no simula).
+ *
+ * - Rectangle/Rounded: rect ajustado por spread y desplazado por offsetY.
+ * - Generic (squircles): rect reducido por spread y trasladado -spread en x e
+ *   -spread + offsetY en y, equivalente a los límites del path de la
+ *   silueta reducida.
+ */
+internal fun aqShadowLayerBounds(
+    layers: List<AqShadowLayer>,
+    shape: Shape,
+    size: Size,
+    layoutDirection: LayoutDirection,
+    density: Density,
+): List<Rect> = layers.map { layer ->
+    val spreadPx = with(density) { layer.spread.toPx() }
+    val offsetYpx = with(density) { layer.offsetY.toPx() }
+    when (val outline = shape.createOutline(size, layoutDirection, density)) {
+        is Outline.Rectangle -> {
+            val r = outline.rect
+            Rect(
+                left = r.left - spreadPx,
+                top = r.top - spreadPx + offsetYpx,
+                right = r.right + spreadPx,
+                bottom = r.bottom + spreadPx + offsetYpx,
+            )
+        }
+        is Outline.Rounded -> {
+            val rr = outline.roundRect
+            Rect(
+                left = rr.left - spreadPx,
+                top = rr.top - spreadPx + offsetYpx,
+                right = rr.right + spreadPx,
+                bottom = rr.bottom + spreadPx + offsetYpx,
+            )
+        }
+        is Outline.Generic -> aqShadowLayerGenericBounds(size, spreadPx, offsetYpx)
+    }
+}
+
+/**
+ * Límites de la sombra de una capa [Outline.Generic] (squircles), calculados
+ * sin construir un [Path]: la silueta se reduce por `spread` (negativo la
+ * encoge) y se traslada `-spread` en x e `-spread + offsetY` en y.
+ */
+internal fun aqShadowLayerGenericBounds(
+    size: Size,
+    spreadPx: Float,
+    offsetYpx: Float,
+): Rect {
+    val reducedWidth = (size.width + 2 * spreadPx).coerceAtLeast(0f)
+    val reducedHeight = (size.height + 2 * spreadPx).coerceAtLeast(0f)
+    return Rect(
+        left = -spreadPx,
+        top = -spreadPx + offsetYpx,
+        right = -spreadPx + reducedWidth,
+        bottom = -spreadPx + offsetYpx + reducedHeight,
+    )
+}
