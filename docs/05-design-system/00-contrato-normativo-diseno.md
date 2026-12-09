@@ -162,8 +162,8 @@ Construidas solo con tokens y componentes de Moon; no son valores propios.
 | D-10 | Modelo de sombras de Compose | `Modifier.shadow` no expone `offsetY` ni `spread`; `AqShadow` conserva las capas de `MoonShadows` (blur, offset, spread, alfa) y `Modifier.aqShadow` apila una sombra por capa. |
 | D-11 | Contenedores tonales del tema oscuro | Se derivan mezclando el color Moon de cada estado al 16-20 % sobre `gohan` oscuro, de modo que el bloque tonal se distinga de `surface` y conserve el par de contenido en AA. |
 | D-12 | Composición de página | `AqLayout.BetweenOrganisms` (16 dp) y `DockVertical` (12 dp) son tokens de composición de Agenda QR, no medidas de anatomía Moon. Solo se aplican en el nivel de pantalla; no alteran el padding, gap, tamaño, radio o altura interna de componentes Moon. Si Moon define un patrón equivalente en la versión adoptada, prevalece la medida de Moon. |
-| D-13 | Geometría del switch | `AqSwitch` usa rectángulo redondeado (radio = un cuarto del alto: 4/6/8 dp, `AqLayout.SwitchCornerRadius*`) en lugar de la cápsula `radius=999` del spec Moon v1 (ADR-0054). La métrica `radius` del fixture queda como desviación documentada en `MoonSpecFidelityTest`; el resto de la fila se sigue verificando. |
-| D-14 | Colores de pista del switch | `AqSwitch` usa la asignación de `switch_theme.dart` de Moon: pista OFF `AqColor.Border` (`beerus`, ~1,3:1) y ON `AqColor.BrandFill` (`piccolo`, ~2,2:1 sobre `background` oscuro), ambas por debajo del 3:1 de componentes (ADR-0055). El estado lo codifican la posición del pulgar, su sombra y la semántica `Role.Switch`/`selected`; el glifo `popo`/`goten` mantiene AA. |
+| DM-13 | Geometría del switch | `AqSwitch` usa rectángulo redondeado (radio = un cuarto del alto: 4/6/8 dp, `AqLayout.SwitchCornerRadius*`) en lugar de la cápsula `radius=999` del spec Moon v1 (ADR-0054). La métrica `radius` del fixture queda como desviación documentada en `excepciones-moon.json`; el resto de la fila se sigue verificando. |
+| DM-14 | Colores de pista del switch | `AqSwitch` usa la asignación de `switch_theme.dart` de Moon: pista OFF `AqColor.Border` (`beerus`, ~1,3:1) y ON `AqColor.BrandFill` (`piccolo`, ~2,2:1 sobre `background` oscuro), ambas por debajo del 3:1 de componentes (ADR-0055). El estado lo codifican la posición del pulgar, su sombra y la semántica `Role.Switch`/`selected`; el glifo `popo`/`goten` mantiene AA. |
 
 ## 5. Gobernanza
 
@@ -204,24 +204,14 @@ registro sin uso se detecta como excepción zombie.
 
 ### Excepciones de cobertura de fidelidad Moon v1
 
-`verifyMoonFidelityCoverage` exige que todo componente del
-`AqComponentRegistry` tenga filas en el fixture generado desde
-`moon-v1-tokens-y-componentes.json` (pruebas `MoonSpecFidelityTest` /
-`MoonSpecRenderedTest`) o figure en esta tabla. Los componentes listados
-no tienen familia propia en el catálogo JSON del Figma v1: son primitivas,
-composiciones de producto o variantes de familias ya cubiertas. La tabla
-y el gate deben coincidir; un id sin uso se detecta como excepción zombie.
-
-| ID | Componentes | Motivo |
-|---|---|---|
-| E-24 | `AqText`, `AqIcon`, `AqHairline` | Primitivas: Moon las define como estilos de texto/iconos y divisores, sin frame con geometría propia en el JSON v1 |
-| E-25 | `AqFormSection`, `AqSectionTitle`, `AqFormEntry`, `AqHelperMessage`, `AqErrorMessage` | Composición de formularios (texto + espaciado): sin frame equivalente en el catálogo JSON v1 |
-| E-26 | `AqAppBar`, `AqBottomNavigation`, `AqDockAction`, `AqQuickAction`, `AqNavLink`, `AqActionGroup`, `AqScreen` | Chrome de producto (navegación/app bar): Moon v1 no los define en el JSON |
-| E-27 | `AqQrPreview`, `AqScannerFrame`, `AqKeypad`, `AqPinDots`, `AqProgressPin`, `AqProgressBlock`, `AqSuccessCheck` | Componentes de dominio QR/PIN: fuera del catálogo Moon v1 |
-| E-28 | `AqThumbnail`, `AqThumbnailFallback`, `AqThumbnailFrame`, `AqThumbnailSkeleton`, `AqMediaFrame` | Marcos de media del producto: sin familia en el JSON v1 |
-| E-29 | `AqSkeletonBlock`, `AqSkeletonLine`, `AqSyncIndicator`, `AqLoadMore`, `AqPullToRefresh`, `AqSwipeActions`, `AqSelectionToolbar`, `AqSelectAll`, `AqCarousel`, `AqDotIndicator`, `AqFavoriteToggle`, `AqToastHost`, `AqListSection` | Patrones de producto no presentes en el catálogo Moon v1 |
-| E-30 | `AqCheckboxSet`, `AqChoiceSet`, `AqChipRow`, `AqEvidenceTag`, `AqAmountInput`, `AqLinearLoader` | Variantes/sets de familias ya cubiertas por el fixture (Checkbox, Radio, Chip, Tag, TextInput, Loader circular) |
-
+Las excepciones de cobertura (componentes sin familia propia en el catálogo
+Moon, o con métricas no invariantes) viven en el archivo único
+`docs/05-design-system/excepciones-moon.json` (ámbito `cobertura`,
+`geometria`, `color`, `pixel` o `no_medible_por_pixel`). El gate
+`verifyMoonFidelityCoverage` lee ese JSON en vez de parsear esta tabla.
+Un id listado en el JSON sin componente correspondiente en el registro se
+detecta como excepción zombie; un componente del registro sin filas ni
+excepción genera violación.
 
 ## 6. Autoridad normativa única
 
