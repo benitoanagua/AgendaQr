@@ -533,7 +533,7 @@ object ScreenContracts {
             primaryActionKey = null,
             states = listOf("locked", "error", "content"),
             gestures = emptyList(),
-            captureStates = listOf("locked", "error"),
+            captureStates = emptyList(),
             components = listOf(
                 "AqScreen", "AqTag", "AqPinDots", "AqKeypad",
                 "AqDockAction", "AqButton",

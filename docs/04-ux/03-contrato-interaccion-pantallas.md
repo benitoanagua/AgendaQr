@@ -350,7 +350,7 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - acción primaria: —
 - estados: `locked`, `error`, `content`
 - gestos: —
-- capturas: `locked`, `error`
+- capturas: 
 - componentes: `AqScreen`, `AqTag`, `AqPinDots`, `AqKeypad`, `AqDockAction`, `AqButton`
 - pruebas a11y: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/ScreensA11yCoverageTest.kt`, `core/ui/src/androidUnitTest/kotlin/com/agendaqr/core/ui/components/AqAccessibilityContractTest.kt`
 - pruebas: `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/LocalAccessGateTest.kt`, `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/LocalAccessBiometricTest.kt`, `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/AgendaQrLocalStartupTest.kt`, `feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/UxLockSearchTest.kt`

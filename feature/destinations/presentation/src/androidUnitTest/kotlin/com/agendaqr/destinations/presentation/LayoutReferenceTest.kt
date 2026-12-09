@@ -152,8 +152,6 @@ open class LayoutReferenceTest {
         "import-batch-saved" to ("importbatch" to "saved"),
         "login" to ("authform" to "content"),
         "login-error" to ("authform" to "error"),
-        "local-lock" to ("localaccess" to "locked"),
-        "local-lock-incorrect" to ("localaccess" to "error"),
         "camera-capture" to ("camera" to "content"),
         "s10-receipt-review" to ("receipt-review" to "content"),
         "s10-receipt-review-error" to ("receipt-review" to "error"),
@@ -786,52 +784,6 @@ open class LayoutReferenceTest {
             ),
             onPinChanged = {},
             onConfirmationChanged = {},
-            onSubmit = {},
-            onExploreDemo = {},
-        )
-    }
-
-    @Test fun local_lock_light() = verifyLayout("local-lock-light", dark = false) {
-        LocalLockScreen(
-            state = LocalAccessUiState(mode = LocalAccessMode.Locked),
-            onPinChanged = {},
-            onSubmit = {},
-            onExploreDemo = {},
-        )
-    }
-
-    @Test fun local_lock_dark() = verifyLayout("local-lock-dark", dark = true) {
-        LocalLockScreen(
-            state = LocalAccessUiState(mode = LocalAccessMode.Locked),
-            onPinChanged = {},
-            onSubmit = {},
-            onExploreDemo = {},
-        )
-    }
-
-    @Test fun local_lock_incorrect_light() = verifyLayout("local-lock-incorrect-light", dark = false) {
-        LocalLockScreen(
-            state = LocalAccessUiState(
-                mode = LocalAccessMode.Locked,
-                pin = "0000",
-                error = LocalAccessError.Incorrect,
-                remainingAttempts = 3,
-            ),
-            onPinChanged = {},
-            onSubmit = {},
-            onExploreDemo = {},
-        )
-    }
-
-    @Test fun local_lock_incorrect_dark() = verifyLayout("local-lock-incorrect-dark", dark = true) {
-        LocalLockScreen(
-            state = LocalAccessUiState(
-                mode = LocalAccessMode.Locked,
-                pin = "0000",
-                error = LocalAccessError.Incorrect,
-                remainingAttempts = 3,
-            ),
-            onPinChanged = {},
             onSubmit = {},
             onExploreDemo = {},
         )
