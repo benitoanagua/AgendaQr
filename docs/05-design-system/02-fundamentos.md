@@ -6,7 +6,7 @@
 
 ### Paleta primitiva (capa `ref`)
 
-Los valores son idénticos a los de `moon_tokens` 0.0.6 (atribución MIT conservada en `10-licencias-terceros.md`), con nombres propios:
+Los valores son idénticos a los de la fuente de referencia (atribución MIT conservada en `10-licencias-terceros.md`), con nombres propios:
 
 | Primitiva | Valor | Notas |
 |---|---|---|
@@ -51,9 +51,9 @@ Cada tema (claro/oscuro) expone los 60 roles de `AqColorScheme`. Ejemplos clave:
 
 ## Tipografía
 
-Familia: **Inter 4.0 (SIL OFL 1.1)**, empaquetada como recursos multiplataforma y cargada desde `AqTheme`. Sustitución de Averta Std (comercial, fuente de Moon) por licencia (D-05).
+Familia: **Inter 4.0 (SIL OFL 1.1)**, empaquetada como recursos multiplataforma y cargada desde `AqTheme`. Sustitución de Averta Std (comercial) por licencia (D-05).
 
-La escala de texto hereda los tamaños de Moon (12, 14, 16, 18, 20, 24, 32, 40 sp) con interlineados del producto. Moon no define tracking (0 sp).
+La escala de texto hereda los tamaños (12, 14, 16, 18, 20, 24, 32, 40 sp) con interlineados del producto. No se define tracking (0 sp).
 
 | Rol | Tamaño / interlineado | Peso |
 |---|---|---|
@@ -73,7 +73,7 @@ Los tamaños arbitrarios aplican el ratio de `heading-2xl` (1,25) o `body-md` (1
 
 ## Forma y squircle
 
-Radios (`AqCorner`, de `MoonBorders.borders`):
+Radios (`AqCorner`):
 
 | Radio | Valor | Uso |
 |---|---|---|
@@ -89,7 +89,7 @@ Suavizado squircle por defecto: **0,9** (`AqCorner.Smoothing`); el valor 1,0 pro
 
 ## Elevación y sombras
 
-Capas (`AqShadow`, de `MoonShadows`): sm, md, lg, xl. Cada capa define blur, offsetY, spread y alfa, por tema claro/oscuro. `Modifier.aqShadow(level, shape)` las apila; el color de sombra sale de la paleta (negro).
+Capas (`AqShadow`): sm, md, lg, xl. Cada capa define blur, offsetY, spread y alfa, por tema claro/oscuro. `Modifier.aqShadow(level, shape)` las apila; el color de sombra sale de la paleta (negro).
 
 `Modifier.shadow` de Compose no expone offset ni spread (D-10); `aqShadow` reproduce `BoxShadow` de Flutter por plataforma:
 - Android: `BlurMaskFilter` por capa (`BlurMaskFilter` ya convierte radio→sigma internamente; no pre-convertir).
@@ -97,7 +97,7 @@ Capas (`AqShadow`, de `MoonShadows`): sm, md, lg, xl. Cada capa define blur, off
 
 ## Movimiento
 
-Duraciones y curvas (`AqMotion`, de `MoonTransitions`):
+Duraciones y curvas (`AqMotion`):
 
 | Rol | Valor |
 |---|---|
@@ -105,7 +105,7 @@ Duraciones y curvas (`AqMotion`, de `MoonTransitions`):
 | durationShort | 150 ms |
 | durationMedium | 200 ms (defaultTransitionDurationMs) |
 | durationLong | 250 ms |
-| toastDuration | 3000 ms (displayDuration de MoonToast) |
+| toastDuration | 3000 ms |
 | easing | cubic-bezier(0.645, 0.045, 0.355, 1) = easeInOutCubic |
 | easingFastOutSlowIn | cubic-bezier(0.4, 0, 0.2, 1) (autoplay del carrusel) |
 
@@ -127,7 +127,7 @@ Escala de espaciado (`AqSpacing`, `AqSize`, `AqLayout`):
 | TextAreaHeight | 132 dp | altura base del área de texto |
 | SidebarWidthExpanded / Collapsed | 280 / 64 dp | riel de navegación |
 
-Composición de pantalla (D-12): `BetweenOrganisms` (16 dp) y `DockVertical` (12 dp) son tokens de layout de producto, no medidas de anatomía de Moon; no alteran el padding, gap, tamaño, radio o altura interna de componentes.
+Composición de pantalla (D-12): `BetweenOrganisms` (16 dp) y `DockVertical` (12 dp) son tokens de layout de producto, no medidas de anatomía del spec; no alteran el padding, gap, tamaño, radio o altura interna de componentes.
 
 ## Estados
 

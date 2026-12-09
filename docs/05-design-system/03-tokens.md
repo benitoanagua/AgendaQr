@@ -166,4 +166,4 @@ Phosphor `@phosphor-icons/core` v2.0.8 (MIT; ADR-0052) es la única familia de i
 - Tinte y tamaño proceden de `AqIcon`/tokens semánticos.
 - La licencia MIT y la atribución Phosphor se mantienen en [`10-licencias-terceros.md`](10-licencias-terceros.md) y en el aviso Android.
 
-La antigua referencia a Moon Icons fue retirada (ADR-0052); no se permite como fuente ni fallback.
+La antigua referencia a la familia de iconos retirada (ADR-0052); no se permite como fuente ni fallback.

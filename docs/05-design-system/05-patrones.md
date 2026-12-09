@@ -2,17 +2,17 @@
 
 **Estado:** Normativo — vigente.
 
-Moon no define algunos patrones de producto como componentes independientes. Se componen con componentes `Aq*` y mecánica de plataforma mínima, sin crear un segundo sistema visual.
+El spec no define algunos patrones de producto como componentes independientes. Se componen con componentes `Aq*` y mecánica de plataforma mínima, sin crear un segundo sistema visual.
 
 | Patrón de producto | Composición permitida |
 |---|---|
 | Navegación inferior / riel | `AqTabBar` / `AqPillTab` + navegación Compose |
-| Acción fija | `AqButton` (tamaño Moon) + token `AqShadow` cuando la referencia lo requiera |
+| Acción fija | `AqButton` (tamaño del spec) + token `AqShadow` cuando la referencia lo requiera |
 | Search bar | `AqTextInput` + `AqIcons` (Phosphor) |
 | Celda de lista | `AqMenuItem` + `AqAvatar` / `AqTag` |
 | Empty state | icono Phosphor + texto + `AqButton` |
 | Skeleton | `AqLinearLoader` y formas squircle |
-| Date/time picker | `AqModal` + controles Moon; selector nativo solo cuando el contrato de plataforma lo exige |
+| Date/time picker | `AqModal` + controles del spec; selector nativo solo cuando el contrato de plataforma lo exige |
 | Swipe actions | `AqButton` revelado por gesto Compose |
 | Pull-to-refresh | `AqCircularLoader` + gesto Compose |
 

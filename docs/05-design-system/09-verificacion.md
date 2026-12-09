@@ -2,7 +2,7 @@
 
 **Estado:** Normativo — vigente.
 
-La spec se verifica mediante gates y pruebas estáticas (no hay comparador pixel Moon↔Aq ni harness Flutter). Todas las pruebas de geometría, estados y contraste existentes deben seguir pasando sin relajar umbrales ni tolerancias (R1: cero cambio visual).
+La spec se verifica mediante gates y pruebas estáticas (no hay comparador pixel ni harness Flutter). Todas las pruebas de geometría, estados y contraste existentes deben seguir pasando sin relajar umbrales ni tolerancias (R1: cero cambio visual).
 
 ## Gates y qué verifican
 
@@ -16,7 +16,7 @@ La spec se verifica mediante gates y pruebas estáticas (no hay comparador pixel
 | `verifyControlMinSize` | `AqMetrics.ControlMinSize == 48.dp` | `./gradlew verifyControlMinSize` |
 | `verifyLayoutGeometry` | suite `AqLayoutGeometryTest` (360 dp, claro/oscuro, fuente 100 %/150 %) + patrones prohibidos | `./gradlew verifyLayoutGeometry` |
 | `verifyComponentRegistry` | todo `Aq*` público tiene entrada en `AqComponentRegistry` | `./gradlew verifyComponentRegistry` |
-| `verifyProductIconCatalog` | `AqIcons` → Phosphor v2.0.8; sin vectores Moon | `./gradlew verifyProductIconCatalog` |
+| `verifyProductIconCatalog` | `AqIcons` → Phosphor v2.0.8; sin vectores de la familia retirada | `./gradlew verifyProductIconCatalog` |
 | `verifyDocs` | enlaces vivos, todo `.md` alcanzable desde `docs/README.md`, sin marcadores transitorios, ADR citadas existentes | `./gradlew verifyDocs` |
 | `verifyNoScripts` | sin scripts sh/py/js fuera de herramientas | `./gradlew verifyNoScripts` |
 
@@ -26,7 +26,7 @@ Todas estas tareas se agregan en `./gradlew verifyAgendaQrArchitecture`.
 
 - `SpecConformanceTest`: cada fila de `SpecFixtures` (generada desde `spec/componentes.json`) contra `SpecActuals`, tolerancia 0 dp.
 - `SpecRenderedTest`: bounds renderizados de cada `Aq*` contra `SpecFixtures`.
-- `ComponentsV1Test`: geometría de componentes sin familia en Moon (`AqSelect`, `AqCombobox`, `AqPagination`, `AqSidebar`, `AqLeaderboard`).
+- `ComponentsV1Test`: geometría de componentes sin familia en el spec (`AqSelect`, `AqCombobox`, `AqPagination`, `AqSidebar`, `AqLeaderboard`).
 - `AqContrastPairsTest`, `AqSchemeTest`, `AqAccentTest`, `AqTokenTest`, `AqTypographyTest`, `AqShadowGeometryTest`: tokens, contraste, tipografía, sombras.
 
 ## Galería de capturas
@@ -35,4 +35,4 @@ Todas estas tareas se agregan en `./gradlew verifyAgendaQrArchitecture`.
 
 ## Qué se retiró
 
-El comparador pixel Moon↔Aq (`tools/moon-compare`), el SDK Flutter de referencia (`tools/moonref`), la evidencia pixel (`docs/05-design-system/evidencia/`), los gates `verifyMoonFidelity*` y el haránez Dart/Flutter. La fuente de verdad geométrica es ahora `spec/componentes.json` y la fuente de tokens es `spec/tokens.json`.
+El comparador pixel y el harness Flutter (`tools/moon-compare`), el SDK Flutter de referencia (`tools/moonref`), la evidencia pixel (`docs/05-design-system/evidencia/`), los gates `verifyMoonFidelity*` y el haránez Dart/Flutter. La fuente de verdad geométrica es ahora `spec/componentes.json` y la fuente de tokens es `spec/tokens.json`.
