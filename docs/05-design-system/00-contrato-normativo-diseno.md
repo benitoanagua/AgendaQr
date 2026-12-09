@@ -196,6 +196,10 @@ en el archivo señalado con valores tomados de tokens semánticos.
 | E-19 | `border` | `AqProgressPin.kt` | Borde del clavo de progreso (MoonProgressPin) |
 | E-23 | `border` | `AqSelect.kt` | Borde de reposo, foco y error del selector (Moon v1 Select) |
 | E-31 | `border` | `AqTooltip.kt` | Borde `beerus` de 1 px de la burbuja de tooltip (Moon v1 Tooltip) |
+| E-32 | `border` | `AgendaQrPatterns.kt` | Borde de 1 dp del contenedor de tarjeta plana (sin sombra) en superficies estáticas |
+| E-33 | `border` | `AqDropdown.kt` | Borde de 1 dp `AqColor.Border` en tema oscuro del Dropdown flotante |
+| E-34 | `border` | `AqPopover.kt` | Borde de 1 dp `AqColor.Border` en tema oscuro del Popover flotante |
+| E-35 | `border` | `AqToast.kt` | Borde de 1 dp `AqColor.Border` en tema oscuro del Toast flotante |
 | E-21 | `shadow` | `AqShadowPlatform.ios.kt` | Fallback iOS de `aqShadowPlatform` (sombra por elevación; la geometría BoxShadow exacta solo existe en Android) |
 | E-22 | `shadow` | `AqShadowPlatform.wasmJs.kt` | Mismo fallback por elevación en wasmJs (Component Lab, ADR-0049) |
 

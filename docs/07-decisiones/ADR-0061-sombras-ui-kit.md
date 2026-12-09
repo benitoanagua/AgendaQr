@@ -2,6 +2,10 @@
 
 **Estado:** ACEPTADO — 2026-12-09  
 **Relacionado:** ADR-0044, ADR-0048, ADR-0050, ADR-0051, ADR-0054, ADR-0060.  
+**Enmendado por:** ADR-0062 (corrección de doble conversión radio→sigma, doble
+offsetY, signo invertido de spread en squircles, estilo plano en tarjetas
+estáticas y borde de 1 dp en flotantes de tema oscuro). Las secciones 2.2,
+2.3 y 4 de este ADR quedan enmendadas por ADR-0062.  
 **Modifica:** `core/ui/src/commonMain/.../theme/AqShadowPlatform*.kt`,
 `core/ui/src/{androidMain,iosMain,wasmJsMain}/.../theme/AqShadowPlatform.*.kt`,
 `core/ui/src/commonMain/.../theme/AqPinShadowPlatform.kt`,

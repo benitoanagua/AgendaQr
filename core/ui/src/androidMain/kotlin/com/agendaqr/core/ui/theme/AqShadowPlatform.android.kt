@@ -59,14 +59,13 @@ internal actual fun Modifier.aqShadowPlatform(
         val layoutDirection = drawContext.layoutDirection
         val size = drawContext.size
         val canvas = drawContext.canvas.nativeCanvas
-        // Paths por capa: se recalculan cuando cambia el tamaño.
-        val paths = layers.map { layer ->
-            layer.outlinePath(shape, size, layoutDirection, density).asAndroidPath()
-        }
+        // Paths por capa: se recalculan cuando cambia el tamaño. Cada path
+        // ya incorpora offsetY y spread (ver [aqShadowLayerPaths]); no se
+        // vuelve a traducir el canvas por offsetY aquí.
+        val paths = aqShadowLayerPaths(layers, shape, size, layoutDirection, density)
         for (i in layers.indices) {
             canvas.save()
-            canvas.translate(0f, layers[i].offsetY.toPx())
-            canvas.drawPath(paths[i], paints[i])
+            canvas.drawPath(paths[i].asAndroidPath(), paints[i])
             canvas.restore()
         }
     }
