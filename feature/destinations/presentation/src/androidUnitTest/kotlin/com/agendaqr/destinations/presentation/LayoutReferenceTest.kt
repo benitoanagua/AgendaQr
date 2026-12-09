@@ -155,6 +155,10 @@ open class LayoutReferenceTest {
         "local-lock" to ("localaccess" to "locked"),
         "local-lock-incorrect" to ("localaccess" to "error"),
         "camera-capture" to ("camera" to "content"),
+        "s10-receipt-review" to ("receipt-review" to "content"),
+        "s10-receipt-review-error" to ("receipt-review" to "error"),
+        "s11-receipt-ambiguity" to ("receipt-ambiguity" to "content"),
+        "s11-receipt-ambiguity-error" to ("receipt-ambiguity" to "error"),
     )
 
     /** Superficies de diálogo (Overlay): la captura es la ventana del
@@ -2046,6 +2050,182 @@ open class LayoutReferenceTest {
             compose.onAllNodesWithTag("aq-card").fetchSemanticsNodes().size,
         )
         compose.onNodeWithContentDescription(AppStrings.PosibleDuplicado).assertExists()
+    }
+
+    // S10 — Revisión de comprobante recibido (referencia de layout UX/UI):
+    // captura el estado de contenido (preview + acciones de guardar/asociar)
+    // y el estado de error (banner de alerta vía appHosts.status).
+    @Test fun s10_receipt_review_light() = verifyLayout("s10-receipt-review-light", dark = false) {
+        ReceiptReviewScreen(
+            state = OperationsUiState(
+                pendingIncoming = IncomingComprobante(
+                    bytes = byteArrayOf(1, 2, 3),
+                    mimeType = "image/png",
+                    extension = "png",
+                ),
+            ),
+            viewModel = FakeOpsViewModelFactory.create(),
+            onBack = {},
+        )
+    }
+
+    @Test fun s10_receipt_review_dark() = verifyLayout("s10-receipt-review-dark", dark = true) {
+        ReceiptReviewScreen(
+            state = OperationsUiState(
+                pendingIncoming = IncomingComprobante(
+                    bytes = byteArrayOf(1, 2, 3),
+                    mimeType = "image/png",
+                    extension = "png",
+                ),
+            ),
+            viewModel = FakeOpsViewModelFactory.create(),
+            onBack = {},
+        )
+    }
+
+    @Test fun s10_receipt_review_error_light() = verifyLayout("s10-receipt-review-error-light", dark = false) {
+        ReceiptReviewScreen(
+            state = OperationsUiState(
+                pendingIncoming = IncomingComprobante(
+                    bytes = byteArrayOf(1, 2, 3),
+                    mimeType = "image/png",
+                    extension = "png",
+                ),
+            ),
+            viewModel = FakeOpsViewModelFactory.create(),
+            appHosts = AppHosts(status = {
+                AqAlert(tone = AqTone.Danger, message = AppStrings.ErrorSaveReceiptWhat)
+            }),
+            onBack = {},
+        )
+    }
+
+    @Test fun s10_receipt_review_error_dark() = verifyLayout("s10-receipt-review-error-dark", dark = true) {
+        ReceiptReviewScreen(
+            state = OperationsUiState(
+                pendingIncoming = IncomingComprobante(
+                    bytes = byteArrayOf(1, 2, 3),
+                    mimeType = "image/png",
+                    extension = "png",
+                ),
+            ),
+            viewModel = FakeOpsViewModelFactory.create(),
+            appHosts = AppHosts(status = {
+                AqAlert(tone = AqTone.Danger, message = AppStrings.ErrorSaveReceiptWhat)
+            }),
+            onBack = {},
+        )
+    }
+
+    // S11 — Resolución de ambigüedad de comprobante (referencia de layout UX/UI):
+    // captura el estado de contenido (preview + candidatos de operación) y el
+    // estado de error (banner de alerta vía appHosts.status).
+    @Test fun s11_receipt_ambiguity_light() = verifyLayout("s11-receipt-ambiguity-light", dark = false) {
+        ReceiptAmbiguityScreen(
+            state = OperationsUiState(
+                pendingIncoming = IncomingComprobante(
+                    bytes = byteArrayOf(1, 2, 3),
+                    mimeType = "image/png",
+                    extension = "png",
+                ),
+                operations = listOf(
+                    Operation(
+                        id = "op-1",
+                        type = OperationType.PAGO,
+                        occurredAt = TEST_TIMESTAMP,
+                        createdAt = TEST_TIMESTAMP,
+                        personOrEntity = "Mercado Central",
+                    ),
+                ),
+                pendingAmbiguityOperationIds = listOf("op-1"),
+            ),
+            viewModel = FakeOpsViewModelFactory.create(),
+            appHosts = null,
+            onBack = {},
+            candidateOperationIds = listOf("op-1"),
+        )
+    }
+
+    @Test fun s11_receipt_ambiguity_dark() = verifyLayout("s11-receipt-ambiguity-dark", dark = true) {
+        ReceiptAmbiguityScreen(
+            state = OperationsUiState(
+                pendingIncoming = IncomingComprobante(
+                    bytes = byteArrayOf(1, 2, 3),
+                    mimeType = "image/png",
+                    extension = "png",
+                ),
+                operations = listOf(
+                    Operation(
+                        id = "op-1",
+                        type = OperationType.PAGO,
+                        occurredAt = TEST_TIMESTAMP,
+                        createdAt = TEST_TIMESTAMP,
+                        personOrEntity = "Mercado Central",
+                    ),
+                ),
+                pendingAmbiguityOperationIds = listOf("op-1"),
+            ),
+            viewModel = FakeOpsViewModelFactory.create(),
+            appHosts = null,
+            onBack = {},
+            candidateOperationIds = listOf("op-1"),
+        )
+    }
+
+    @Test fun s11_receipt_ambiguity_error_light() = verifyLayout("s11-receipt-ambiguity-error-light", dark = false) {
+        ReceiptAmbiguityScreen(
+            state = OperationsUiState(
+                pendingIncoming = IncomingComprobante(
+                    bytes = byteArrayOf(1, 2, 3),
+                    mimeType = "image/png",
+                    extension = "png",
+                ),
+                operations = listOf(
+                    Operation(
+                        id = "op-1",
+                        type = OperationType.PAGO,
+                        occurredAt = TEST_TIMESTAMP,
+                        createdAt = TEST_TIMESTAMP,
+                        personOrEntity = "Mercado Central",
+                    ),
+                ),
+                pendingAmbiguityOperationIds = listOf("op-1"),
+            ),
+            viewModel = FakeOpsViewModelFactory.create(),
+            appHosts = AppHosts(status = {
+                AqAlert(tone = AqTone.Danger, message = AppStrings.ErrorSaveReceiptWhat)
+            }),
+            onBack = {},
+            candidateOperationIds = listOf("op-1"),
+        )
+    }
+
+    @Test fun s11_receipt_ambiguity_error_dark() = verifyLayout("s11-receipt-ambiguity-error-dark", dark = true) {
+        ReceiptAmbiguityScreen(
+            state = OperationsUiState(
+                pendingIncoming = IncomingComprobante(
+                    bytes = byteArrayOf(1, 2, 3),
+                    mimeType = "image/png",
+                    extension = "png",
+                ),
+                operations = listOf(
+                    Operation(
+                        id = "op-1",
+                        type = OperationType.PAGO,
+                        occurredAt = TEST_TIMESTAMP,
+                        createdAt = TEST_TIMESTAMP,
+                        personOrEntity = "Mercado Central",
+                    ),
+                ),
+                pendingAmbiguityOperationIds = listOf("op-1"),
+            ),
+            viewModel = FakeOpsViewModelFactory.create(),
+            appHosts = AppHosts(status = {
+                AqAlert(tone = AqTone.Danger, message = AppStrings.ErrorSaveReceiptWhat)
+            }),
+            onBack = {},
+            candidateOperationIds = listOf("op-1"),
+        )
     }
 
 }
