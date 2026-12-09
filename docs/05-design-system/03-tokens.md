@@ -1,156 +1,129 @@
-# Tokens Moon (valores)
+# Tokens del Design System (valores)
 
-**Estado:** Normativo — fuente única de tokens (ADR-0044).
-**Fuentes:** `moon_tokens` 0.0.6 (`MoonColors.light` / `MoonColors.dark`) y
-`moon_design` 1.1.0 (tamaños, bordes, opacidades, transiciones, sombras).
-Iconografía de producto: Phosphor `@phosphor-icons/core` v2.0.8 (MIT;
-ADR-0052), no forma parte del catálogo de iconos Moon.
+**Estado:** Normativo — fuente única de tokens (ADR-0063).
+**Fuente máquina-legible:** [`spec/tokens.json`](spec/tokens.json) (tres capas DTCG: `ref`, `sys`, `comp`).
+Este documento espeja `spec/tokens.json` y los valores de `core/ui/.../theme/AqTokens.kt` (capas `AqPalette`, `AqColorScheme`, `AqColor`). Ningún valor numérico cambió respecto a la fuente de referencia (R1).
 
-Este documento lista los valores que `core/ui/.../theme/AqTokens.kt` transcribe. Los tokens de estado derivados se identifican como adaptaciones semánticas de Agenda QR: no sustituyen efectos ni estados visuales que Moon ya define para un componente (en particular, hover/pressed de botones).
-La geometría (`AqSize`, `AqCorner`, `AqStroke`, `AqStateAlpha`, `AqMotion`,
-`AqShadow`) está en [`13-catalogo-moon.md`](13-catalogo-moon.md) §1.
+## 1. Primitivas de color (capa `ref`)
 
-## 1. Primitivas de color (`AqPalette`)
-
-Los nombres `piccolo`, `hit`, `beerus`, `goku`, `gohan`, `bulma`, `trunks`,
-`goten`, `popo`, `heles`, `zeno`, `krillin`, `chichi`, `roshi`, `dodoria`,
-`cell`, `raditz`, `whis`, `nappa` son los de `MoonColors`. Los prefijos `light`
-y `dark` separan los valores que Moon define distintos por tema. Los demás
-(`accent*`, `light*`, `dark*` con sufijo de rol) son **derivados**: mezclas de
-colores Moon calculadas para cumplir AA (ver PV-01…PV-05 del
-[contrato](00-contrato-normativo-diseno.md)).
-
-| Primitiva | Valor |
-|---|---|
-| `piccolo` | #5C33CF |
-| `hit` | #1BD29A |
-| `goten` | #FFFFFF |
-| `popo` | #000000 |
-| `krillin` | #FFB319 |
-| `chichi` | #FF4E64 |
-| `roshi` | #49B356 |
-| `dodoria` | #D33030 |
-| `cell` | #95F1D5 |
-| `raditz` | #B3804A |
-| `whis` | #3448F0 |
-| `nappa` | #725550 |
-| `accentGreen` | #2C6B34 |
-| `accentBronze` | #745330 |
-| `zeno` | #000000 (α 0.56) |
-| `lightBeerus` | #DCDEE3 |
-| `lightGoku` | #FFFFFF |
-| `lightGohan` | #F6F7F9 |
-| `lightBulma` | #000000 |
-| `lightTrunks` | #687083 |
-| `lightHeles` | #000000 (α 0.04) |
-| `darkBeerus` | #292929 |
-| `darkGoku` | #000000 |
-| `darkGohan` | #1F1F1F |
-| `darkBulma` | #FFFFFF |
-| `darkTrunks` | #94989E |
-| `darkHeles` | #FFFFFF (α 0.08) |
-| `piccoloDisabled` | #5C33CF (α 0.60) |
-| `lightTrunksDisabled` | #687083 (α 0.60) |
-| `darkTrunksDisabled` | #94989E (α 0.60) |
-| `lightBrandHover` | #512DB6 |
-| `lightBrandActive` | #46279D |
-| `lightEmphasisSurface` | #EBE7F9 |
-| `lightEmphasisSurfaceHover` | #DED6F5 |
-| `lightSelectionFill` | #DED6F5 |
-| `lightSurfaceHigh` | #ECEDEF |
-| `lightDanger` | #BA2A2A |
-| `lightDangerActive` | #A02424 |
-| `lightDangerContainer` | #FBEEEE |
-| `lightDangerDisabled` | #EDACAC |
-| `lightSuccess` | #2C6B34 |
-| `lightSuccessFill` | #337D3C |
-| `lightSuccessContainer` | #EDF7EE |
-| `lightWarning` | #805A0C |
-| `lightWarningContainer` | #FFF6E3 |
-| `lightInfoContainer` | #EFF0FE |
-| `darkBrandHover` | #6943D3 |
-| `darkBrandActive` | #7654D7 |
-| `darkPiccoloText` | #A58FE5 |
-| `darkEmphasisSurface` | #2B2342 |
-| `darkEmphasisSurfaceHover` | #332557 |
-| `darkSelectionFill` | #372765 |
-| `darkSelectionSurface` | #302550 |
-| `darkSurfaceHighest` | #3A3A3A |
-| `darkDanger` | #FF7A8B |
-| `darkDangerActive` | #BA2A2A |
-| `darkDangerContainer` | #43272A |
-| `darkDangerDisabled` | #6A1818 |
-| `darkSuccessContainer` | #263728 |
-| `darkWarningContainer` | #43371E |
-| `darkInfo` | #8F9AF7 |
-| `darkInfoContainer` | #232749 |
-| `qrCanvas` | #FFFFFF |
-
-## 2. Roles semánticos (`AqColorScheme`)
-
-| Rol | Claro | Oscuro |
+| Primitiva | Valor | Notas |
 |---|---|---|
-| `background` | `lightGoku` · #FFFFFF | `darkGoku` · #000000 |
-| `surface` | `lightGohan` · #F6F7F9 | `darkGohan` · #1F1F1F |
-| `surfaceSecondary` | `lightGohan` · #F6F7F9 | `darkGohan` · #1F1F1F |
-| `inputSurface` | `lightGohan` · #F6F7F9 | `darkGohan` · #1F1F1F |
-| `border` | `lightBeerus` · #DCDEE3 | `darkBeerus` · #292929 |
-| `functionalBorder` | `lightTrunks` · #687083 | `darkTrunks` · #94989E |
-| `divider` | `lightBeerus` · #DCDEE3 | `darkBeerus` · #292929 |
-| `textPrimary` | `lightBulma` · #000000 | `darkBulma` · #FFFFFF |
-| `textSecondary` | `lightTrunks` · #687083 | `darkTrunks` · #94989E |
-| `textPlaceholder` | `lightTrunks` · #687083 | `darkTrunks` · #94989E |
-| `textTertiary` | `lightTrunks` · #687083 | `darkTrunks` · #94989E |
-| `brandFill` | `piccolo` · #5C33CF | `piccolo` · #5C33CF |
-| `brandFillHover` | `lightBrandHover` · #512DB6 | `darkBrandHover` · #6943D3 |
-| `brandFillActive` | `lightBrandActive` · #46279D | `darkBrandActive` · #7654D7 |
-| `brandFillSelected` | `piccolo` · #5C33CF | `piccolo` · #5C33CF |
-| `brandFillDisabled` | `piccoloDisabled` · #5C33CF (α 0.60) | `piccoloDisabled` · #5C33CF (α 0.60) |
-| `onBrandFill` | `goten` · #FFFFFF | `goten` · #FFFFFF |
-| `onBrandFillDisabled` | `goten` · #FFFFFF | `goten` · #FFFFFF |
-| `emphasisFill` | `piccolo` · #5C33CF | `piccolo` · #5C33CF |
-| `emphasisBorder` | `piccolo` · #5C33CF | `darkPiccoloText` · #A58FE5 |
-| `emphasisText` | `piccolo` · #5C33CF | `darkPiccoloText` · #A58FE5 |
-| `emphasisIcon` | `piccolo` · #5C33CF | `darkPiccoloText` · #A58FE5 |
-| `emphasisSurface` | `lightEmphasisSurface` · #EBE7F9 | `darkEmphasisSurface` · #2B2342 |
-| `emphasisSurfaceHover` | `lightEmphasisSurfaceHover` · #DED6F5 | `darkEmphasisSurfaceHover` · #332557 |
-| `emphasisOnFill` | `goten` · #FFFFFF | `goten` · #FFFFFF |
-| `link` | `piccolo` · #5C33CF | `darkPiccoloText` · #A58FE5 |
-| `selectionFill` | `lightSelectionFill` · #DED6F5 | `darkSelectionFill` · #372765 |
-| `selectionSurface` | `lightEmphasisSurface` · #EBE7F9 | `darkSelectionSurface` · #302550 |
-| `selectionBorder` | `piccolo` · #5C33CF | `darkPiccoloText` · #A58FE5 |
-| `selectionIcon` | `piccolo` · #5C33CF | `darkPiccoloText` · #A58FE5 |
-| `danger` | `lightDanger` · #BA2A2A | `darkDanger` · #FF7A8B |
-| `dangerFill` | `dodoria` · #D33030 | `dodoria` · #D33030 |
-| `onDanger` | `goten` · #FFFFFF | `goten` · #FFFFFF |
-| `dangerContainer` | `lightDangerContainer` · #FBEEEE | `darkDangerContainer` · #43272A |
-| `success` | `lightSuccess` · #2C6B34 | `roshi` · #49B356 |
-| `successFill` | `lightSuccessFill` · #337D3C | `lightSuccessFill` · #337D3C |
-| `onSuccessFill` | `goten` · #FFFFFF | `goten` · #FFFFFF |
-| `successContainer` | `lightSuccessContainer` · #EDF7EE | `darkSuccessContainer` · #263728 |
-| `warning` | `lightWarning` · #805A0C | `krillin` · #FFB319 |
-| `warningFill` | `krillin` · #FFB319 | `krillin` · #FFB319 |
-| `onWarningFill` | `popo` · #000000 | `popo` · #000000 |
-| `warningContainer` | `lightWarningContainer` · #FFF6E3 | `darkWarningContainer` · #43371E |
-| `info` | `whis` · #3448F0 | `darkInfo` · #8F9AF7 |
-| `infoContainer` | `lightInfoContainer` · #EFF0FE | `darkInfoContainer` · #232749 |
-| `focus` | `piccolo` · #5C33CF | `darkPiccoloText` · #A58FE5 |
-| `disabled` | `lightHeles` · #000000 (α 0.04) | `darkHeles` · #FFFFFF (α 0.08) |
-| `onDisabled` | `lightTrunksDisabled` · #687083 (α 0.60) | `darkTrunksDisabled` · #94989E (α 0.60) |
-| `inverseSurface` | `lightBulma` · #000000 | `darkBulma` · #FFFFFF |
-| `inverseOnSurface` | `lightGoku` · #FFFFFF | `darkGoku` · #000000 |
-| `scrim` | `zeno` · #000000 (α 0.56) | `zeno` · #000000 (α 0.56) |
-| `qrCanvas` | `qrCanvas` · #FFFFFF | `qrCanvas` · #FFFFFF |
-| `surfaceContainerLow` | `lightGoku` · #FFFFFF | `darkGoku` · #000000 |
-| `surfaceContainer` | `lightGohan` · #F6F7F9 | `darkGohan` · #1F1F1F |
-| `surfaceContainerHigh` | `lightSurfaceHigh` · #ECEDEF | `darkBeerus` · #292929 |
-| `surfaceContainerHighest` | `lightBeerus` · #DCDEE3 | `darkSurfaceHighest` · #3A3A3A |
-| `surfaceActive` | `lightSurfaceHigh` · #ECEDEF | `darkBeerus` · #292929 |
-| `componentActive` | `lightGohan` · #F6F7F9 | `darkGohan` · #1F1F1F |
-| `dangerActive` | `lightDangerActive` · #A02424 | `darkDangerActive` · #BA2A2A |
-| `dangerDisabled` | `lightDangerDisabled` · #EDACAC | `darkDangerDisabled` · #6A1818 |
+| `brand` | #FF5C33CF | marca (idéntico claro/oscuro) |
+| `teal` | #FF1BD29A | |
+| `canvas` | #FFFFFFFF | fondo de página claro |
+| `ink` | #FF000000 | texto primario claro |
+| `line` | #FFDCDEE3 | borde y divisor claro |
+| `hoverOverlay` | #0A000000 | superposición de hover, alfa 0,04 |
+| `black` | #FF000000 | negro puro (pulgar del switch, sombra del pin) |
+| `amber` | #FFFFB319 | |
+| `rose` | #FFFF4E64 | |
+| `green` | #FF49B356 | estado éxito, insignia de avatar |
+| `red` | #FFD33030 | estado peligro (relleno) |
+| `bronze` | #FFB3804A | |
+| `umber` | #FF725550 | |
+| `onBrand` | #FFFFFFFF | texto sobre marca |
+| `scrim` | #8F000000 | velo de modal, alfa 0,56 |
+| `tealSoft` | #FF95F1D5 | |
+| `surface` | #FFF6F7F9 | superficie claro |
+| `inkMuted` | #FF687083 | texto secundario claro |
+| `qrCanvas` | #FFFFFFFF | QR siempre negro sobre blanco |
+
+**Colores por tema (claro / oscuro):**
+
+| Primitiva | Claro | Oscuro |
+|---|---|---|
+| `line` | #FFDCDEE3 | #FF292929 |
+| `canvas` | #FFFFFFFF | #FF000000 |
+| `surface` | #FFF6F7F9 | #FF1F1F1F |
+| `ink` | #FF000000 | #FFFFFFFF |
+| `inkMuted` | #FF687083 | #FF94989E |
+| `hoverOverlay` | #0A000000 | #14FFFFFF |
+
+**Colores derivados claro:**
+
+| Derivado | Valor |
+|---|---|
+| `brandHover` | #FF512DB6 |
+| `brandActive` | #FF46279D |
+| `emphasisSurface` | #FFEBE7F9 |
+| `emphasisSurfaceHover` | #FFDED6F5 |
+| `selectionFill` | #FFDED6F5 |
+| `surfaceHigh` | #FFECEDEF |
+| `danger` | #FFBA2A2A |
+| `dangerActive` | #FFA02424 |
+| `dangerContainer` | #FFFBEEEE |
+| `dangerDisabled` | #FFEDACAC |
+| `success` | #FF2C6B34 |
+| `successFill` | #FF337D3C |
+| `successContainer` | #FFEDF7EE |
+| `warning` | #FF805A0C |
+| `warningContainer` | #FFFFF6E3 |
+| `infoContainer` | #FFEFF0FE |
+| `brandDisabled` | #995C33CF (alfa 0,60) |
+| `inkMutedDisabled` | #99687083 (alfa 0,60) |
+
+**Colores derivados oscuro:**
+
+| Derivado | Valor |
+|---|---|
+| `brandHover` | #FF6943D3 |
+| `brandActive` | #FF7654D7 |
+| `brandTextoOscuro` | #FFA58FE5 (al menos 5:1 sobre oscuro) |
+| `emphasisSurface` | #FF2B2342 |
+| `emphasisSurfaceHover` | #FF332557 |
+| `selectionFill` | #FF372765 |
+| `selectionSurface` | #FF302550 |
+| `surfaceHighest` | #FF3A3A3A |
+| `danger` | #FFFF7A8B |
+| `dangerActive` | #FFBA2A2A |
+| `dangerContainer` | #FF43272A |
+| `dangerDisabled` | #FF6A1818 |
+| `successContainer` | #FF263728 |
+| `warningContainer` | #FF43371E |
+| `info` | #FF8F9AF7 |
+| `infoContainer` | #FF232749 |
+| `inkMutedDisabled` | #9994989E (alfa 0,60) |
+
+## 2. Roles semánticos (capa `sys`)
+
+Cada tema (claro/oscuro) expone los 60 roles de `AqColorScheme`. Ejemplos clave:
+
+| Rol | Claro | Oscuro | Origen |
+|---|---|---|---|
+| `background` | #FFFFFF canvas | #000000 canvas | `canvas` |
+| `surface` | #FFF6F7F9 surface | #FF1F1F1F surface | `surface` |
+| `surfaceSecondary` | #FFF6F7F9 surface | #FF1F1F1F surface | `surface` |
+| `inputSurface` | #FFF6F7F9 surface | #FF1F1F1F surface | `surface` |
+| `border` | #FFDCDEE3 line | #FF292929 line | `line` |
+| `functionalBorder` | #FF687083 inkMuted | #FF94989E inkMuted | `inkMuted` (≥ 3:1, PV-03) |
+| `divider` | #FFDCDEE3 line | #FF292929 line | `line` |
+| `textPrimary` | #FF000000 ink | #FFFFFFFF ink | `ink` |
+| `textSecondary` | #FF687083 inkMuted | #FF94989E inkMuted | `inkMuted` |
+| `textPlaceholder` | #FF687083 inkMuted | #FF94989E inkMuted | `inkMuted` |
+| `textTertiary` | #FF687083 inkMuted | #FF94989E inkMuted | = textSecondary (no hay tercer nivel, ADR-0060) |
+| `brandFill` | #FF5C33CF brand | #FF5C33CF brand | `brand` |
+| `brandFillHover` | #FF512DB6 | #FF6943D3 | derivado |
+| `brandFillActive` | #FF46279D | #FF7654D7 | derivado |
+| `brandFillSelected` | #FF5C33CF brand | #FF5C33CF brand | `brand` |
+| `brandFillDisabled` | #995C33CF | #995C33CF | `brandDisabled` |
+| `onBrandFill` | #FFFFFF onBrand | #FFFFFF onBrand | `onBrand` |
+| `emphasisFill` | #FF5C33CF brand | #FF5C33CF brand | `brand` |
+| `emphasisBorder` | #FF5C33CF brand | #FFA58FE5 | `brand` / `brandTextoOscuro` (PV-02) |
+| `emphasisText` | #FF5C33CF brand | #FFA58FE5 | `brand` / `brandTextoOscuro` (PV-02) |
+| `emphasisIcon` | #FF5C33CF brand | #FFA58FE5 | `brand` / `brandTextoOscuro` (PV-02) |
+| `emphasisSurface` | #FFEBE7F9 | #FF2B2342 | derivado |
+| `emphasisSurfaceHover` | #FFDED6F5 | #FF332557 | derivado |
+| `link` | #FF5C33CF brand | #FFA58FE5 | `brand` / `brandTextoOscuro` (PV-02) |
+| `focus` | #FF5C33CF brand | #FFA58FE5 | `brand` / `brandTextoOscuro` (PV-02) |
+| `disabled` | #0A000000 (alfa 0,04) | #14FFFFFF (alfa 0,08) | `hoverOverlay` |
+| `scrim` | #8F000000 scrim | #8F000000 scrim | `scrim` |
+| `qrCanvas` | #FFFFFFFF | #FFFFFFFF | `qrCanvas` |
+
+El resto de roles (`selection*`, `danger*`, `success*`, `warning*`, `info*`, `surfaceContainer*`, `componentActive`, `dangerActive/Disabled`, etc.) se listan en `spec/tokens.json` capa `sys` y se validan a AA en `AqSchemeTest` y `AqContrastPairsTest`.
 
 ## 3. Tipografía
+
+Familia: **Inter 4.0 (SIL OFL 1.1)**, empaquetada como recursos multiplataforma y cargada desde `AqTheme`. Sustitución de Averta Std (comercial) por licencia (D-05).
 
 | Rol | Tamaño / interlineado | Peso |
 |---|---|---|
@@ -166,24 +139,31 @@ colores Moon calculadas para cumplir AA (ver PV-01…PV-05 del
 | `BodySm` | 14 / 20 sp | regular 400 |
 | `BodyXs` | 12 / 16 sp | regular 400 |
 
-Los tamaños pertenecen a la escala de texto de Moon (`MoonTextStyles`: 12, 14,
-16, 18, 20, 24, 32, 40); Moon no define tracking, así que todo es 0 sp. La
-familia es Inter (D-05 del contrato).
+Los tamaños heredan la escala del spec (12, 14, 16, 18, 20, 24, 32, 40 sp). No se define tracking (0 sp). Los tamaños arbitrarios aplican el ratio de `heading-2xl` (1,25) o `body-md` (1,5) (PV-06).
 
-## 4. Iconos
+## 4. Geometría y movimiento
 
-Phosphor Icons `@phosphor-icons/core` v2.0.8 es la única familia de iconos de
-producto (ADR-0052). Los 37 conceptos semánticos de `AqIcons` se mapean a
-SVG oficiales convertidos a `ImageVector` KMP en
-`core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/icons/PhosphorProduct*IconVectors.kt`.
-El catálogo conserva la API de producto; las pantallas no importan vectores
-directamente.
+La geometría (`AqSize`, `AqCorner`, `AqStroke`, `AqStateAlpha`, `AqMotion`, `AqShadow`, `AqLayout`, `AqMetrics`) está en [`04-componentes.md`](04-componentes.md) §1 y en [`spec/componentes.json`](spec/componentes.json).
+
+**Tamaños (`AqSize`, dp):** x6s 2 · x5s 4 · x4s 8 · x3s 12 · x2s 16 · xs 24 · sm 32 · md 40 · lg 48 · xl 56 · x2l 64.
+
+**Radios (`AqCorner`, dp):** interactiveXs 4 · interactiveSm 8 · interactiveMd 12 · surfaceXs 4 · surfaceSm 8 · surfaceMd 12 · surfaceLg 16; suavizado squircle 0,9.
+
+**Grosores de borde (`AqStroke`, dp):** default 1 · active 1,5.
+
+**Opacidad deshabilitada (`AqStateAlpha`):** 0,6.
+
+**Movimiento (`AqMotion`, ms):** reducido 0 · corto 150 · medio 200 (defaultTransitionDuration) · largo 250 · toast 3000. Curva por defecto: easeInOutCubic (cubic-bezier 0,645, 0,045, 0,355, 1).
+
+**Área táctil mínima:** 48 dp (`AqMetrics.ControlMinSize`, D-02).
+
+## 5. Iconos de producto
+
+Phosphor `@phosphor-icons/core` v2.0.8 (MIT; ADR-0052) es la única familia de iconos de producto. Los 37 conceptos semánticos de `AqIcons` se mapean a SVG oficiales convertidos a `ImageVector` KMP locales en `core/ui/.../icons/PhosphorProduct*IconVectors.kt`.
 
 - Peso base: Regular para iconos de navegación, contenido y acciones.
 - Check/X de `AqSwitch`: Phosphor Bold en 12–14 dp.
-- Tinte y tamaño proceden de `AqIcon`/tokens semánticos Moon.
-- La licencia MIT y la atribución Phosphor se mantienen en
-  [06-licencias-terceros.md](06-licencias-terceros.md) y en el aviso Android.
+- Tinte y tamaño proceden de `AqIcon`/tokens semánticos.
+- La licencia MIT y la atribución Phosphor se mantienen en [`10-licencias-terceros.md`](10-licencias-terceros.md) y en el aviso Android.
 
-La antigua sección X-07 del contrato se conserva como historial de decisiones,
-pero no es fuente vigente de iconos; ADR-0052 y este catálogo la sustituyen.
+La antigua referencia a Moon Icons fue retirada (ADR-0052); no se permite como fuente ni fallback.

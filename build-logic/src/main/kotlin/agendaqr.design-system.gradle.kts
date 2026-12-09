@@ -464,26 +464,19 @@ fun duplicateAqDeclarations(): List<String> =
 /** Verifica que el catálogo Moon esté completo y que cada símbolo Aq* que
  * declara esté realmente exportado desde core/ui. */
 fun catalogCompletenessViolations(): List<String> {
-    val catalogFile = file("docs/05-design-system/13-catalogo-moon.md")
+    val catalogFile = file("docs/05-design-system/04-componentes.md")
     if (!catalogFile.exists()) {
-        return listOf("catalogo: no se encuentra docs/05-design-system/13-catalogo-moon.md")
+        return listOf("catalogo: no se encuentra docs/05-design-system/04-componentes.md")
     }
     val content = catalogFile.readText()
     val exported = exportedAqSymbols().keys.toSet()
     val violations = mutableListOf<String>()
-    val catalogRow = Regex("""\|[^|]*\b(Aq[A-Za-z0-9_]+)\b[^|]*\|\s*(disponible|adoptado|pendiente|revisar)\s*\|""")
+    val catalogRow = Regex("""\|[^|]*\b(Aq[A-Za-z0-9_]+)\b[^|]*\|\s*(vigente)\s*\|""")
     content.lines().forEach { line ->
         catalogRow.find(line)?.let { match ->
             val aqName = match.groupValues[1]
-            val estado = match.groupValues[2]
-            when (estado) {
-                "pendiente", "revisar" ->
-                    violations += "catalogo: '$aqName' sigue con estado '$estado'; completar el puerto Moon y actualizar la ficha"
-                else -> {
-                    if (aqName !in exported) {
-                        violations += "catalogo: '$aqName' marcado como '$estado' pero no se encuentra su declaración en core/ui"
-                    }
-                }
+            if (aqName !in exported) {
+                violations += "catalogo: '$aqName' marcado como 'vigente' pero no se encuentra su declaración en core/ui"
             }
         }
     }
@@ -527,9 +520,9 @@ fun catalogComponentNames(catalogContent: String): Set<String> {
     catalogContent.lines().forEach { line ->
         if (!line.startsWith("|")) return@forEach
         val cells = line.split("|").map { it.trim() }
-        if (cells.size < 6) return@forEach
+        if (cells.size < 4) return@forEach
         val estado = cells[cells.size - 2].removeSurrounding("`").trim()
-        if (estado != "disponible" && estado != "adoptado") return@forEach
+        if (estado != "vigente") return@forEach
         val destino = cells[cells.size - 3]
         Regex("Aq[A-Za-z0-9_]+").findAll(destino).forEach { names += it.value }
     }
@@ -572,7 +565,7 @@ tasks.register("verifySpecConformance") {
     doLast {
         val violations = checkViolations().toMutableList()
         violations += exceptionUsageViolations(exceptionRegistry, productionKotlinPairs())
-        val catalog = file("docs/05-design-system/13-catalogo-moon.md")
+        val catalog = file("docs/05-design-system/04-componentes.md")
         if (catalog.isFile) {
             // ADR-0053: la galería y el Lab renderizan AqComponentRegistry;
             // las invocaciones Aq* de los estados viven en el registro.
@@ -601,26 +594,27 @@ tasks.register("verifySpecConformanceFixtures") {
     description = "Self-test: the spec conformance gate must fail on missing docs/components and pass on valid input."
     doLast {
         val catalogFixture = listOf(
-            "| Widget Moon | Fuente | Variantes | Aq* destino | Estado |",
-            "|---|---|---|---|---|",
-            "| `MoonButton` | `widgets/buttons` | xs…xl | `AqButton` | disponible |",
-            "| `MoonTabBar` | `widgets/tab_bar` | sm, md | `AqTabBar`, `AqPillTab` | adoptado |",
-            "| `MoonTable` | `widgets/table` | xs…x2l | `AqTable` | pendiente |",
-            "| Token Moon (`sizes`) | `theme/tokens` | — | `AqSize` | — |",
+            "| Componente | Variantes / tamaños | Aq* | Estado |",
+            "|---|---|---|---|",
+            "| `AqButton` | xs…xl | `AqButton` | vigente |",
+            "| `AqTabBar`, `AqPillTab` | sm, md | `AqTabBar`, `AqPillTab` | vigente |",
+            "| `AqTable` | xs…x2l | `AqTable` | vigente |",
         ).joinToString("\n")
         val names = catalogComponentNames(catalogFixture)
-        require(names == setOf("AqButton", "AqTabBar", "AqPillTab")) {
-            "catalogComponentNames debe extraer solo destinos disponible/adoptado: $names"
+        require(names == setOf("AqButton", "AqTabBar", "AqPillTab", "AqTable")) {
+            "catalogComponentNames debe extraer solo destinos vigentes: $names"
         }
         val galleryWithAll = listOf(
             "core/ui/theme/Gallery.kt" to """
                 import com.agendaqr.core.ui.components.AqButton
                 import com.agendaqr.core.ui.components.AqTabBar
                 import com.agendaqr.core.ui.components.AqPillTab
+                import com.agendaqr.core.ui.components.AqTable
                 fun Preview() {
                     AqButton(label = "x", onClick = {})
                     AqTabBar(tabs = emptyList())
                     AqPillTab(label = "x")
+                    AqTable()
                 }
             """.trimIndent(),
         )
@@ -631,13 +625,14 @@ tasks.register("verifySpecConformanceFixtures") {
             "core/ui/theme/Gallery.kt" to "fun Preview() { AqButton(label = \"x\", onClick = {}) }",
         )
         val missingViolations = moonFidelityCoverageViolations(catalogFixture, galleryMissing)
-        require(missingViolations.size == 2 &&
+        require(missingViolations.size == 3 &&
             missingViolations.any { it.contains("'AqTabBar'") } &&
-            missingViolations.any { it.contains("'AqPillTab'") }) {
+            missingViolations.any { it.contains("'AqPillTab'") } &&
+            missingViolations.any { it.contains("'AqTable'") }) {
             "los componentes sin cobertura deben fallar: $missingViolations"
         }
         // Alias de import: AqBreadcrumb as AqBreadcrumbComp cuenta como cobertura.
-        val aliasCatalog = "| `MoonBreadcrumb` | `widgets/breadcrumb` | — | `AqBreadcrumb` | disponible |"
+        val aliasCatalog = "| `AqBreadcrumb` | — | `AqBreadcrumb` | vigente |"
         val aliasGallery = listOf(
             "core/ui/theme/Gallery.kt" to """
                 import com.agendaqr.core.ui.components.AqBreadcrumb as AqBreadcrumbComp

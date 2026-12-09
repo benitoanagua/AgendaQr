@@ -21,21 +21,23 @@
 | [`04-ux/03-contrato-interaccion-pantallas.md`](04-ux/03-contrato-interaccion-pantallas.md) | Contrato de interacción por pantalla (generado; verificado por `verifyScreenContract`) |
 | [`04-ux/04-capacidades-y-comportamientos.md`](04-ux/04-capacidades-y-comportamientos.md) | Capacidades y comportamientos |
 | [`04-ux/05-guia-de-voz.md`](04-ux/05-guia-de-voz.md) | Guía de voz (tuteo) |
-| [`04-ux/04-auditoria-ui-gaps.md`](04-ux/04-auditoria-ui-gaps.md) | Auditoría de gaps críticos UI/UX (estado, correcciones y pruebas) |
-| [`04-ux/06-matriz-trazabilidad-ux.md`](04-ux/06-matriz-trazabilidad-ux.md) | Matriz de trazabilidad especificación → implementación (S01…S19) |
 
-## Sistema de diseño — Moon
+## Sistema de diseño
 
 | Documento | Autoridad |
 |---|---|
-| [`05-design-system/README.md`](05-design-system/README.md) | Entrada única: reglas de fidelidad, precedencia, gobernanza y validación |
-| [`05-design-system/00-contrato-normativo-diseno.md`](05-design-system/00-contrato-normativo-diseno.md) | Contrato normativo: autoridad Moon, adaptaciones móviles y excepciones del gate |
-| [`05-design-system/09-tokens-moon.md`](05-design-system/09-tokens-moon.md) | Valores de color, roles semánticos, tipografía e iconos |
-| [`05-design-system/13-catalogo-moon.md`](05-design-system/13-catalogo-moon.md) | Catálogo único de componentes, equivalencias, tamaños y composiciones |
-| [`05-design-system/14-mapa-iconos-phosphor.md`](05-design-system/14-mapa-iconos-phosphor.md) | Mapa de los 39 conceptos `AqIcons` hacia Phosphor (ADR-0052) |
-| [`05-design-system/15-component-lab.md`](05-design-system/15-component-lab.md) | Component Lab web (wasmJs): cómo ejecutarlo y registrar componentes |
-| [`05-design-system/06-licencias-terceros.md`](05-design-system/06-licencias-terceros.md) | Licencias y avisos de recursos redistribuidos |
-
+| [`05-design-system/README.md`](05-design-system/README.md) | Entrada única: principios, precedencia, gobernanza y validación |
+| [`05-design-system/00-contrato-normativo-diseno.md`](05-design-system/00-contrato-normativo-diseno.md) | Contrato normativo: reglas obligatorias, gobernanza y excepciones del gate |
+| [`05-design-system/01-principios.md`](05-design-system/01-principios.md) | Identidad, principios y anti-patrones (no es Material) |
+| [`05-design-system/02-fundamentos.md`](05-design-system/02-fundamentos.md) | Color, tipografía, forma/squircle, elevación, movimiento, layout, estados, iconografía, adaptación a tamaños de ventana |
+| [`05-design-system/03-tokens.md`](05-design-system/03-tokens.md) | Tablas legibles de tokens; espeja spec/tokens.json |
+| [`05-design-system/04-componentes.md`](05-design-system/04-componentes.md) | Catálogo Aq*: inventario, medidas por tamaño, reglas de ancho/altura/área táctil |
+| [`05-design-system/05-patrones.md`](05-design-system/05-patrones.md) | Composiciones de producto (nav, búsqueda, empty state, swipe, refresh, formularios, acciones, selección, alertas) |
+| [`05-design-system/06-accesibilidad.md`](05-design-system/06-accesibilidad.md) | Contraste AA, foco, área táctil 48 dp, escala de fuente 200 %, reduced motion, semántica |
+| [`05-design-system/07-iconografia.md`](05-design-system/07-iconografia.md) | Mapa semántico de los conceptos AqIcons hacia Phosphor (ADR-0052) |
+| [`05-design-system/08-component-lab.md`](05-design-system/08-component-lab.md) | Component Lab web (wasmJs): ejecución y registro de componentes |
+| [`05-design-system/09-verificacion.md`](05-design-system/09-verificacion.md) | Qué gates/pruebas verifican la spec y cómo se ejecutan |
+| [`05-design-system/10-licencias-terceros.md`](05-design-system/10-licencias-terceros.md) | Licencias, atribución y distribución de recursos |
 ## Decisiones
 
 | Documento | Contenido |
