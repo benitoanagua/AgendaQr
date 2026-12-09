@@ -15,7 +15,7 @@ La identidad actual del producto (ya existente, no nueva) se basa en:
 - **Contenedores tonales PV-05:** mezcla del color de marca al 8-12 % sobre superficie claro, o al 16-20 % sobre superficie oscuro; cada par contenido/contenedor se prueba a AA.
 - **Bordes funcionales PV-03:** los bordes que delimitan contenido o acciones usan `functionalBorder` (≥ 3:1); `border` (beerus/line) queda para divisores y bordes decorativos.
 - **Switch rectangular redondeado (ADR-0054):** pista y pulgar usan un rectángulo redondeado con radio = un cuarto del alto (4/6/8 dp), no la cápsula del spec Moon v1.
-- **Área táctil 48 dp (D-02, ADR-0046):** todo control con alto visual < 48 dp conserva su alto y amplía el área táctil a 48 dp sin deformar el aspecto.
+- **Área táctil 48 dp (D-02, ADR-0063):** todo control con alto visual < 48 dp conserva su alto y amplía el área táctil a 48 dp sin deformar el aspecto.
 
 ## Anti-patrones (lo que haría parecer Material y no es parte de la identidad)
 

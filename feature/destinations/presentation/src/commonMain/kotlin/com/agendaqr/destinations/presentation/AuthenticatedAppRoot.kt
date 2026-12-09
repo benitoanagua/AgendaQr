@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
  * - Back del sistema: primero el flujo interno de la superficie visible
  *   ([systemBackAction]); si no tiene adónde volver, pop de superficie;
  *   en la raíz, el sistema decide (ADR-0006).
- * - Transición entre superficies: estándar corta de Moon; con movimiento
+ * - Transición entre superficies: estándar corta del spec; con movimiento
  *   reducido el cambio es inmediato.
  */
 @OptIn(ExperimentalComposeUiApi::class)

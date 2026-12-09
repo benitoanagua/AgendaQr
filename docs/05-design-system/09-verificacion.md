@@ -35,4 +35,4 @@ Todas estas tareas se agregan en `./gradlew verifyAgendaQrArchitecture`.
 
 ## Qué se retiró
 
-El comparador pixel y el harness Flutter (`tools/moon-compare`), el SDK Flutter de referencia (`tools/moonref`), la evidencia pixel (`docs/05-design-system/evidencia/`), los gates `verifyMoonFidelity*` y el haránez Dart/Flutter. La fuente de verdad geométrica es ahora `spec/componentes.json` y la fuente de tokens es `spec/tokens.json`.
+El comparador pixel y el harness Flutter (`tools/moon-compare`), el SDK Flutter de referencia (`tools/moonref`), la evidencia pixel (`docs/05-design-system/evidencia/`), los gates `verifyMoonFidelity*` y el haránez Dart/Flutter se retiraron. La fuente de verdad geométrica es ahora `spec/componentes.json` y la fuente de tokens es `spec/tokens.json`.

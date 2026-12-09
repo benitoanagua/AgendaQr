@@ -86,6 +86,6 @@ La implementación debe adaptarse al contrato UX/UI; un fallo de implementación
 
 La especificación UX/UI vigente define las composiciones autorizadas. Cualquier cambio de intención, navegación, jerarquía de acciones, back stack o gestos requiere una decisión de producto documentada y actualización coordinada del contrato, el código y las pruebas.
 
-## D-18 — Moon Design como sistema visual único
+## D-18 — Design System spec-first como sistema visual único
 
-Moon Design es la única autoridad de tokens, componentes, anatomía, geometría, estados, movimiento, iconografía y accesibilidad visual. La implementación es un puerto Kotlin/Compose en `core/ui`; Inter es la única sustitución por licencia. Las fuentes activas son `docs/05-design-system/README.md`, `00-contrato-normativo-diseno.md`, `09-tokens-moon.md` y `13-catalogo-moon.md`. No se mantienen especificaciones visuales paralelas.
+El Design System spec-first es la autoridad de tokens, componentes, anatomía, geometría, estados, movimiento, iconografía y accesibilidad visual. La implementación es un puerto Kotlin/Compose en `core/ui`; Inter es la única sustitución por licencia. Las fuentes activas son `docs/05-design-system/README.md`, `00-contrato-normativo-diseno.md`, `03-tokens.md` y `04-componentes.md`. No se mantienen especificaciones visuales paralelas.

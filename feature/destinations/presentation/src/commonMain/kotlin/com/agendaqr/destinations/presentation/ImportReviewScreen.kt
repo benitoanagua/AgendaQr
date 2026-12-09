@@ -20,7 +20,7 @@ import com.agendaqr.destinations.domain.QrAsset
 
 /** S09/S12 — revisar lote de QR. Sin errores muestra los assets y la acción
  *  "Guardar"; con error muestra "Reintentar" (guarda de nuevo) y "Cerrar".
- *  Cada fila usa la anatomía Moon de lista: miniatura QR ([AqQrPreview]),
+ *  Cada fila usa la anatomía del spec de lista: miniatura QR ([AqQrPreview]),
  *  título = contenido decodificado (evidencia de lo entendido, truncado a
  *  una línea) y divisor entre filas. El payload largo nunca se expone
  *  completo: el texto decodificado se elide con «…». */

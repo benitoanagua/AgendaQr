@@ -11,7 +11,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** Pruebas de [AqAlert]: etiqueta/contenido separados y geometría Moon (ADR-0044). */
+/** Pruebas de [AqAlert]: etiqueta/contenido separados y geometría Moon (ADR-0063). */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class AqAlertTest {

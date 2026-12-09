@@ -72,7 +72,7 @@ internal object PhosphorIconVectors {
 /**
  * Variantes de peso Check/X reservadas para los estados de AqSwitch.
  * Todo el catálogo de producto es Phosphor (ADR-0052); Moon Design conserva
- * autoridad sobre componentes, tokens, geometría y tipografía (ADR-0044).
+ * autoridad sobre componentes, tokens, geometría y tipografía (ADR-0063).
  */
 enum class AqPhosphorIcon { Check, X }
 

@@ -1,7 +1,7 @@
 # ADR-0061 — Corrección de sombras y defectos relacionados del UI kit (core/ui)
 
 **Estado:** ACEPTADO — 2026-12-09  
-**Relacionado:** ADR-0044, ADR-0048, ADR-0050, ADR-0051, ADR-0054, ADR-0060.  
+**Relacionado:** ADR-0063, ADR-0051, ADR-0054, ADR-0060.  
 **Enmendado por:** ADR-0062 (corrección de doble conversión radio→sigma, doble
 offsetY, signo invertido de spread en squircles, estilo plano en tarjetas
 estáticas y borde de 1 dp en flotantes de tema oscuro). Las secciones 2.2,
@@ -26,7 +26,7 @@ La fase 1 de sombras del UI kit detectó varios defectos estáticos (no cubierto
 - **1.1 Android: doble conversión radio→sigma.** `aqShadowPlatform.android.kt`
   pasaba `blur*0.57735f + 0.5f` a `BlurMaskFilter(radius, ...)`, cuyo constructor
   ya convierte radio→sigma internamente (`0.57735*radius + 0.5`). El desenfoque
-  quedaba al ~58 % del definido en Moon/Flutter.
+  quedaba al ~58 % del definido en el spec original.
 - **1.2 Geometría común con `spread` correcto.** Las squircles llegan como
   `Outline.Generic`; el actual de Android descartaba el `spread` negativo en ese
   caso. La capa Sm.light[1] (`blur 6, offsetY 6, spread -6`) se veía más ancha de
@@ -56,7 +56,7 @@ constructor aplica la conversión internamente). Se define en common un helper
 internal fun aqShadowSigmaPx(blurPx: Float): Float = 0.57735f * blurPx + 0.5f
 ```
 
-que es idéntico a `Shadow.convertRadiusToSigma` de Flutter. Se añade test
+que es idéntico al algoritmo de conversión radio→sigma de la referencia de sombra. Se añade test
 unitario común que fija la fórmula.
 
 Efecto visual: las sombras de Android ahora son ~1.7x más difusas (se corrigió
@@ -68,7 +68,7 @@ Se añade `internal fun AqShadowLayer.outlinePath(shape, size, layoutDirection,
 density): Path` en commonMain que devuelve el path de la sombra ya desplazado
 por `offsetY` y contraído/expandido por `spread`:
 - Rectangle y Rounded: ajusta el rect y los radios (spread negativo reduce el
-  radio, piso en 0, como `BoxShadow` de Flutter).
+  radio, piso en 0, como `BoxShadow` de la referencia de sombra).
 - Generic (squircles): vuelve a pedir `shape.createOutline` con
   `size - 2*spread` por eje y traslada el path `spread` en x e y. Nunca se
   contrae un `Path` directamente.

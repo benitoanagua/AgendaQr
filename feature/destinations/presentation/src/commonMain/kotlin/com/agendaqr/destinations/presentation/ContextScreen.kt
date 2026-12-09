@@ -40,7 +40,7 @@ import com.agendaqr.destinations.domain.OperationType
 /**
  * S06 — Contexto. `onBack` cierra la superficie según el punto de entrada.
  *
- * Construido exclusivamente con componentes Moon: [AqScreen] (scaffold con
+ * Construido exclusivamente con componentes del spec: [AqScreen] (scaffold con
  * navegación raíz dedicada), [AqMenuItem] (filas), [AqEmptyPlaceholder] (vacío),
  * [AqToastHost] (toasts), [AqAlert] (banners), [AqTag] (etiquetas).
  * Sin símbolos legacy ni wrappers `Aq*`.
@@ -295,7 +295,7 @@ private fun ContextDetail(
     }
 }
 
-/** Fila de metadato (etiqueta + valor) construida con piezas Moon. */
+/** Fila de metadato (etiqueta + valor) construida con piezas del spec. */
 @Composable
 private fun AqMetaLine(label: String, value: String, leadingIcon: (() -> Unit)? = null) {
     Row(

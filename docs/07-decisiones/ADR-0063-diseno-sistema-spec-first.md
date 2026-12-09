@@ -1,7 +1,7 @@
 # ADR-0063 — Design System spec-first; Moon como inspiración histórica
 
 **Estado:** ACEPTADO — 2026-12-09  
-**Relacionado:** ADR-0044 (Moon única autoridad visual, retirada por esta ADR), ADR-0046, ADR-0047, ADR-0048, ADR-0050.
+**Relacionado:** ADR-0063 es la decisión vigente; sustituye a los ADR retirados de fidelidad y evidencia Moon (ver historial en `git log`).
 
 ## 1. Contexto
 

@@ -39,8 +39,8 @@
 | [`05-design-system/09-verificacion.md`](05-design-system/09-verificacion.md) | Qué gates/pruebas verifican la spec y cómo se ejecutan |
 | [`05-design-system/10-licencias-terceros.md`](05-design-system/10-licencias-terceros.md) | Licencias, atribución y distribución de recursos |
 ## Decisiones
-
 | Documento | Contenido |
+|---|---|
 |---|---|
 | [`07-decisiones/01-decisiones-aprobadas.md`](07-decisiones/01-decisiones-aprobadas.md) | Decisiones aprobadas D-01…D-20 |
 | [`07-decisiones/ADR-0003-creacion-de-contextos.md`](07-decisiones/ADR-0003-creacion-de-contextos.md) | ADR: creación de contextos |
@@ -59,27 +59,21 @@
 | [`07-decisiones/ADR-0035-insignia-navegacion-badge.md`](07-decisiones/ADR-0035-insignia-navegacion-badge.md) | ADR: insignia de navegación (badge de comprobantes sin asociar) |
 | [`07-decisiones/ADR-0036-descarte-teclado-propio-importe.md`](07-decisiones/ADR-0036-descarte-teclado-propio-importe.md) | ADR: descarte del teclado propio para el importe |
 | [`07-decisiones/ADR-0037-capacidad-share-extension.md`](07-decisiones/ADR-0037-capacidad-share-extension.md) | ADR: capacidad de plataforma para Share Extension |
-| [`07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md`](07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md) | ADR: geometría Moon, ancho adaptable y contrato de layout |
-| [`07-decisiones/ADR-0044-moon-unico-sistema-de-diseno.md`](07-decisiones/ADR-0044-moon-unico-sistema-de-diseno.md) | ADR: Moon como único sistema de diseño |
+| [`07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md`](07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md) | ADR: geometría del spec, ancho adaptable y contrato de layout |
 | [`07-decisiones/ADR-0045-bandeja-sin-asociar-vacio-y-seleccion.md`](07-decisiones/ADR-0045-bandeja-sin-asociar-vacio-y-seleccion.md) | ADR: bandeja sin asociar — copy de vacío y pulsación larga |
-| [`07-decisiones/ADR-0046-puerto-moon-base-control-y-area-tactil.md`](07-decisiones/ADR-0046-puerto-moon-base-control-y-area-tactil.md) | ADR: puerto de MoonBaseControl y área táctil de 48 dp (AqBaseControl / AqTouchTarget) |
-| [`07-decisiones/ADR-0047-cierre-fidelidad-moon.md`](07-decisiones/ADR-0047-cierre-fidelidad-moon.md) | ADR: cierre de fidelidad Moon — catálogo de referencia, auditoría y gate `verifyMoonFidelity` |
-| [`07-decisiones/ADR-0048-evidencia-pixel-fidelidad-moon.md`](07-decisiones/ADR-0048-evidencia-pixel-fidelidad-moon.md) | ADR: evidencia pixel de fidelidad Moon — comparador, goldens y sombras nativas |
 | [`07-decisiones/ADR-0049-component-lab-web-wasm.md`](07-decisiones/ADR-0049-component-lab-web-wasm.md) | ADR: Component Lab web (wasmJs) como módulo `:core:ui-lab` con registro de componentes |
-| [`07-decisiones/ADR-0050-fidelidad-moon-v1-total.md`](07-decisiones/ADR-0050-fidelidad-moon-v1-total.md) | ADR: fidelidad Moon v1 generada desde el JSON (`generateMoonSpecFixtures`, pruebas y gate de cobertura) + cierre de gaps del lab |
 | [`07-decisiones/ADR-0051-switch-sin-halo-e-iconos-phosphor.md`](07-decisiones/ADR-0051-switch-sin-halo-e-iconos-phosphor.md) | ADR: recorte de la sombra del pulgar del switch e iconografía Phosphor en slots (geometría → ADR-0054, color → ADR-0055) |
-| [`07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md`](07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md) | ADR: Phosphor como catálogo único de iconos de producto; retiro de Moon Icons |
+| [`07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md`](07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md) | ADR: Phosphor como catálogo único de iconos de producto; retiro de la familia de iconos previa |
 | [`07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md`](07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md) | ADR: una configuración de componentes compartida por Lab, galería y producción |
 | [`07-decisiones/ADR-0054-switch-rectangulo-redondeado.md`](07-decisiones/ADR-0054-switch-rectangulo-redondeado.md) | ADR: `AqSwitch` pasa de cápsula a rectángulo redondeado (radio = alto/4); supersede la geometría de ADR-0051 |
-| [`07-decisiones/ADR-0055-switch-colores-segun-moon.md`](07-decisiones/ADR-0055-switch-colores-segun-moon.md) | ADR: colores de `AqSwitch` según `switch_theme.dart` (pista OFF beerus, ON piccolo); supersede la excepción de color de ADR-0051 |
+| [`07-decisiones/ADR-0055-switch-colores-segun-spec.md`](07-decisiones/ADR-0055-switch-colores-segun-spec.md) | ADR: colores de `AqSwitch` según el spec (pista OFF line, ON brand); supersede la excepción de color de ADR-0055 |
 | [`07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md`](07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md) | ADR: patrón de selección por lote en Inicio (tap abre, long-press selecciona, borrado visible, "seleccionar todo" sobre visibles) |
 | [`07-decisiones/ADR-0057-orden-formulario-destino.md`](07-decisiones/ADR-0057-orden-formulario-destino.md) | ADR: reorden del formulario de destino (QR primero, nombre, categoría, contexto, nota, favorito) + foco al primer error |
 | [`07-decisiones/ADR-0058-pull-to-refresh-inicio.md`](07-decisiones/ADR-0058-pull-to-refresh-inicio.md) | ADR: pull-to-refresh en Inicio recarga datos locales con feedback |
-| [`07-decisiones/ADR-0060-contraste-y-divisores.md`](07-decisiones/ADR-0060-contraste-y-divisores.md) | ADR: contraste de texto y divisores (textTertiary == textSecondary; divisores decorativos beerus fieles a Moon) |
-| [`07-decisiones/ADR-0061-sombras-ui-kit.md`](07-decisiones/ADR-0061-sombras-ui-kit.md) | ADR: corrección de sombras y defectos del UI kit (core/ui); fuente única de fidelidad Moon (moon-ref-metricas.json) |
+| [`07-decisiones/ADR-0060-contraste-y-divisores.md`](07-decisiones/ADR-0060-contraste-y-divisores.md) | ADR: contraste de texto y divisores (textTertiary == textSecondary; divisores decorativos fieles al spec) |
+| [`07-decisiones/ADR-0061-sombras-ui-kit.md`](07-decisiones/ADR-0061-sombras-ui-kit.md) | ADR: corrección de sombras y defectos del UI kit (core/ui); fuente de fidelidad del spec |
 | [`07-decisiones/ADR-0062-sombra-plana-ui-kit.md`](07-decisiones/ADR-0062-sombra-plana-ui-kit.md) | ADR: corrección de sombras, estilo plano en tarjetas estáticas y borde de 1 dp en flotantes oscuro |
 | [`ADR-0063-diseno-sistema-spec-first.md`](07-decisiones/ADR-0063-diseno-sistema-spec-first.md) | ADR: Design System spec-first; Moon como inspiraciM-CM-3n histM-CM-3orica |
-
 ## Cómo se mantiene
 
 - Una sola fuente por tema: producto, arquitectura, calidad, estado y operaciones

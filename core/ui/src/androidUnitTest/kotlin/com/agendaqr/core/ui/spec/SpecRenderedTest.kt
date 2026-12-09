@@ -107,7 +107,7 @@ class SpecRenderedTest {
         "lg" -> AqSize.Lg
         "xl" -> AqSize.Xl
         "x2l" -> AqSize.X2l
-        else -> throw IllegalArgumentException("tamaño Moon desconocido: '$label'")
+        else -> throw IllegalArgumentException("tamaño desconocido: '$label'")
     }
 
     private fun buttonSize(size: String) = when (size) {
@@ -424,7 +424,7 @@ class SpecRenderedTest {
                 density = LocalDensity.current.density
                 current?.let { probe ->
                     Box(Modifier.width(360.dp)) {
-                        Box(Modifier.testTag("moon-spec-wrap")) {
+                        Box(Modifier.testTag("spec-wrap")) {
                             probe.content()
                         }
                     }
@@ -439,7 +439,7 @@ class SpecRenderedTest {
                 compose.onNodeWithTag(probe.tag, useUnmergedTree = true)
                     .fetchSemanticsNode()
             } else {
-                compose.onNodeWithTag("moon-spec-wrap", useUnmergedTree = true)
+                compose.onNodeWithTag("spec-wrap", useUnmergedTree = true)
                     .fetchSemanticsNode()
             }
             val bounds = node.boundsInRoot
@@ -459,7 +459,7 @@ class SpecRenderedTest {
             if (probe.checkHeight) check("height", row.height, measuredH, probe.minHeight)
         }
         assertTrue(
-            "Desviaciones renderizadas Moon v1 (${violations.size}):\n" +
+            "Desviaciones renderizadas del spec (${violations.size}):\n" +
                 violations.joinToString("\n") { "  $it" },
             violations.isEmpty(),
         )

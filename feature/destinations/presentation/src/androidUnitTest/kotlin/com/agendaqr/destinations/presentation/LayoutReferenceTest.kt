@@ -1669,8 +1669,8 @@ open class LayoutReferenceTest {
             "$label: «Detalles de la actividad» debe ir tras «Fecha y hora»",
             detalles.top.value > fechaYHora.bottom.value,
         )
-        // La caja visual Moon md (40 dp) es el campo completo: ya no hay
-        // wrapper táctil separado (ADR-0048).
+        // La caja visual md (40 dp) es el campo completo: ya no hay
+        // wrapper táctil separado (ADR-0063).
         val amountVisual = compose
             .onNodeWithTag("aq-amount-input-visual", useUnmergedTree = true)
             .getUnclippedBoundsInRoot()

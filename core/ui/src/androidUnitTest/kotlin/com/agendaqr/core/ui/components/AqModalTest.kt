@@ -121,8 +121,8 @@ class AqModalTest {
             }
         }
         compose.onNodeWithText("Fila 0").assertExists()
-        // Moon: el botón de texto sm mide 32 dp y el contenido hace scroll
-        // dejando las acciones siempre visibles (ADR-0044).
+        // El botón de texto sm mide 32 dp y el contenido hace scroll
+        // dejando las acciones siempre visibles (ADR-0063).
         compose.onNodeWithText("Cancelar").assertHeightIsEqualTo(32.dp)
     }
 }

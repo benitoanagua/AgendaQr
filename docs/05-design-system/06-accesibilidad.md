@@ -10,7 +10,7 @@ Divisores y bordes decorativos (`line` / `beerus`) se mantienen fieles a la refe
 
 ## Área táctil
 
-Todo control interactivo expone un área táctil de **48 dp** (`AqMetrics.ControlMinSize`, D-02, ADR-0046) sin cambiar el alto visual ni el aspecto del componente.
+Todo control interactivo expone un área táctil de **48 dp** (`AqMetrics.ControlMinSize`, D-02, ADR-0063) sin cambiar el alto visual ni el aspecto del componente.
 
 ## Foco y semántica
 

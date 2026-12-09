@@ -56,7 +56,7 @@ import com.agendaqr.core.ui.components.AqQuickAction
  * S01 — Inicio: acciones rápidas, control segmentado con conteo real,
  * carrusel de favoritos y lista agrupada con "Ver QR" por fila.
  *
- * Construido exclusivamente con componentes Moon: [AqScreen] (scaffold con
+ * Construido exclusivamente con componentes del spec: [AqScreen] (scaffold con
  * nav [AqPillTab]), [AqAppBar] (vía título/atrás/overflow), [AqSelectionToolbar]
  * (modo selección G3), [AqMenuItem] (filas), [AqEmptyPlaceholder] (vacío),
  * [AqToastHost] (toasts), [AqModal] (diálogos), [AqButton] y [AqTag]

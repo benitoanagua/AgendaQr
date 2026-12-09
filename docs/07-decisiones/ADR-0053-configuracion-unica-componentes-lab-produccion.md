@@ -2,7 +2,7 @@
 
 **Estado:** ACEPTADO — implementado en `main`  
 **Fecha:** 2026-11-26  
-**Relacionado:** ADR-0044, ADR-0049, ADR-0050, ADR-0052.
+**Relacionado:** ADR-0063, ADR-0049, ADR-0052.
 
 ## Contexto
 
@@ -23,7 +23,7 @@ El requisito de Agenda QR es que todos los componentes, sin excepción, usen una
 
 - `verifyComponentRegistry`: todo componente público tiene entrada y estados.
 - `verifySharedComponentConfiguration`: Lab y galería consumen `AqComponentRegistry`, usan `AqTheme` y no mantienen previews paralelas.
-- `verifyProductIconCatalog`: todas las entradas de `AqIcons` apuntan a Phosphor y `MoonIconVectors.kt` no existe.
+- `verifyProductIconCatalog`: todas las entradas de `AqIcons` apuntan a Phosphor y Los vectores de la familia previa no existen.
 - `verifyAgendaQrArchitecture` ejecuta estos gates.
 
 ## Criterios de aceptación

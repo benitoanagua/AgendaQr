@@ -57,7 +57,7 @@ class AqAccessibilityContractTest {
         val node = compose.onNodeWithText("Actualizar lista")
         node.assertExists()
         // Moon fija la altura del botón (sm = 32 dp); el botón entero es el
-        // objetivo táctil, sin expansión extra (ADR-0044).
+        // objetivo táctil, sin expansión extra (ADR-0063).
         node.assertHeightIsEqualTo(32.dp)
         node.assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
         node.performClick()

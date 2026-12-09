@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.Dp
 import com.agendaqr.core.ui.motion.LocalReducedMotion as LocalAqReducedMotion
 
 /**
- * Port de `MoonBaseControl` y `utils/touch_target_padding.dart` de
- * `moon_design` 1.1.0.
+ * Port de la especificación de control base y `touch_target_padding` de
+ * la fuente de referencia.
  *
  * API interna de `core/ui`. Los componentes la reutilizan para no duplicar
  * lógica de interacción ni de área táctil por componente.
@@ -49,7 +49,7 @@ data class AqControlState(
 /**
  * [Box] que mide [content] con restricciones naturales, lo centra y expone un
  * nodo táctil de al menos [minTouchSize] (48 dp por defecto) en ambos ejes.
- * Equivale a `touch_target_padding.dart` de Moon: el contenido conserva su
+ * Equivale a `touch_target_padding` de la fuente de referencia: el contenido conserva su
  * tamaño natural y queda centrado dentro del nodo táctil, sin deformarlo.
  *
  * El nodo resultante es la raíz de semántica (`mergeDescendants = true`), de
@@ -98,7 +98,7 @@ fun AqTouchTarget(
 
 /**
  * Parámetros de comportamiento compartidos por los controles basados en
- * [MoonBaseControl].
+ * [especificación de control base].
  *
  * @param pressEffect escala aplicada al pulsar (1.0f = sin efecto). Se ignora
  *   cuando hay movimiento reducido.
@@ -111,8 +111,8 @@ data class AqControlParams(
 )
 
 /**
- * Composable base sobre `MoonBaseControl`. Gestiona las fuentes de interacción
- * (pressed, focused) y aplica los efectos transversales de `MoonEffectsTheme`:
+ * Composable base sobre la especificación de control base. Gestiona las fuentes de interacción
+ * (pressed, focused) y aplica los efectos transversales del spec:
  * - `scale`: el contenido se escala levemente al pulsar.
  *
  * Todo queda inanimado (scale = 1f) cuando [LocalAqReducedMotion] es verdadero.
@@ -146,7 +146,7 @@ fun AqBaseControl(
     val pressed by interactionSource.collectIsPressedAsState()
     val focused by interactionSource.collectIsFocusedAsState()
 
-    // Efecto `scale` al pulsar (MoonEffectsTheme). Inmovilizado bajo
+    // Efecto `scale` al pulsar (efectos del spec). Inmovilizado bajo
     // «reducir movimiento».
     val scale = if (enabled && pressed && !reducedMotion && params.pressEffect < 1f) {
         params.pressEffect
