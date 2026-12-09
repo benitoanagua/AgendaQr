@@ -1,6 +1,7 @@
 package com.agendaqr.core.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -13,9 +14,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Popup
 import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqLayout
-import com.agendaqr.core.ui.theme.AqSize
+import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqShadow
+import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqSquircles
+import com.agendaqr.core.ui.theme.DarkAqColorScheme
+import com.agendaqr.core.ui.theme.LocalAqColorScheme
 import com.agendaqr.core.ui.theme.aqShadow
 import com.agendaqr.core.ui.theme.aqShadowBleed
 
@@ -52,6 +56,7 @@ fun AqPopover(
     val bleedDp = aqShadowBleed(AqShadow.Sm, density)
     val maxWidth = aqAnchorMaxWidthDp(anchorPosition.centerXPx, bleedDp)
     val gapPx = with(density) { AqAnchorGap.toPx().toInt() }
+    val isDark = LocalAqColorScheme.current == DarkAqColorScheme
     Box(modifier = modifier) {
         Box(modifier = anchorModifier) { trigger() }
         if (open) {
@@ -70,6 +75,7 @@ fun AqPopover(
                         .padding(AqLayout.PopoverContentPadding)
                         .aqShadow(AqShadow.Sm, AqSquircles.InteractiveMd)
                         .background(AqColor.Background, AqSquircles.InteractiveMd)
+                        .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.InteractiveMd) else Modifier)
                 ) {
                     AqPopoverSurface(
                         maxWidth = maxWidth,

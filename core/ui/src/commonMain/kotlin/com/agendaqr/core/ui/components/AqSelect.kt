@@ -47,6 +47,8 @@ import com.agendaqr.core.ui.theme.AqSquircles
 import com.agendaqr.core.ui.theme.AqTracking
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqWeight
+import com.agendaqr.core.ui.theme.DarkAqColorScheme
+import com.agendaqr.core.ui.theme.LocalAqColorScheme
 import com.agendaqr.core.ui.theme.aqShadow
 import com.agendaqr.core.ui.theme.aqShadowBleed
 
@@ -321,6 +323,7 @@ fun AqCombobox(
     val bleedDp = aqShadowBleed(AqShadow.Sm, density)
     val maxWidth = aqAnchorMaxWidthDp(anchorPosition.centerXPx, bleedDp)
     val gapPx = with(density) { AqAnchorGap.toPx().toInt() }
+    val isDark = LocalAqColorScheme.current == DarkAqColorScheme
     val filtered = options.mapIndexedNotNull { index, option ->
         if (option.contains(query, ignoreCase = true)) index to option else null
     }
@@ -378,6 +381,7 @@ fun AqCombobox(
                             .padding(AqLayout.DropdownContentPadding)
                             .aqShadow(AqShadow.Sm, AqSquircles.InteractiveMd)
                             .background(AqColor.Background, AqSquircles.InteractiveMd)
+                            .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.InteractiveMd) else Modifier)
                     ) {
                         Column(
                             modifier = Modifier

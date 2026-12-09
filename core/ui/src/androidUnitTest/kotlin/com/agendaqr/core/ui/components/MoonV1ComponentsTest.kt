@@ -19,12 +19,13 @@ import org.robolectric.annotation.Config
 
 /**
  * Geometría de los componentes añadidos desde la especificación Moon Design
- * v1 (Figma): `AqSelect`, `AqCombobox`, `AqPagination`, `AqSidebar` y
- * `AqLeaderboard` (`docs/05-design-system/evidencia/figma-moon-v1.md`).
+ * v1 (código Flutter de Moon fijado en `tools/moonref/`, volcado a
+ * `docs/05-design-system/evidencia/moon-ref-metricas.json`): `AqSelect`,
+ * `AqCombobox`, `AqPagination`, `AqSidebar` y `AqLeaderboard`.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
-class AqFigmaV1ComponentsTest {
+class MoonV1ComponentsTest {
     @get:Rule
     val compose = createComposeRule()
 

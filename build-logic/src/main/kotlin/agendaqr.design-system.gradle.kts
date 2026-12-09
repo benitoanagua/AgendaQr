@@ -80,6 +80,13 @@ val exceptionRegistry: Map<String, List<String>> = mapOf(
     "E-23" to listOf("border:AqSelect.kt"),
     // Borde beerus de 1 px de la burbuja de tooltip (Moon v1 Tooltip).
     "E-31" to listOf("border:AqTooltip.kt"),
+    // Borde de 1 dp del contenedor de tarjeta plana (sin sombra) usado en
+    // superficies estáticas de pantalla (AqFlatCard).
+    "E-32" to listOf("border:AgendaQrPatterns.kt"),
+    // Borde de 1 dp en tema oscuro de los flotantes que usan Background sin borde.
+    "E-33" to listOf("border:AqDropdown.kt"),
+    "E-34" to listOf("border:AqPopover.kt"),
+    "E-35" to listOf("border:AqToast.kt"),
     // `Modifier.shadow` se centraliza en la capa de tokens; solo los
     // archivos registrados pueden invocarlo (o elevarse vía `aqShadow`).
     // E-06 (elevación de botones) se retiró: los botones son planos y

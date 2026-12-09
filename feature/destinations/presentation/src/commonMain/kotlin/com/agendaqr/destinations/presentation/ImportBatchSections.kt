@@ -51,13 +51,11 @@ import com.agendaqr.core.ui.components.AqToastHost
 import com.agendaqr.core.ui.components.AqTone
 import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqMetrics
-import com.agendaqr.core.ui.theme.AqShadow
 import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqSquircles
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqWeight
-import com.agendaqr.core.ui.theme.aqShadow
 import com.agendaqr.destinations.domain.ImportBatch
 import com.agendaqr.destinations.domain.ImportCandidate
 import com.agendaqr.destinations.domain.ImportKind
@@ -85,9 +83,7 @@ internal fun BatchResultContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .aqShadow(AqShadow.Sm, AqSquircles.SurfaceLg)
-            .background(AqColor.Surface, AqSquircles.SurfaceLg)
-            .padding(AqSpacing.Lg),
+            .aqFlatCard(shape = AqSquircles.SurfaceLg),
         verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
     ) {
         if (batch.uniqueRecognized.isNotEmpty()) {

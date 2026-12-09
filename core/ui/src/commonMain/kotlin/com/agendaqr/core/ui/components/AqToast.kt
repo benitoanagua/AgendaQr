@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqSpacing
@@ -74,6 +75,7 @@ fun AqToast(
     val toastBackground = if (inverted) DarkAqColorScheme.background else scheme.background
     val toastText = if (inverted) DarkAqColorScheme.textPrimary else scheme.textPrimary
     val toastAccent = if (inverted) DarkAqColorScheme.link else scheme.link
+    val isDark = scheme == DarkAqColorScheme
     if (!show) return
     val onDismissState = rememberUpdatedState(onDismissRequest)
     LaunchedEffect(show, durationMs) {
@@ -99,6 +101,7 @@ fun AqToast(
                         .defaultMinSize(minHeight = AqMetrics.ControlMinSize)
                         .aqShadow(AqShadow.Lg, AqSquircles.SurfaceSm)
                         .background(toastBackground, AqSquircles.SurfaceSm)
+                        .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.SurfaceSm) else Modifier)
                         .padding(AqSize.X2s),
                     contentAlignment = Alignment.Center,
                 ) {
