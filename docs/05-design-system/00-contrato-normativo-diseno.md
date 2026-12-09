@@ -105,6 +105,7 @@ en el archivo señalado con valores tomados de tokens semánticos.
 | E-33 | `border` | `AqDropdown.kt` | Borde de 1 dp `AqColor.Border` en tema oscuro del Dropdown flotante |
 | E-34 | `border` | `AqPopover.kt` | Borde de 1 dp `AqColor.Border` en tema oscuro del Popover flotante |
 | E-35 | `border` | `AqToast.kt` | Borde de 1 dp `AqColor.Border` en tema oscuro del Toast flotante |
+| E-36 | `border` | `AqSwitch.kt` | Contorno de 1 dp de la pista del switch (OFF: `functionalBorder`; ON oscuro: `EmphasisBorder`, T2) |
 | E-21 | `shadow` | `AqShadowPlatform.ios.kt` | Fallback iOS de `aqShadowPlatform` (sombra por elevación; la geometría exacta solo existe en Android) |
 | E-22 | `shadow` | `AqShadowPlatform.wasmJs.kt` | Mismo fallback por elevación en wasmJs (Component Lab, ADR-0049) |
 

@@ -88,6 +88,9 @@ val exceptionRegistry: Map<String, List<String>> = mapOf(
     "E-33" to listOf("border:AqDropdown.kt"),
     "E-34" to listOf("border:AqPopover.kt"),
     "E-35" to listOf("border:AqToast.kt"),
+    // Borde de contorno de 1 dp de la pista del switch (pista OFF:
+    // functionalBorder; pista ON oscuro: EmphasisBorder) — T2 / ADR-0064.
+    "E-36" to listOf("border:AqSwitch.kt"),
     // `Modifier.shadow` se centraliza en la capa de tokens; solo los
     // archivos registrados pueden invocarlo (o elevarse vía `aqShadow`).
     // E-06 (elevación de botones) se retiró: los botones son planos y

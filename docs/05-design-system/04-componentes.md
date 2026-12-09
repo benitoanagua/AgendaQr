@@ -117,7 +117,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 1. **Propósito.** Control binario ON/OFF. Usar para ajustes de toggle; no para selección múltiple (usar `AqCheckbox`).
 2. **Anatomía.** pista, pulgar, glifo Check/X (Phosphor), etiqueta opcional (`labelFirst`).
 3. **Variantes y tamaños.** x2s (alto 16, radio 4 = alto/4, ancho 32, pulgar 12), xs (24 / radio 6 / ancho 44 / pulgar 16), sm (32 / radio 8 / ancho 60 / pulgar 20). Rectángulo redondeado, no cápsula (ADR-0054).
-4. **Matriz de estados.** OFF (pista `border`/`line`), ON (pista `brandFill`); pulgar `onBrandFill` con glifo `black` (ADR-0055), disabled (opacidad 0,6), checked/unchecked animado (200 ms, `InOutCubic`).
+4. **Matriz de estados.** OFF (pista `border` + contorno `functionalBorder` ≥ 3:1, pulgar `black`), ON (pista `brandFill` + contorno `border` en claro / `EmphasisBorder` en oscuro, pulgar `black`), disabled (opacidad 0,6), checked/unchecked animado (200 ms, `InOutCubic`).
 5. **Comportamiento.** toggle, clic, área táctil ≥ 48 dp sin deformar pista, glifo Check/X Phosphor.
 6. **Accesibilidad.** rol `Role.Switch`, estado `selected`, nombre accesible.
 7. **Contenido.** etiqueta del llamador.

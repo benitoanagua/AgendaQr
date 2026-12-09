@@ -36,13 +36,13 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Fidelidad del switch contra la spec Moon v1 (ADR-0051):
+ * Fidelidad del switch contra el spec (ADR-0051 / ADR-0055 / ADR-0064):
  * - la sombra del pulgar no pinta nada fuera de la pista (`aq-switch-track`),
  * - pista y pulgar usan los tokens del tema activo en light y dark
- *   (pista OFF `border`/beerus, ON `brandFill`/brand — ADR-0055),
+ *   (pista OFF `Border` + contorno `FunctionalBorder` ≥ 3:1, ON `brandFill`
+ *   + contorno `EmphasisBorder` solo en oscuro — ADR-0055),
  * - el glifo del pulgar (`black`/`onBrand`) mantiene contraste AA en ambos
- *   temas; los colores de pista son la asignación Moon documentada en
- *   ADR-0055 (desviación de contraste frente a D-02, acotada al switch).
+ *   temas.
  *
  * Los píxeles se capturan con Roborazzi (`captureRoboImage`), que bajo
  * Robolectric solo escribe el PNG cuando `roborazzi.test.record=true`
@@ -190,17 +190,23 @@ class AqSwitchRenderTest {
             val dark: Boolean,
             val checked: Boolean,
             val expectedTrack: Color,
+            val expectedTrackBorder: Color,
             val expectedThumb: Color,
         )
         val cases = listOf(
-            Probe(false, false, LightAqColorScheme.border, LightAqColorScheme.onBrandFill),
-            Probe(false, true, LightAqColorScheme.brandFill, LightAqColorScheme.onBrandFill),
-            Probe(true, false, DarkAqColorScheme.border, DarkAqColorScheme.onBrandFill),
-            Probe(true, true, DarkAqColorScheme.brandFill, DarkAqColorScheme.onBrandFill),
+            // OFF claro: pista Border, borde FunctionalBorder
+            Probe(false, false, LightAqColorScheme.border, LightAqColorScheme.functionalBorder, LightAqColorScheme.onBrandFill),
+            // OFF oscuro: pista Border, borde FunctionalBorder
+            Probe(true, false, DarkAqColorScheme.border, DarkAqColorScheme.functionalBorder, DarkAqColorScheme.onBrandFill),
+            // ON claro: pista BrandFill, borde Border (sin EmphasisBorder en claro)
+            Probe(false, true, LightAqColorScheme.brandFill, LightAqColorScheme.border, LightAqColorScheme.onBrandFill),
+            // ON oscuro: pista BrandFill, borde EmphasisBorder
+            Probe(true, true, DarkAqColorScheme.brandFill, DarkAqColorScheme.emphasisBorder, DarkAqColorScheme.onBrandFill),
         )
         // Geometría Sm: pista 60×32, padding 4, pulgar 24 → centro del pulgar
         // a 16 px de cada extremo; la muestra de pista libre queda en el
-        // extremo opuesto al pulgar, a 2 px del borde interior.
+        // extremo opuesto al pulgar, a 2 px del borde interior (después del
+        // contorno de 1 dp).
         setContentOnce()
         for (c in cases) {
             showSwitch(c.dark, c.checked)
@@ -209,6 +215,8 @@ class AqSwitchRenderTest {
             val (bmp, _) = captureCanvas()
             val t = trackRectInBitmap(bmp, canvas, track)
             val midY = (t.top + t.bottom) / 2f
+            // Muestra del fondo de la pista (fuera del contorno, dentro del
+            // padding de 4 dp): a 6 px del borde exterior.
             val trackSampleX = if (c.checked) {
                 t.left + 6f
             } else {
@@ -219,6 +227,15 @@ class AqSwitchRenderTest {
                 bmp.getPixel(trackSampleX.toInt(), midY.toInt()),
                 c.expectedTrack,
                 "pista (dark=${c.dark}, checked=${c.checked})",
+            )
+            // Muestra del contorno de 1 dp en el borde exterior de la pista:
+            // debe ser diferente del fondo de la pista (trackColor).
+            val borderSampleX = if (c.checked) t.left.toInt() else t.right.toInt() - 1
+            val borderPixel = bmp.getPixel(borderSampleX, midY.toInt())
+            assertTrue(
+                "contorno de pista (dark=${c.dark}, checked=${c.checked}): " +
+                    "el borde ($borderPixel) debe diferir del fondo ($c.expectedTrack)",
+                borderPixel != c.expectedTrack.toArgb(),
             )
             // El pulgar lleva el glifo Phosphor Check/X (12 dp) centrado
             // (ADR-0051/0052): la muestra del fondo del pulgar se toma en
@@ -271,7 +288,8 @@ class AqSwitchRenderTest {
                 fun closerTo(px: Int, a: Int, b: Int): Boolean =
                     channelDistancePx(px, a) <= channelDistancePx(px, b)
 
-                // --- Pista: esquina (3,3) pintada = no cápsula ---
+                // --- Pista: esquina (3,3) pintada = no cápsula (dentro del
+                // padding de 4 dp, fuera del contorno de 1 dp) ---
                 val corner = bmp.getPixel(
                     (t.left + 3).toInt(), (t.top + 3).toInt(),
                 )
@@ -281,15 +299,16 @@ class AqSwitchRenderTest {
                         "no a la superficie (cápsula): $corner",
                     !closerTo(corner, surface, expectedTrack),
                 )
-                // --- Pista: esquina (1,1) vacía = esquinas redondeadas ---
+                // --- Pista: esquina (4,4) pintada = esquinas redondeadas
+                // (dentro del padding de 4 dp, fuera del contorno de 1 dp) ---
                 val tip = bmp.getPixel(
-                    (t.left + 1).toInt(), (t.top + 1).toInt(),
+                    (t.left + 4).toInt(), (t.top + 4).toInt(),
                 )
                 assertTrue(
-                    "pista oscura=$dark on=$checked: la esquina (1,1) debe " +
-                        "quedar más cerca de la superficie (esquinas " +
-                        "redondeadas), no de la pista: $tip",
-                    closerTo(tip, surface, expectedTrack),
+                    "pista oscura=$dark on=$checked: la esquina (4,4) debe " +
+                        "quedar más cerca de la pista (esquinas " +
+                        "redondeadas), no de la superficie: $tip",
+                    closerTo(tip, expectedTrack, surface),
                 )
                 // --- Pista: borde superior con corrida larga = rectangular ---
                 // En la fila y=top+1 la elipse solo pinta ~20 px alrededor
@@ -358,14 +377,11 @@ class AqSwitchRenderTest {
 
     @Test
     fun switch_thumb_icon_keeps_readable_contrast_in_both_themes() {
-        // ADR-0055: los colores de pista son los de `switch_theme.dart`
-        // (OFF `border`/beerus ~1,3:1, ON `brandFill`/brand ~2,2:1 sobre
-        // `background` oscuro) — ambos por debajo del 3:1 de componentes,
-        // desviación documentada: el estado lo codifican la posición del
-        // pulgar, su sombra y la semántica `Role.Switch`/`selected`.
-        // Lo que sí debe ser legible siempre es el glifo del pulgar:
-        // `black` (negro, constante de tema) sobre `onBrand` (blanco) cumple
-        // AA holgado.
+        // El estado del switch se codifica por la posición del pulgar, su
+        // sombra y la semántica `Role.Switch`/`selected` (no por el color
+        // de la pista). Lo que sí debe ser legible siempre es el glifo del
+        // pulgar: `black` (negro, constante de tema) sobre `onBrand`
+        // (blanco) cumple AA holgado.
         for (scheme in listOf(LightAqColorScheme, DarkAqColorScheme)) {
             assertTrue(
                 "icono pulgar/pulgar = " +

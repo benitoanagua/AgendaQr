@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,8 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import com.agendaqr.core.ui.theme.AqColor
+import com.agendaqr.core.ui.theme.DarkAqColorScheme
+import com.agendaqr.core.ui.theme.LocalAqColorScheme
 import com.agendaqr.core.ui.theme.AqLayout
 import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqMotion
@@ -123,13 +126,30 @@ fun AqSwitch(
         ),
         label = "aqSwitch",
     )
+    val isDark = LocalAqColorScheme.current == DarkAqColorScheme
+    // Bordes funcionales (PV-03, tarea de bordes): la pista inactiva usa
+    // `functionalBorder` (≥ 3:1) para alcanzar el umbral de contraste; la
+    // pista ON en oscuro usa `EmphasisBorder`. En claro la pista ON
+    // (`brandFill`) ya tiene suficiente contraste sobre la superficie.
+    val trackBorderColor by animateColorAsState(
+        targetValue = when {
+            checked -> if (isDark) AqColor.EmphasisBorder else AqColor.Border
+            else -> AqColor.FunctionalBorder
+        },
+        animationSpec = tween(
+            durationMillis = AqMotion.DurationMediumMs,
+            easing = AqMotion.Easings.InOutCubic,
+        ),
+        label = "aqSwitchTrackBorder",
+    )
     val trackColor by animateColorAsState(
-        // ADR-0055: la pista inactiva usa `beerus` (`AqColor.Border`), la
+        // ADR-0055: la pista inactiva usa `line` (`AqColor.Border`), la
         // asignación visual de Moon (`switch_theme.dart`). Queda a ~1,3:1
         // de la superficie —por debajo del 3:1 de D-02— y la decisión está
         // documentada: el estado OFF lo codifican la posición del pulgar,
-        // su sombra y la semántica del switch. La pista activa conserva
-        // `piccolo` (`AqColor.BrandFill`).
+        // su sombra y la semántica del switch. El contorno `functionalBorder`
+        // (PV-03) eleva el contraste de la pista inactiva a ≥ 3:1. La pista
+        // activa conserva `brandFill` (`AqColor.BrandFill`).
         targetValue = if (checked) AqColor.BrandFill else AqColor.Border,
         animationSpec = tween(
             durationMillis = AqMotion.DurationMediumMs,
@@ -229,6 +249,10 @@ fun AqSwitch(
                     // bounds midan la pista completa (Moon `switch_sizes`).
                     .testTag("aq-switch-track")
                     .background(trackColor, shape)
+                    // Contorno de 1 dp dentro de la caja (no altera las
+                    // medidas): `functionalBorder` en pista OFF, `EmphasisBorder`
+                    // en pista ON oscuro (tarea de bordes, ADR-0064 / ADR-0055).
+                    .border(AqMetrics.Border, trackBorderColor, shape)
                     .padding(size.trackPadding)
                     // La sombra del pulgar (`shadows.sm`) se dibuja con blur
                     // que desbordaría la pista: se recorta al contorno
