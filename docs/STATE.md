@@ -72,6 +72,11 @@ No se declaran PASS. Requieren Xcode, dispositivo físico, red o backend reales.
 |---|---|
 | Runtime iOS (arranque, render, claro/oscuro, fuente al 150 %, Inter y avisos de licencia en el bundle) | [OPERATIONS.md](OPERATIONS.md) (checklist iOS) |
 | Pruebas instrumentadas Android (`instrumented-tests`) | El job es no bloqueante y no está en verde; persisten fallos en recorrido de permisos/cámara, acceso a destinos demo, restauración del formulario, capturas del emulador y clicables de S01 sin nombre accesible. No se afirma validación en dispositivo físico. |
+| Sombra exacta en iOS (`AqShadowPlatform.ios.kt`, punto 1.4) | `./gradlew :core:ui:compileKotlinIosSimulatorArm64` — NO VERIFICADO: no hay Xcode en este entorno; se conserva el fallback `Modifier.shadow` y la excepción E-21 se mantiene. |
+| Sombra exacta en wasmJs (`AqShadowPlatform.wasmJs.kt`, punto 1.4) | `./gradlew :core:ui:compileKotlinWasmJs` compila, pero con el fallback `Modifier.shadow`; la implementación Skia de la sombra exacta no se pudo verificar en este entorno. Excepción E-22 mantenida. NO VERIFICADO. |
+| Tests instrumentados de sombras (punto 1.8) | `./gradlew :core:ui:connectedDebugAndroidTest` (ajustar al módulo real) — NO VERIFICADO: no existe carpeta `androidTest` en `core:ui` ni emulador/dispositivo en este entorno. El job de instrumentados es no bloqueante y no está en verde. |
+| Insets horizontales en dispositivo (punto 2.4) | Verificación en dispositivo (notch/rotación) — NO VERIFICADO. Además, `windowInsetsPadding` con `WindowInsets.systemBars`/`displayCutout` no está disponible en `commonMain` de KMP, por lo que no se implementó en `AqScreen` en esta tarea. |
+| Chip objetivo táctil 48 dp (punto 2.2) | `./gradlew :core:ui:testDebugUnitTest` — NO IMPLEMENTADO/diferido: ampliar el área táctil a 48 dp (`defaultMinSize(minHeight = ControlMinSize)`) rompe `verifyMoonFidelity` (chip md = 40 dp exacto, tolerancia 0 dp en `MoonSpecRenderedTest`) y `AqAccessibilityContractTest`. Requiere ADR y modificación del fixture spec del chip antes de tocar el gate. |
 | TalkBack/VoiceOver interactivo | [QUALITY.md](QUALITY.md) §5 |
 | Insets/notch, cámara, foco nativo y movimiento en dispositivo | [QUALITY.md](QUALITY.md) §5 |
 | Predictive back en Android 14+ (gesto real) | [QUALITY.md](QUALITY.md) §5 |

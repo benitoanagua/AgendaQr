@@ -224,8 +224,11 @@ fun AqDrawer(
                 .fillMaxHeight()
                 // Moon v1 «Drawer»: radio 12 en las esquinas interiores
                 // (las que miran al contenido; `end` se invierte en RTL).
-                .clip(drawerShape)
+                // IMPORTANTE: aqShadow va ANTES de clip para que la sombra no
+                // se recorte por el squircle del panel (cualquier modifier
+                // despues de clip se recorta, incluida la sombra).
                 .aqShadow(AqShadow.Lg, drawerShape)
+                .clip(drawerShape)
                 .background(LocalAqColorScheme.current.background)
                 .testTag("aq-drawer-pane")
                 .then(

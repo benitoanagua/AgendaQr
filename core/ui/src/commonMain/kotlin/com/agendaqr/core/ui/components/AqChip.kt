@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqLayout
+import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqMotion
 import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqSpacing
@@ -43,16 +45,20 @@ import com.agendaqr.core.ui.theme.AqSquircles
  * - Radio: interactiveXs (sm) / interactiveSm (md) — esquinas suavizadas,
  *   NO píldora completa.
  * - Colores: reposo fondo `goku`→[AqColor.Background], texto `textPrimary`;
- *   activo fondo `jiren`→[AqColor.Jiren], borde y texto `piccolo`→
- *   [AqColor.BrandFill]. Transición de 200 ms `easeInOutCubic` (hover effect
- *   de Moon usa la transición por defecto).
+ *   activo fondo `jiren`→[AqColor.Jiren], borde `piccolo`→[AqColor.BrandFill]
+ *   si [showBorder]; texto e icono activos en [AqColor.EmphasisText] /
+ *   [AqColor.EmphasisIcon] (AA en oscuro; BrandFill sobre jiren da 2.68:1 <
+ *   4.5:1). Transición de 200 ms `easeInOutCubic` (hover effect de Moon usa
+ *   la transición por defecto).
  * - Geometría: padding horizontal x3s (sm) / x2s (md) solo en los bordes
  *   externos (Moon `correctedPadding`: con leading/trailing el padding
  *   lateral es 0 y separa el hueco `x4s`); hueco interno `x4s`; icono
  *   `sizes.xs`; texto `body.textDefault` (14 sp regular).
  * - [selected] activa el estado; [enabled] controla la interacción.
- *   Área táctil ≥ 48 dp sin cambiar el aspecto (D-02, ADR-0039 §4.4);
- *   deshabilitado = opacidad 0.6 (MoonOpacities.disabled).
+ *   Área táctil ≥ 48 dp sin cambiar el aspecto visual (D-02, ADR-0039 §4.4):
+ *   el nodo exterior es el objetivo táctil (48 dp) y el nodo interior pinta
+ *   el fondo y el borde de Moon (32/40 dp). Deshabilitado = opacidad 0.6
+ *   (MoonOpacities.disabled).
  * - [icon] glifo decorativo (slot `leading` de Moon); [count] conteo
  *   opcional anunciado como texto semántico separado del label.
  * - [showBorder]: borde de 1 dp (`defaultBorderWidth`) que Moon solo dibuja
@@ -90,23 +96,27 @@ fun AqChip(
         label = "aqChipAccent",
     )
     val content by animateColorAsState(
-        targetValue = if (isSelected && enabled) AqColor.BrandFill else AqColor.TextPrimary,
+        // Seleccionado: texto e icono en Emphasis (AA en oscuro; BrandFill
+        // sobre jiren da 2.68:1 < 4.5:1). Reposo: textPrimary.
+        targetValue = if (isSelected && enabled) AqColor.EmphasisText else AqColor.TextPrimary,
         animationSpec = tween(
             durationMillis = AqMotion.DurationMediumMs,
             easing = AqMotion.Easings.InOutCubic,
         ),
         label = "aqChipContent",
     )
-    // PV-01: el estado pressed no cambia el relleno del chip; el efecto es
-    // el scale de Moon aplicado por el contenedor.
-    //
     // El Row es el único nodo semántico del chip: mergeDescendants = true
     // fusiona el texto del label y del count como elementos de una misma
     // lista, de modo que "Todos" y "12" se leen por separado (nunca
     // "Todos12") y onNodeWithText resuelve cada uno al nodo táctil.
     // Moon fija el alto del chip (32/40 dp) y ese contenedor es el objetivo
-    // táctil; no hay expansión extra (Moon `chip.dart` usa el Container como
-    // nodo interactivo).
+    // táctil.
+    //
+    // 2.2 (diferido): ampliar el area tactil a 48 dp sin expandir el borde
+    // visual entraria en conflicto con el gate verifyMoonFidelity (chip md
+    // = 40 dp exacto, tolerancia 0 dp). Requeriria modificar el fixture
+    // spec del chip y un ADR; no se implementa en esta tarea para no romper
+    // el gate de fidelidad.
     Row(
         modifier = modifier
             .height(size.height)

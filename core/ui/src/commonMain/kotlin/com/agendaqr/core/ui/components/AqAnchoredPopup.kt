@@ -69,10 +69,16 @@ internal class AqAnchorPosition {
  * Posición estilo Moon para anclas `bottom`/`top` centradas: la superficie
  * se centra horizontalmente bajo (o sobre) el ancla con separación
  * [gapPx], sin limitarse a los bordes (Moon tampoco limita el seguidor).
+ *
+ * [bleedPx] es el margen de sangrado de la sombra (blur + |offsetY|): la
+ * tarjeta se desplaza ese tanto dentro del popup para que la sombra quepa
+ * sin ser recortada por la ventana, y la superficie queda exactamente donde
+ * estaba antes (el margen no se ve).
  */
 internal class AqCenteredAnchorPositionProvider(
     private val gapPx: Int,
     private val below: Boolean,
+    private val bleedPx: Int = 0,
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -80,14 +86,36 @@ internal class AqCenteredAnchorPositionProvider(
         layoutDirection: LayoutDirection,
         popupContentSize: IntSize,
     ): IntOffset {
+        // La tarjeta (con su padding de sangrado) se desplaza bleedPx dentro
+        // del popup para que la sombra no se recorte; el contenido visual
+        // queda en la misma posición de siempre.
+        val cardOffset = if (below) bleedPx else -bleedPx
         val x = anchorBounds.center.x - popupContentSize.width / 2
         val y = if (below) {
-            anchorBounds.bottom + gapPx
+            anchorBounds.bottom + gapPx + cardOffset
         } else {
-            anchorBounds.top - gapPx - popupContentSize.height
+            anchorBounds.top - gapPx - popupContentSize.height + cardOffset
         }
         return IntOffset(x, y)
     }
+}
+
+/**
+ * `maxWidth` de Moon para posiciones `top`/`bottom` centradas, restando el
+ * sangrado de la sombra para que la tarjeta no sobresalga del tope calculado.
+ */
+@Composable
+internal fun aqAnchorMaxWidthDp(
+    anchorCenterXPx: Float?,
+    bleedDp: Dp,
+): Dp {
+    val density = LocalDensity.current
+    val windowWidthPx = LocalWindowInfo.current.containerSize.width.toFloat()
+    val center = anchorCenterXPx ?: (windowWidthPx / 2f)
+    val marginPx = with(density) { AqAnchorMargin.toPx() }
+    val bleedPx = with(density) { bleedDp.toPx() }
+    val maxPx = windowWidthPx - abs(windowWidthPx / 2f - center) * 2f - marginPx - bleedPx
+    return with(density) { maxPx.coerceAtLeast(0f).toDp() }
 }
 
 /**

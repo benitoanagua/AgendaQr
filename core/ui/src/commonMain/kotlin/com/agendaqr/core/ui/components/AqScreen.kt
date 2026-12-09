@@ -127,7 +127,18 @@ fun AqScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(AqColor.Surface)
-                        .navigationBarsPadding()
+                        // Cuando hay barra de navegación inferior, ella es la
+                        // responsable de los insets de navigationBars para
+                        // evitar duplicar el espacio (el dock y la barra
+                        // aplicarían navigationBarsPadding() dos veces). El
+                        // dock conserva imePadding() para el teclado.
+                        .then(
+                            if (navDestinations.isEmpty()) {
+                                Modifier.navigationBarsPadding()
+                            } else {
+                                Modifier
+                            },
+                        )
                         .imePadding()
                         .padding(
                             horizontal = AqSpacing.ScreenMargin,

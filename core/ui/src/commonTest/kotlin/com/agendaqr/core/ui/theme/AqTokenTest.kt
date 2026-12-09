@@ -48,6 +48,15 @@ class AqTokenTest {
     }
 
     @Test
+    fun aqShadowSigmaPx_sigue_la_formula_de_flutter() {
+        // sigma = 0.57735 * blurRadius + 0.5 (Shadow.convertRadiusToSigma).
+        assertEquals(0.57735f * 1f + 0.5f, aqShadowSigmaPx(1f), 1e-4f)
+        assertEquals(0.57735f * 6f + 0.5f, aqShadowSigmaPx(6f), 1e-4f)
+        assertEquals(0.57735f * 24f + 0.5f, aqShadowSigmaPx(24f), 1e-4f)
+        assertEquals(0.5f, aqShadowSigmaPx(0f), 1e-4f)
+    }
+
+    @Test
     fun dark_shadows_are_never_lighter_than_light_ones() {
         AqShadow.entries.forEach { level ->
             val light = level.light.maxOf { it.alpha }

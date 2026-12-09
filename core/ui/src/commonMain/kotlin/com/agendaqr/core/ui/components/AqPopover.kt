@@ -17,6 +17,7 @@ import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqShadow
 import com.agendaqr.core.ui.theme.AqSquircles
 import com.agendaqr.core.ui.theme.aqShadow
+import com.agendaqr.core.ui.theme.aqShadowBleed
 
 /**
  * Popover sobre [MoonPopover] (`moon_design` 1.1.0,
@@ -47,8 +48,9 @@ fun AqPopover(
     modifier: Modifier = Modifier,
 ) {
     val (anchorPosition, anchorModifier) = rememberAqAnchor()
-    val maxWidth = aqAnchorMaxWidthDp(anchorPosition.centerXPx)
     val density = LocalDensity.current
+    val bleedDp = aqShadowBleed(AqShadow.Sm, density)
+    val maxWidth = aqAnchorMaxWidthDp(anchorPosition.centerXPx, bleedDp)
     val gapPx = with(density) { AqAnchorGap.toPx().toInt() }
     Box(modifier = modifier) {
         Box(modifier = anchorModifier) { trigger() }
@@ -57,21 +59,33 @@ fun AqPopover(
                 popupPositionProvider = AqCenteredAnchorPositionProvider(
                     gapPx = gapPx,
                     below = false,
+                    bleedPx = with(density) { bleedDp.toPx().toInt() },
                 ),
             ) {
-                AqPopoverSurface(
-                    maxWidth = maxWidth,
-                    content = content,
-                )
+                Box(
+                    modifier = Modifier
+                        // `testTag` en la tarjeta (shadow + fondo + padding),
+                        // no en el margen de sangrado del Popup.
+                        .testTag("aq-popover-popup")
+                        .padding(AqLayout.PopoverContentPadding)
+                        .aqShadow(AqShadow.Sm, AqSquircles.InteractiveMd)
+                        .background(AqColor.Background, AqSquircles.InteractiveMd)
+                ) {
+                    AqPopoverSurface(
+                        maxWidth = maxWidth,
+                        content = content,
+                    )
+                }
             }
         }
     }
 }
 
 /**
- * Tarjeta del popover (fondo, radio, sombra y padding). Separada del
+ * Tarjeta del popover (fondo, radio, padding). Separada del
  * [Popup] para poder renderizarla inline en capturas de prueba: las ventanas
- * `Popup` no rasterizan bajo Robolectric.
+ * `Popup` no rasterizan bajo Robolectric. La sombra y el fondo se pintan en el
+ * `Box` envolvente del [Popup] para que no se recorten.
  */
 @Composable
 internal fun AqPopoverSurface(
@@ -81,15 +95,7 @@ internal fun AqPopoverSurface(
     Column(
         modifier = Modifier
             .widthIn(max = maxWidth)
-            .aqWrapIntrinsicWidth()
-            // `testTag` antes de `padding`: las bounds semánticas
-            // del tag deben abarcar la tarjeta completa (como el
-            // `Container` de Moon), no solo el contenido.
-            .testTag("aq-popover-popup")
-            .aqShadow(AqShadow.Sm, AqSquircles.InteractiveMd)
-            .background(AqColor.Background, AqSquircles.InteractiveMd)
-            // Moon v1 «Popover»: padding de contenido 4 dp.
-            .padding(AqLayout.PopoverContentPadding),
+            .aqWrapIntrinsicWidth(),
     ) {
         content()
     }

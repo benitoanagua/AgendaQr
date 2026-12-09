@@ -16,6 +16,7 @@ import com.agendaqr.core.ui.theme.AqLayout
 import com.agendaqr.core.ui.theme.AqShadow
 import com.agendaqr.core.ui.theme.AqSquircles
 import com.agendaqr.core.ui.theme.aqShadow
+import com.agendaqr.core.ui.theme.aqShadowBleed
 
 /**
  * Menú desplegable anclado sobre [MoonDropdown] (`moon_design` 1.1.0,
@@ -52,8 +53,9 @@ fun AqDropdown(
     modifier: Modifier = Modifier,
 ) {
     val (anchorPosition, anchorModifier) = rememberAqAnchor()
-    val maxWidth = aqAnchorMaxWidthDp(anchorPosition.centerXPx)
     val density = LocalDensity.current
+    val bleedDp = aqShadowBleed(AqShadow.Sm, density)
+    val maxWidth = aqAnchorMaxWidthDp(anchorPosition.centerXPx, bleedDp)
     val gapPx = with(density) { AqAnchorGap.toPx().toInt() }
     Box(modifier = modifier) {
         Box(modifier = anchorModifier) { anchor() }
@@ -62,15 +64,26 @@ fun AqDropdown(
                 popupPositionProvider = AqCenteredAnchorPositionProvider(
                     gapPx = gapPx,
                     below = true,
+                    bleedPx = with(density) { aqShadowBleed(AqShadow.Sm, density).toPx().toInt() },
                 ),
             ) {
-                AqDropdownSurface(
-                    maxWidth = maxWidth,
-                    options = options,
-                    selected = selected,
-                    onOptionClick = onOptionClick,
-                    content = content,
-                )
+                Box(
+                    modifier = Modifier
+                        // `testTag` en la tarjeta (shadow + fondo + padding),
+                        // no en el margen de sangrado del Popup.
+                        .testTag("aq-dropdown-popup")
+                        .padding(AqLayout.DropdownContentPadding)
+                        .aqShadow(AqShadow.Sm, AqSquircles.InteractiveMd)
+                        .background(AqColor.Background, AqSquircles.InteractiveMd)
+                ) {
+                    AqDropdownSurface(
+                        maxWidth = maxWidth,
+                        options = options,
+                        selected = selected,
+                        onOptionClick = onOptionClick,
+                        content = content,
+                    )
+                }
             }
         }
     }
@@ -93,13 +106,9 @@ internal fun AqDropdownSurface(
         modifier = Modifier
             .widthIn(max = maxWidth)
             .aqWrapIntrinsicWidth()
-            // `testTag` antes de `padding`: las bounds semánticas
-            // del tag deben abarcar la tarjeta completa (como el
-            // `Container` de Moon), no solo el contenido.
-            .testTag("aq-dropdown-popup")
-            .aqShadow(AqShadow.Sm, AqSquircles.InteractiveMd)
-            .background(AqColor.Background, AqSquircles.InteractiveMd)
-            .padding(AqLayout.DropdownContentPadding),
+            // `testTag` va en la tarjeta (no en el margen de sangrado),
+            // como el `Container` de Moon.
+            .testTag("aq-dropdown-popup"),
     ) {
         options.forEachIndexed { index, label ->
             AqMenuItem(

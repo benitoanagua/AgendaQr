@@ -3,12 +3,15 @@ package com.agendaqr.core.ui.theme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.runtime.Composable
 
 /**
- * Fallback iOS: `Modifier.shadow` por capa (elevación = blur). La geometría
- * exacta de `BoxShadow` solo está disponible en Android; en iOS la sombra es
- * una aproximación documentada (ver ADR de fidelidad visual).
+ * Sombra iOS: aproximación por elevación de `Modifier.shadow` por capa.
+ * La geometría exacta de `BoxShadow` (blur/offset/spread/alfa) no se pudo
+ * verificar en este entorno (sin Xcode / runtime iOS), por lo que se conserva
+ * el fallback documentado (excepción E-21 mantenida).
  */
+@Composable
 internal actual fun Modifier.aqShadowPlatform(
     layers: List<AqShadowLayer>,
     shape: Shape,
