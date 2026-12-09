@@ -33,8 +33,6 @@
 | [`05-design-system/09-tokens-moon.md`](05-design-system/09-tokens-moon.md) | Valores de color, roles semánticos, tipografía e iconos |
 | [`05-design-system/13-catalogo-moon.md`](05-design-system/13-catalogo-moon.md) | Catálogo único de componentes, equivalencias, tamaños y composiciones |
 | [`05-design-system/14-mapa-iconos-phosphor.md`](05-design-system/14-mapa-iconos-phosphor.md) | Mapa de los 39 conceptos `AqIcons` hacia Phosphor (ADR-0052) |
-| [`05-design-system/evidencia/informe.md`](05-design-system/evidencia/informe.md) | Informe del comparador pixel/métricas Moon↔Aq (`tools/moon-compare`): 218 pares, 0 desviaciones |
-| [`05-design-system/14-verificacion-pixel-moon.md`](05-design-system/14-verificacion-pixel-moon.md) | Proceso de verificación pixel para agentes: harness, comparador, triage y trampas conocidas |
 | [`05-design-system/15-component-lab.md`](05-design-system/15-component-lab.md) | Component Lab web (wasmJs): cómo ejecutarlo y registrar componentes |
 | [`05-design-system/06-licencias-terceros.md`](05-design-system/06-licencias-terceros.md) | Licencias y avisos de recursos redistribuidos |
 

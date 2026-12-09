@@ -690,12 +690,8 @@ tasks.register("verifyNoScripts") {
         val root = project.rootDir
         val violations = mutableListOf<String>()
         root.walkTopDown().forEach { file ->
-            // tools/ es andamiaje local no versionado (gitignored): SDK
-            // Flutter de referencia, harness moon_design y venv del
-            // comparador de evidencia. La regla Kotlin-way protege el
-            // código del repo, no el tooling de verificación local.
             if (file.isFile && !file.path.contains("/build/") &&
-                !file.path.contains("/.git/") && !file.path.contains("/tools/")
+                !file.path.contains("/.git/")
             ) {
                 val name = file.name
                 val isScript = scriptExtensions.any { name.endsWith(it) }

@@ -42,4 +42,4 @@ Cualquier cambio visual se realiza únicamente en los cuatro archivos normativos
 
 ## Validación
 
-Ejecutar las tareas reales de `docs/QUALITY.md` y los gates `verifyDesignSystemCompliance`, `verifyDesignSystemFixtures`, `verifyControlMinSize`, `verifyLayoutGeometry`, `verifyDocs` y `verifyScreenContract`. La fidelidad visual no se declara por compilación solamente: requiere pruebas de geometría/estados, revisión de la galería claro/oscuro y la evidencia pixel de [`evidencia/informe.md`](evidencia/informe.md) (218 pares Moon↔Aq, 0 desviaciones; comparador en `tools/moon-compare`, ADR-0048). El procedimiento completo de captura, comparación y triage está en [14-verificacion-pixel-moon.md](14-verificacion-pixel-moon.md).
+Ejecutar las tareas reales de `docs/QUALITY.md` y los gates `verifyDesignSystemCompliance`, `verifyDesignSystemFixtures`, `verifyControlMinSize`, `verifyLayoutGeometry`, `verifyDocs`, `verifyScreenContract` y `verifySpecConformance`. La fidelidad visual se verifica con las pruebas de geometría/estados y la revisión de la galería claro/oscuro contra la spec en `docs/05-design-system/spec/`.
