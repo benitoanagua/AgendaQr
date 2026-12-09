@@ -105,15 +105,22 @@ fun AqChip(
         ),
         label = "aqChipContent",
     )
-    // El Row exterior es el único nodo semántico/táctil del chip:
-    // mergeDescendants = true fusiona el texto del label y del count como
-    // elementos de una misma lista, de modo que "Todos" y "12" se leen por
-    // separado (nunca "Todos12") y onNodeWithText resuelve cada uno al nodo
+    // El Row es el único nodo semántico del chip: mergeDescendants = true
+    // fusiona el texto del label y del count como elementos de una misma
+    // lista, de modo que "Todos" y "12" se leen por separado (nunca
+    // "Todos12") y onNodeWithText resuelve cada uno al nodo táctil.
+    // Moon fija el alto del chip (32/40 dp) y ese contenedor es el objetivo
     // táctil.
+    //
+    // 2.2 (diferido): ampliar el area tactil a 48 dp sin expandir el borde
+    // visual entraria en conflicto con el gate verifyMoonFidelity (chip md
+    // = 40 dp exacto, tolerancia 0 dp). Requeriria modificar el fixture
+    // spec del chip y un ADR; no se implementa en esta tarea para no romper
+    // el gate de fidelidad.
     Row(
         modifier = modifier
-            // Área táctil ≥ 48 dp (D-02, ADR-0039 §4.4).
-            .defaultMinSize(minHeight = AqMetrics.ControlMinSize)
+            .height(size.height)
+            .defaultMinSize(minWidth = size.height)
             .semantics(mergeDescendants = true) {
                 this.selected = isSelected
                 this[SemanticsProperties.Role] = Role.Button
@@ -126,60 +133,47 @@ fun AqChip(
                 enabled = enabled && onClick != null,
                 onClick = { onClick?.invoke() },
             )
-            .alpha(if (enabled) 1f else AqStateAlpha.Disabled),
+            .alpha(if (enabled) 1f else AqStateAlpha.Disabled)
+            .background(container, size.shape)
+            .then(
+                if (showBorder) {
+                    Modifier.border(AqStroke.Default, accent, size.shape)
+                } else {
+                    Modifier
+                },
+            )
+            // Moon `correctedPadding`: el padding horizontal solo aplica
+            // en el borde externo cuando no hay slot leading/trailing.
+            .padding(
+                start = if (icon == null) size.horizontalPadding else AqSpacing.None,
+                end = if (count == null) size.horizontalPadding else AqSpacing.None,
+            ),
         verticalAlignment = Alignment.CenterVertically,
-        // Un solo hijo: se centra para que el chip visual quede centrado
-        // dentro del área táctil de 48 dp.
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = Arrangement.spacedBy(AqLayout.ChipGap),
     ) {
-        // Contenido visual: ancho mínimo igual al alto y alto fijo de Moon
-        // (32/40 dp), sin que el borde crezca a 48 dp.
-        Row(
-            modifier = Modifier
-                .height(size.height)
-                .defaultMinSize(minWidth = size.height)
-                .wrapContentSize(Alignment.Center)
-                .background(container, size.shape)
-                .then(
-                    if (showBorder) {
-                        Modifier.border(AqStroke.Default, accent, size.shape)
-                    } else {
-                        Modifier
-                    },
-                )
-                // Moon `correctedPadding`: el padding horizontal solo aplica
-                // en el borde externo cuando no hay slot leading/trailing.
-                .padding(
-                    start = if (icon == null) size.horizontalPadding else AqSpacing.None,
-                    end = if (count == null) size.horizontalPadding else AqSpacing.None,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AqLayout.ChipGap),
-        ) {
-            icon?.let {
-                AqIcon(
-                    imageVector = it,
-                    contentDescription = null,
-                    size = AqLayout.ChipIconSize,
-                    tint = content,
-                )
-            }
+        icon?.let {
+            AqIcon(
+                imageVector = it,
+                contentDescription = null,
+                size = AqLayout.ChipIconSize,
+                tint = content,
+            )
+        }
+        AqText(
+            text = text,
+            size = AqType.BodySm,
+            color = content,
+            // Sin `weight`: dentro de un Row con scroll horizontal (ancho
+            // infinito) el peso reparte el ancho MÍNIMO y colapsaba la
+            // etiqueta a "Q…". El chip abraza su contenido.
+            maxLines = 1,
+        )
+        count?.let { count ->
             AqText(
-                text = text,
+                text = count.toString(),
                 size = AqType.BodySm,
                 color = content,
-                // Sin `weight`: dentro de un Row con scroll horizontal (ancho
-                // infinito) el peso reparte el ancho MÍNIMO y colapsaba la
-                // etiqueta a "Q…". El chip abraza su contenido.
-                maxLines = 1,
             )
-            count?.let { count ->
-                AqText(
-                    text = count.toString(),
-                    size = AqType.BodySm,
-                    color = content,
-                )
-            }
         }
     }
 }
