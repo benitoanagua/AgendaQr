@@ -1,5 +1,6 @@
 import java.io.File
 import groovy.json.JsonSlurper
+import com.agendaqr.buildlogic.GenerateAqTokensTask
 
 /**
  * Gate del sistema de diseño. Las reglas por línea operan sobre el código
@@ -2110,6 +2111,58 @@ tasks.register<MoonSpecFixtureGenerator>("generateMoonSpecFixtures") {
     outputDir.set(project(":core:ui").layout.buildDirectory.dir("generated/moonSpec/kotlin"))
 }
 
+tasks.register<GenerateAqTokensTask>("generateAqTokens") {
+    group = "verification"
+    description = "Genera las constantes de color y dimension de AqGeneratedTokens desde spec/tokens.json."
+    specJson.set(file("docs/05-design-system/spec/tokens.json"))
+    outputFile.set(project(":core:ui").layout.buildDirectory.file("generated/aqTokens/kotlin/AqGeneratedTokens.kt"))
+}
+
+/**
+ * Verifica que spec/tokens.json siga siendo la fuente de verdad de los valores
+ * de color y dimensión de AqTokens.kt: cada valor de la spec debe aparecer
+ * como literal en AqTokens.kt (la implementación nunca redefine la spec).
+ */
+tasks.register("verifyTokensInSync") {
+    group = "verification"
+    description = "Verifica que spec/tokens.json y AqTokens.kt esten sincronizados (misma fuente de verdad)."
+    doLast {
+        val specFile = file("docs/05-design-system/spec/tokens.json")
+        require(specFile.isFile) { "verifyTokensInSync: falta spec/tokens.json" }
+        val tokens = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqTokens.kt")
+        require(tokens.isFile) { "verifyTokensInSync: falta AqTokens.kt" }
+        val root = JsonSlurper().parse(specFile) as Map<String, Any>
+        val ref = root["ref"] as? Map<String, Any> ?: emptyMap()
+        val content = tokens.readText()
+        val violations = mutableListOf<String>()
+        // Cada valor de color hex de la spec debe aparecer en AqTokens.kt.
+        ref.keys.filter { it.startsWith("colores") }.sorted().forEach { key ->
+            (ref[key] as? Map<String, Any> ?: emptyMap()).forEach { name, raw ->
+                val m = raw as? Map<String, Any> ?: return@forEach
+                val rawValue = m["\$value"] as? String ?: return@forEach
+                val kotlinValue = "0x${rawValue.removePrefix("#")}"
+                if (!content.contains(kotlinValue) && !content.contains(rawValue)) {
+                    violations += "token: '${key}.${name}' valor $rawValue no esta en AqTokens.kt"
+                }
+            }
+        }
+        // Cada tamaño dp de la spec debe aparecer en AqTokens.kt.
+        (ref["tamanos"] as? Map<String, Any> ?: emptyMap()).forEach { name, raw ->
+            val m = raw as? Map<String, Any> ?: return@forEach
+            val value = m["\$value"] as? String ?: return@forEach
+            val dp = value.removeSuffix("dp")
+            if (!content.contains("${dp}.dp") && !content.contains(dp)) {
+                violations += "token: tamanos.${name} valor $value no esta en AqTokens.kt"
+            }
+        }
+        require(violations.isEmpty()) {
+            "verifyTokensInSync: spec/tokens.json y AqTokens.kt divergen (${violations.size}):\n" +
+                violations.take(30).joinToString("\n") { "  $it" }
+        }
+        logger.lifecycle("verifyTokensInSync: PASS (spec/tokens.json es fuente de verdad de AqTokens.kt)")
+    }
+}
+
 tasks.register("verifyAgendaQrArchitecture") {
     group = "verification"
     dependsOn(
@@ -2134,6 +2187,7 @@ tasks.register("verifyAgendaQrArchitecture") {
         "verifySharedComponentConfiguration",
         "verifySharedComponentConfigurationFixtures",
         "verifyProductIconCatalog",
+        "verifyTokensInSync",
     )
     description = "Runs the complete Agenda QR architecture and design-system gates."
 }
