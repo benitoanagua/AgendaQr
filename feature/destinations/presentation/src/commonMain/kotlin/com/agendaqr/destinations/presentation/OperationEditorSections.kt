@@ -106,54 +106,6 @@ internal fun OperationCurrencySelector(
     }
 }
 
-/** Fecha y hora con atajos Hoy/Ayer. */
-@Composable
-internal fun OperationDateTimeSection(
-    occurredAtMillis: Long,
-    onPickDate: () -> Unit,
-    onChange: (Long) -> Unit,
-) {
-    AqSectionTitle(text = AppStrings.FechaYHora)
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
-    ) {
-        AqMenuItem(
-            title = (relativeDayLabel(occurredAtMillis, com.agendaqr.destinations.domain.nowMillis())?.let { it + " · " } ?: "") + formatDateTime(occurredAtMillis),
-            subtitle = AppStrings.Fecha,
-            onClick = onPickDate,
-            leading = {
-                AqIcon(
-                    imageVector = com.agendaqr.core.ui.components.AqIcons.Calendar,
-                    contentDescription = null,
-                    tint = AqColor.TextSecondary,
-                )
-            },
-        )
-        val quickDay = when (relativeDayLabel(occurredAtMillis, com.agendaqr.destinations.domain.nowMillis())) {
-            AppStrings.Hoy -> 0
-            AppStrings.Ayer -> 1
-            else -> -1
-        }
-        AqSegmentedControl(
-            options = listOf(
-                com.agendaqr.core.ui.components.AqSegmentedOption(AppStrings.Hoy),
-                com.agendaqr.core.ui.components.AqSegmentedOption(AppStrings.Ayer),
-            ),
-            selectedIndex = quickDay,
-            onSelect = { index ->
-                onChange(
-                    when (index) {
-                        0 -> com.agendaqr.destinations.domain.nowMillis()
-                        1 -> minusCivilDays(com.agendaqr.destinations.domain.nowMillis(), 1)
-                        else -> occurredAtMillis
-                    },
-                )
-            },
-        )
-    }
-}
-
 /** Persona/entidad, sugerencias recientes y contexto. */
 @Composable
 internal fun OperationDetailsSection(

@@ -19,6 +19,10 @@ sealed interface OperationRoute {
     data object New : OperationRoute
     data class Edit(val id: String) : OperationRoute
     data object Unassociated : OperationRoute
+    /** S10 — Revisión de comprobante recibido antes de guardar o asociar. */
+    data object ReceiptReview : OperationRoute
+    /** S11 — Resolución de ambigüedad: elegir operación para un comprobante. */
+    data object ReceiptAmbiguity : OperationRoute
 }
 
 data class OperationsUiState(
@@ -43,6 +47,8 @@ data class OperationsUiState(
     val editorDirty: Boolean = false,
     /** Confirmación de descarte pendiente (Back con `editorDirty`). */
     val discardPrompt: Boolean = false,
+    /** IDs de operaciones candidatas para resolución de ambigüedad (S11). */
+    val pendingAmbiguityOperationIds: List<String> = emptyList(),
 )
 
 sealed interface OperationAction {
@@ -55,7 +61,14 @@ sealed interface OperationAction {
     data class Disassociate(val comprobanteId: String) : OperationAction
     data class CreateOperationFromReceipt(val comprobanteId: String) : OperationAction
     data object ClearIncoming : OperationAction
-    data class SaveIncoming(val openInbox: Boolean = false, val allowDuplicate: Boolean = false) : OperationAction    data object OpenUnassociated : OperationAction
+    data class SaveIncoming(val openInbox: Boolean = false, val allowDuplicate: Boolean = false) : OperationAction
+    /** Crea una operación PAGO a partir del comprobante entrante y la asocia. */
+    data object CreateOperationFromIncoming : OperationAction
+    /** Asocia el comprobante entrante (bytes) con una operación existente. */
+    data class AssociateIncoming(val operationId: String) : OperationAction
+    /** Establece los candidatos de ambigüedad para S11 y navega a la pantalla. */
+    data class SetAmbiguityCandidates(val operationIds: List<String>) : OperationAction
+    data object OpenUnassociated : OperationAction
     data object Back : OperationAction
     /**
      * El editor reporta si tiene cambios sin guardar: `back()`

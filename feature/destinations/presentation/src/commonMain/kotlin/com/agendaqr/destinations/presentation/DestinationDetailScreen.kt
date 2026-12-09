@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import com.agendaqr.core.ui.components.AqAccordion
 import com.agendaqr.core.ui.components.AqAppBarAction
 import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.core.ui.components.AqButtonVariant
@@ -21,8 +22,12 @@ import com.agendaqr.core.ui.components.AqModal
 import com.agendaqr.core.ui.components.AqQrPreview
 import com.agendaqr.core.ui.components.AqScreen
 import com.agendaqr.core.ui.components.AqToastHost
+import com.agendaqr.core.ui.components.AqText
 import com.agendaqr.core.ui.components.AqToastHostState
+import com.agendaqr.core.ui.components.rememberAqClipboard
 import com.agendaqr.core.ui.theme.AqSize
+import com.agendaqr.core.ui.theme.AqSpacing
+import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.destinations.domain.Destination
 
 /**
@@ -90,6 +95,32 @@ fun DestinationDetailScreen(
                 variant = AqButtonVariant.Primary,
                 modifier = Modifier.fillMaxWidth(),
             )
+            // Contenido decodificado del QR: bloque expandible, seleccionable y copiable.
+            destination.qr.content?.takeIf { it.isNotBlank() }?.let { qrContent ->
+                val copyToClipboard = rememberAqClipboard()
+                var accordionExpanded by remember { mutableStateOf(false) }
+                AqAccordion(
+                    title = AppStrings.ContenidoQR,
+                    expanded = accordionExpanded,
+                    onToggle = { accordionExpanded = !accordionExpanded },
+                    content = {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
+                        ) {
+                            AqText(
+                                text = qrContent,
+                                size = AqType.Body,
+                            )
+                            AqButton(
+                                label = AppStrings.Copiar,
+                                onClick = { copyToClipboard(qrContent) },
+                                variant = AqButtonVariant.Text,
+                            )
+                        }
+                    },
+                )
+            }
             AqButton(
                 label = AppStrings.Compartir,
                 onClick = onShare,

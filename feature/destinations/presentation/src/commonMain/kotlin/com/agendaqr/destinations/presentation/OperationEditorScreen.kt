@@ -34,9 +34,7 @@ import com.agendaqr.core.ui.theme.AqLayout
 import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.destinations.domain.*
-import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+
 
 @Composable
 internal fun OperationTypeSelector(
@@ -92,9 +90,6 @@ internal fun OperationEditorScreen(
     var occurredAtMillis by rememberSaveable(editorKey, initialOccurredAtMillis) {
         mutableStateOf(initialOccurredAtMillis)
     }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
-    var pendingDateUtc by remember { mutableStateOf<Long?>(null) }
     var contextSelection by rememberSaveable(editorKey, stateSaver = ContextSelectionSaver) {
         mutableStateOf(ContextSelection(contextId = existing?.contextId))
     }
@@ -181,7 +176,9 @@ internal fun OperationEditorScreen(
             )
             AqAlert(
                 tone = AqTone.Danger,
-                message = err.dataStatus,
+                message = err.display(),
+                confirmLabel = bannerAction?.label,
+                onConfirm = bannerAction?.onClick,
                 dismissLabel = bannerDismiss?.label ?: AppStrings.Cerrar,
                 onDismiss = bannerDismiss?.onClick ?: { },
             )
@@ -203,7 +200,6 @@ internal fun OperationEditorScreen(
         )
         OperationDateTimeSection(
             occurredAtMillis = occurredAtMillis,
-            onPickDate = { showDatePicker = true },
             onChange = { occurredAtMillis = it },
         )
         OperationDetailsSection(
@@ -277,57 +273,6 @@ internal fun OperationEditorScreen(
             onCancel = { contextSelection = contextSelection.cancelPicker() },
             onCreateContext = onCreateContext,
             justCreatedContextId = justCreatedContextId,
-        )
-    }
-
-    if (showDatePicker) {
-        AqModal(
-            title = AppStrings.Fecha,
-            dismissLabel = AppStrings.Cancelar,
-            confirmLabel = AppStrings.Elegir,
-            onConfirm = {
-                pendingDateUtc = null
-                showDatePicker = false
-                showTimePicker = true
-            },
-            onDismissRequest = { showDatePicker = false },
-            content = {
-                AqTextInput(
-                    label = AppStrings.Fecha,
-                    value = formatDate(occurredAtMillis),
-                    onValueChange = {},
-                )
-            },
-        )
-    }
-
-    if (showTimePicker) {
-        val current = Instant.fromEpochMilliseconds(occurredAtMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
-        AqModal(
-            title = AppStrings.Hora,
-            dismissLabel = AppStrings.Cancelar,
-            confirmLabel = AppStrings.Elegir,
-            onConfirm = {
-                occurredAtMillis = combineDateAndTime(
-                    pendingDateUtc ?: utcDayMillis(occurredAtMillis),
-                    current.hour,
-                    current.minute,
-                )
-                pendingDateUtc = null
-                showTimePicker = false
-            },
-            onDismissRequest = {
-                pendingDateUtc = null
-                showTimePicker = false
-            },
-            content = {
-                AqTextInput(
-                    label = AppStrings.Hora,
-                    value = "${current.hour}:${current.minute}",
-                    onValueChange = {},
-                )
-            },
         )
     }
 

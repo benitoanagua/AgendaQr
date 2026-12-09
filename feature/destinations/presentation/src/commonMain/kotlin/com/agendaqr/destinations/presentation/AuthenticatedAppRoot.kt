@@ -357,5 +357,18 @@ private fun OperationsSurface(
             appHosts = appHosts,
             syncLookup = syncLookup,
         )
+        OperationRoute.ReceiptReview -> ReceiptReviewScreen(
+            state = state,
+            viewModel = viewModel,
+            appHosts = appHosts,
+            onBack = { viewModel.onAction(OperationAction.ClearIncoming) },
+        )
+        OperationRoute.ReceiptAmbiguity -> ReceiptAmbiguityScreen(
+            state = state,
+            viewModel = viewModel,
+            appHosts = appHosts,
+            onBack = { viewModel.onAction(OperationAction.ClearIncoming) },
+            candidateOperationIds = state.pendingAmbiguityOperationIds,
+        )
     }
 }
