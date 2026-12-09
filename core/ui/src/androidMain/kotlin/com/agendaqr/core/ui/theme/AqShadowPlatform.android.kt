@@ -13,12 +13,14 @@ import androidx.compose.ui.graphics.nativeCanvas
 /**
  * Sombras reales estilo `BoxShadow` de Flutter: cada capa se dibuja sobre el
  * canvas nativo con `BlurMaskFilter` (difuminado gaussiano), desplazamiento
- * vertical y dispersión negativos contraídos, igual que hace el engine de
+ * vertical y dispersión negativa contraída, igual que hace el engine de
  * Flutter para `BoxShadow(color, blurRadius, offset, spreadRadius)`.
  *
- * El radio del `BlurMaskFilter` usa la misma escala que el engine de Flutter
- * (`blurSigma = 0.57735 * blurRadius + 0.5`), que a efectos visuales equivale
- * al `blurRadius` en px.
+ * El constructor de `BlurMaskFilter(radius, ...)` ya convierte el radio en
+ * sigma internamente (`sigma = 0.57735 * radius + 0.5`, la de
+ * `Shadow.convertRadiusToSigma` de Flutter), así que se le pasa
+ * `layer.blur.toPx()` directamente como radio; no se pre-aplica la
+ * conversión dos veces (antes el blur quedaba al ~58 % del definido en Moon).
  */
 internal actual fun Modifier.aqShadowPlatform(
     layers: List<AqShadowLayer>,
@@ -34,10 +36,8 @@ internal actual fun Modifier.aqShadowPlatform(
                 0,
                 0,
             )
-            maskFilter = BlurMaskFilter(
-                (layer.blur.toPx() * 0.57735f + 0.5f).coerceAtLeast(1f),
-                BlurMaskFilter.Blur.NORMAL,
-            )
+            // Radio en px; BlurMaskFilter lo convierte a sigma internamente.
+            maskFilter = BlurMaskFilter(layer.blur.toPx().coerceAtLeast(1f), BlurMaskFilter.Blur.NORMAL)
         }
         // CSS/Flutter `spreadRadius`: negativo contrae la silueta de la sombra.
         val spreadPx = (-layer.spread).toPx()
