@@ -64,10 +64,14 @@ internal fun aqShadowBleed(level: AqShadow, density: Density): Dp {
  *   (`spread` negativo reduce el radio, piso en 0, como `BoxShadow` de
  *   Flutter).
  * - [Outline.Generic] (squircles): se vuelve a pedir
- *   `shape.createOutline` con `size - 2*spread` por eje y se traslada el path
- *   `spread` en x e y. Nunca se "contrae" un `Path` directamente.
+ *   `shape.createOutline` con `size + 2*spread` por eje (spread negativo
+ *   encoge la silueta) y se traslada el path `-spread` en x e `-spread +
+ *   offsetY` en y para que quede centrado sobre la forma contraída/expandida.
+ *   Nunca se "contrae" un `Path` directamente.
  *
- * El desplazamiento vertical [offsetY] se incorpora al path resultante.
+ * El desplazamiento vertical [offsetY] se incorpora al path resultante una
+ * única vez. El actual de plataforma no debe volver a traducir el canvas por
+ * [offsetY].
  */
 internal fun AqShadowLayer.outlinePath(
     shape: Shape,
@@ -121,9 +125,13 @@ internal fun AqShadowLayer.outlinePath(
             )
         }
         is Outline.Generic -> {
+            // spread negativo encoge la silueta (size + 2*spread con spread
+            // < 0 reduce). Se traslada -spread para volver a centrar la
+            // silueta reducida sobre la forma original, y offsetY para el
+            // desplazamiento de la sombra.
             val reduced = Size(
-                width = (size.width - 2 * spreadPx).coerceAtLeast(0f),
-                height = (size.height - 2 * spreadPx).coerceAtLeast(0f),
+                width = (size.width + 2 * spreadPx).coerceAtLeast(0f),
+                height = (size.height + 2 * spreadPx).coerceAtLeast(0f),
             )
             val reducedOutline = shape.createOutline(reduced, layoutDirection, density)
             val reducedPath = if (reducedOutline is Outline.Generic) {
@@ -131,9 +139,25 @@ internal fun AqShadowLayer.outlinePath(
             } else {
                 Path()
             }
-            path.addPath(reducedPath, Offset(spreadPx, spreadPx + offsetYpx))
+            path.addPath(reducedPath, Offset(-spreadPx, -spreadPx + offsetYpx))
         }
     }
 
     return path
+}
+
+/**
+ * Calcula los paths finales de sombra para todas las capas, listos para
+ * pintar. Es una función pura sobre (layers, shape, size, layoutDirection,
+ * density) para que el actual de plataforma solo pinte y sea testeable sin
+ * canvas nativo.
+ */
+internal fun aqShadowLayerPaths(
+    layers: List<AqShadowLayer>,
+    shape: Shape,
+    size: Size,
+    layoutDirection: LayoutDirection,
+    density: Density,
+): List<Path> = layers.map { layer ->
+    layer.outlinePath(shape, size, layoutDirection, density)
 }
