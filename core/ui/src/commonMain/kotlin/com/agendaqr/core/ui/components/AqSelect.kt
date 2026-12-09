@@ -48,6 +48,7 @@ import com.agendaqr.core.ui.theme.AqTracking
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqWeight
 import com.agendaqr.core.ui.theme.aqShadow
+import com.agendaqr.core.ui.theme.aqShadowBleed
 
 /**
  * Selector desplegable sobre la especificación Moon v1 (Figma «Select» /
@@ -316,8 +317,9 @@ fun AqCombobox(
     clearLabel: String? = null,
 ) {
     val (anchorPosition, anchorModifier) = rememberAqAnchor()
-    val maxWidth = aqAnchorMaxWidthDp(anchorPosition.centerXPx)
     val density = LocalDensity.current
+    val bleedDp = aqShadowBleed(AqShadow.Sm, density)
+    val maxWidth = aqAnchorMaxWidthDp(anchorPosition.centerXPx, bleedDp)
     val gapPx = with(density) { AqAnchorGap.toPx().toInt() }
     val filtered = options.mapIndexedNotNull { index, option ->
         if (option.contains(query, ignoreCase = true)) index to option else null
@@ -365,51 +367,58 @@ fun AqCombobox(
                     popupPositionProvider = AqCenteredAnchorPositionProvider(
                         gapPx = gapPx,
                         below = true,
+                        bleedPx = with(density) { bleedDp.toPx().toInt() },
                     ),
                 ) {
-                    Column(
+                    Box(
                         modifier = Modifier
-                            .widthIn(max = maxWidth)
-                            .aqWrapIntrinsicWidth()
+                            // `testTag` en la tarjeta (shadow + fondo + padding),
+                            // no en el margen de sangrado del Popup.
                             .testTag("aq-combobox-popup")
+                            .padding(AqLayout.DropdownContentPadding)
                             .aqShadow(AqShadow.Sm, AqSquircles.InteractiveMd)
                             .background(AqColor.Background, AqSquircles.InteractiveMd)
-                            .padding(AqLayout.DropdownContentPadding),
                     ) {
-                        filtered.forEach { (index, option) ->
-                            val selected = index in selectedIndices
-                            AqMenuItem(
-                                title = option,
-                                selected = selected,
-                                enabled = true,
-                                onClick = {
-                                    onToggle(index)
-                                    if (!multiple) onExpandedChange(false)
-                                },
-                                leading = if (multiple && selected) {
-                                    {
-                                        AqIcon(
-                                            imageVector = AqIcons.Check,
-                                            contentDescription = null,
-                                            size = AqSize.Xs,
-                                            tint = AqColor.EmphasisIcon,
-                                        )
-                                    }
-                                } else {
-                                    null
-                                },
-                            )
-                        }
-                        if (multiple && counterText != null) {
-                            AqText(
-                                text = counterText(selectedIndices.size),
-                                size = AqType.BodyXs,
-                                color = AqColor.TextTertiary,
-                                modifier = Modifier.padding(
-                                    horizontal = AqLayout.MenuItemGap,
-                                    vertical = AqSize.X5s,
-                                ),
-                            )
+                        Column(
+                            modifier = Modifier
+                                .widthIn(max = maxWidth)
+                                .aqWrapIntrinsicWidth(),
+                        ) {
+                            filtered.forEach { (index, option) ->
+                                val selected = index in selectedIndices
+                                AqMenuItem(
+                                    title = option,
+                                    selected = selected,
+                                    enabled = true,
+                                    onClick = {
+                                        onToggle(index)
+                                        if (!multiple) onExpandedChange(false)
+                                    },
+                                    leading = if (multiple && selected) {
+                                        {
+                                            AqIcon(
+                                                imageVector = AqIcons.Check,
+                                                contentDescription = null,
+                                                size = AqSize.Xs,
+                                                tint = AqColor.EmphasisIcon,
+                                            )
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                )
+                            }
+                            if (multiple && counterText != null) {
+                                AqText(
+                                    text = counterText(selectedIndices.size),
+                                    size = AqType.BodyXs,
+                                    color = AqColor.TextTertiary,
+                                    modifier = Modifier.padding(
+                                        horizontal = AqLayout.MenuItemGap,
+                                        vertical = AqSize.X5s,
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
