@@ -1,4 +1,4 @@
-package com.agendaqr.core.ui.components
+package com.agendaqr.core.ui.spec
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
@@ -11,6 +11,15 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import com.agendaqr.core.ui.theme.AqTheme
+import com.agendaqr.core.ui.components.AqCombobox
+import com.agendaqr.core.ui.components.AqLeaderboard
+import com.agendaqr.core.ui.components.AqLeaderboardEntry
+import com.agendaqr.core.ui.components.AqPagination
+import com.agendaqr.core.ui.components.AqSidebar
+import com.agendaqr.core.ui.components.AqSidebarItem
+import com.agendaqr.core.ui.components.AqSelect
+import com.agendaqr.core.ui.components.AqTextInput
+import com.agendaqr.core.ui.components.AqTextInputSize
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,14 +27,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Geometría de los componentes añadidos desde la especificación Moon Design
- * v1 (código Flutter de Moon fijado en `tools/moonref/`, volcado a
- * `docs/05-design-system/evidencia/moon-ref-metricas.json`): `AqSelect`,
- * `AqCombobox`, `AqPagination`, `AqSidebar` y `AqLeaderboard`.
+ * Geometría de los componentes añadidos desde la spec (componentes
+ * `AqSelect`, `AqCombobox`, `AqPagination`, `AqSidebar` y `AqLeaderboard`),
+ * cuyas medidas están registradas en `docs/05-design-system/spec/componentes.json`.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
-class MoonV1ComponentsTest {
+class ComponentsV1Test {
     @get:Rule
     val compose = createComposeRule()
 
@@ -42,7 +50,7 @@ class MoonV1ComponentsTest {
                 }
             }
         }
-        // Moon v1 Select: mismas alturas que `Text input` (md = 40 dp).
+        // spec Select: mismas alturas que `Text input` (md = 40 dp).
         compose.onNodeWithTag("aq-select-visual", useUnmergedTree = true)
             .assertHeightIsEqualTo(40.dp)
     }
@@ -61,7 +69,7 @@ class MoonV1ComponentsTest {
                 )
             }
         }
-        // Moon v1 Pagination: fila de 32 dp con `gap` 4 dp.
+        // spec Pagination: fila de 32 dp con `gap` 4 dp.
         compose.onNodeWithContentDescription("Página 1")
             .assertHeightIsEqualTo(24.dp)
     }
@@ -82,7 +90,7 @@ class MoonV1ComponentsTest {
                 }
             }
         }
-        // Moon v1 Combobox: el campo es `Text input` (md = 40 dp).
+        // spec Combobox: el campo es `Text input` (md = 40 dp).
         compose.onNodeWithTag("aq-text-input-visual", useUnmergedTree = true)
             .assertHeightIsEqualTo(40.dp)
     }
@@ -100,7 +108,7 @@ class MoonV1ComponentsTest {
                 }
             }
         }
-        // Moon v1 Leaderboard: insignia de puesto de 24 dp (`sizes.xs`).
+        // spec Leaderboard: insignia de puesto de 24 dp (`sizes.xs`).
         compose.onNodeWithContentDescription("Puesto 1. Primero. 100")
             .assertHeightIsEqualTo(40.dp) // fila: minHeight sizes.md
     }
@@ -119,12 +127,12 @@ class MoonV1ComponentsTest {
                 }
             }
         }
-        // Moon v1 Sidebar: 280 dp expandida / 64 dp rail.
+        // spec Sidebar: 280 dp expandida / 64 dp rail.
         compose.onNodeWithContentDescription("Inicio")
             .assertWidthIsEqualTo(280.dp - 16.dp) // menos padding interno
     }
 
-    // Moon v1 `Input Label`: la etiqueta superior (24 dp + gap 8) solo
+    // spec `Input Label`: la etiqueta superior (24 dp + gap 8) solo
     // existe en sm/md/lg; en xl la etiqueta es flotante dentro de la caja.
     // Las métricas de fuente de Robolectric inflan el texto, así que la
     // aserción es relativa: borde inferior de la etiqueta + 8 dp = borde

@@ -566,9 +566,9 @@ fun moonFidelityCoverageViolations(
  * usadas), exige los documentos de referencia/auditoría y que todo
  * componente del catálogo tenga cobertura en la galería.
  */
-tasks.register("verifyMoonFidelity") {
+tasks.register("verifySpecConformance") {
     group = "verification"
-    description = "Moon fidelity gate: token literals, legacy symbols, catalog completeness, exceptions and gallery coverage."
+    description = "Spec conformance gate: token literals, legacy symbols, catalog completeness, exceptions and gallery coverage."
     doLast {
         val violations = checkViolations().toMutableList()
         violations += exceptionUsageViolations(exceptionRegistry, productionKotlinPairs())
@@ -586,19 +586,19 @@ tasks.register("verifyMoonFidelity") {
             violations += moonFidelityCoverageViolations(catalog.readText(), gallerySources)
         }
         require(violations.isEmpty()) {
-            "Moon fidelity violations (${violations.size}):\n" +
+            "Spec conformance violations (${violations.size}):\n" +
                 violations.take(40).joinToString("\n") { "  $it" } +
                 if (violations.size > 40) "\n  ... and ${violations.size - 40} more" else ""
         }
-        logger.lifecycle("verifyMoonFidelity: PASS")
+        logger.lifecycle("verifySpecConformance: PASS")
     }
 }
 
-/** Self-test de `verifyMoonFidelity`: el extractor del catálogo y la
+/** Self-test de `verifySpecConformance`: el extractor del catálogo y la
  * cobertura de galería deben fallar ante cada divergencia. */
-tasks.register("verifyMoonFidelityFixtures") {
+tasks.register("verifySpecConformanceFixtures") {
     group = "verification"
-    description = "Self-test: the Moon fidelity gate must fail on missing docs/components and pass on valid input."
+    description = "Self-test: the spec conformance gate must fail on missing docs/components and pass on valid input."
     doLast {
         val catalogFixture = listOf(
             "| Widget Moon | Fuente | Variantes | Aq* destino | Estado |",
@@ -2045,28 +2045,28 @@ tasks.register("verifySharedComponentConfigurationFixtures") {
 /** Cobertura de fidelidad Moon v1: cada componente del registro debe tener
  * aserciones generadas desde el JSON del Figma o una excepción E-nn
  * documentada en el contrato normativo (ADR-0050). */
-tasks.register("verifyMoonFidelityCoverage") {
+tasks.register("verifySpecConformanceCoverage") {
     group = "verification"
-    description = "Moon v1 fidelity coverage: every registry component has fixture assertions or a documented E-nn exception."
-    dependsOn("generateMoonSpecFixtures")
+    description = "Spec conformance coverage: every registry component has fixture assertions or a documented exception."
+    dependsOn("generateSpecFixtures")
     doLast {
         val registryFile = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqComponentRegistry.kt")
-        require(registryFile.isFile) { "moon-fidelidad: no existe $registryFile" }
+        require(registryFile.isFile) { "conformance: no existe $registryFile" }
         val registryIds = registryEntryIds(registryFile.readText())
-        val fixtureFile = file("core/ui/build/generated/moonSpec/kotlin/MoonSpecFixtures.kt")
-        require(fixtureFile.isFile) { "moon-fidelidad: falta el fixture generado $fixtureFile" }
-        val coveredIds = Regex("""aq = "(Aq[A-Za-z0-9_]+)"""")
+        val fixtureFile = file("core/ui/build/generated/spec/kotlin/SpecFixtures.kt")
+        require(fixtureFile.isFile) { "conformance: falta el fixture generado $fixtureFile" }
+        val coveredIds = Regex("""component = "(Aq[A-Za-z0-9_]+)"""")
             .findAll(fixtureFile.readText()).map { it.groupValues[1] }.toSet()
-        val exceptionsFile = file("docs/05-design-system/excepciones-moon.json")
-        require(exceptionsFile.isFile) { "moon-fidelidad: falta $exceptionsFile" }
+        val exceptionsFile = file("docs/05-design-system/spec/excepciones.json")
+        require(exceptionsFile.isFile) { "conformance: falta $exceptionsFile" }
         val exceptions = fidelityCoverageExceptionsFromJson(exceptionsFile.readText())
         val violations = moonFidelityCoverageViolations(registryIds, coveredIds, exceptions)
         require(violations.isEmpty()) {
-            "Moon v1 fidelity coverage violations (${violations.size}):\n" +
+            "Spec conformance coverage violations (${violations.size}):\n" +
                 violations.take(60).joinToString("\n") { "  $it" }
         }
         logger.lifecycle(
-            "verifyMoonFidelityCoverage: PASS (${registryIds.size} componentes, " +
+            "verifySpecConformanceCoverage: PASS (${registryIds.size} componentes, " +
                 "${coveredIds.size} con fixture, ${exceptions.size} excepciones)",
         )
     }
@@ -2074,9 +2074,9 @@ tasks.register("verifyMoonFidelityCoverage") {
 
 /** Self-test de `verifyMoonFidelityCoverage`: la extracción de excepciones
  * y la cobertura deben fallar ante cada divergencia. */
-tasks.register("verifyMoonFidelityCoverageFixtures") {
+tasks.register("verifySpecConformanceCoverageFixtures") {
     group = "verification"
-    description = "Self-test: the Moon fidelity coverage gate must fail on uncovered/zombie entries."
+    description = "Self-test: the spec conformance coverage gate must fail on uncovered/zombie entries."
     doLast {
         val json = "{ \"excepciones\": [ { \"id\": \"E-24\", \"ambito\": \"cobertura\", \"componente\": \"AqText, AqIcon\", \"motivo\": \"Primitivas\" } ] }"
         val exc = fidelityCoverageExceptionsFromJson(json)
@@ -2098,17 +2098,17 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
 }
 
 /**
- * Genera el fixture Kotlin de fidelidad Moon v1 que consume
- * `MoonSpecFidelityTest` (androidUnitTest de `:core:ui`). La fuente de verdad
- * es el JSON extraído del Figma (`moon-v1-tokens-y-componentes.json`);
- * `generateMoonSpecFixtures` emite una fila canónica por familia/tamaño con
- * altura, radio, paddings, gap y borde en estado de reposo (ADR-0050).
+ * Genera el fixture Kotlin de conformidad contra la spec que consume
+ * `SpecConformanceTest` (androidUnitTest de `:core:ui`). La fuente de verdad
+ * es `docs/05-design-system/spec/componentes.json`;
+ * `generateSpecFixtures` emite una fila canónica por componente/tamaño con
+ * altura, radio, relleno, hueco, ancho y pulgar.
  */
-tasks.register<MoonSpecFixtureGenerator>("generateMoonSpecFixtures") {
+tasks.register<SpecFixtureGenerator>("generateSpecFixtures") {
     group = "verification"
-    description = "Genera MoonSpecFixtures.kt (androidUnitTest) desde el JSON de Moon v1."
-    specJson.set(file("docs/05-design-system/evidencia/moon-ref-metricas.json"))
-    outputDir.set(project(":core:ui").layout.buildDirectory.dir("generated/moonSpec/kotlin"))
+    description = "Genera SpecFixtures.kt (androidUnitTest) desde spec/componentes.json del Aq Design System."
+    specJson.set(file("docs/05-design-system/spec/componentes.json"))
+    outputDir.set(project(":core:ui").layout.buildDirectory.dir("generated/spec/kotlin"))
 }
 
 tasks.register<GenerateAqTokensTask>("generateAqTokens") {
@@ -2178,10 +2178,10 @@ tasks.register("verifyAgendaQrArchitecture") {
         "verifyUxTransitionContracts",
         "verifyNoLegacyAnywhere",
         "verifyNoPreviousDesignSystem",
-        "verifyMoonFidelity",
-        "verifyMoonFidelityFixtures",
-        "verifyMoonFidelityCoverage",
-        "verifyMoonFidelityCoverageFixtures",
+        "verifySpecConformance",
+        "verifySpecConformanceFixtures",
+        "verifySpecConformanceCoverage",
+        "verifySpecConformanceCoverageFixtures",
         "verifyComponentRegistry",
         "verifyComponentRegistryFixtures",
         "verifySharedComponentConfiguration",

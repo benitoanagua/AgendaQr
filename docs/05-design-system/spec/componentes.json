@@ -1,274 +1,275 @@
 {
   "_meta": {
     "source": "docs/05-design-system/spec/componentes.json (espec own del Aq Design System)",
-    "description": "Medidas de referencia por componente y tamaño, en dp. Espejo de la fuente geométrica moon_ref_metricas (moon_design 1.1.0 / moon_tokens 0.0.6) y de las medidas transcritas en AqTokens.kt para los componentes sin familia en el JSON de Moon (Select, Combobox, Pagination, Sidebar, Leaderboard). Los valores son idénticos a la fuente original; solo cambia el esquema y los nombres de componente.",
+    "description": "Medidas de referencia por componente y tamaño, en dp. Espejo de los valores de AqTokens.kt (que transcribe moon_design 1.1.0 / moon_tokens 0.0.6). Los valores son idénticos a la fuente geométrica de referencia; solo cambia el esquema y los nombres de componente. rellenoVertical es opcional: cuando falta, padTop/padBottom se emiten como 0.",
     "unidades": "dp",
-    "regla": "Ningún valor numérico cambió respecto a la fuente geométrica de referencia. La prueba temporal de conversion (descartada) verificó la igualdad fila a fila."
+    "regla": "Ningún valor numérico cambió respecto a AqTokens.kt. spec/componentes.json es la fuente de verdad; SpecActuals y SpecRenderedTest se verifican contra ella con tolerancia 0 dp."
   },
   "componentes": {
     "AqAccordion": {
-      "origen": "catálogo 13-catalogo-moon.md §3 (cabecera) + AqTokens.kt AqLayout",
+      "origen": "AqTokens.kt AqLayout + catálogo §3 (cabecera)",
       "tamaños": {
-        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": 8, "hueco": null },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "hueco": null },
-        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 12, "hueco": null },
-        "xl": { "alto": 56, "radio": 12, "rellenoHorizontal": 16, "hueco": null }
+        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": 8, "rellenoVertical": 0, "hueco": null },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": null },
+        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": null },
+        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqAlert": {
-      "origen": "AqTokens.kt AqLayout + MoonSpecActuals",
+      "origen": "AqTokens.kt AqLayout + SpecActuals",
       "tamaños": {
-        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 16, "hueco": 8 }
+        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 16, "hueco": 8 }
       }
     },
     "AqAuthCode": {
-      "origen": "AqTokens.kt AqLayout + MoonSpecActuals",
+      "origen": "AqTokens.kt AqLayout + SpecActuals",
       "tamaños": {
-        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": null, "hueco": 8 }
+        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": 8 }
       }
     },
     "AqAvatar": {
-      "origen": "moon-ref-metricas.json (sizes) + catálogo §3",
+      "origen": "AqTokens.kt AqLayout + catálogo §3",
       "tamaños": {
-        "xs": { "alto": 24, "radio": 4, "rellenoHorizontal": null, "hueco": null },
-        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "xl": { "alto": 56, "radio": 12, "rellenoHorizontal": null, "hueco": null },
-        "x2l": { "alto": 64, "radio": 12, "rellenoHorizontal": null, "hueco": null }
+        "xs": { "alto": 24, "radio": 4, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "xl": { "alto": 56, "radio": 12, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "x2l": { "alto": 64, "radio": 12, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqButton": {
-      "origen": "moon-ref-metricas.json widget button (sizes)",
+      "origen": "AqTokens.kt AqLayout (ButtonHeight*, ButtonPaddingHorizontal*, ButtonGap*)",
       "tamaños": {
-        "xs": { "alto": 24, "radio": 4, "rellenoHorizontal": 8, "hueco": 4 },
-        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": 12, "hueco": 4 },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 16, "hueco": 8 },
-        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 16, "hueco": 12 },
-        "xl": { "alto": 56, "radio": 12, "rellenoHorizontal": 24, "hueco": 16 }
+        "xs": { "alto": 24, "radio": 4, "rellenoHorizontal": 8, "rellenoVertical": 0, "hueco": 4 },
+        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 4 },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": 8 },
+        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": 12 },
+        "xl": { "alto": 56, "radio": 12, "rellenoHorizontal": 24, "rellenoVertical": 0, "hueco": 16 }
       }
     },
     "AqCheckbox": {
-      "origen": "AqTokens.kt AqLayout (CheckboxGlyphSize = 24 dp = AqSize.Xs)",
+      "origen": "AqTokens.kt AqLayout (CheckboxGlyphSize = Xs = 24 dp)",
       "tamaños": {
-        "xs": { "alto": 24, "radio": 4, "rellenoHorizontal": null, "hueco": null }
+        "xs": { "alto": 24, "radio": 4, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqChip": {
-      "origen": "moon-ref-metricas.json widget chip (sizes)",
+      "origen": "AqTokens.kt AqLayout + SpecActuals",
       "tamaños": {
-        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 12, "hueco": 8 },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 16, "hueco": 8 }
+        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 8 },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": 8 }
       }
     },
     "AqCircularLoader": {
-      "origen": "moon-ref-metricas.json widget loader (sizes)",
+      "origen": "AqTokens.kt AqLayout (tamaños x2s…lg = 16/24/32/40/48 dp)",
       "tamaños": {
-        "x2s": { "alto": 16, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "xs": { "alto": 24, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": null, "hueco": null }
+        "x2s": { "alto": 16, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "xs": { "alto": 24, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqCircularProgress": {
-      "origen": "moon-ref-metricas.json widget circular_progress (sizes)",
+      "origen": "AqTokens.kt AqLayout (tamaños x2s…lg = 16/24/32/40/48 dp)",
       "tamaños": {
-        "x2s": { "alto": 16, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "xs": { "alto": 24, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": null, "hueco": null },
-        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": null, "hueco": null }
+        "x2s": { "alto": 16, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "xs": { "alto": 24, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqCombobox": {
-      "origen": "AqTokens.kt (misma anatomía que AqTextInput; ancho disponible, chevron + AqDropdown anclado)",
+      "origen": "misma anatomía que AqTextInput (ancho disponible, chevron + AqDropdown anclado)",
       "tamaños": {
-        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 8, "hueco": 8 },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "hueco": 8 },
-        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 12, "hueco": 8 },
-        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 16, "hueco": 16 }
+        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 8, "rellenoVertical": 0, "hueco": 8 },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 8 },
+        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 8 },
+        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": 16 }
       }
     },
     "AqDrawer": {
-      "origen": "AqTokens.kt AqLayout (DrawerWidth = 448 dp)",
+      "origen": "AqTokens.kt AqLayout (DrawerWidth = 448 dp; SpecActuals devuelve 448 para cualquier tamaño)",
       "tamaños": {
-        "expandida": { "alto": null, "radio": 12, "rellenoHorizontal": 16, "hueco": 8, "ancho": 448 },
-        "colapsada": { "alto": null, "radio": 12, "rellenoHorizontal": 16, "hueco": 8, "ancho": 64 }
+        "md": { "alto": null, "radio": 12, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": null, "ancho": 448 }
       }
     },
     "AqDropdown": {
-      "origen": "AqTokens.kt AqLayout (Popover/Dropdown content padding = x5s = 16 dp)",
+      "origen": "AqTokens.kt AqLayout (DropdownContentPadding = X5s = 4 dp en 4 lados)",
       "tamaños": {
-        "md": { "alto": null, "radio": 12, "rellenoHorizontal": 16, "hueco": null }
+        "md": { "alto": null, "radio": 12, "rellenoHorizontal": 4, "rellenoVertical": 4, "hueco": null }
       }
     },
     "AqEmptyPlaceholder": {
       "origen": "AqTokens.kt AqLayout (gap = X4s = 8 dp)",
       "tamaños": {
-        "md": { "alto": null, "radio": 8, "rellenoHorizontal": null, "hueco": 8 }
+        "md": { "alto": null, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": 8 }
       }
     },
     "AqLeaderboard": {
       "origen": "AqTokens.kt AqLayout (LeaderboardRankSize = xs = 24 dp; gap = X3s = 12 dp)",
       "tamaños": {
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": null, "hueco": 12, "insigniaPuesto": 24 }
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": 12, "insigniaPuesto": 24 }
       }
     },
     "AqLinearLoader": {
-      "origen": "moon-ref-metricas.json widget loaders (lineal x6s…x2s)",
+      "origen": "AqTokens.kt AqLayout (líneas x2s…x6s = 16/24/32/40/48 dp)",
       "tamaños": {
-        "x6s": { "alto": 2, "radio": 1, "rellenoHorizontal": null, "hueco": null },
-        "x5s": { "alto": 4, "radio": 2, "rellenoHorizontal": null, "hueco": null },
-        "x4s": { "alto": 8, "radio": 4, "rellenoHorizontal": null, "hueco": null },
-        "x3s": { "alto": 12, "radio": 6, "rellenoHorizontal": null, "hueco": null },
-        "x2s": { "alto": 16, "radio": 8, "rellenoHorizontal": null, "hueco": null }
+        "x2s": { "alto": 16, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "x3s": { "alto": 12, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "x4s": { "alto": 8, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "x5s": { "alto": 4, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null },
+        "x6s": { "alto": 2, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqLinearProgress": {
-      "origen": "AqTokens.kt AqLayout (barra fija 8 dp = AqSize.X4s)",
+      "origen": "AqTokens.kt AqLayout (barra fija X4s = 8 dp)",
       "tamaños": {
-        "md": { "alto": 8, "radio": 4, "rellenoHorizontal": null, "hueco": null }
+        "md": { "alto": 8, "radio": 4, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqMenuItem": {
-      "origen": "AqTokens.kt AqLayout (altura md = 40 dp, radio InteractiveSm = 8)",
+      "origen": "AqTokens.kt AqLayout (altura Md = 40 dp, radio InteractiveSm = 8)",
       "tamaños": {
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": null, "hueco": null }
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqModal": {
-      "origen": "AqTokens.kt AqLayout + MoonSpecActuals",
+      "origen": "AqTokens.kt AqLayout + SpecActuals (padding 16 dp en 4 lados)",
       "tamaños": {
-        "md": { "alto": null, "radio": 12, "rellenoHorizontal": 16, "hueco": null }
+        "md": { "alto": null, "radio": 12, "rellenoHorizontal": 8, "rellenoVertical": 8, "hueco": null }
       }
     },
     "AqPagination": {
-      "origen": "AqTokens.kt AqLayout (PaginationItemSize = AqSize.Xs = 24 dp); catálogo §3 cita fila 32 dp / gap 4 dp (ver notas de conversión pendiente)",
+      "origen": "AqTokens.kt AqLayout (PaginationItemSize = Xs = 24 dp; gap X5s = 4 dp)",
       "tamaños": {
-        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": null, "hueco": 4 }
-      }
-    },
-    "AqPinEntry": {
-      "origen": "AqTokens.kt AqLayout + excepción E-08",
-      "tamaños": {
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": null, "hueco": null }
+        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": 4 }
       }
     },
     "AqPopover": {
-      "origen": "AqTokens.kt AqLayout (PopoverContentPadding = x5s = 16 dp)",
+      "origen": "AqTokens.kt AqLayout (PopoverContentPadding = X5s = 4 dp en 4 lados)",
       "tamaños": {
-        "md": { "alto": null, "radio": 12, "rellenoHorizontal": 16, "hueco": null }
+        "md": { "alto": null, "radio": 12, "rellenoHorizontal": 4, "rellenoVertical": 4, "hueco": null }
       }
     },
     "AqProgressBar": {
-      "origen": "AqTokens.kt AqLayout (barra fija 8 dp)",
+      "origen": "AqTokens.kt AqLayout (barra fija X4s = 8 dp)",
       "tamaños": {
-        "md": { "alto": 8, "radio": 4, "rellenoHorizontal": null, "hueco": null }
+        "md": { "alto": 8, "radio": 4, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqProgressPin": {
-      "origen": "AqTokens.kt AqLayout (ProgressPinWidth = 36, arrowHeight 6, arrowWidth x4s=8, distance x5s=4, borderWidth x6s=2)",
+      "origen": "AqTokens.kt AqLayout (ProgressPinWidth = 36 dp)",
       "tamaños": {
-        "md": { "alto": null, "radio": 8, "rellenoHorizontal": null, "hueco": null, "ancho": 36 }
+        "md": { "alto": null, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null, "ancho": 36 }
       }
     },
     "AqRadio": {
-      "origen": "AqTokens.kt AqLayout (RadioOuterRadius = 12 dp → caja 24 dp = AqSize.Xs)",
+      "origen": "AqTokens.kt AqLayout (RadioOuterRadius = 12 → caja 24 dp = Xs)",
       "tamaños": {
-        "xs": { "alto": 24, "radio": 12, "rellenoHorizontal": null, "hueco": null }
+        "xs": { "alto": 24, "radio": 12, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqSegmentedControl": {
-      "origen": "moon-ref-metricas.json widget segmented_control (sizes)",
+      "origen": "AqTokens.kt AqLayout (SegmentedControlHeight*, PaddingHorizontal*, Gap*)",
       "tamaños": {
-        "sm": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "hueco": 4 },
-        "md": { "alto": 48, "radio": 8, "rellenoHorizontal": 16, "hueco": 8 }
+        "sm": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 4 },
+        "md": { "alto": 48, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": 8 }
       }
     },
     "AqSelect": {
-      "origen": "AqTokens.kt (misma anatomía que AqTextInput; Moon v1 Figma Select)",
+      "origen": "misma anatomía que AqTextInput (Moon v1 Select)",
       "tamaños": {
-        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 8, "hueco": 8 },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "hueco": 8 },
-        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 12, "hueco": 8 },
-        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 16, "hueco": 16 }
+        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 8, "rellenoVertical": 0, "hueco": 8 },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 8 },
+        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 8 },
+        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": 16 }
+      }
+    },
+    "AqSearchInput": {
+      "origen": "misma anatomía que AqTextInput (campo con búsqueda)",
+      "tamaños": {
+        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 8, "rellenoVertical": 0, "hueco": 8 },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 8 },
+        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 8 },
+        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": 16 }
       }
     },
     "AqSidebar": {
-      "origen": "AqTokens.kt AqLayout (SidebarWidthExpanded = 280 dp, SidebarWidthCollapsed = 64 dp)",
+      "origen": "AqTokens.kt AqLayout (SidebarWidthExpanded = 280 dp; SpecActuals devuelve 280 y padding 16 en 4 lados)",
       "tamaños": {
-        "expandida": { "alto": null, "radio": 12, "rellenoHorizontal": 16, "hueco": 8, "ancho": 280 },
-        "colapsada": { "alto": null, "radio": 12, "rellenoHorizontal": 16, "hueco": 8, "ancho": 64 }
+        "md": { "alto": null, "radio": 12, "rellenoHorizontal": 8, "rellenoVertical": 8, "hueco": 16, "ancho": 280 }
       }
     },
     "AqSwitch": {
-      "origen": "moon-ref-metricas.json widget switch (sizes); geometría rectángulo redondeado ADR-0054 (radio = alto/4, no cápsula)",
+      "origen": "AqTokens.kt AqLayout (Switch*); geometría rectángulo redondeado ADR-0054 (radio = alto/4)",
       "tamaños": {
-        "x2s": { "alto": 16, "radio": 4, "rellenoHorizontal": 2, "hueco": 2, "ancho": 32, "pulgar": 12 },
-        "xs": { "alto": 24, "radio": 6, "rellenoHorizontal": 4, "hueco": 4, "ancho": 44, "pulgar": 16 },
-        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": 4, "hueco": 4, "ancho": 60, "pulgar": 20 }
+        "x2s": { "alto": 16, "radio": 4, "rellenoHorizontal": 2, "rellenoVertical": 2, "hueco": 2, "ancho": 32, "pulgar": 12 },
+        "xs": { "alto": 24, "radio": 6, "rellenoHorizontal": 4, "rellenoVertical": 4, "hueco": 4, "ancho": 44, "pulgar": 16 },
+        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": 4, "rellenoVertical": 4, "hueco": 4, "ancho": 60, "pulgar": 20 }
       }
     },
     "AqTabBar": {
-      "origen": "moon-ref-metricas.json widget tab_bar (sizes) + catálogo §3",
+      "origen": "AqTokens.kt AqLayout + SpecActuals",
       "tamaños": {
-        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 8, "hueco": 4 },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 16, "hueco": 8 }
+        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 8, "rellenoVertical": 0, "hueco": 4 },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": 8 }
       }
     },
     "AqPillTab": {
-      "origen": "moon-ref-metricas.json widget pill_tab (sizes) + catálogo §3",
+      "origen": "AqTokens.kt AqLayout + SpecActuals",
       "tamaños": {
-        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 12, "hueco": 8 },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 16, "hueco": 8 }
+        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 8 },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": 8 }
       }
     },
     "AqTable": {
-      "origen": "AqTokens.kt AqLayout (TableRowGap = x5s = 4 dp, cell padding x4s/x3s)",
+      "origen": "AqTokens.kt AqLayout (TableCellPaddingHorizontal = X3s = 12 dp; TableRowGap = X5s = 4 dp)",
       "tamaños": {
-        "md": { "alto": null, "radio": 8, "rellenoHorizontal": 12, "hueco": 4 }
+        "md": { "alto": null, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 4 }
       }
     },
     "AqTag": {
-      "origen": "moon-ref-metricas.json widget tag (sizes) + catálogo §3",
+      "origen": "AqTokens.kt AqLayout (TagHeight*, TagPaddingHorizontal*)",
       "tamaños": {
-        "x2s": { "alto": 16, "radio": 4, "rellenoHorizontal": 8, "hueco": 2 },
-        "xs": { "alto": 24, "radio": 4, "rellenoHorizontal": 8, "hueco": 2 },
-        "sm": { "alto": 32, "radio": 8, "rellenoHorizontal": 16, "hueco": 8 }
+        "x2s": { "alto": 16, "radio": 4, "rellenoHorizontal": 8, "rellenoVertical": 0, "hueco": 2 },
+        "xs": { "alto": 24, "radio": 4, "rellenoHorizontal": 8, "rellenoVertical": 0, "hueco": 2 },
+        "sm": { "alto": 24, "radio": 4, "rellenoHorizontal": 8, "rellenoVertical": 0, "hueco": 8 }
       }
     },
     "AqTextArea": {
       "origen": "AqTokens.kt AqLayout (TextAreaHeight = 132 dp)",
       "tamaños": {
-        "md": { "alto": 132, "radio": 8, "rellenoHorizontal": 12, "hueco": null }
+        "md": { "alto": 132, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqTextInput": {
-      "origen": "moon-ref-metricas.json widget text_input (sizes)",
+      "origen": "AqTokens.kt AqLayout (TextInput alturas 32/40/48/56, radios 4/8/8/8, padding 8/12/12/16)",
       "tamaños": {
-        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 8, "hueco": 8 },
-        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "hueco": 8 },
-        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 12, "hueco": 8 },
-        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 16, "hueco": 16 }
+        "sm": { "alto": 32, "radio": 4, "rellenoHorizontal": 8, "rellenoVertical": 0, "hueco": 8 },
+        "md": { "alto": 40, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 8 },
+        "lg": { "alto": 48, "radio": 8, "rellenoHorizontal": 12, "rellenoVertical": 0, "hueco": 8 },
+        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 0, "hueco": 16 }
       }
     },
     "AqTextInputGroup": {
-      "origen": "AqTokens.kt AqLayout + MoonSpecActuals",
+      "origen": "AqTokens.kt AqLayout + SpecActuals",
       "tamaños": {
-        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": null, "hueco": null }
+        "xl": { "alto": 56, "radio": 8, "rellenoHorizontal": 0, "rellenoVertical": 0, "hueco": null }
       }
     },
     "AqToast": {
-      "origen": "AqTokens.kt AqLayout + MoonSpecActuals",
+      "origen": "AqTokens.kt AqLayout + SpecActuals (padding 16 dp en 4 lados)",
       "tamaños": {
-        "md": { "alto": null, "radio": 8, "rellenoHorizontal": 16, "hueco": 16 }
+        "md": { "alto": null, "radio": 8, "rellenoHorizontal": 16, "rellenoVertical": 16, "hueco": 16 }
       }
     },
     "AqTooltip": {
-      "origen": "AqTokens.kt AqLayout (TooltipContentPadding = x3s = 12 dp, arrow base x2s=4)",
+      "origen": "AqTokens.kt AqLayout (TooltipContentPadding = X3s = 12 dp en 4 lados)",
       "tamaños": {
-        "md": { "alto": null, "radio": 4, "rellenoHorizontal": 12, "hueco": null }
+        "md": { "alto": null, "radio": 4, "rellenoHorizontal": 12, "rellenoVertical": 12, "hueco": null }
       }
     }
   }

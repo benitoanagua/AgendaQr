@@ -39,8 +39,8 @@ import org.robolectric.annotation.GraphicsMode
  * Fidelidad del switch contra la spec Moon v1 (ADR-0051):
  * - la sombra del pulgar no pinta nada fuera de la pista (`aq-switch-track`),
  * - pista y pulgar usan los tokens del tema activo en light y dark
- *   (pista OFF `border`/beerus, ON `brandFill`/piccolo — ADR-0055),
- * - el glifo del pulgar (`popo`/`goten`) mantiene contraste AA en ambos
+ *   (pista OFF `border`/beerus, ON `brandFill`/brand — ADR-0055),
+ * - el glifo del pulgar (`black`/`onBrand`) mantiene contraste AA en ambos
  *   temas; los colores de pista son la asignación Moon documentada en
  *   ADR-0055 (desviación de contraste frente a D-02, acotada al switch).
  *
@@ -359,18 +359,18 @@ class AqSwitchRenderTest {
     @Test
     fun switch_thumb_icon_keeps_readable_contrast_in_both_themes() {
         // ADR-0055: los colores de pista son los de `switch_theme.dart`
-        // (OFF `border`/beerus ~1,3:1, ON `brandFill`/piccolo ~2,2:1 sobre
+        // (OFF `border`/beerus ~1,3:1, ON `brandFill`/brand ~2,2:1 sobre
         // `background` oscuro) — ambos por debajo del 3:1 de componentes,
         // desviación documentada: el estado lo codifican la posición del
         // pulgar, su sombra y la semántica `Role.Switch`/`selected`.
         // Lo que sí debe ser legible siempre es el glifo del pulgar:
-        // `popo` (negro, constante de tema) sobre `goten` (blanco) cumple
+        // `black` (negro, constante de tema) sobre `onBrand` (blanco) cumple
         // AA holgado.
         for (scheme in listOf(LightAqColorScheme, DarkAqColorScheme)) {
             assertTrue(
                 "icono pulgar/pulgar = " +
-                    "${contrastRatio(AqPalette.popo, scheme.onBrandFill)}",
-                contrastRatio(AqPalette.popo, scheme.onBrandFill) >= 4.5,
+                    "${contrastRatio(AqPalette.black, scheme.onBrandFill)}",
+                contrastRatio(AqPalette.black, scheme.onBrandFill) >= 4.5,
             )
         }
     }

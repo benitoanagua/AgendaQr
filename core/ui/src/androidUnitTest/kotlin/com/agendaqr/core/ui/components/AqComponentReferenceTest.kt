@@ -351,7 +351,7 @@ class AqComponentReferenceTest {
         // Avatar / MenuItem / Alert
         for (size in AqAvatarSize.values()) {
             add("avatar--${size.name.lowercase()}") {
-                // Moon `avatar--*`: `showBadge: true` (punto roshi).
+                // Moon `avatar--*`: `showBadge: true` (punto green).
                 AqAvatar(size = size, initials = "A", showBadge = true, contentDescription = "Avatar")
             }
         }

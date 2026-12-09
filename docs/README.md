@@ -78,6 +78,7 @@
 | [`07-decisiones/ADR-0060-contraste-y-divisores.md`](07-decisiones/ADR-0060-contraste-y-divisores.md) | ADR: contraste de texto y divisores (textTertiary == textSecondary; divisores decorativos beerus fieles a Moon) |
 | [`07-decisiones/ADR-0061-sombras-ui-kit.md`](07-decisiones/ADR-0061-sombras-ui-kit.md) | ADR: corrección de sombras y defectos del UI kit (core/ui); fuente única de fidelidad Moon (moon-ref-metricas.json) |
 | [`07-decisiones/ADR-0062-sombra-plana-ui-kit.md`](07-decisiones/ADR-0062-sombra-plana-ui-kit.md) | ADR: corrección de sombras, estilo plano en tarjetas estáticas y borde de 1 dp en flotantes oscuro |
+| [`ADR-0063-diseno-sistema-spec-first.md`](07-decisiones/ADR-0063-diseno-sistema-spec-first.md) | ADR: Design System spec-first; Moon como inspiraciM-CM-3n histM-CM-3orica |
 
 ## Cómo se mantiene
 
