@@ -44,7 +44,7 @@ import com.agendaqr.destinations.domain.*
  * Detalle de la operación: datos, comprobantes, acciones y confirmación
  * de borrado. Estado de sincronización por elemento.
  *
- * Construido exclusivamente con componentes Moon: [AqScreen], [AqModal],
+ * Construido exclusivamente con componentes del spec: [AqScreen], [AqModal],
  * [AqToastHost], [AqButton], [AqTag], [AqText], etc.
  * Sin símbolos legacy ni wrappers `Aq*`.
  */
@@ -235,7 +235,7 @@ internal fun OperationDetailScreen(
     }
 }
 
-/** Fila de metadato (etiqueta + valor) construida con piezas Moon. */
+/** Fila de metadato (etiqueta + valor) construida con piezas del spec. */
 @Composable
 internal fun AqMetaLine(
     label: String,

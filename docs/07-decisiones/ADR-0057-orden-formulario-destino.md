@@ -1,7 +1,7 @@
 # ADR-0057 — Orden del formulario de destino (editor y creación)
 
 **Estado:** ACEPTADO — 2026-12-08  
-**Relacionado:** ADR-0044 (Moon única autoridad visual), ADR-0056 (selección por lote Inicio), ADR-0033 (límites de campo).
+**Relacionado:** ADR-0063 (Design System spec-first como autoridad visual), ADR-0056 (selección por lote Inicio), ADR-0033 (límites de campo).
 
 ## 1. Contexto
 

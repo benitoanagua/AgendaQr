@@ -1,9 +1,9 @@
 # Agenda QR — Especificación UX/UI V1 congelada
 
-**Estado:** FROZEN — contrato funcional; dirección visual vigente en Moon Design (ADR-0044)
+**Estado:** FROZEN — contrato funcional; dirección visual vigente en el Design System spec-first (ADR-0063)
 **Alcance:** contrato UX/UI conceptual; no es implementación Compose.
 
-**Alcance:** la composición de pantallas y la dirección visual se rigen por el contrato normativo Moon vigente (ADR-0044). La intención, el modelo mental (§2), las reglas (§3), las reglas de negocio, el orden de los flujos, la navegación conceptual y su back stack, el contrato local-first, el copy funcional, la guía de voz (ADR-0008) y la accesibilidad (§11) permanecen congelados.
+**Alcance:** la composición de pantallas y la dirección visual se rigen por el contrato normativo vigente (ADR-0063). La intención, el modelo mental (§2), las reglas (§3), las reglas de negocio, el orden de los flujos, la navegación conceptual y su back stack, el contrato local-first, el copy funcional, la guía de voz (ADR-0008) y la accesibilidad (§11) permanecen congelados.
 
 ## 1. Contrato principal
 
@@ -290,12 +290,12 @@ Reglas vigentes:
   automática; el soporte hasta 200 % se conserva y se revisa manualmente
   (ADR-0007).
 
-## 12. Contrato visual — Moon Design (ADR-0044)
+## 12. Contrato visual — Design System spec-first (ADR-0063)
 
 > La intención, los flujos, el orden de navegación, el copy funcional y la recuperación permanecen congelados en esta especificación. Esta sección no define tokens ni anatomía visual.
 
-La dirección visual completa se rige por [Moon Design System](../05-design-system/README.md). Sus fuentes normativas son el contrato, la instantánea de tokens y el catálogo de componentes. `core/ui` es la implementación canónica; las pantallas componen sus componentes y tokens semánticos. No se permiten estilos locales, componentes Material ni valores visuales inventados. Los campos que eligen una opción usan `AqSelect` (campo cerrado con menú `AqDropdown` anclado); `AqCombobox` cubre selección con búsqueda
+La dirección visual completa se rige por el [Design System spec-first](../05-design-system/README.md). Sus fuentes normativas son el contrato, la instantánea de tokens y el catálogo de componentes. `core/ui` es la implementación canónica; las pantallas componen sus componentes y tokens semánticos. No se permiten estilos locales, componentes Material ni valores visuales inventados. Los campos que eligen una opción usan `AqSelect` (campo cerrado con menú `AqDropdown` anclado); `AqCombobox` cubre selección con búsqueda
 
 La navegación, el back stack, las acciones y la intención por pantalla permanecen invariantes. Los cambios funcionales requieren una decisión UX explícita y actualización coordinada del contrato, el código y las pruebas.
 
-**UX/UI V1: FROZEN** para el contrato funcional. La autoridad visual es Moon Design y puede perfeccionarse sin alterar intención, navegación ni reglas de producto.
+**UX/UI V1: FROZEN** para el contrato funcional. La autoridad visual es el Design System spec-first y puede perfeccionarse sin alterar intención, navegación ni reglas de producto.

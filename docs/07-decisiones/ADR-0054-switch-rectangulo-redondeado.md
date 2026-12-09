@@ -1,17 +1,16 @@
 # ADR-0054 — Switch con geometría rectangular redondeada
 
 **Estado:** ACEPTADO — 2026-11-27  
-**Relacionado:** ADR-0044, ADR-0046, ADR-0050, ADR-0051, ADR-0053, ADR-0055.
+**Relacionado:** ADR-0063, ADR-0051, ADR-0053, ADR-0055.  
 **Supersede:** la geometría de pista y pulgar de `AqSwitch` documentada en
-ADR-0051 (que partía de la cápsula `radius=999` del spec Moon v1).
+ADR-0051 (que partía de la cápsula del spec original).
 
 ## 1. Contexto
 
 Las capturas del editor de destinos (fila «Marcar como favorito») mostraban
 el switch como una **cápsula ovalada** en ambos temas. La causa es que
 `AqSwitch` usaba `AqSquircles.Circle` —equivalente a radio = mitad del alto,
-o sea el estadio `pill` del spec Moon (`moon-v1-tokens-y-componentes.json`,
-`Switch radius=999`)— tanto para la pista como para el pulgar.
+o sea el estadio del spec original— tanto para la pista como para el pulgar.
 
 La corrección de ADR-0051 (recorte de la sombra del pulgar al contorno de
 la pista) sigue siendo válida, pero se aplicaba sobre una forma que el
@@ -45,10 +44,11 @@ la escala de controles interactivos genérica; el valor `Sm` coincide con
 ### 2.3 Colores y estados
 
 Sin cambios con respecto a ADR-0055: pista activa `AqColor.BrandFill`
-(piccolo), inactiva `AqColor.Border` (beerus), pulgar
-`AqColor.OnBrandFill` (goten), glifos Phosphor Check/X en `AqColor.Popo`
-(popo), disabled con `AqStateAlpha.Disabled`. Todo sigue saliendo de
-`LocalAqColorScheme`, por lo que light/dark se recomponen solos.
+(brand), inactiva `AqColor.Border` (line), pulgar
+`AqColor.OnBrandFill` (onBrand), glifos Phosphor Check/X en
+`AqColor.PureBlack` (black), disabled con `AqStateAlpha.Disabled`. Todo
+sigue saliendo de `LocalAqColorScheme`, por lo que claro/oscuro se
+recomponen solos.
 
 ### 2.4 Recorte de sombra y área táctil
 
@@ -59,14 +59,15 @@ wasmJs (`Modifier.shadow`), sin halo. El objetivo táctil ≥ 48 dp
 (`AqMetrics.ControlMinSize`) y la semántica (`Role.Switch`, `selected`,
 nombre accesible, `Disabled`) no cambian.
 
-## 3. Desviación del spec Moon v1
+## 3. Desviación del spec original
 
-El fixture de fidelidad (`MoonSpecFixtures`, generado desde el JSON del
-Figma) declara `radius=999` para `Switch`. Como esta ADR fija una geometría
-distinta de forma deliberada, `MoonSpecFidelityTest` registra `radius`
-como **desviación documentada** para `AqSwitch` (mismo mecanismo que las
-excepciones E-nn del contrato normativo, D-13). Las demás métricas de la
-fila (ancho, alto, padding, gap) se siguen verificando contra el spec.
+El fixture de conformidad (`SpecFixtures`, generado desde
+`spec/componentes.json`) declara el radio del spec original para `Switch`.
+Como esta ADR fija una geometría distinta de forma deliberada,
+`SpecConformanceTest` registra `radius` como **desviación documentada**
+para `AqSwitch` (mismo mecanismo que las excepciones E-nn del contrato
+normativo). Las demás métricas de la fila (ancho, alto, padding, gap) se
+siguen verificando contra el spec.
 
 La geometría real queda cubierta por `AqSwitchRenderTest`, que mide
 píxeles en las cuatro combinaciones tema × estado: esquina de la pista
@@ -80,5 +81,6 @@ pulgar ausente en la posición opuesta al estado.
   la nueva geometría sin overrides (ADR-0053: configuración única).
 - Component Lab y la galería muestran la misma pieza (`AqComponentRegistry`
   usa el componente real).
-- La tabla «Medidas de referencia Moon» del catálogo sigue describiendo el
-  spec (`píldora`); la geometría implementada es la de esta ADR.
+- La tabla de medidas de referencia del catálogo (`04-componentes.md`)
+  registra la geometría implementada (rectángulo redondeado, no cápsula);
+  la geometría del spec original queda como desviación documentada.

@@ -233,7 +233,7 @@ internal fun OperationEditorScreen(
                         onValueChange = { note = it },
                         maxLength = FieldLimits.Nota,
                         optionalLabel = AppStrings.Opcional,
-                        // Moon: el área de texto toma `height` explícita;
+                        // El área de texto toma `height` explícita;
                         // con el default de 40 dp el relleno de 16 dp deja
                         // ~7 dp para el texto.
                         height = AqSize.X2l,

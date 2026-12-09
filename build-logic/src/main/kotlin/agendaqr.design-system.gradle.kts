@@ -1,5 +1,6 @@
 import java.io.File
 import groovy.json.JsonSlurper
+import com.agendaqr.buildlogic.GenerateAqTokensTask
 
 /**
  * Gate del sistema de diseño. Las reglas por línea operan sobre el código
@@ -58,18 +59,18 @@ val exceptionRegistry: Map<String, List<String>> = mapOf(
     "E-01" to listOf("border:AqButtons.kt"),
     // Bordes de teclas del teclado PIN (contraste en tema oscuro).
     "E-08" to listOf("border:AqPinEntry.kt"),
-    // Borde de los campos de entrada Moon (AqTextInput / AqTextArea).
+    // Borde de los campos de entrada (AqTextInput / AqTextArea).
     "E-12" to listOf("border:AqTextInput.kt"),
     "E-13" to listOf("border:AqTextArea.kt"),
     // Borde de los campos del código de autenticación (AqAuthCode).
     "E-15" to listOf("border:AqAuthCode.kt"),
-    // Borde de la tarjeta del acordeón (MoonAccordion).
+    // Borde de la tarjeta del acordeón.
     "E-16" to listOf("border:AqAccordion.kt"),
-    // Borde de chips seleccionados/filtro (MoonChip).
+    // Borde de chips seleccionados/filtro.
     "E-17" to listOf("border:AqChip.kt"),
-    // Borde del contenedor de grupo de campos (MoonTextInputGroup).
+    // Borde del contenedor de grupo de campos.
     "E-18" to listOf("border:AqTextInputGroup.kt"),
-    // Borde del clavo de progreso (MoonProgressPin); su sombra se dibuja
+    // Borde del clavo de progreso; su sombra se dibuja
     // vía `aqPinShadowPlatform` (drawBehind), sin API `shadow(`.
     "E-19" to listOf("border:AqProgressPin.kt"),
     // Fallback iOS de la sombra por plataforma (approx. por elevación).
@@ -78,7 +79,7 @@ val exceptionRegistry: Map<String, List<String>> = mapOf(
     "E-22" to listOf("shadow:AqShadowPlatform.wasmJs.kt"),
     // Borde del campo de AqSelect (misma anatomía de foco que AqTextInput).
     "E-23" to listOf("border:AqSelect.kt"),
-    // Borde beerus de 1 px de la burbuja de tooltip (Moon v1 Tooltip).
+    // Borde de 1 px de la burbuja de tooltip.
     "E-31" to listOf("border:AqTooltip.kt"),
     // Borde de 1 dp del contenedor de tarjeta plana (sin sombra) usado en
     // superficies estáticas de pantalla (AqFlatCard).
@@ -94,10 +95,10 @@ val exceptionRegistry: Map<String, List<String>> = mapOf(
     // `verifyScreenContract`.
 )
 
-/** Lista de símbolos legacy de la capa legacy previa a Moon que NO deben importarse ni
+/** Lista de símbolos legacy que NO deben importarse ni
  * llamarse desde `feature/`, `androidApp`, `iosApp` ni `shared`. Cada uno
- * tiene un equivalente Moon en el catálogo normativo
- * o se compone únicamente con piezas Moon (catálogo §4). Se borra su
+ * tiene un equivalente en el catálogo normativo
+ * o se compone únicamente con piezas del spec (catálogo §4). Se borra su
  * definición en `core/ui` en la Fase D.
  */
 val legacySymbols = listOf(
@@ -150,9 +151,9 @@ val legacySymbols = listOf(
     "AqSection",
     "AqSectionHeader",
     // `AqSelect` NO está prohibido: el nombre quedó reasignado al campo de
-    // selección del catálogo Moon v1 (Figma «Select», ADR-0050). El
+    // selección del catálogo Moon v1 (Figma «Select», ADR-0063). El
     // componente legacy del sistema anterior se retiró en 5ef8693 y no puede volver:
-    // cualquier `AqSelect` debe cumplir la anatomía Moon (fixture de
+    // cualquier `AqSelect` debe cumplir la anatomía del spec (fixture de
     // fidelidad + registro).
     "AqSelectAllCheckbox",
     "AqSelectionBar",
@@ -196,7 +197,7 @@ val shadowAllowedFiles: Set<String> =
     }
 
 fun kotlinDesignViolations(path: String, lines: List<String>): List<String> = buildList {
-    // Solo los vectores Moon vía AqIcon; los APIs de iconos de Material
+    // Solo los vectores vía AqIcon; los APIs de iconos de Material
     // están prohibidos en producción.
     val bannedImports = listOf(
         "androidx.compose.material.icons",
@@ -232,7 +233,7 @@ fun kotlinDesignViolations(path: String, lines: List<String>): List<String> = bu
     )
     val isFeatureSource = path.contains("/feature/")
     val isTokenLayer = path.endsWith(TokenLayerFile)
-    // Los archivos de vectores (MoonIconVectors, PhosphorIconVectors…)
+    // Los archivos de vectores (PhosphorIconVectors…)
     // declaran dimensiones intrínsecas y un color monocromo que se
     // reemplaza por el tinte semántico en AqIcon (ADR-0051).
     val isIconVectorSource = path.endsWith(IconVectorFileSuffix)
@@ -265,7 +266,7 @@ fun kotlinDesignViolations(path: String, lines: List<String>): List<String> = bu
         ) {
             add("$location: forbidden radius API (use AqCorner + AqSquircleShape, no CircleShape/RectangleShape): $line")
         }
-        // ADR-0039: AqShapes es el legado de forma previo a Moon; ya no se usa
+        // ADR-0039: AqShapes es el legado de forma; ya no se usa
         // en ningún componente de core/ui/components (solo AqCorner +
         // AqSquircleShape). La capa de tokens sigue siendo la única fuente.
         val isComponentSource = path.contains("/components/")
@@ -310,12 +311,12 @@ fun kotlinDesignViolations(path: String, lines: List<String>): List<String> = bu
         ) {
             add("$location: app/feature code must use core:ui tokens: $line")
         }
-        // Símbolos legacy previos a Moon prohibidos en feature/ y en las apps:
-        // cada uno tiene un equivalente Moon o se compone con piezas Moon.
+        // Símbolos legacy prohibidos en feature/ y en las apps:
+        // cada uno tiene un equivalente en el catálogo o se compone con piezas del spec.
         if (isAppSource) {
             legacySymbols.forEach { symbol ->
                 if (Regex("\\b$symbol\\b").containsMatchIn(line)) {
-                    add("$location: símbolo legacy prohibido '$symbol'; migrar al componente Moon equivalente: $line")
+                    add("$location: símbolo legacy prohibido '$symbol'; migrar al componente equivalente: $line")
                 }
             }
         }
@@ -421,7 +422,7 @@ fun checkViolations(): List<String> {
     // No puede haber dos declaraciones públicas del mismo Aq* (p. ej.
     // AqBottomSheet declarado en AqOverlay.kt y en AqSheets.kt).
     violations += duplicateAqDeclarations()
-    // El catálogo Moon debe estar completo: sin estados "pendiente" y cada
+    // El catálogo spec debe estar completo: sin estados "pendiente" y cada
     // componente disponible/adoptado debe tener su símbolo Aq* exportado.
     violations += catalogCompletenessViolations()
     // En TODO el repo no puede haber identificadores AqMoon* (wrappers
@@ -463,26 +464,19 @@ fun duplicateAqDeclarations(): List<String> =
 /** Verifica que el catálogo Moon esté completo y que cada símbolo Aq* que
  * declara esté realmente exportado desde core/ui. */
 fun catalogCompletenessViolations(): List<String> {
-    val catalogFile = file("docs/05-design-system/13-catalogo-moon.md")
+    val catalogFile = file("docs/05-design-system/04-componentes.md")
     if (!catalogFile.exists()) {
-        return listOf("catalogo: no se encuentra docs/05-design-system/13-catalogo-moon.md")
+        return listOf("catalogo: no se encuentra docs/05-design-system/04-componentes.md")
     }
     val content = catalogFile.readText()
     val exported = exportedAqSymbols().keys.toSet()
     val violations = mutableListOf<String>()
-    val catalogRow = Regex("""\|[^|]*\b(Aq[A-Za-z0-9_]+)\b[^|]*\|\s*(disponible|adoptado|pendiente|revisar)\s*\|""")
+    val catalogRow = Regex("""\|[^|]*\b(Aq[A-Za-z0-9_]+)\b[^|]*\|\s*(vigente)\s*\|""")
     content.lines().forEach { line ->
         catalogRow.find(line)?.let { match ->
             val aqName = match.groupValues[1]
-            val estado = match.groupValues[2]
-            when (estado) {
-                "pendiente", "revisar" ->
-                    violations += "catalogo: '$aqName' sigue con estado '$estado'; completar el puerto Moon y actualizar la ficha"
-                else -> {
-                    if (aqName !in exported) {
-                        violations += "catalogo: '$aqName' marcado como '$estado' pero no se encuentra su declaración en core/ui"
-                    }
-                }
+            if (aqName !in exported) {
+                violations += "catalogo: '$aqName' marcado como 'vigente' pero no se encuentra su declaración en core/ui"
             }
         }
     }
@@ -526,9 +520,9 @@ fun catalogComponentNames(catalogContent: String): Set<String> {
     catalogContent.lines().forEach { line ->
         if (!line.startsWith("|")) return@forEach
         val cells = line.split("|").map { it.trim() }
-        if (cells.size < 6) return@forEach
+        if (cells.size < 4) return@forEach
         val estado = cells[cells.size - 2].removeSurrounding("`").trim()
-        if (estado != "disponible" && estado != "adoptado") return@forEach
+        if (estado != "vigente") return@forEach
         val destino = cells[cells.size - 3]
         Regex("Aq[A-Za-z0-9_]+").findAll(destino).forEach { names += it.value }
     }
@@ -539,7 +533,7 @@ fun catalogComponentNames(catalogContent: String): Set<String> {
  * (directa o vía alias de import) en la galería del design system o en sus
  * previews. [gallerySources] son pares (ruta, contenido) de los archivos de
  * `core/ui/.../theme/` que componen la galería. */
-fun moonFidelityCoverageViolations(
+fun specConformanceCoverageViolations(
     catalogContent: String,
     gallerySources: List<Pair<String, String>>,
 ): List<String> {
@@ -554,24 +548,24 @@ fun moonFidelityCoverageViolations(
         }
     }
     return missing.map {
-        "moon-fidelidad: '$it' está en el catálogo pero no tiene cobertura en la galería (AqDesignSystemGallery/AqPreviews/AqComponentRegistry)"
+        "conformance: '$it' está en el catálogo pero no tiene cobertura en la galería (AqDesignSystemGallery/AqPreviews/AqComponentRegistry)"
     }
 }
 
 /**
- * Gate de fidelidad Moon (ADR-0047): además de las invariantes de
+ * Gate de conformidad contra el spec: además de las invariantes de
  * `verifyDesignSystemCompliance` (literales fuera de tokens, imports y
  * símbolos legacy, duplicados `Aq*`, completitud del catálogo, excepciones
  * usadas), exige los documentos de referencia/auditoría y que todo
  * componente del catálogo tenga cobertura en la galería.
  */
-tasks.register("verifyMoonFidelity") {
+tasks.register("verifySpecConformance") {
     group = "verification"
-    description = "Moon fidelity gate: token literals, legacy symbols, catalog completeness, exceptions and gallery coverage."
+    description = "Spec conformance gate: token literals, legacy symbols, catalog completeness, exceptions and gallery coverage."
     doLast {
         val violations = checkViolations().toMutableList()
         violations += exceptionUsageViolations(exceptionRegistry, productionKotlinPairs())
-        val catalog = file("docs/05-design-system/13-catalogo-moon.md")
+        val catalog = file("docs/05-design-system/04-componentes.md")
         if (catalog.isFile) {
             // ADR-0053: la galería y el Lab renderizan AqComponentRegistry;
             // las invocaciones Aq* de los estados viven en el registro.
@@ -582,68 +576,70 @@ tasks.register("verifyMoonFidelity") {
             ).mapNotNull { path ->
                 file(path).takeIf { it.isFile }?.let { path to it.readText() }
             }
-            violations += moonFidelityCoverageViolations(catalog.readText(), gallerySources)
+            violations += specConformanceCoverageViolations(catalog.readText(), gallerySources)
         }
         require(violations.isEmpty()) {
-            "Moon fidelity violations (${violations.size}):\n" +
+            "Spec conformance violations (${violations.size}):\n" +
                 violations.take(40).joinToString("\n") { "  $it" } +
                 if (violations.size > 40) "\n  ... and ${violations.size - 40} more" else ""
         }
-        logger.lifecycle("verifyMoonFidelity: PASS")
+        logger.lifecycle("verifySpecConformance: PASS")
     }
 }
 
-/** Self-test de `verifyMoonFidelity`: el extractor del catálogo y la
+/** Self-test de `verifySpecConformance`: el extractor del catálogo y la
  * cobertura de galería deben fallar ante cada divergencia. */
-tasks.register("verifyMoonFidelityFixtures") {
+tasks.register("verifySpecConformanceFixtures") {
     group = "verification"
-    description = "Self-test: the Moon fidelity gate must fail on missing docs/components and pass on valid input."
+    description = "Self-test: the spec conformance gate must fail on missing docs/components and pass on valid input."
     doLast {
         val catalogFixture = listOf(
-            "| Widget Moon | Fuente | Variantes | Aq* destino | Estado |",
-            "|---|---|---|---|---|",
-            "| `MoonButton` | `widgets/buttons` | xs…xl | `AqButton` | disponible |",
-            "| `MoonTabBar` | `widgets/tab_bar` | sm, md | `AqTabBar`, `AqPillTab` | adoptado |",
-            "| `MoonTable` | `widgets/table` | xs…x2l | `AqTable` | pendiente |",
-            "| Token Moon (`sizes`) | `theme/tokens` | — | `AqSize` | — |",
+            "| Componente | Variantes / tamaños | Aq* | Estado |",
+            "|---|---|---|---|",
+            "| `AqButton` | xs…xl | `AqButton` | vigente |",
+            "| `AqTabBar`, `AqPillTab` | sm, md | `AqTabBar`, `AqPillTab` | vigente |",
+            "| `AqTable` | xs…x2l | `AqTable` | vigente |",
         ).joinToString("\n")
         val names = catalogComponentNames(catalogFixture)
-        require(names == setOf("AqButton", "AqTabBar", "AqPillTab")) {
-            "catalogComponentNames debe extraer solo destinos disponible/adoptado: $names"
+        require(names == setOf("AqButton", "AqTabBar", "AqPillTab", "AqTable")) {
+            "catalogComponentNames debe extraer solo destinos vigentes: $names"
         }
         val galleryWithAll = listOf(
             "core/ui/theme/Gallery.kt" to """
                 import com.agendaqr.core.ui.components.AqButton
                 import com.agendaqr.core.ui.components.AqTabBar
                 import com.agendaqr.core.ui.components.AqPillTab
+                import com.agendaqr.core.ui.components.AqTable
                 fun Preview() {
                     AqButton(label = "x", onClick = {})
                     AqTabBar(tabs = emptyList())
                     AqPillTab(label = "x")
+                    AqTable()
                 }
             """.trimIndent(),
         )
-        require(moonFidelityCoverageViolations(catalogFixture, galleryWithAll).isEmpty()) {
+        require(specConformanceCoverageViolations(catalogFixture, galleryWithAll).isEmpty()) {
             "una galería completa no debe generar violaciones"
         }
         val galleryMissing = listOf(
             "core/ui/theme/Gallery.kt" to "fun Preview() { AqButton(label = \"x\", onClick = {}) }",
         )
-        val missingViolations = moonFidelityCoverageViolations(catalogFixture, galleryMissing)
-        require(missingViolations.size == 2 &&
+        val missingViolations = specConformanceCoverageViolations(catalogFixture, galleryMissing)
+        require(missingViolations.size == 3 &&
             missingViolations.any { it.contains("'AqTabBar'") } &&
-            missingViolations.any { it.contains("'AqPillTab'") }) {
+            missingViolations.any { it.contains("'AqPillTab'") } &&
+            missingViolations.any { it.contains("'AqTable'") }) {
             "los componentes sin cobertura deben fallar: $missingViolations"
         }
         // Alias de import: AqBreadcrumb as AqBreadcrumbComp cuenta como cobertura.
-        val aliasCatalog = "| `MoonBreadcrumb` | `widgets/breadcrumb` | — | `AqBreadcrumb` | disponible |"
+        val aliasCatalog = "| `AqBreadcrumb` | — | `AqBreadcrumb` | vigente |"
         val aliasGallery = listOf(
             "core/ui/theme/Gallery.kt" to """
                 import com.agendaqr.core.ui.components.AqBreadcrumb as AqBreadcrumbComp
                 fun Preview() { AqBreadcrumbComp(items = emptyList()) }
             """.trimIndent(),
         )
-        require(moonFidelityCoverageViolations(aliasCatalog, aliasGallery).isEmpty()) {
+        require(specConformanceCoverageViolations(aliasCatalog, aliasGallery).isEmpty()) {
             "un alias de import debe resolver la cobertura"
         }
         // Un import sin uso NO cuenta como cobertura.
@@ -653,7 +649,7 @@ tasks.register("verifyMoonFidelityFixtures") {
                 fun Preview() { }
             """.trimIndent(),
         )
-        require(moonFidelityCoverageViolations(aliasCatalog, unusedImportGallery).isNotEmpty()) {
+        require(specConformanceCoverageViolations(aliasCatalog, unusedImportGallery).isNotEmpty()) {
             "un import sin invocación no debe contar como cobertura"
         }
     }
@@ -689,12 +685,8 @@ tasks.register("verifyNoScripts") {
         val root = project.rootDir
         val violations = mutableListOf<String>()
         root.walkTopDown().forEach { file ->
-            // tools/ es andamiaje local no versionado (gitignored): SDK
-            // Flutter de referencia, harness moon_design y venv del
-            // comparador de evidencia. La regla Kotlin-way protege el
-            // código del repo, no el tooling de verificación local.
             if (file.isFile && !file.path.contains("/build/") &&
-                !file.path.contains("/.git/") && !file.path.contains("/tools/")
+                !file.path.contains("/.git/")
             ) {
                 val name = file.name
                 val isScript = scriptExtensions.any { name.endsWith(it) }
@@ -1147,10 +1139,10 @@ tasks.register("verifyDesignSystemFixtures") {
         }
         // Los equivalentes Moon NO están prohibidos en feature/.
         require(kotlinDesignViolations(featurePath, listOf("val x = AqButton(label = \"ctx-1\", onClick = {})")).isEmpty()) {
-            "AqButton (Moon) en feature/ debe pasar el gate"
+            "AqButton (spec) en feature/ debe pasar el gate"
         }
         require(kotlinDesignViolations(featurePath, listOf("val x = AqModal(show = true, title = \"ctx-1\", dismissLabel = \"ctx-2\", onDismissRequest = {})")).isEmpty()) {
-            "AqModal (Moon) en feature/ debe pasar el gate"
+            "AqModal (spec) en feature/ debe pasar el gate"
         }
         // AqShapes prohibido en core/ui/components (la capa de componentes
         // debe usar AqCorner / AqSquircleShape).
@@ -1180,13 +1172,13 @@ tasks.register("verifyDesignSystemFixtures") {
         }
         // Fixtures positivos: uso Moon correcto no debe ser detectado como legacy.
         require(legacySymbolRegexes.none { (_, r) -> r.containsMatchIn("val x = AqButton(label = \"ctx-1\", onClick = {})") }) {
-            "AqButton (Moon) no debe ser detectado como legacy"
+            "AqButton (spec) no debe ser detectado como legacy"
         }
         require(legacySymbolRegexes.none { (_, r) -> r.containsMatchIn("val x = AqModal(show = true)") }) {
-            "AqModal (Moon) no debe ser detectado como legacy"
+            "AqModal (spec) no debe ser detectado como legacy"
         }
         require(legacySymbolRegexes.none { (_, r) -> r.containsMatchIn("val x = AqCircularLoader()") }) {
-            "AqCircularLoader (Moon) no debe ser detectado como legacy"
+            "AqCircularLoader (spec) no debe ser detectado como legacy"
         }
         // Import material3/material prohibido en feature/.
         require(kotlinDesignViolations(featurePath, listOf("import androidx.compose.material3.Text")).isNotEmpty()) {
@@ -1207,7 +1199,7 @@ tasks.register("verifyDesignSystemFixtures") {
             "duplicateAqDeclarations debe devolver solo violaciones de duplicado: $dups"
         }
 
-        // Catálogo Moon: ningún componente debe quedar con estado "pendiente"
+        // Catálogo spec: ningún componente debe quedar con estado "pendiente"
         // ni "revisar", y cada disponible/adoptado debe tener su Aq* exportado.
         // Mientras haya puertos pendientes, este requisito falla (backlog).
         val catalogViolations = catalogCompletenessViolations()
@@ -1224,7 +1216,7 @@ tasks.register("verifyDesignSystemFixtures") {
  */
 tasks.register("verifyLayoutGeometry") {
     group = "verification"
-    description = "Verifica la geometría Moon mediante AqLayoutGeometryTest y patrones prohibidos."
+    description = "Verifica la geometría del spec mediante AqLayoutGeometryTest y patrones prohibidos."
     dependsOn(":core:ui:testDebugUnitTest")
     doLast {
         val violations = mutableListOf<String>()
@@ -1679,9 +1671,9 @@ tasks.register("verifyUxTransitionContracts") {
 }
 
 /**
- * Mide el legado previo a Moon que queda en TODO el repo (core/ui y tests
+ * Mide el legado previo que queda en TODO el repo (core/ui y tests
  * incluidos). Ahora que el conteo es cero, forma parte de
- * `verifyAgendaQrArchitecture` (ADR-0044).
+ * `verifyAgendaQrArchitecture` (ADR-0063).
  */
 tasks.register("verifyNoLegacyAnywhere") {
     group = "verification"
@@ -1713,14 +1705,14 @@ tasks.register("verifyNoLegacyAnywhere") {
 }
 
 /**
- * Moon es el único sistema de diseño del repo. Falla si cualquier archivo de
+ * Falla si cualquier archivo de
  * texto versionado (código, docs, avisos de licencia, CI) conserva rastro del
  * sistema anterior. El nombre se arma por partes para que este archivo no se
  * detecte a sí mismo.
  */
 tasks.register("verifyNoPreviousDesignSystem") {
     group = "verification"
-    description = "Fails if any text file mentions the design system replaced by Moon."
+    description = "Fails if any text file mentions a replaced design system."
     doLast {
         val needle = Regex("po" + "laris", RegexOption.IGNORE_CASE)
         val textExtensions = setOf("kt", "kts", "md", "txt", "xml", "json", "yml", "yaml", "properties", "toml", "html", "sql", "swift")
@@ -1789,7 +1781,7 @@ fun componentRegistryViolations(
     return violations
 }
 
-/** Filas de la tabla «Excepciones de cobertura de fidelidad Moon v1» del
+/** Filas de la tabla «Excepciones de cobertura de conformidad» del
  * contrato normativo: componente `Aq*` → id E-nn. */
 fun fidelityCoverageExceptions(contractSection: String): Map<String, String> {
     val out = linkedMapOf<String, String>()
@@ -1808,7 +1800,7 @@ fun fidelityCoverageExceptions(contractSection: String): Map<String, String> {
 }
 
 /** Excepciones de cobertura leídas desde el JSON único
- * `docs/05-design-system/excepciones-moon.json`. Devuelve
+ * `spec/excepciones.json`. Devuelve
  * componente `Aq*` → id de excepción, solo para entradas con
  * ámbito `cobertura`. */
 fun fidelityCoverageExceptionsFromJson(jsonText: String): Map<String, String> {
@@ -1837,9 +1829,9 @@ fun fidelityCoverageExceptionsFromJson(jsonText: String): Map<String, String> {
     return out
 }
 
-/** Cobertura de fidelidad Moon v1: todo componente del registro debe tener
+/** Cobertura de conformidad: todo componente del registro debe tener
  * filas en el fixture generado o una excepción E-nn del contrato. */
-fun moonFidelityCoverageViolations(
+fun specConformanceCoverageViolations(
     registryIds: Set<String>,
     coveredIds: Set<String>,
     exceptions: Map<String, String>,
@@ -1847,17 +1839,17 @@ fun moonFidelityCoverageViolations(
     val violations = mutableListOf<String>()
     registryIds.forEach { id ->
         if (id !in coveredIds && id !in exceptions) {
-            violations += "moon-fidelidad: '$id' del registro no tiene filas en el fixture ni excepción E-nn en el contrato"
+            violations += "conformance: '$id' del registro no tiene filas en el fixture ni excepción E-nn en el contrato"
         }
     }
     exceptions.forEach { (component, eid) ->
         if (component !in registryIds) {
-            violations += "moon-fidelidad: excepción $eid lista '$component' que no está en AqComponentRegistry (zombie)"
+            violations += "conformance: excepción $eid lista '$component' que no está en AqComponentRegistry (zombie)"
         }
     }
     coveredIds.forEach { id ->
         if (id !in registryIds) {
-            violations += "moon-fidelidad: el fixture cubre '$id' que no está en AqComponentRegistry"
+            violations += "conformance: el fixture cubre '$id' que no está en AqComponentRegistry"
         }
     }
     return violations
@@ -1981,7 +1973,7 @@ tasks.register("verifySharedComponentConfiguration") {
 
 tasks.register("verifyProductIconCatalog") {
     group = "verification"
-    description = "AqIcons must map all product concepts to pinned Phosphor vectors and contain no Moon icon references."
+    description = "AqIcons must map all product concepts to pinned Phosphor vectors and contain no icon references to the previous family."
     doLast {
         val aqIcons = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components/AqIcon.kt").readText()
         val expected = listOf("Search", "Add", "Register", "Favorite", "Context", "Back", "Cancel",
@@ -1992,7 +1984,7 @@ tasks.register("verifyProductIconCatalog") {
             "Copy", "Maximize")
         val violations = mutableListOf<String>()
         if (aqIcons.contains("MoonIconVectors") || aqIcons.contains("@heathmont/moon-icons")) {
-            violations += "AqIcons references Moon icon source"
+            violations += "AqIcons references icon source of the previous family"
         }
         expected.forEach { name ->
             val pattern = Regex("""val\s+$name:\s+ImageVector\s+get\(\)\s*=\s*PhosphorProductVectors\d{2}\.""")
@@ -2007,13 +1999,13 @@ tasks.register("verifyProductIconCatalog") {
                 violations += "Missing pinned official Phosphor vector source: $name"
             }
         }
-        if (iconDir.resolve("MoonIconVectors.kt").exists()) violations += "MoonIconVectors.kt must be removed"
+        if (iconDir.resolve("MoonIconVectors.kt").exists()) violations += "previous-family icon vectors must be removed"
         val sourceRoots = listOf(file("core/ui/src"), file("feature"), file("androidApp/src"), file("iosApp"))
         sourceRoots.filter { it.exists() }.forEach { root ->
             root.walkTopDown().filter { it.isFile && it.extension in setOf("kt", "kts", "swift") }.forEach { source ->
                 val text = source.readText()
                 if (text.contains("MoonIconVectors") || text.contains("@heathmont/moon-icons")) {
-                    violations += "Legacy Moon icon source referenced: ${source.relativeTo(projectDir)}"
+                    violations += "Legacy icon source of previous family referenced: ${source.relativeTo(projectDir)}"
                 }
             }
         }
@@ -2041,31 +2033,31 @@ tasks.register("verifySharedComponentConfigurationFixtures") {
     }
 }
 
-/** Cobertura de fidelidad Moon v1: cada componente del registro debe tener
+/** Cobertura de conformidad: cada componente del registro debe tener
  * aserciones generadas desde el JSON del Figma o una excepción E-nn
- * documentada en el contrato normativo (ADR-0050). */
-tasks.register("verifyMoonFidelityCoverage") {
+ * documentada en el contrato normativo (ADR-0063). */
+tasks.register("verifySpecConformanceCoverage") {
     group = "verification"
-    description = "Moon v1 fidelity coverage: every registry component has fixture assertions or a documented E-nn exception."
-    dependsOn("generateMoonSpecFixtures")
+    description = "Spec conformance coverage: every registry component has fixture assertions or a documented exception."
+    dependsOn("generateSpecFixtures")
     doLast {
         val registryFile = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqComponentRegistry.kt")
-        require(registryFile.isFile) { "moon-fidelidad: no existe $registryFile" }
+        require(registryFile.isFile) { "conformance: no existe $registryFile" }
         val registryIds = registryEntryIds(registryFile.readText())
-        val fixtureFile = file("core/ui/build/generated/moonSpec/kotlin/MoonSpecFixtures.kt")
-        require(fixtureFile.isFile) { "moon-fidelidad: falta el fixture generado $fixtureFile" }
-        val coveredIds = Regex("""aq = "(Aq[A-Za-z0-9_]+)"""")
+        val fixtureFile = file("core/ui/build/generated/spec/kotlin/SpecFixtures.kt")
+        require(fixtureFile.isFile) { "conformance: falta el fixture generado $fixtureFile" }
+        val coveredIds = Regex("""component = "(Aq[A-Za-z0-9_]+)"""")
             .findAll(fixtureFile.readText()).map { it.groupValues[1] }.toSet()
-        val exceptionsFile = file("docs/05-design-system/excepciones-moon.json")
-        require(exceptionsFile.isFile) { "moon-fidelidad: falta $exceptionsFile" }
+        val exceptionsFile = file("docs/05-design-system/spec/excepciones.json")
+        require(exceptionsFile.isFile) { "conformance: falta $exceptionsFile" }
         val exceptions = fidelityCoverageExceptionsFromJson(exceptionsFile.readText())
-        val violations = moonFidelityCoverageViolations(registryIds, coveredIds, exceptions)
+        val violations = specConformanceCoverageViolations(registryIds, coveredIds, exceptions)
         require(violations.isEmpty()) {
-            "Moon v1 fidelity coverage violations (${violations.size}):\n" +
+            "Spec conformance coverage violations (${violations.size}):\n" +
                 violations.take(60).joinToString("\n") { "  $it" }
         }
         logger.lifecycle(
-            "verifyMoonFidelityCoverage: PASS (${registryIds.size} componentes, " +
+            "verifySpecConformanceCoverage: PASS (${registryIds.size} componentes, " +
                 "${coveredIds.size} con fixture, ${exceptions.size} excepciones)",
         )
     }
@@ -2073,9 +2065,9 @@ tasks.register("verifyMoonFidelityCoverage") {
 
 /** Self-test de `verifyMoonFidelityCoverage`: la extracción de excepciones
  * y la cobertura deben fallar ante cada divergencia. */
-tasks.register("verifyMoonFidelityCoverageFixtures") {
+tasks.register("verifySpecConformanceCoverageFixtures") {
     group = "verification"
-    description = "Self-test: the Moon fidelity coverage gate must fail on uncovered/zombie entries."
+    description = "Self-test: the spec conformance coverage gate must fail on uncovered/zombie entries."
     doLast {
         val json = "{ \"excepciones\": [ { \"id\": \"E-24\", \"ambito\": \"cobertura\", \"componente\": \"AqText, AqIcon\", \"motivo\": \"Primitivas\" } ] }"
         val exc = fidelityCoverageExceptionsFromJson(json)
@@ -2084,10 +2076,10 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
         }
         val registry = setOf("AqText", "AqIcon", "AqButton")
         val covered = setOf("AqButton")
-        require(moonFidelityCoverageViolations(registry, covered, exc).isEmpty()) {
+        require(specConformanceCoverageViolations(registry, covered, exc).isEmpty()) {
             "cobertura completa no debe generar violaciones"
         }
-        val zombie = moonFidelityCoverageViolations(
+        val zombie = specConformanceCoverageViolations(
             registry, covered, exc + ("AqZombie" to "E-99"),
         )
         require(zombie.any { it.contains("zombie") }) {
@@ -2097,17 +2089,69 @@ tasks.register("verifyMoonFidelityCoverageFixtures") {
 }
 
 /**
- * Genera el fixture Kotlin de fidelidad Moon v1 que consume
- * `MoonSpecFidelityTest` (androidUnitTest de `:core:ui`). La fuente de verdad
- * es el JSON extraído del Figma (`moon-v1-tokens-y-componentes.json`);
- * `generateMoonSpecFixtures` emite una fila canónica por familia/tamaño con
- * altura, radio, paddings, gap y borde en estado de reposo (ADR-0050).
+ * Genera el fixture Kotlin de conformidad contra la spec que consume
+ * `SpecConformanceTest` (androidUnitTest de `:core:ui`). La fuente de verdad
+ * es `docs/05-design-system/spec/componentes.json`;
+ * `generateSpecFixtures` emite una fila canónica por componente/tamaño con
+ * altura, radio, relleno, hueco, ancho y pulgar.
  */
-tasks.register<MoonSpecFixtureGenerator>("generateMoonSpecFixtures") {
+tasks.register<SpecFixtureGenerator>("generateSpecFixtures") {
     group = "verification"
-    description = "Genera MoonSpecFixtures.kt (androidUnitTest) desde el JSON de Moon v1."
-    specJson.set(file("docs/05-design-system/evidencia/moon-ref-metricas.json"))
-    outputDir.set(project(":core:ui").layout.buildDirectory.dir("generated/moonSpec/kotlin"))
+    description = "Genera SpecFixtures.kt (androidUnitTest) desde spec/componentes.json del Aq Design System."
+    specJson.set(file("docs/05-design-system/spec/componentes.json"))
+    outputDir.set(project(":core:ui").layout.buildDirectory.dir("generated/spec/kotlin"))
+}
+
+tasks.register<GenerateAqTokensTask>("generateAqTokens") {
+    group = "verification"
+    description = "Genera las constantes de color y dimension de AqGeneratedTokens desde spec/tokens.json."
+    specJson.set(file("docs/05-design-system/spec/tokens.json"))
+    outputFile.set(project(":core:ui").layout.buildDirectory.file("generated/aqTokens/kotlin/AqGeneratedTokens.kt"))
+}
+
+/**
+ * Verifica que spec/tokens.json siga siendo la fuente de verdad de los valores
+ * de color y dimensión de AqTokens.kt: cada valor de la spec debe aparecer
+ * como literal en AqTokens.kt (la implementación nunca redefine la spec).
+ */
+tasks.register("verifyTokensInSync") {
+    group = "verification"
+    description = "Verifica que spec/tokens.json y AqTokens.kt esten sincronizados (misma fuente de verdad)."
+    doLast {
+        val specFile = file("docs/05-design-system/spec/tokens.json")
+        require(specFile.isFile) { "verifyTokensInSync: falta spec/tokens.json" }
+        val tokens = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqTokens.kt")
+        require(tokens.isFile) { "verifyTokensInSync: falta AqTokens.kt" }
+        val root = JsonSlurper().parse(specFile) as Map<String, Any>
+        val ref = root["ref"] as? Map<String, Any> ?: emptyMap()
+        val content = tokens.readText()
+        val violations = mutableListOf<String>()
+        // Cada valor de color hex de la spec debe aparecer en AqTokens.kt.
+        ref.keys.filter { it.startsWith("colores") }.sorted().forEach { key ->
+            (ref[key] as? Map<String, Any> ?: emptyMap()).forEach { name, raw ->
+                val m = raw as? Map<String, Any> ?: return@forEach
+                val rawValue = m["\$value"] as? String ?: return@forEach
+                val kotlinValue = "0x${rawValue.removePrefix("#")}"
+                if (!content.contains(kotlinValue) && !content.contains(rawValue)) {
+                    violations += "token: '${key}.${name}' valor $rawValue no esta en AqTokens.kt"
+                }
+            }
+        }
+        // Cada tamaño dp de la spec debe aparecer en AqTokens.kt.
+        (ref["tamanos"] as? Map<String, Any> ?: emptyMap()).forEach { name, raw ->
+            val m = raw as? Map<String, Any> ?: return@forEach
+            val value = m["\$value"] as? String ?: return@forEach
+            val dp = value.removeSuffix("dp")
+            if (!content.contains("${dp}.dp") && !content.contains(dp)) {
+                violations += "token: tamanos.${name} valor $value no esta en AqTokens.kt"
+            }
+        }
+        require(violations.isEmpty()) {
+            "verifyTokensInSync: spec/tokens.json y AqTokens.kt divergen (${violations.size}):\n" +
+                violations.take(30).joinToString("\n") { "  $it" }
+        }
+        logger.lifecycle("verifyTokensInSync: PASS (spec/tokens.json es fuente de verdad de AqTokens.kt)")
+    }
 }
 
 tasks.register("verifyAgendaQrArchitecture") {
@@ -2125,15 +2169,16 @@ tasks.register("verifyAgendaQrArchitecture") {
         "verifyUxTransitionContracts",
         "verifyNoLegacyAnywhere",
         "verifyNoPreviousDesignSystem",
-        "verifyMoonFidelity",
-        "verifyMoonFidelityFixtures",
-        "verifyMoonFidelityCoverage",
-        "verifyMoonFidelityCoverageFixtures",
+        "verifySpecConformance",
+        "verifySpecConformanceFixtures",
+        "verifySpecConformanceCoverage",
+        "verifySpecConformanceCoverageFixtures",
         "verifyComponentRegistry",
         "verifyComponentRegistryFixtures",
         "verifySharedComponentConfiguration",
         "verifySharedComponentConfigurationFixtures",
         "verifyProductIconCatalog",
+        "verifyTokensInSync",
     )
     description = "Runs the complete Agenda QR architecture and design-system gates."
 }

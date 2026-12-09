@@ -36,5 +36,5 @@ internal actual fun Modifier.aqPinShadowPlatform(
         lineTo(pinCenterX + arrowHalfWidth, arrowBaseY + offsetY)
         close()
     }
-    drawPath(path, color = AqColor.Popo.copy(alpha = alpha))
+    drawPath(path, color = AqColor.PureBlack.copy(alpha = alpha))
 }

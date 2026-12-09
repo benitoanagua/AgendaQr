@@ -198,7 +198,7 @@ fun DestinationEditorScreen(
             value = note,
             onValueChange = { note = it },
             maxLength = FieldLimits.Nota,
-            // Moon v1 «Textarea»: altura base 132 dp (default del componente).
+            // Textarea: altura base 132 dp (default del componente).
         )
         AqSwitch(
             label = AppStrings.MarcarComoFavorito,

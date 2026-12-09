@@ -41,7 +41,7 @@ import com.agendaqr.destinations.data.SyncResource
  * S07 — Bandeja de comprobantes sin asociar (`OperationRoute.Unassociated`).
  *
  * Contrato (docs/04-ux, inbox; ADR-0045): acción primaria `—`; gesto
- * `long-press` en la fila para entrar al modo selección. Ahora construido exclusivamente con componentes Moon:
+ * `long-press` en la fila para entrar al modo selección. Ahora construido exclusivamente con componentes del spec:
  * [AqScreen] (scaffold), [AqAppBar] (vía título/atrás de [AqScreen]),
  * [AqSelectionToolbar] (modo selección G3), [AqMenuItem] (filas),
  * [AqEmptyPlaceholder] (vacío), [AqToastHost] (toasts), [AqModal] (diálogos)

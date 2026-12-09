@@ -301,7 +301,7 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
             }
         },
         state("icono-final", "Icono a la derecha") { log ->
-            // Moon v1 Button `Icon=Right`.
+            // Button `Icon=Right` (versión 1).
             Row(horizontalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
                 AqButtonVariant.entries.forEach { variant ->
                     AqButton(
@@ -853,7 +853,7 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
             }
         },
         state("icono", "Con icono") { _ ->
-            // Moon v1 Tag `Icon`: Left / Right / Both.
+            // Tag `Icon`: Left / Right / Both (versión 1).
             Row(horizontalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
                 AqTag(text = "Nuevo", tone = AqTone.Info, size = AqTagSize.Xs, icon = AqIcons.Add)
                 AqTag(text = "Nuevo", tone = AqTone.Info, size = AqTagSize.Xs, trailingIcon = AqIcons.Check)
@@ -1088,7 +1088,7 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
             AqProgressBar(progress = AqProgress(0.6f), contentDescription = "Progreso")
         },
         state("tamanos", "Tamaños") { _ ->
-            // Moon v1 «Progress bar» lineal: alturas 2/4/8/12/16 dp (6xs…2xs).
+            // «Progress bar» lineal: alturas 2/4/8/12/16 dp (6xs…2xs).
             Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
                 listOf(AqSize.X6s, AqSize.X5s, AqSize.X4s, AqSize.X3s, AqSize.X2s).forEach { h ->
                     AqProgressBar(

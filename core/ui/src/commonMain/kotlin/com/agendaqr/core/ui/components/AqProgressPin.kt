@@ -50,7 +50,7 @@ import kotlin.math.roundToInt
  * Geometría Moon (`progress_pin_theme.dart`):
  * - Pin circular de [AqLayout.ProgressPinWidth] (36 dp) con borde
  *   `goten`→[AqColor.OnBrandFill] de [AqLayout.ProgressPinBorderWidth]
- *   (2 dp), interior `popo`→[AqColor.Popo] y texto `body.text10`→
+ *   (2 dp), interior `negroPuro`→[AqColor.PureBlack] y texto `body.text10`→
  *   [AqType.Body10] `goten`.
  * - Flecha de base [AqLayout.ProgressPinArrowWidth] (8 dp) y alto
  *   [AqLayout.ProgressPinArrowHeight] (6 dp), separada del pulgar por
@@ -194,7 +194,7 @@ fun AqProgressPin(
                     )
                     .padding(AqLayout.ProgressPinBorderWidth)
                     .clip(AqSquircles.Circle)
-                    .background(AqColor.Popo),
+                    .background(AqColor.PureBlack),
                 contentAlignment = Alignment.Center,
             ) {
                 AqText(

@@ -1,4 +1,4 @@
-package com.agendaqr.core.ui.fidelity
+package com.agendaqr.core.ui.spec
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
@@ -65,10 +65,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Capa renderizada de la fidelidad Moon v1 (ADR-0050): compone cada
+ * Capa renderizada de la conformidad contra la spec (ADR-0063): compone cada
  * componente `Aq*` en su tamaño del fixture y mide los bounds reales del
  * nodo (tag semántico o caja envolvente). Complementa a
- * [MoonSpecFidelityTest], que compara tokens; aquí se detecta cualquier
+ * [SpecConformanceTest], que compara tokens; aquí se detecta cualquier
  * desviación entre el token y lo que realmente se dibuja (padding,
  * expansión táctil, alturas fijas).
  *
@@ -79,7 +79,7 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
-class MoonSpecRenderedTest {
+class SpecRenderedTest {
 
     @get:Rule
     val compose = createComposeRule()
@@ -96,18 +96,18 @@ class MoonSpecRenderedTest {
     )
 
     private fun dpOf(label: String): Dp = when (label) {
-        "6xs" -> AqSize.X6s
-        "5xs" -> AqSize.X5s
-        "4xs" -> AqSize.X4s
-        "3xs" -> AqSize.X3s
-        "2xs" -> AqSize.X2s
+        "x6s" -> AqSize.X6s
+        "x5s" -> AqSize.X5s
+        "x4s" -> AqSize.X4s
+        "x3s" -> AqSize.X3s
+        "x2s" -> AqSize.X2s
         "xs" -> AqSize.Xs
         "sm" -> AqSize.Sm
         "md" -> AqSize.Md
         "lg" -> AqSize.Lg
         "xl" -> AqSize.Xl
-        "2xl" -> AqSize.X2l
-        else -> throw IllegalArgumentException("tamaño Moon desconocido: '$label'")
+        "x2l" -> AqSize.X2l
+        else -> throw IllegalArgumentException("tamaño desconocido: '$label'")
     }
 
     private fun buttonSize(size: String) = when (size) {
@@ -125,7 +125,7 @@ class MoonSpecRenderedTest {
         else -> AqTextInputSize.Md
     }
 
-    private fun probe(aq: String, size: String): Probe? = when (aq) {
+    private fun probe(component: String, size: String): Probe? = when (component) {
         "AqAccordion" -> Probe(
             content = {
                 AqAccordion(
@@ -163,7 +163,7 @@ class MoonSpecRenderedTest {
                         "sm" -> AqAvatarSize.Sm
                         "lg" -> AqAvatarSize.Lg
                         "xl" -> AqAvatarSize.Xl
-                        "2xl" -> AqAvatarSize.X2l
+                        "2xl", "x2l" -> AqAvatarSize.X2l
                         else -> AqAvatarSize.Md
                     },
                 )
@@ -237,7 +237,7 @@ class MoonSpecRenderedTest {
                 AqLinearProgress(
                     progress = 0.4f,
                     contentDescription = "Progreso",
-                    height = dpOf(size),
+                    height = AqSize.X4s, // barra fija 8 dp
                 )
             },
             checkWidth = false,
@@ -359,7 +359,7 @@ class MoonSpecRenderedTest {
                     checked = false,
                     onCheckedChange = {},
                     size = when (size) {
-                        "2xs" -> AqSwitchSize.X2s
+                        "x2s" -> AqSwitchSize.X2s
                         "xs" -> AqSwitchSize.Xs
                         else -> AqSwitchSize.Sm
                     },
@@ -386,7 +386,7 @@ class MoonSpecRenderedTest {
             content = {
                 AqTag(
                     text = "Estado",
-                    size = if (size == "2xs") AqTagSize.X2s else AqTagSize.Xs,
+                    size = if (size == "x2s") AqTagSize.X2s else AqTagSize.Xs,
                 )
             },
             checkWidth = false,
@@ -424,22 +424,22 @@ class MoonSpecRenderedTest {
                 density = LocalDensity.current.density
                 current?.let { probe ->
                     Box(Modifier.width(360.dp)) {
-                        Box(Modifier.testTag("moon-spec-wrap")) {
+                        Box(Modifier.testTag("spec-wrap")) {
                             probe.content()
                         }
                     }
                 }
             }
         }
-        MoonSpecFixtures.rows.forEach { row ->
-            val probe = probe(row.aq, row.size) ?: return@forEach
+        SpecFixtures.rows.forEach { row ->
+            val probe = probe(row.component, row.size) ?: return@forEach
             current = probe
             compose.waitForIdle()
             val node = if (probe.tag != null) {
                 compose.onNodeWithTag(probe.tag, useUnmergedTree = true)
                     .fetchSemanticsNode()
             } else {
-                compose.onNodeWithTag("moon-spec-wrap", useUnmergedTree = true)
+                compose.onNodeWithTag("spec-wrap", useUnmergedTree = true)
                     .fetchSemanticsNode()
             }
             val bounds = node.boundsInRoot
@@ -451,7 +451,7 @@ class MoonSpecRenderedTest {
                 val actualDp = (px / density).toInt()
                 val ok = if (min) actualDp >= specDp else actualDp == specDp
                 if (!ok) {
-                    violations += "${row.aq} '${row.size}' $metric: spec=$specDp " +
+                    violations += "${row.component} '${row.size}' $metric: spec=$specDp " +
                         "render=${actualDp}dp (${row.variant})"
                 }
             }
@@ -459,7 +459,7 @@ class MoonSpecRenderedTest {
             if (probe.checkHeight) check("height", row.height, measuredH, probe.minHeight)
         }
         assertTrue(
-            "Desviaciones renderizadas Moon v1 (${violations.size}):\n" +
+            "Desviaciones renderizadas del spec (${violations.size}):\n" +
                 violations.joinToString("\n") { "  $it" },
             violations.isEmpty(),
         )

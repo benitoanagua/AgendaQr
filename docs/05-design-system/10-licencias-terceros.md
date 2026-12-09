@@ -147,3 +147,13 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
+
+## Origen y atribución del Design System
+
+Los valores iniciales de color, geometría y movimiento del Design System derivan de Moon Design (MIT © Yolo Group; `moon_tokens` 0.0.6 y `moon_design` 1.1.0). Moon fue la fuente de referencia durante el port inicial a Kotlin/Compose, pero el Design System de Agenda QR es hoy un sistema propio e independiente (spec-first, `docs/05-design-system/`), cuya única autoridad es la spec y no Moon.
+
+El archivo Figma «Moon Design System v1» se usó como referencia para los componentes Select, Combobox, Pagination, Sidebar y Leaderboard (que no tienen widget en `moon_design` 1.1.0); su uso fue exclusivamente como referencia visual, sin afirmar derechos sobre dicho archivo.
+
+Los iconos de producto provienen exclusivamente de Phosphor Icons (`@phosphor-icons/core` v2.0.8, MIT). La tipografía es Inter 4.0 (SIL OFL 1.1).
+
+El aviso MIT de Moon se conserva mientras existan valores derivados (colores, medidas, sombras, movimiento), tal como exige la atribución de la licencia. Esta sección no constituye una afirmación de derechos de propiedad intelectual sobre Moon ni sobre el Design System de Agenda QR.

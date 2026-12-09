@@ -34,7 +34,7 @@ private fun wasmToolchainSetting(name: String): String? {
 // API pública usable en esta versión. La reflexión queda aislada aquí y
 // tolerante a fallos: si Kotlin cambia la firma en 2.3, el override se
 // ignora y el plugin vuelve a su comportamiento por defecto en lugar de
-// romper la configuración del build. (Decisión documentada en ADR-0050.)
+// romper la configuración del build. (Decisión documentada en ADR-0063.)
 private fun javaSetter(target: Any, name: String, value: Any) {
     runCatching {
         val method = generateSequence(target.javaClass) { it.superclass }

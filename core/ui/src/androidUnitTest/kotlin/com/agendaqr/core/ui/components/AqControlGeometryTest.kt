@@ -30,7 +30,7 @@ class AqControlGeometryTest {
             }
         }
         // Moon fija la altura del botón (md = 40 dp) y el botón entero es el
-        // objetivo táctil: no hay expansión extra (ADR-0044).
+        // objetivo táctil: no hay expansión extra (ADR-0063).
         compose.onNodeWithTag("aq-button-visual", useUnmergedTree = true)
             .assertHeightIsEqualTo(40.dp)
         compose.onNodeWithTag("aq-button-touch-target", useUnmergedTree = true)

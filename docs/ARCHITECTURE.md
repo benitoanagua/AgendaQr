@@ -44,13 +44,14 @@ ejecución real con Xcode.
 1. **Agenda QR — autoridad de producto.** Única fuente para producto,
    requisitos, dominio, alcance, decisiones y reglas de negocio. Cubre también
    el comportamiento funcional UX (contrato UX/UI V1 congelado).
-2. **Sistema visual Moon reimplementado en Kotlin.** Define paleta,
-   superficies, texto, estados, radios, densidad, controles, iconografía y
-   feedback a partir de los tokens y la documentación de Moon Design. Android e iOS definen las convenciones de navegación y
+2. **Design System spec-first (Aq\*) reimplementado en Kotlin.** Define
+   paleta, superficies, texto, estados, radios, densidad, controles,
+   iconografía y feedback a partir de la spec y los tokens del Design
+   System. Android e iOS definen las convenciones de navegación y
    comportamiento. El contrato normativo es
    `docs/05-design-system/00-contrato-normativo-diseno.md`;
-   [ADR-0044](07-decisiones/ADR-0044-moon-unico-sistema-de-diseno.md) es la autoridad
-   visual vigente.
+   [ADR-0063](07-decisiones/ADR-0063-diseno-sistema-spec-first.md) es la
+   decisión vigente.
 3. **WaraWerse — referencia técnica.** Solo para Kotlin Multiplatform, Compose,
    modularización, Gradle/build logic y prácticas de testing. No introduce
    lógica de negocio.

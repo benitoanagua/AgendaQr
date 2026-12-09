@@ -1,7 +1,7 @@
 # ADR-0049 — Component Lab web (wasmJs) como módulo `:core:ui-lab`
 
 **Estado:** ACEPTADO — 2026-11-26  
-**Relacionado:** ADR-0007, ADR-0044, ADR-0046, ADR-0047, ADR-0048.
+**Relacionado:** ADR-0063, ADR-0007, ADR-0063.
 
 ## 1. Contexto
 
@@ -44,7 +44,7 @@ interacciones, al estilo storybook/playbook.
 5. **Sin capturas versionadas**: el lab es herramienta viva; sus
    evidencias (capturas de verificación headless) van a `build/`, nunca a
    git (ADR-0007). La evidencia de fidelidad sigue siendo la pixel de
-   ADR-0048 y las pruebas Robolectric.
+   ADR-0063 y las pruebas Robolectric.
 
 ## 3. Alternativas descartadas
 
@@ -58,19 +58,8 @@ interacciones, al estilo storybook/playbook.
   su registro de 2.544 escenarios y gobernanza exceden el alcance; aquí el
   registro es una lista plana de previews por estado.
 
-## 4. Nivel de fuente Figma para la Parte B
+## 4. Consecuencias
 
-La fuente de verdad visual es la especificación **Moon Design System v1**
-ya extraída del archivo de comunidad y versionada en el repo:
-`docs/05-design-system/evidencia/figma/figma-moon-v1.md` (legible) y
-`moon-v1-tokens-y-componentes.json` (datos crudos; prevalece sobre el .md
-si discrepan). No se usó la API de Figma ni `moon_flutter`/`moon_tokens`
-salvo para componentes ausentes de la especificación. Colores y tipografía siguen ADR-0044; los iconos de producto siguen ADR-0052
-(Phosphor). Geometría, densidad, radios, padding/gap, alturas, estados
-(hover = overlay "heles", pressed = escala 0,2 s, foco = anillo doble) y
-variantes xs…xl vienen del JSON.
-
-## 5. Consecuencias
 
 - `verifyAgendaQrArchitecture` crece con `verifyComponentRegistry` y
   `verifyComponentRegistryFixtures`; un componente nuevo sin entrada en el

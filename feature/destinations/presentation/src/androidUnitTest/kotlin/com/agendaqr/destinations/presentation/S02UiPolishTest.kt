@@ -212,7 +212,7 @@ class S02UiPolishTest {
         ).forEach { label ->
             // La fila interactiva es el AqMenuItem (contentDescription =
             // título [+ " - subtítulo"]); su target mínimo es AqSize.Md
-            // (40 dp), el minHeight de menu_item de Moon.
+            // (40 dp), el minHeight de menu_item del spec.
             compose.onNode(
                 hasClickAction() and SemanticsMatcher("contentDescription «$label»") { node ->
                     node.config.getOrNull(SemanticsProperties.ContentDescription)

@@ -11,7 +11,7 @@ y se retira el encabezado "Todos los destinos" sobre el vacío.
 
 ## Decisión
 - Registrar la enmienda como V1.9 de la especificación UX/UI.
-- Separadores y bordes: usan el rol semántico Moon `divider`/`border` del tema; esta decisión de producto no fija colores hex ni reemplaza los tokens Moon.
+- Separadores y bordes: usan el rol semántico `divider`/`border` del tema; esta decisión de producto no fija colores hex ni reemplaza los tokens Moon.
 
 ## Consecuencias
 - `DestinationsScreen` actualizado: `scrollable` condicional, acción en el vacío,

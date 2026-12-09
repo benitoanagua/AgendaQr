@@ -375,7 +375,7 @@ fun AqBottomNavigation(
                             .width(AqMetrics.NavPillWidth)
                             .height(AqMetrics.NavPillHeight)
                             .clip(AqSquircles.InteractiveMd)
-                            .background(if (selected) AqColor.Jiren else AqColor.Transparent),
+                            .background(if (selected) AqColor.BrandElevated else AqColor.Transparent),
                         contentAlignment = Alignment.Center,
                     ) {
                         AqIcon(

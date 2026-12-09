@@ -88,7 +88,7 @@ class ScreensA11yCoverageTest {
         // V1.2: una única acción de galería con selección múltiple (sin
         // "Galería (varios)") y la cámara después de la ayuda de share.
         // Las filas son AqMenuItem: el target interactivo mide AqSize.Md
-        // (40 dp, minHeight de menu_item de Moon), no el texto suelto.
+        // (40 dp, minHeight de menu_item del spec), no el texto suelto.
         s02ImportRow(AppStrings.ElegirDeLaGaleria).assertHeightIsAtLeast(40.dp)
         s02ImportRow(AppStrings.Camara).assertHeightIsAtLeast(40.dp)
         // V1.2: la flecha atrás de la barra superior es un IconButton con
@@ -177,7 +177,7 @@ class ScreensA11yCoverageTest {
         compose.onNodeWithText("Seleccionar contexto").assertIsDisplayed()
         // Quitar contexto solo con selección previa; Cancelar nunca destruye.
         compose.onNodeWithText("Quitar contexto").assertHeightIsAtLeast(48.dp)
-        // «Cancelar» es la acción de texto Small del diálogo (32 dp Moon).
+        // «Cancelar» es la acción de texto Small del diálogo (32 dp).
         compose.onNodeWithText("Cancelar").assertHeightIsEqualTo(32.dp)
         compose.onNodeWithText("Crear contexto").assertExists()
     }
@@ -327,7 +327,7 @@ class ScreensA11yCoverageTest {
     }
 
     // S07 — tipo con semántica de selección: un segmento marcado; el
-    // target táctil es el segmento Moon (32 dp en Sm, ADR-0048).
+    // target táctil es el segmento (32 dp en Sm, ADR-0063).
     // NATIVE+w360: en LEGACY defaultMinSize reporta 48dp pero el click no
     // llega al selectable (hit-test degenerado).
     @Test

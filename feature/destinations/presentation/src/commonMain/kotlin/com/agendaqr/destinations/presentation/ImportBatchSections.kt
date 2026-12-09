@@ -276,7 +276,7 @@ internal fun PendingItemCell(
     }
 }
 
-/** Fila de metadato (etiqueta + valor) construida con piezas Moon. */
+/** Fila de metadato (etiqueta + valor) construida con piezas del spec. */
 @Composable
 private fun AqMetaLine(
     label: String,

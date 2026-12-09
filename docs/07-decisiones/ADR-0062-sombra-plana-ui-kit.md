@@ -1,7 +1,7 @@
 # ADR-0062 — Corrección de sombras y estilo plano del UI kit (core/ui)
 
 **Estado:** ACEPTADO — 2026-12-09  
-**Relacionado:** ADR-0044, ADR-0048, ADR-0060, ADR-0061 (enmendado por esta ADR).  
+**Relacionado:** ADR-0063, ADR-0060, ADR-0061 (enmendado por esta ADR).  
 **Modifica:** `core/ui/src/commonMain/.../theme/AqShadowPlatform*.kt`,  
 `core/ui/src/androidMain/.../theme/AqShadowPlatform.android.kt`,  
 `core/ui/src/commonMain/.../components/AqDropdown.kt`, `AqPopover.kt`, `AqSelect.kt`,  
@@ -12,13 +12,13 @@
 
 ## 1. Contexto
 
-ADR-0061 introdujo la sombra exacta Moon en `core/ui`, pero dos defectos de
+ADR-0061 introdujo la sombra exacta del spec en `core/ui`, pero dos defectos de
 implementación quedaron en el código:
 
 1. **Doble conversión radio→sigma en Android:** `AqShadowPlatform.android.kt`
    pasaba `blur*0.57735f + 0.5f` a `BlurMaskFilter(radius, ...)`, cuyo
    constructor ya convierte radio→sigma internamente (`0.57735*radius + 0.5`),
-   por lo que el desenfoque quedaba al ~58 % del definido en Moon/Flutter.
+   por lo que el desenfoque quedaba al ~58 % del definido en el spec/Flutter.
 2. **Doble aplicación del offset (offsetY):** `aqShadowLayer.outlinePath`
    ya incorpora `offsetY` al path, pero el actual de Android volvía a hacer
    `canvas.translate(0f, offsetY)`, aplicando el desplazamiento dos veces.
@@ -58,7 +58,7 @@ tema oscuro.
 
 Las sombras quedan SOLO para capas flotantes (dropdown, popover, select /
 combobox, tooltip, toast, drawer, modal, bottom sheet, pull-to-refresh,
-progress pin) y para los componentes Moon que las definen por diseño
+progress pin) y para los componentes del spec que las definen por diseño
 (acordeón). Las tarjetas de contenido en pantallas NO llevan sombra: usan
 fondo tonal `AqColor.Surface` + borde de 1 dp `AqColor.Border` y la misma
 squircle.

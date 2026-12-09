@@ -1,7 +1,7 @@
 # ADR-0056 — Patrón de selección por lote en Inicio (S01)
 
 **Estado:** ACEPTADO — 2026-12-08  
-**Relacionado:** ADR-0034 (selección múltiple por lote), ADR-0044 (Moon única autoridad visual), ADR-0045 (bandeja sin asociar).
+**Relacionado:** ADR-0034 (selección múltiple por lote), ADR-0063 (Design System spec-first como autoridad visual), ADR-0045 (bandeja sin asociar).
 
 ## 1. Contexto
 

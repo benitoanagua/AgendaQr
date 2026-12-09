@@ -267,7 +267,7 @@ class AqLayoutGeometryTest {
         }
         compose.waitForIdle()
         // Moon fija la altura del botón (xs = 24 dp) y el botón entero es el
-        // objetivo táctil, sin expansión extra (ADR-0044). NATIVE: en modo
+        // objetivo táctil, sin expansión extra (ADR-0063). NATIVE: en modo
         // LEGACY las métricas de fuente inflan la línea de texto.
         compose.onNodeWithText("Acción")
             .assertHeightIsEqualTo(24.dp)
@@ -289,7 +289,7 @@ class AqLayoutGeometryTest {
         }
         compose.waitForIdle()
         // La etiqueta expone su copy como contentDescription en la fila;
-        // Moon `tag.dart`: alto x2s = 16 dp.
+        // `tag.dart`: alto x2s = 16 dp.
         compose.onNodeWithContentDescription("Activo").assertHeightIsEqualTo(16.dp)
     }
 

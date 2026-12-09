@@ -21,26 +21,26 @@
 | [`04-ux/03-contrato-interaccion-pantallas.md`](04-ux/03-contrato-interaccion-pantallas.md) | Contrato de interacción por pantalla (generado; verificado por `verifyScreenContract`) |
 | [`04-ux/04-capacidades-y-comportamientos.md`](04-ux/04-capacidades-y-comportamientos.md) | Capacidades y comportamientos |
 | [`04-ux/05-guia-de-voz.md`](04-ux/05-guia-de-voz.md) | Guía de voz (tuteo) |
-| [`04-ux/04-auditoria-ui-gaps.md`](04-ux/04-auditoria-ui-gaps.md) | Auditoría de gaps críticos UI/UX (estado, correcciones y pruebas) |
-| [`04-ux/06-matriz-trazabilidad-ux.md`](04-ux/06-matriz-trazabilidad-ux.md) | Matriz de trazabilidad especificación → implementación (S01…S19) |
 
-## Sistema de diseño — Moon
+## Sistema de diseño
 
 | Documento | Autoridad |
 |---|---|
-| [`05-design-system/README.md`](05-design-system/README.md) | Entrada única: reglas de fidelidad, precedencia, gobernanza y validación |
-| [`05-design-system/00-contrato-normativo-diseno.md`](05-design-system/00-contrato-normativo-diseno.md) | Contrato normativo: autoridad Moon, adaptaciones móviles y excepciones del gate |
-| [`05-design-system/09-tokens-moon.md`](05-design-system/09-tokens-moon.md) | Valores de color, roles semánticos, tipografía e iconos |
-| [`05-design-system/13-catalogo-moon.md`](05-design-system/13-catalogo-moon.md) | Catálogo único de componentes, equivalencias, tamaños y composiciones |
-| [`05-design-system/14-mapa-iconos-phosphor.md`](05-design-system/14-mapa-iconos-phosphor.md) | Mapa de los 39 conceptos `AqIcons` hacia Phosphor (ADR-0052) |
-| [`05-design-system/evidencia/informe.md`](05-design-system/evidencia/informe.md) | Informe del comparador pixel/métricas Moon↔Aq (`tools/moon-compare`): 218 pares, 0 desviaciones |
-| [`05-design-system/14-verificacion-pixel-moon.md`](05-design-system/14-verificacion-pixel-moon.md) | Proceso de verificación pixel para agentes: harness, comparador, triage y trampas conocidas |
-| [`05-design-system/15-component-lab.md`](05-design-system/15-component-lab.md) | Component Lab web (wasmJs): cómo ejecutarlo y registrar componentes |
-| [`05-design-system/06-licencias-terceros.md`](05-design-system/06-licencias-terceros.md) | Licencias y avisos de recursos redistribuidos |
-
+| [`05-design-system/README.md`](05-design-system/README.md) | Entrada única: principios, precedencia, gobernanza y validación |
+| [`05-design-system/00-contrato-normativo-diseno.md`](05-design-system/00-contrato-normativo-diseno.md) | Contrato normativo: reglas obligatorias, gobernanza y excepciones del gate |
+| [`05-design-system/01-principios.md`](05-design-system/01-principios.md) | Identidad, principios y anti-patrones (no es Material) |
+| [`05-design-system/02-fundamentos.md`](05-design-system/02-fundamentos.md) | Color, tipografía, forma/squircle, elevación, movimiento, layout, estados, iconografía, adaptación a tamaños de ventana |
+| [`05-design-system/03-tokens.md`](05-design-system/03-tokens.md) | Tablas legibles de tokens; espeja spec/tokens.json |
+| [`05-design-system/04-componentes.md`](05-design-system/04-componentes.md) | Catálogo Aq*: inventario, medidas por tamaño, reglas de ancho/altura/área táctil |
+| [`05-design-system/05-patrones.md`](05-design-system/05-patrones.md) | Composiciones de producto (nav, búsqueda, empty state, swipe, refresh, formularios, acciones, selección, alertas) |
+| [`05-design-system/06-accesibilidad.md`](05-design-system/06-accesibilidad.md) | Contraste AA, foco, área táctil 48 dp, escala de fuente 200 %, reduced motion, semántica |
+| [`05-design-system/07-iconografia.md`](05-design-system/07-iconografia.md) | Mapa semántico de los conceptos AqIcons hacia Phosphor (ADR-0052) |
+| [`05-design-system/08-component-lab.md`](05-design-system/08-component-lab.md) | Component Lab web (wasmJs): ejecución y registro de componentes |
+| [`05-design-system/09-verificacion.md`](05-design-system/09-verificacion.md) | Qué gates/pruebas verifican la spec y cómo se ejecutan |
+| [`05-design-system/10-licencias-terceros.md`](05-design-system/10-licencias-terceros.md) | Licencias, atribución y distribución de recursos |
 ## Decisiones
-
 | Documento | Contenido |
+|---|---|
 |---|---|
 | [`07-decisiones/01-decisiones-aprobadas.md`](07-decisiones/01-decisiones-aprobadas.md) | Decisiones aprobadas D-01…D-20 |
 | [`07-decisiones/ADR-0003-creacion-de-contextos.md`](07-decisiones/ADR-0003-creacion-de-contextos.md) | ADR: creación de contextos |
@@ -59,26 +59,21 @@
 | [`07-decisiones/ADR-0035-insignia-navegacion-badge.md`](07-decisiones/ADR-0035-insignia-navegacion-badge.md) | ADR: insignia de navegación (badge de comprobantes sin asociar) |
 | [`07-decisiones/ADR-0036-descarte-teclado-propio-importe.md`](07-decisiones/ADR-0036-descarte-teclado-propio-importe.md) | ADR: descarte del teclado propio para el importe |
 | [`07-decisiones/ADR-0037-capacidad-share-extension.md`](07-decisiones/ADR-0037-capacidad-share-extension.md) | ADR: capacidad de plataforma para Share Extension |
-| [`07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md`](07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md) | ADR: geometría Moon, ancho adaptable y contrato de layout |
-| [`07-decisiones/ADR-0044-moon-unico-sistema-de-diseno.md`](07-decisiones/ADR-0044-moon-unico-sistema-de-diseno.md) | ADR: Moon como único sistema de diseño |
+| [`07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md`](07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md) | ADR: geometría del spec, ancho adaptable y contrato de layout |
 | [`07-decisiones/ADR-0045-bandeja-sin-asociar-vacio-y-seleccion.md`](07-decisiones/ADR-0045-bandeja-sin-asociar-vacio-y-seleccion.md) | ADR: bandeja sin asociar — copy de vacío y pulsación larga |
-| [`07-decisiones/ADR-0046-puerto-moon-base-control-y-area-tactil.md`](07-decisiones/ADR-0046-puerto-moon-base-control-y-area-tactil.md) | ADR: puerto de MoonBaseControl y área táctil de 48 dp (AqBaseControl / AqTouchTarget) |
-| [`07-decisiones/ADR-0047-cierre-fidelidad-moon.md`](07-decisiones/ADR-0047-cierre-fidelidad-moon.md) | ADR: cierre de fidelidad Moon — catálogo de referencia, auditoría y gate `verifyMoonFidelity` |
-| [`07-decisiones/ADR-0048-evidencia-pixel-fidelidad-moon.md`](07-decisiones/ADR-0048-evidencia-pixel-fidelidad-moon.md) | ADR: evidencia pixel de fidelidad Moon — comparador, goldens y sombras nativas |
 | [`07-decisiones/ADR-0049-component-lab-web-wasm.md`](07-decisiones/ADR-0049-component-lab-web-wasm.md) | ADR: Component Lab web (wasmJs) como módulo `:core:ui-lab` con registro de componentes |
-| [`07-decisiones/ADR-0050-fidelidad-moon-v1-total.md`](07-decisiones/ADR-0050-fidelidad-moon-v1-total.md) | ADR: fidelidad Moon v1 generada desde el JSON (`generateMoonSpecFixtures`, pruebas y gate de cobertura) + cierre de gaps del lab |
 | [`07-decisiones/ADR-0051-switch-sin-halo-e-iconos-phosphor.md`](07-decisiones/ADR-0051-switch-sin-halo-e-iconos-phosphor.md) | ADR: recorte de la sombra del pulgar del switch e iconografía Phosphor en slots (geometría → ADR-0054, color → ADR-0055) |
-| [`07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md`](07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md) | ADR: Phosphor como catálogo único de iconos de producto; retiro de Moon Icons |
+| [`07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md`](07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md) | ADR: Phosphor como catálogo único de iconos de producto; retiro de la familia de iconos previa |
 | [`07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md`](07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md) | ADR: una configuración de componentes compartida por Lab, galería y producción |
 | [`07-decisiones/ADR-0054-switch-rectangulo-redondeado.md`](07-decisiones/ADR-0054-switch-rectangulo-redondeado.md) | ADR: `AqSwitch` pasa de cápsula a rectángulo redondeado (radio = alto/4); supersede la geometría de ADR-0051 |
-| [`07-decisiones/ADR-0055-switch-colores-segun-moon.md`](07-decisiones/ADR-0055-switch-colores-segun-moon.md) | ADR: colores de `AqSwitch` según `switch_theme.dart` (pista OFF beerus, ON piccolo); supersede la excepción de color de ADR-0051 |
+| [`07-decisiones/ADR-0055-switch-colores-segun-spec.md`](07-decisiones/ADR-0055-switch-colores-segun-spec.md) | ADR: colores de `AqSwitch` según el spec (pista OFF line, ON brand); supersede la excepción de color de ADR-0055 |
 | [`07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md`](07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md) | ADR: patrón de selección por lote en Inicio (tap abre, long-press selecciona, borrado visible, "seleccionar todo" sobre visibles) |
 | [`07-decisiones/ADR-0057-orden-formulario-destino.md`](07-decisiones/ADR-0057-orden-formulario-destino.md) | ADR: reorden del formulario de destino (QR primero, nombre, categoría, contexto, nota, favorito) + foco al primer error |
 | [`07-decisiones/ADR-0058-pull-to-refresh-inicio.md`](07-decisiones/ADR-0058-pull-to-refresh-inicio.md) | ADR: pull-to-refresh en Inicio recarga datos locales con feedback |
-| [`07-decisiones/ADR-0060-contraste-y-divisores.md`](07-decisiones/ADR-0060-contraste-y-divisores.md) | ADR: contraste de texto y divisores (textTertiary == textSecondary; divisores decorativos beerus fieles a Moon) |
-| [`07-decisiones/ADR-0061-sombras-ui-kit.md`](07-decisiones/ADR-0061-sombras-ui-kit.md) | ADR: corrección de sombras y defectos del UI kit (core/ui); fuente única de fidelidad Moon (moon-ref-metricas.json) |
+| [`07-decisiones/ADR-0060-contraste-y-divisores.md`](07-decisiones/ADR-0060-contraste-y-divisores.md) | ADR: contraste de texto y divisores (textTertiary == textSecondary; divisores decorativos fieles al spec) |
+| [`07-decisiones/ADR-0061-sombras-ui-kit.md`](07-decisiones/ADR-0061-sombras-ui-kit.md) | ADR: corrección de sombras y defectos del UI kit (core/ui); fuente de fidelidad del spec |
 | [`07-decisiones/ADR-0062-sombra-plana-ui-kit.md`](07-decisiones/ADR-0062-sombra-plana-ui-kit.md) | ADR: corrección de sombras, estilo plano en tarjetas estáticas y borde de 1 dp en flotantes oscuro |
-
+| [`ADR-0063-diseno-sistema-spec-first.md`](07-decisiones/ADR-0063-diseno-sistema-spec-first.md) | ADR: Design System spec-first; Moon como inspiraciM-CM-3n histM-CM-3orica |
 ## Cómo se mantiene
 
 - Una sola fuente por tema: producto, arquitectura, calidad, estado y operaciones

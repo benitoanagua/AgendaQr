@@ -52,7 +52,7 @@
 - **Bold:** controles pequeños de estado y acciones de alto énfasis (por ejemplo, Check/X dentro de `AqSwitch`).
 - **Filled:** solo estados seleccionados/activos cuando el significado del estado lo requiera (por ejemplo, favorito activo); no usarlo como sustituto arbitrario de Regular.
 - **Light/Thin:** no son el default de producción; solo se usan si el catálogo o una comparación de referencia define explícitamente el peso.
-- Los iconos semánticos deben mantener caja óptica y tamaño del slot Moon; no se cambian las medidas del componente para compensar un glifo diferente.
+- Los iconos semánticos deben mantener caja óptica y tamaño del slot del componente; no se cambian las medidas del componente para compensar un glifo diferente.
 
 ## Verificación requerida por mapping
 
@@ -60,6 +60,6 @@ Cada fila debe quedar cubierta por:
 1. una propiedad `AqIcons` que devuelve el vector Phosphor exacto;
 2. un test que compara `ImageVector.name` con el nombre esperado y confirma dimensiones no nulas;
 3. una captura de galería con tema claro/oscuro para revisar peso, caja óptica y significado;
-4. búsqueda/gate que confirme que no existe una referencia productiva directa a Moon Icons.
+4. gate `verifyProductIconCatalog` que confirme que no existe una referencia productiva directa a la familia de iconos retirada.
 
 Las equivalencias de Register, Cancel, Warning/AlertCircle, Income/Expense y Maximize requieren revisión visual de contexto antes de cerrar ADR-0052.

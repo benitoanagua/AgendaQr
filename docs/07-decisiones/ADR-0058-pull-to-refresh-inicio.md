@@ -1,7 +1,7 @@
 # ADR-0058 — Pull-to-refresh en Inicio (S01)
 
 **Estado:** ACEPTADO — 2026-12-08  
-**Relacionado:** ADR-0044, ADR-0056, ADR-0016 (identidad local sin cuenta), arquitectura §8 (cola de sincronización).
+**Relacionado:** ADR-0063, ADR-0056, ADR-0016 (identidad local sin cuenta), arquitectura §8 (cola de sincronización).
 
 ## 1. Contexto
 

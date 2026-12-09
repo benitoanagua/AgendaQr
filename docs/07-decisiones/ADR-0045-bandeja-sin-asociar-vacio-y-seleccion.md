@@ -2,7 +2,7 @@
 
 **Estado:** ACEPTADO — 2026-11-23 (decisión delegada: opción más convencional)
 **Decisión de producto:** explica el estado vacío y permite entrar al modo selección por pulsación larga.
-**Relacionado:** ADR-0034 (selección múltiple por lote), ADR-0044.
+**Relacionado:** ADR-0034 (selección múltiple por lote), ADR-0063.
 
 ## 1. Contexto
 

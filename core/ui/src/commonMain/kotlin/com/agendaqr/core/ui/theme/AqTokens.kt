@@ -28,96 +28,96 @@ import kotlin.math.pow
 
 /**
  * Capa de tokens del sistema visual. Los valores primitivos son una
- * transcripción de Moon Design: `moon_tokens` 0.0.6 (`MoonColors.light` y
- * `MoonColors.dark`) para color y `moon_design` 1.1.0 para geometría y
- * movimiento (`docs/05-design-system/13-catalogo-moon.md`).
+ * transcripción de la fuente de referencia de tokens (claro/oscuro) para color y
+ * `fuente de referencia`) para color y la fuente de referencia de geometría y
+ * movimiento (`docs/05-design-system/04-componentes.md`).
  *
  * Reglas de esta capa:
  * - Es el ÚNICO archivo de producción autorizado a contener literales
  *   visuales (hex, dp, sp, pesos, radios, duraciones, alfas).
  * - Las primitivas son internas; los consumidores usan [AqColorScheme],
  *   [AqColor], [AqSpacing], [AqMetrics], [AqType], [AqMotion] y [AqShadow].
- * - Los valores marcados «derivado» no existen en Moon: se calculan
- *   mezclando colores Moon para cumplir AA (D-02) o para estados que Moon
+ * - Los valores marcados «derivado» no existen en la fuente de referencia: se calculan
+ *   mezclando colores de la referencia para cumplir AA (D-02) o para estados que el spec
  *   resuelve con efectos de escala/pulso en lugar de color.
  */
 internal object AqPalette {
-    // MoonColors (nombres de Moon). Valores idénticos en claro y oscuro.
-    val piccolo = Color(0xFF5C33CF)
-    val hit = Color(0xFF1BD29A)
-    val goten = Color(0xFFFFFFFF)
-    val popo = Color(0xFF000000)
-    val krillin = Color(0xFFFFB319)
-    val chichi = Color(0xFFFF4E64)
-    val roshi = Color(0xFF49B356)
-    val dodoria = Color(0xFFD33030)
-    val cell = Color(0xFF95F1D5)
-    val raditz = Color(0xFFB3804A)
-    val whis = Color(0xFF3448F0)
-    val nappa = Color(0xFF725550)
-    /** `jiren` de MoonColors: piccolo al 12 %; idéntico en ambos temas. */
-    val jiren = Color(0x1F5C33CF)
-    /** Derivados para acentos: roshi y raditz oscurecidos hasta AA con texto blanco. */
+    // Colores de la paleta de referencia. Valores idénticos en claro y oscuro.
+    val brand = Color(0xFF5C33CF)
+    val teal = Color(0xFF1BD29A)
+    val onBrand = Color(0xFFFFFFFF)
+    val black = Color(0xFF000000)
+    val amber = Color(0xFFFFB319)
+    val rose = Color(0xFFFF4E64)
+    val green = Color(0xFF49B356)
+    val red = Color(0xFFD33030)
+    val tealSoft = Color(0xFF95F1D5)
+    val bronze = Color(0xFFB3804A)
+    val blue = Color(0xFF3448F0)
+    val umber = Color(0xFF725550)
+    /** `brandElevado12` (brand al 12 %); idéntico en ambos temas. */
+    val brandElevado12 = Color(0x1F5C33CF)
+    /** Derivados para acentos: green y bronze oscurecidos hasta AA con texto blanco. */
     val accentGreen = Color(0xFF2C6B34)
     val accentBronze = Color(0xFF745330)
-    val zeno = Color(0x8F000000)
+    val scrim = Color(0x8F000000)
 
-    // MoonColors.light
-    val lightBeerus = Color(0xFFDCDEE3)
-    val lightGoku = Color(0xFFFFFFFF)
-    val lightGohan = Color(0xFFF6F7F9)
-    val lightBulma = Color(0xFF000000)
-    val lightTrunks = Color(0xFF687083)
-    val lightHeles = Color(0x0A000000)
+    // Valores claro de la paleta de referencia
+    val lightLine = Color(0xFFDCDEE3)
+    val lightCanvas = Color(0xFFFFFFFF)
+    val lightSurface = Color(0xFFF6F7F9)
+    val lightInk = Color(0xFF000000)
+    val lightInkMuted = Color(0xFF687083)
+    val lightHoverOverlay = Color(0x0A000000)
 
-    // MoonColors.dark
-    val darkBeerus = Color(0xFF292929)
-    val darkGoku = Color(0xFF000000)
-    val darkGohan = Color(0xFF1F1F1F)
-    val darkBulma = Color(0xFFFFFFFF)
-    val darkTrunks = Color(0xFF94989E)
-    val darkHeles = Color(0x14FFFFFF)
+    // Valores oscuro de la paleta de referencia
+    val darkLine = Color(0xFF292929)
+    val darkCanvas = Color(0xFF000000)
+    val darkSurface = Color(0xFF1F1F1F)
+    val darkInk = Color(0xFFFFFFFF)
+    val darkInkMuted = Color(0xFF94989E)
+    val darkHoverOverlay = Color(0x14FFFFFF)
 
-    /** Moon resuelve disabled con opacidad 0,6 (`MoonOpacities`). */
-    val piccoloDisabled = Color(0x995C33CF)
-    val lightTrunksDisabled = Color(0x99687083)
-    val darkTrunksDisabled = Color(0x9994989E)
+    /** Disabled resuelto con opacidad 0,6 (`AqStateAlpha`). */
+    val brandDisabled = Color(0x995C33CF)
+    val inkMutedDisabledClaro = Color(0x99687083)
+    val inkMutedDisabledOscuro = Color(0x9994989E)
 
-    // Derivados claro (piccolo/dodoria hacia negro; rellenos tonales 8-20 %).
-    val lightBrandHover = Color(0xFF512DB6)
-    val lightBrandActive = Color(0xFF46279D)
-    val lightEmphasisSurface = Color(0xFFEBE7F9)
-    val lightEmphasisSurfaceHover = Color(0xFFDED6F5)
-    val lightSelectionFill = Color(0xFFDED6F5)
-    val lightSurfaceHigh = Color(0xFFECEDEF)
-    val lightDanger = Color(0xFFBA2A2A)
-    val lightDangerActive = Color(0xFFA02424)
-    val lightDangerContainer = Color(0xFFFBEEEE)
-    val lightDangerDisabled = Color(0xFFEDACAC)
-    val lightSuccess = Color(0xFF2C6B34)
-    val lightSuccessFill = Color(0xFF337D3C)
-    val lightSuccessContainer = Color(0xFFEDF7EE)
-    val lightWarning = Color(0xFF805A0C)
-    val lightWarningContainer = Color(0xFFFFF6E3)
-    val lightInfoContainer = Color(0xFFEFF0FE)
+    // Derivados claro (brand/red hacia negro; rellenos tonales 8-20 %).
+    val brandHoverClaro = Color(0xFF512DB6)
+    val brandActiveClaro = Color(0xFF46279D)
+    val emphasisSurfaceClaro = Color(0xFFEBE7F9)
+    val emphasisSurfaceHoverClaro = Color(0xFFDED6F5)
+    val selectionFillClaro = Color(0xFFDED6F5)
+    val surfaceHighClaro = Color(0xFFECEDEF)
+    val dangerClaro = Color(0xFFBA2A2A)
+    val dangerActiveClaro = Color(0xFFA02424)
+    val dangerContainerClaro = Color(0xFFFBEEEE)
+    val dangerDisabledClaro = Color(0xFFEDACAC)
+    val successClaro = Color(0xFF2C6B34)
+    val successFillClaro = Color(0xFF337D3C)
+    val successContainerClaro = Color(0xFFEDF7EE)
+    val warningClaro = Color(0xFF805A0C)
+    val warningContainerClaro = Color(0xFFFFF6E3)
+    val infoContainerClaro = Color(0xFFEFF0FE)
 
-    // Derivados oscuro (piccolo/whis/chichi hacia blanco; tonos sobre gohan).
-    val darkBrandHover = Color(0xFF6943D3)
-    val darkBrandActive = Color(0xFF7654D7)
-    val darkPiccoloText = Color(0xFFA58FE5)
-    val darkEmphasisSurface = Color(0xFF2B2342)
-    val darkEmphasisSurfaceHover = Color(0xFF332557)
-    val darkSelectionFill = Color(0xFF372765)
-    val darkSelectionSurface = Color(0xFF302550)
-    val darkSurfaceHighest = Color(0xFF3A3A3A)
-    val darkDanger = Color(0xFFFF7A8B)
-    val darkDangerActive = Color(0xFFBA2A2A)
-    val darkDangerContainer = Color(0xFF43272A)
-    val darkDangerDisabled = Color(0xFF6A1818)
-    val darkSuccessContainer = Color(0xFF263728)
-    val darkWarningContainer = Color(0xFF43371E)
-    val darkInfo = Color(0xFF8F9AF7)
-    val darkInfoContainer = Color(0xFF232749)
+    // Derivados oscuro (brand/blue/rose hacia blanco; tonos sobre superficie oscuro).
+    val brandHoverOscuro = Color(0xFF6943D3)
+    val brandActiveOscuro = Color(0xFF7654D7)
+    val brandTextoOscuro = Color(0xFFA58FE5)
+    val emphasisSurfaceOscuro = Color(0xFF2B2342)
+    val emphasisSurfaceHoverOscuro = Color(0xFF332557)
+    val selectionFillOscuro = Color(0xFF372765)
+    val selectionSurfaceOscuro = Color(0xFF302550)
+    val surfaceHighestOscuro = Color(0xFF3A3A3A)
+    val dangerOscuro = Color(0xFFFF7A8B)
+    val dangerActiveOscuro = Color(0xFFBA2A2A)
+    val dangerContainerOscuro = Color(0xFF43272A)
+    val dangerDisabledOscuro = Color(0xFF6A1818)
+    val successContainerOscuro = Color(0xFF263728)
+    val warningContainerOscuro = Color(0xFF43371E)
+    val infoOscuro = Color(0xFF8F9AF7)
+    val infoContainerOscuro = Color(0xFF232749)
 
     /** X-03: el QR siempre negro sobre blanco, con independencia del tema. */
     val qrCanvas = Color(0xFFFFFFFF)
@@ -189,131 +189,131 @@ data class AqColorScheme(
 )
 
 val LightAqColorScheme = AqColorScheme(
-    background = AqPalette.lightGoku,
-    surface = AqPalette.lightGohan,
-    surfaceSecondary = AqPalette.lightGohan,
-    inputSurface = AqPalette.lightGohan,
-    border = AqPalette.lightBeerus,
-    // D-02: beerus (1,3:1) no sirve como límite funcional; se usa trunks (>= 3:1).
-    functionalBorder = AqPalette.lightTrunks,
-    divider = AqPalette.lightBeerus,
-    textPrimary = AqPalette.lightBulma,
-    textSecondary = AqPalette.lightTrunks,
-    textPlaceholder = AqPalette.lightTrunks,
-    textTertiary = AqPalette.lightTrunks,
-    brandFill = AqPalette.piccolo,
-    brandFillHover = AqPalette.lightBrandHover,
-    brandFillActive = AqPalette.lightBrandActive,
-    brandFillSelected = AqPalette.piccolo,
-    brandFillDisabled = AqPalette.piccoloDisabled,
-    onBrandFill = AqPalette.goten,
-    onBrandFillDisabled = AqPalette.goten,
-    emphasisFill = AqPalette.piccolo,
-    emphasisBorder = AqPalette.piccolo,
-    emphasisText = AqPalette.piccolo,
-    emphasisIcon = AqPalette.piccolo,
-    emphasisSurface = AqPalette.lightEmphasisSurface,
-    emphasisSurfaceHover = AqPalette.lightEmphasisSurfaceHover,
-    emphasisOnFill = AqPalette.goten,
-    link = AqPalette.piccolo,
-    selectionFill = AqPalette.lightSelectionFill,
-    selectionSurface = AqPalette.lightEmphasisSurface,
-    selectionBorder = AqPalette.piccolo,
-    selectionIcon = AqPalette.piccolo,
-    danger = AqPalette.lightDanger,
-    dangerFill = AqPalette.dodoria,
-    onDanger = AqPalette.goten,
-    dangerContainer = AqPalette.lightDangerContainer,
-    success = AqPalette.lightSuccess,
-    successFill = AqPalette.lightSuccessFill,
-    onSuccessFill = AqPalette.goten,
-    successContainer = AqPalette.lightSuccessContainer,
-    warning = AqPalette.lightWarning,
-    warningFill = AqPalette.krillin,
-    onWarningFill = AqPalette.popo,
-    warningContainer = AqPalette.lightWarningContainer,
-    info = AqPalette.whis,
-    infoContainer = AqPalette.lightInfoContainer,
-    focus = AqPalette.piccolo,
-    disabled = AqPalette.lightHeles,
-    onDisabled = AqPalette.lightTrunksDisabled,
-    inverseSurface = AqPalette.lightBulma,
-    inverseOnSurface = AqPalette.lightGoku,
-    scrim = AqPalette.zeno,
+    background = AqPalette.lightCanvas,
+    surface = AqPalette.lightSurface,
+    surfaceSecondary = AqPalette.lightSurface,
+    inputSurface = AqPalette.lightSurface,
+    border = AqPalette.lightLine,
+    // D-02: line (1,3:1) no sirve como límite funcional; se usa inkMuted (>= 3:1).
+    functionalBorder = AqPalette.lightInkMuted,
+    divider = AqPalette.lightLine,
+    textPrimary = AqPalette.lightInk,
+    textSecondary = AqPalette.lightInkMuted,
+    textPlaceholder = AqPalette.lightInkMuted,
+    textTertiary = AqPalette.lightInkMuted,
+    brandFill = AqPalette.brand,
+    brandFillHover = AqPalette.brandHoverClaro,
+    brandFillActive = AqPalette.brandActiveClaro,
+    brandFillSelected = AqPalette.brand,
+    brandFillDisabled = AqPalette.brandDisabled,
+    onBrandFill = AqPalette.onBrand,
+    onBrandFillDisabled = AqPalette.onBrand,
+    emphasisFill = AqPalette.brand,
+    emphasisBorder = AqPalette.brand,
+    emphasisText = AqPalette.brand,
+    emphasisIcon = AqPalette.brand,
+    emphasisSurface = AqPalette.emphasisSurfaceClaro,
+    emphasisSurfaceHover = AqPalette.emphasisSurfaceHoverClaro,
+    emphasisOnFill = AqPalette.onBrand,
+    link = AqPalette.brand,
+    selectionFill = AqPalette.selectionFillClaro,
+    selectionSurface = AqPalette.emphasisSurfaceClaro,
+    selectionBorder = AqPalette.brand,
+    selectionIcon = AqPalette.brand,
+    danger = AqPalette.dangerClaro,
+    dangerFill = AqPalette.red,
+    onDanger = AqPalette.onBrand,
+    dangerContainer = AqPalette.dangerContainerClaro,
+    success = AqPalette.successClaro,
+    successFill = AqPalette.successFillClaro,
+    onSuccessFill = AqPalette.onBrand,
+    successContainer = AqPalette.successContainerClaro,
+    warning = AqPalette.warningClaro,
+    warningFill = AqPalette.amber,
+    onWarningFill = AqPalette.black,
+    warningContainer = AqPalette.warningContainerClaro,
+    info = AqPalette.blue,
+    infoContainer = AqPalette.infoContainerClaro,
+    focus = AqPalette.brand,
+    disabled = AqPalette.lightHoverOverlay,
+    onDisabled = AqPalette.inkMutedDisabledClaro,
+    inverseSurface = AqPalette.lightInk,
+    inverseOnSurface = AqPalette.lightCanvas,
+    scrim = AqPalette.scrim,
     qrCanvas = AqPalette.qrCanvas,
-    surfaceContainerLow = AqPalette.lightGoku,
-    surfaceContainer = AqPalette.lightGohan,
-    surfaceContainerHigh = AqPalette.lightSurfaceHigh,
-    surfaceContainerHighest = AqPalette.lightBeerus,
-    surfaceActive = AqPalette.lightSurfaceHigh,
-    componentActive = AqPalette.lightGohan,
-    dangerActive = AqPalette.lightDangerActive,
-    dangerDisabled = AqPalette.lightDangerDisabled,
+    surfaceContainerLow = AqPalette.lightCanvas,
+    surfaceContainer = AqPalette.lightSurface,
+    surfaceContainerHigh = AqPalette.surfaceHighClaro,
+    surfaceContainerHighest = AqPalette.lightLine,
+    surfaceActive = AqPalette.surfaceHighClaro,
+    componentActive = AqPalette.lightSurface,
+    dangerActive = AqPalette.dangerActiveClaro,
+    dangerDisabled = AqPalette.dangerDisabledClaro,
     transparent = AqPalette.transparent,
 )
 
 val DarkAqColorScheme = AqColorScheme(
-    background = AqPalette.darkGoku,
-    surface = AqPalette.darkGohan,
-    surfaceSecondary = AqPalette.darkGohan,
-    inputSurface = AqPalette.darkGohan,
-    border = AqPalette.darkBeerus,
-    functionalBorder = AqPalette.darkTrunks,
-    divider = AqPalette.darkBeerus,
-    textPrimary = AqPalette.darkBulma,
-    textSecondary = AqPalette.darkTrunks,
-    textPlaceholder = AqPalette.darkTrunks,
-    textTertiary = AqPalette.darkTrunks,
-    brandFill = AqPalette.piccolo,
-    brandFillHover = AqPalette.darkBrandHover,
-    brandFillActive = AqPalette.darkBrandActive,
-    brandFillSelected = AqPalette.piccolo,
-    brandFillDisabled = AqPalette.piccoloDisabled,
-    onBrandFill = AqPalette.goten,
-    onBrandFillDisabled = AqPalette.goten,
-    // D-02: piccolo sobre negro da 2,8:1; texto, icono, borde y foco usan su
+    background = AqPalette.darkCanvas,
+    surface = AqPalette.darkSurface,
+    surfaceSecondary = AqPalette.darkSurface,
+    inputSurface = AqPalette.darkSurface,
+    border = AqPalette.darkLine,
+    functionalBorder = AqPalette.darkInkMuted,
+    divider = AqPalette.darkLine,
+    textPrimary = AqPalette.darkInk,
+    textSecondary = AqPalette.darkInkMuted,
+    textPlaceholder = AqPalette.darkInkMuted,
+    textTertiary = AqPalette.darkInkMuted,
+    brandFill = AqPalette.brand,
+    brandFillHover = AqPalette.brandHoverOscuro,
+    brandFillActive = AqPalette.brandActiveOscuro,
+    brandFillSelected = AqPalette.brand,
+    brandFillDisabled = AqPalette.brandDisabled,
+    onBrandFill = AqPalette.onBrand,
+    onBrandFillDisabled = AqPalette.onBrand,
+    // D-02: brand sobre negro da 2,8:1; texto, icono, borde y foco usan su
     // versión aclarada (derivado) para llegar a AA.
-    emphasisFill = AqPalette.piccolo,
-    emphasisBorder = AqPalette.darkPiccoloText,
-    emphasisText = AqPalette.darkPiccoloText,
-    emphasisIcon = AqPalette.darkPiccoloText,
-    emphasisSurface = AqPalette.darkEmphasisSurface,
-    emphasisSurfaceHover = AqPalette.darkEmphasisSurfaceHover,
-    emphasisOnFill = AqPalette.goten,
-    link = AqPalette.darkPiccoloText,
-    selectionFill = AqPalette.darkSelectionFill,
-    selectionSurface = AqPalette.darkSelectionSurface,
-    selectionBorder = AqPalette.darkPiccoloText,
-    selectionIcon = AqPalette.darkPiccoloText,
-    danger = AqPalette.darkDanger,
-    dangerFill = AqPalette.dodoria,
-    onDanger = AqPalette.goten,
-    dangerContainer = AqPalette.darkDangerContainer,
-    success = AqPalette.roshi,
-    successFill = AqPalette.lightSuccessFill,
-    onSuccessFill = AqPalette.goten,
-    successContainer = AqPalette.darkSuccessContainer,
-    warning = AqPalette.krillin,
-    warningFill = AqPalette.krillin,
-    onWarningFill = AqPalette.popo,
-    warningContainer = AqPalette.darkWarningContainer,
-    info = AqPalette.darkInfo,
-    infoContainer = AqPalette.darkInfoContainer,
-    focus = AqPalette.darkPiccoloText,
-    disabled = AqPalette.darkHeles,
-    onDisabled = AqPalette.darkTrunksDisabled,
-    inverseSurface = AqPalette.darkBulma,
-    inverseOnSurface = AqPalette.darkGoku,
-    scrim = AqPalette.zeno,
+    emphasisFill = AqPalette.brand,
+    emphasisBorder = AqPalette.brandTextoOscuro,
+    emphasisText = AqPalette.brandTextoOscuro,
+    emphasisIcon = AqPalette.brandTextoOscuro,
+    emphasisSurface = AqPalette.emphasisSurfaceOscuro,
+    emphasisSurfaceHover = AqPalette.emphasisSurfaceHoverOscuro,
+    emphasisOnFill = AqPalette.onBrand,
+    link = AqPalette.brandTextoOscuro,
+    selectionFill = AqPalette.selectionFillOscuro,
+    selectionSurface = AqPalette.selectionSurfaceOscuro,
+    selectionBorder = AqPalette.brandTextoOscuro,
+    selectionIcon = AqPalette.brandTextoOscuro,
+    danger = AqPalette.dangerOscuro,
+    dangerFill = AqPalette.red,
+    onDanger = AqPalette.onBrand,
+    dangerContainer = AqPalette.dangerContainerOscuro,
+    success = AqPalette.green,
+    successFill = AqPalette.successFillClaro,
+    onSuccessFill = AqPalette.onBrand,
+    successContainer = AqPalette.successContainerOscuro,
+    warning = AqPalette.amber,
+    warningFill = AqPalette.amber,
+    onWarningFill = AqPalette.black,
+    warningContainer = AqPalette.warningContainerOscuro,
+    info = AqPalette.infoOscuro,
+    infoContainer = AqPalette.infoContainerOscuro,
+    focus = AqPalette.brandTextoOscuro,
+    disabled = AqPalette.darkHoverOverlay,
+    onDisabled = AqPalette.inkMutedDisabledOscuro,
+    inverseSurface = AqPalette.darkInk,
+    inverseOnSurface = AqPalette.darkCanvas,
+    scrim = AqPalette.scrim,
     qrCanvas = AqPalette.qrCanvas,
-    surfaceContainerLow = AqPalette.darkGoku,
-    surfaceContainer = AqPalette.darkGohan,
-    surfaceContainerHigh = AqPalette.darkBeerus,
-    surfaceContainerHighest = AqPalette.darkSurfaceHighest,
-    surfaceActive = AqPalette.darkBeerus,
-    componentActive = AqPalette.darkGohan,
-    dangerActive = AqPalette.darkDangerActive,
-    dangerDisabled = AqPalette.darkDangerDisabled,
+    surfaceContainerLow = AqPalette.darkCanvas,
+    surfaceContainer = AqPalette.darkSurface,
+    surfaceContainerHigh = AqPalette.darkLine,
+    surfaceContainerHighest = AqPalette.surfaceHighestOscuro,
+    surfaceActive = AqPalette.darkLine,
+    componentActive = AqPalette.darkSurface,
+    dangerActive = AqPalette.dangerActiveOscuro,
+    dangerDisabled = AqPalette.dangerDisabledOscuro,
     transparent = AqPalette.transparent,
 )
 
@@ -326,7 +326,7 @@ val LocalAqFontFamily = compositionLocalOf<FontFamily> { FontFamily.Default }
 
 /**
  * Carga los TTF estáticos de Inter (SIL OFL 1.1) distribuidos como recursos
- * multiplataforma. Moon no empaqueta fuente propia (Averta Std es comercial),
+ * multiplataforma. No se empaqueta fuente propia (Averta Std es comercial),
  * así que el producto fija Inter como familia de la interfaz.
  */
 @Composable
@@ -408,15 +408,15 @@ object AqColor {
     val OnDisabled: Color @Composable get() = LocalAqColorScheme.current.onDisabled
     val QrCanvas: Color @Composable get() = LocalAqColorScheme.current.qrCanvas
     val Scrim: Color @Composable get() = LocalAqColorScheme.current.scrim
-    /** `jiren` de MoonColors: piccolo al 12 %; idéntico en ambos temas
-     *  (fondo activo de chips/controles de hover secundarios de Moon). */
-    val Jiren: Color get() = AqPalette.jiren
-    /** `popo` de MoonColors (negro puro en ambos temas): contenido sobre
-     *  superficies claras invertidas como el pulgar del switch. */
-    val Popo: Color get() = AqPalette.popo
-    /** `roshi` de MoonColors (verde de estado, idéntico en ambos temas):
-     *  color de la insignia de [AqAvatar] (`avatar_theme.dart`). */
-    val Roshi: Color get() = AqPalette.roshi
+    /** Color de marca elevado (brand al 12 %; idéntico en ambos temas).
+     *  Fondo activo de chips y controles de hover secundarios. */
+    val BrandElevated: Color get() = AqPalette.brandElevado12
+    /** Negro puro en ambos temas: contenido sobre superficies claras
+     *  invertidas como el pulgar del switch y sombra del progress pin. */
+    val PureBlack: Color get() = AqPalette.black
+    /** Verde de estado (idéntico en ambos temas): color de la insignia de
+     *  [AqAvatar]. */
+    val StatusGreen: Color get() = AqPalette.green
     val Transparent: Color = Color.Transparent
 }
 
@@ -495,16 +495,16 @@ object AqLayout {
     val InputPaddingHorizontalLg: Dp = 12.dp
     val InputPaddingHorizontalXl: Dp = 16.dp
 
-    /** Alto base de [AqTextArea] (Moon v1 «Textarea»: 132 dp). */
+    /** Alto base de [AqTextArea] («Textarea»: 132 dp). */
     val TextAreaHeight: Dp = 132.dp
 
     // -------------------------------------------------------------------------
-    // Geometría de componentes transcrita de moon_design 1.1.0 (§ tabla de
+    // Geometría de componentes transcrita de la fuente de referencia (§ tabla de
     // medidas). Estos valores son la autoridad numérica; ningún componente
     // define medidas propias.
     // -------------------------------------------------------------------------
 
-    /** Altura visual de [AqButton] por tamaño (Moon § Botón: xs 24 / sm 32 /
+    /** Altura visual de [AqButton] por tamaño (Botón: xs 24 / sm 32 /
      *  md 40 / lg 48 / xl 56 dp). Ya expresada con [AqSize]; se declara aquí
      *  para que [AqButtonSize] no duplique medidas. */
     val ButtonHeightXs: Dp = AqSize.Xs
@@ -513,7 +513,7 @@ object AqLayout {
     val ButtonHeightLg: Dp = AqSize.Lg
     val ButtonHeightXl: Dp = AqSize.Xl
 
-    /** Relleno horizontal de [AqButton] por tamaño (Moon § Botón: xs 8 / sm
+    /** Relleno horizontal de [AqButton] por tamaño (Botón: xs 8 / sm
      *  12 / md 16 / lg 16 / xl 24 dp). */
     val ButtonPaddingHorizontalXs: Dp = AqSize.X4s
     val ButtonPaddingHorizontalSm: Dp = AqSize.X3s
@@ -521,60 +521,60 @@ object AqLayout {
     val ButtonPaddingHorizontalLg: Dp = AqSize.X2s
     val ButtonPaddingHorizontalXl: Dp = AqSize.Xs
 
-    /** Hueco entre ícono y etiqueta de [AqButton] por tamaño (Moon § Botón:
+    /** Hueco entre ícono y etiqueta de [AqButton] por tamaño (Botón:
      *  xs 4 / sm 4 / md 8 / lg 12 / xl 16 dp). md-xl estaban *ver fuente* en
-     *  el catálogo §3 y se transcriben aquí desde moon_design 1.1.0. */
+     *  el catálogo §3 y se transcriben aquí desde la fuente de referencia. */
     val ButtonGapXs: Dp = AqSize.X5s
     val ButtonGapSm: Dp = AqSize.X5s
     val ButtonGapMd: Dp = AqSize.X4s
     val ButtonGapLg: Dp = AqSize.X3s
     val ButtonGapXl: Dp = AqSize.X2s
 
-    /** Altura visual de [AqTag] por tamaño (Moon § Tag: x2s 16 / xs 24 / sm
+    /** Altura visual de [AqTag] por tamaño (Tag: x2s 16 / xs 24 / sm
      *  32 dp). */
     val TagHeightX2s: Dp = AqSize.X2s
     val TagHeightXs: Dp = AqSize.Xs
     val TagHeightSm: Dp = AqSize.Sm
 
-    /** Relleno horizontal de [AqTag] por tamaño (Moon `tag_sizes.dart`:
+    /** Relleno horizontal de [AqTag] por tamaño (`tag_sizes.dart` de la fuente de referencia):
      *  x2s/xs `sizes.x4s`, sm `sizes.x2s`). */
     val TagPaddingHorizontalX2s: Dp = AqSize.X4s
     val TagPaddingHorizontalXs: Dp = AqSize.X4s
     val TagPaddingHorizontalSm: Dp = AqSize.X2s
 
-    /** Hueco interno de [AqTag] por tamaño (Moon `tag_sizes.dart`: x2s/xs
+    /** Hueco interno de [AqTag] por tamaño (`tag_sizes.dart`: x2s/xs
      *  `sizes.x6s`, sm `sizes.x4s`). */
     val TagGapX2s: Dp = AqSize.X6s
     val TagGapXs: Dp = AqSize.X6s
     val TagGapSm: Dp = AqSize.X4s
 
-    /** Tamaño del glifo de [AqTag] por tamaño (Moon `tag_sizes.dart`: x2s
+    /** Tamaño del glifo de [AqTag] por tamaño (`tag_sizes.dart`: x2s
      *  `sizes.x3s`, xs/sm `sizes.x2s`). */
     val TagIconSizeX2s: Dp = AqSize.X3s
     val TagIconSizeXs: Dp = AqSize.X2s
     val TagIconSizeSm: Dp = AqSize.X2s
 
-    /** Altura visual de [AqSwitch] por tamaño (Moon § Switch: x2s 16 / xs 24
+    /** Altura visual de [AqSwitch] por tamaño (Switch: x2s 16 / xs 24
      *  / sm 32 dp). */
     val SwitchHeightX2s: Dp = AqSize.X2s
     val SwitchHeightXs: Dp = AqSize.Xs
     val SwitchHeightSm: Dp = AqSize.Sm
 
-    /** Ancho de la pista de [AqSwitch] por tamaño (Moon § Switch: x2s 32 /
+    /** Ancho de la pista de [AqSwitch] por tamaño (Switch: x2s 32 /
      *  xs 44 / sm 60 dp). Valores fuera de la escala [AqSize]: se declaran
      *  aquí como tokens del sistema, nunca como literales en el componente. */
     val SwitchTrackWidthX2s: Dp = 32.dp
     val SwitchTrackWidthXs: Dp = 44.dp
     val SwitchTrackWidthSm: Dp = 60.dp
 
-    /** Diámetro del pulgar de [AqSwitch] por tamaño (Moon
+    /** Diámetro del pulgar de [AqSwitch] por tamaño (
      *  `switch_sizes.dart`: x2s 12 / xs 16 / sm 24 dp — el pulgar sm usa
      *  `sizes.xs`, no un valor intermedio). */
     val SwitchThumbX2s: Dp = 12.dp
     val SwitchThumbXs: Dp = 16.dp
     val SwitchThumbSm: Dp = AqSize.Xs
 
-    /** Relleno interior de la pista de [AqSwitch] por tamaño (Moon
+    /** Relleno interior de la pista de [AqSwitch] por tamaño (
      *  `switch_sizes.dart`: x2s `sizes.x6s`, xs/sm `sizes.x5s`). */
     val SwitchTrackPaddingX2s: Dp = AqSize.X6s
     val SwitchTrackPaddingXs: Dp = AqSize.X5s
@@ -583,75 +583,75 @@ object AqLayout {
     /** Radio de esquina de la pista y del pulgar de [AqSwitch] por tamaño
      *  (ADR-0054): geometría rectangular redondeada, no cápsula — un
      *  cuarto del alto visual (16/24/32 → 4/6/8 dp). La mitad del alto
-     *  sería el estadio de Moon; el cuarto mantiene el control claramente
+     *  sería el estadio; el cuarto mantiene el control claramente
      *  rectangular en los tres tamaños. */
     val SwitchCornerRadiusX2s: Dp = 4.dp
     val SwitchCornerRadiusXs: Dp = 6.dp
     val SwitchCornerRadiusSm: Dp = AqCorner.InteractiveSm
 
-    /** Lado del glifo de [AqCheckbox] y [AqRadio] (Moon v1 Figma:
+    /** Lado del glifo de [AqCheckbox] y [AqRadio] (Figma v1:
      *  casilla/botón de 24×24 = `sizes.xs`; `moon_design` 1.1.0 usaba 16). */
     val CheckboxGlyphSize: Dp = AqSize.Xs
-    /** Ancho del trazo del check/dash y del borde de la casilla (Moon
+    /** Ancho del trazo del check/dash y del borde de la casilla (
      *  `checkbox_painter.dart` `_kStrokeWidth` = 1, `BorderSide` por defecto). */
     val CheckboxStrokeWidth: Dp = AqStroke.Default
-    /** Radio exterior del glifo de radio (Moon v1: caja 24 → radio 12,
+    /** Radio exterior del glifo de radio (caja 24 → radio 12,
      *  círculo completo). */
     val RadioOuterRadius: Dp = 12.dp
-    /** Diámetro del punto interior del radio (Moon v1: caja 24 → punto 12,
+    /** Diámetro del punto interior del radio (caja 24 → punto 12,
      *  misma proporción 1:2 que el `radio.dart` de 16 con punto 8). */
     val RadioInnerRadius: Dp = 6.dp
 
-    /** Hueco entre opciones de [AqSegmentedControl] (Moon
+    /** Hueco entre opciones de [AqSegmentedControl] (
      *  `segmented_control_sizes.dart`: sm `sizes.x5s`, md `sizes.x4s`). */
     val SegmentedControlGapSm: Dp = AqSize.X5s
     val SegmentedControlGapMd: Dp = AqSize.X4s
 
-    /** Relleno horizontal de cada segmento de [AqSegmentedControl] (Moon:
+    /** Relleno horizontal de cada segmento de [AqSegmentedControl] (
      *  sm `sizes.x3s`, md `sizes.x2s`). */
     val SegmentedControlPaddingHorizontalSm: Dp = AqSize.X3s
     val SegmentedControlPaddingHorizontalMd: Dp = AqSize.X2s
 
-    /** Relleno exterior de [AqSegmentedControl] (Moon
+    /** Relleno exterior de [AqSegmentedControl] (
      *  `segmented_control_theme.dart`: `EdgeInsets.all(sizes.x5s)`). */
     val SegmentedControlPadding: Dp = AqSize.X5s
-    /** Altura total del control segmentado por tamaño (Moon
+    /** Altura total del control segmentado por tamaño (
      *  `segmented_control_sizes.dart`: sm `sizes.md`, md `sizes.lg`). */
     val SegmentedControlHeightSm: Dp = AqSize.Md
     val SegmentedControlHeightMd: Dp = AqSize.Lg
-    /** Tamaño del icono de segmento (Moon `iconSizeValue = sizes.xs`). */
+    /** Tamaño del icono de segmento (`iconSizeValue = sizes.xs`). */
     val SegmentedControlIconSize: Dp = AqSize.Xs
-    /** Hueco exterior entre segmentos (Moon
+    /** Hueco exterior entre segmentos (
      *  `segmented_control_theme.dart`: `gap = sizes.x4s`). */
     val SegmentedControlOuterGap: Dp = AqSize.X4s
 
-    /** Hueco interno de [AqChip] entre leading/label/trailing (Moon
+    /** Hueco interno de [AqChip] entre leading/label/trailing (
      *  `chip_sizes.dart`: `gap = sizes.x4s` en sm y md). */
     val ChipGap: Dp = AqSize.X4s
-    /** Tamaño del icono de [AqChip] (Moon `iconSizeValue = sizes.xs`). */
+    /** Tamaño del icono de [AqChip] (`iconSizeValue = sizes.xs`). */
     val ChipIconSize: Dp = AqSize.Xs
 
-    /** Hueco alrededor del separador de [AqBreadcrumb] (Moon
+    /** Hueco alrededor del separador de [AqBreadcrumb] (
      *  `breadcrumb_theme.dart`: `gap = sizes.x4s`). */
     val BreadcrumbGap: Dp = AqSize.X4s
     /** Hueco interno de un ítem de [AqBreadcrumb] entre leading/label/
-     *  trailing (Moon `itemGap = sizes.x6s`). */
+     *  trailing (`itemGap = sizes.x6s`). */
     val BreadcrumbItemGap: Dp = AqSize.X6s
 
-    /** Ancho de [AqDrawer] (Moon `drawer_theme.dart`: 448 dp). */
+    /** Ancho de [AqDrawer] (`drawer_theme.dart`: 448 dp). */
     val DrawerWidth: Dp = 448.dp
 
-    /** Tamaño del punto de [AqDotIndicator] (Moon
+    /** Tamaño del punto de [AqDotIndicator] (
      *  `dot_indicator_theme.dart`: `sizes.x4s`). */
     val DotIndicatorSize: Dp = AqSize.X4s
-    /** Hueco entre puntos de [AqDotIndicator] (Moon: `sizes.x4s`). */
+    /** Hueco entre puntos de [AqDotIndicator] (`sizes.x4s`). */
     val DotIndicatorGap: Dp = AqSize.X4s
 
-    /** Geometría de [AqPagination] (Moon v1 Figma «Pagination»: fila de
+    /** Geometría de [AqPagination] («Pagination»: fila de
      *  32 dp con `gap` 4 dp; ítems compactos de 24 dp con radio `xs`). */
     val PaginationItemSize: Dp = AqSize.Xs
 
-    /** Anchos de [AqSidebar] (Moon v1 Figma «Sidebar»: 280 dp expandida,
+    /** Anchos de [AqSidebar] («Sidebar»: 280 dp expandida,
      *  64 dp rail colapsada). */
     val SidebarWidthExpanded: Dp = 280.dp
     val SidebarWidthCollapsed: Dp = 64.dp
@@ -659,7 +659,7 @@ object AqLayout {
     /** Insignia de puesto de [AqLeaderboard] (24 dp, `sizes.xs`). */
     val LeaderboardRankSize: Dp = AqSize.Xs
 
-    /** Geometría del clavo de [AqProgressPin] (Moon
+    /** Geometría del clavo de [AqProgressPin] (
      *  `progress_pin_theme.dart`: pinWidth 36, arrowHeight 6,
      *  arrowWidth `sizes.x4s`, pinDistance `sizes.x5s`,
      *  pinBorderWidth `sizes.x6s`, shadowElevation 6). */
@@ -668,7 +668,7 @@ object AqLayout {
     val ProgressPinArrowWidth: Dp = AqSize.X4s
     val ProgressPinDistance: Dp = AqSize.X5s
     val ProgressPinBorderWidth: Dp = AqSize.X6s
-    /** `drawShadow(path, popo, 6)` de Flutter: el engine convierte la
+    /** `drawShadow(path, black, 6)` de Flutter: el engine convierte la
      *  elevación en una silueta difuminada desplazada hacia abajo; estos
      *  valores reproducen esa capa única en `aqShadowPlatform`. */
     val ProgressPinShadowElevation: Dp = 6.dp
@@ -679,17 +679,17 @@ object AqLayout {
     /** Hueco vertical entre las etiquetas y la barra de
      *  [AqLinearProgress] (`linear_progress_sizes.dart` `verticalGap`:
      *  x6s/x5s `sizes.x4s`, x2s `sizes.x5s`; x4s/x3s usan el literal 6 de
-     *  Moon, token propio porque no pertenece a la escala [AqSize]). */
+     *  token propio porque no pertenece a la escala [AqSize]). */
     val ProgressLabelGap: Dp = AqSize.X4s
     val ProgressLabelGapSmall: Dp = 6.dp
 
-    /** Handle de arrastre de [AqBottomSheet] (Moon no define handle; se
+    /** Handle de arrastre de [AqBottomSheet] (el spec no define handle; se
      *  declara aquí como token del sistema, nunca literal en el
      *  componente). */
     val BottomSheetHandleWidth: Dp = 36.dp
     val BottomSheetHandleHeight: Dp = AqSize.X5s
 
-    /** Geometría de overlays anclados (Moon `popover`/`dropdown`/`tooltip`):
+    /** Geometría de overlays anclados (`popover`/`dropdown`/`tooltip`):
      *  distancia al objetivo `sizes.x4s`; padding de contenido popover
      *  `sizes.x3s`, dropdown `sizes.x5s`; margen del dropdown `sizes.x4s`;
      *  flecha del tooltip base `sizes.x2s`, largo y distancia
@@ -703,11 +703,11 @@ object AqLayout {
     val TooltipArrowTipDistance: Dp = AqSize.X4s
     val TooltipContentPadding: Dp = AqSize.X3s
 
-    /** Hueco entre tarjetas de [AqCarousel] (Moon
+    /** Hueco entre tarjetas de [AqCarousel] (
      *  `carousel_theme.dart`: `sizes.x2s`). */
     val CarouselGap: Dp = AqSize.X2s
 
-    /** Geometría de [AqTable] por tamaño de fila (Moon
+    /** Geometría de [AqTable] por tamaño de fila (
      *  `table_sizes.dart`): alturas xs..x2l, hueco `sizes.x5s`, icono de
      *  orden `sizes.x2s`, hueco icono-orden `sizes.x5s`, relleno
      *  horizontal xs `sizes.x4s` y sm..x2l `sizes.x3s`. */
@@ -745,7 +745,7 @@ object AqMetrics {
     val QrReviewSize = 320.dp
     val IconSize = 24.dp
     val IconSizeCompact = 20.dp
-    /** Icono del mensaje de error (`generic_info_16` de Moon, `x2s`). */
+    /** Icono del mensaje de error (`generic_info_16`, `x2s`). */
     val ErrorMessageIconSize: Dp = AqSize.X2s
     val FavCardWidth = 184.dp
     val PinDotSize = 12.dp
@@ -769,7 +769,7 @@ object AqMetrics {
 }
 
 /**
- * Proporciones internas de composición (D-08). No son escalas de Moon:
+ * Proporciones internas de composición (D-08). No son escalas del spec:
  * se conservan de la implementación auditada y se concentran aquí para que
  * ningún componente defina geometría propia. No alteran los tamaños táctiles.
  */
@@ -780,11 +780,11 @@ object AqComposition {
     /** Tamaño del glifo dentro del círculo de confirmación de resultado. */
     const val SuccessCheckIconFraction = 0.55f
 
-    /** Fracción del tamaño del avatar para la insignia (Moon
+    /** Fracción del tamaño del avatar para la insignia (
      *  `avatar_sizes.dart`: `badgeSizeValue = avatarSize * sizes.x3s /
      *  sizes.x2l` = tamaño × 12/64). */
     const val AvatarBadgeSizeFraction = 0.1875f
-    /** Fracción del tamaño del avatar para el margen de la insignia (Moon:
+    /** Fracción del tamaño del avatar para el margen de la insignia (
      *  `badgeMarginValue = avatarSize * sizes.x5s / sizes.x2l` = × 4/64). */
     const val AvatarBadgeMarginFraction = 0.0625f
 }
@@ -812,8 +812,8 @@ object AqRadius {
 }
 
 /**
- * Escala de tamaños de la capa UX (ADR-0039). Transcripción de `MoonSizes.sizes`
- * (`moon_design` 1.1.0, `lib/src/theme/tokens/sizes.dart`). Los componentes
+ * Escala de tamaños de la capa UX (ADR-0039). Transcripción de `sizes`
+ * (fuente de referencia). Los componentes
  * derivan alturas, huecos, iconos y rellenos de esta escala; el área táctil
  * mínima de 48 dp (D-02) se garantiza aparte con [AqMetrics.ControlMinSize].
  */
@@ -831,14 +831,14 @@ object AqSize {
     val X2l = 64.dp
 }
 
-/** Grosores de borde (`MoonBorders.defaultBorderWidth` / `activeBorderWidth`). */
+/** Grosores de borde (defaultBorderWidth / activeBorderWidth). */
 object AqStroke {
     val Default = 1.dp
     val Active = 1.5.dp
 }
 
 /**
- * Radios de esquina (`MoonBorders.borders`, `tokens/borders.dart`). `Interactive*`
+ * Radios de esquina (bordes del spec, `tokens/borders.dart`). `Interactive*`
  * es para controles (botón, input, chip, tab); `Surface*` para contenedores
  * (tarjeta, hoja, diálogo). [Smoothing] es el suavizado squircle por defecto
  * (0,9: el valor 1,0 produce NaN en la implementación de origen).
@@ -854,12 +854,12 @@ object AqCorner {
     const val Smoothing = 0.9f
 }
 
-/** Opacidades de estado (`MoonOpacities.opacities`). */
+/** Opacidades de estado (`opacities`). */
 object AqStateAlpha {
     const val Disabled = 0.6f
 }
 
-/** Pesos de Moon (`MoonTextStyles`: cuerpo regular 400, encabezado semibold 600); Inter estática cubre estos cortes. */
+/** Pesos (cuerpo regular 400, encabezado semibold 600); Inter estática cubre estos cortes. */
 object AqWeight {
     val Regular = FontWeight(400)
     val Medium = FontWeight(500)
@@ -867,9 +867,9 @@ object AqWeight {
     val Bold = FontWeight(700)
 }
 
-/** Tamaños de la escala de texto de Moon (`MoonTextStyles`: 12, 14, 16, 18, 20, 24, 32, 40) con interlineados del producto. */
+/** Tamaños de la escala de texto (12, 14, 16, 18, 20, 24, 32, 40) con interlineados del producto. */
 object AqType {
-    /** Roles de encabezado (peso semibold de Moon). */
+    /** Roles de encabezado (peso semibold). */
     val Heading3Xl: TextUnit = 40.sp
     val LineHeightHeading3Xl: TextUnit = 48.sp
     val Heading2Xl: TextUnit = 32.sp
@@ -885,7 +885,7 @@ object AqType {
     val HeadingXs: TextUnit = 12.sp
     val LineHeightHeadingXs: TextUnit = 16.sp
 
-    /** Roles de cuerpo (peso regular de Moon). */
+    /** Roles de cuerpo (peso regular). */
     val BodyLg: TextUnit = 18.sp
     val LineHeightBodyLg: TextUnit = 28.sp
     val BodyMd: TextUnit = 16.sp
@@ -916,16 +916,16 @@ object AqType {
     val Caption = BodyXs
     /** Rol `body-xs`; piso tipográfico del producto. */
     val CaptionSmall: TextUnit = 12.sp
-    /** `body.text9` de Moon (`text_styles.dart`): microtexto de tags x2s. */
+    /** `body.text9` (text_styles.dart): microtexto de tags x2s. */
     val Body9: TextUnit = 9.sp
-    /** `body.text10`/`heading.text10` de Moon: etiquetas de progreso y
+    /** `body.text10`/`heading.text10`: etiquetas de progreso y
      *  avatares xs. */
     val Body10: TextUnit = 10.sp
-    /** `body.text8` de Moon: texto de pista del switch tamaño xs. */
+    /** `body.text8`: texto de pista del switch tamaño xs. */
     val Body8: TextUnit = 8.sp
-    /** `body.text6` de Moon: texto de pista del switch tamaño x2s. */
+    /** `body.text6`: texto de pista del switch tamaño x2s. */
     val Body6: TextUnit = 6.sp
-    /** `body.text20`/`heading.text20` de Moon: iniciales del avatar x2l. */
+    /** `body.text20`/`heading.text20`: iniciales del avatar x2l. */
     val Body20: TextUnit = 20.sp
     val LineHeightLabel = LineHeightBodyMd
     val LineHeightDialog = LineHeightBodyLg
@@ -956,7 +956,7 @@ object AqType {
     val FamilyUi: FontFamily @Composable get() = LocalAqFontFamily.current
 }
 
-/** Espaciado de letras: Moon no define tracking, todo es 0 sp. */
+/** Espaciado de letras: no se define tracking, todo es 0 sp. */
 object AqTracking {
     val Normal: TextUnit = 0.sp
     val TitleMedium: TextUnit = Normal
@@ -1122,7 +1122,7 @@ object AqTextStyles {
     val Title = HeadingLg
 }
 
-/** Duraciones y curvas de Moon; los roles de producto son X-04. */
+/** Duraciones y curvas; los roles de producto son X-04. */
 object AqMotion {
     const val DurationReducedMs = 0
     const val DurationShortMs = 150
@@ -1131,18 +1131,18 @@ object AqMotion {
     /**
      * Duración por defecto de [AqToast].
      *
-     * Moon (`moon_design` 1.1.0, `widgets/toast` + `toast_theme.dart`):
+     * (fuente de referencia, `widgets/toast` + `toast_theme.dart`):
      * `displayDuration` = 3 s, `transitionDuration` =
      * `defaultTransitionDuration` (200 ms) con `defaultTransitionCurve`.
      */
     const val ToastDurationMs = 3000L
     /**
-     * `autoPlayDelay` por defecto de [AqCarousel] (Moon
+     * `autoPlayDelay` por defecto de [AqCarousel] (
      * `carousel_theme.dart`: `Duration(seconds: 3)`).
      */
     const val CarouselAutoPlayDelayMs = 3000L
     /**
-     * `transitionDuration` del autoplay de [AqCarousel] (Moon
+     * `transitionDuration` del autoplay de [AqCarousel] (
      * `carousel_theme.dart`: 800 ms `fastOutSlowIn`).
      */
     const val CarouselTransitionDurationMs = 800
@@ -1185,7 +1185,7 @@ data class AqShadowLayer(
 )
 
 /**
- * Sombras de la capa UX (`MoonShadows.light` / `MoonShadows.dark`,
+ * Sombras de la capa UX (claro/oscuro,
  * `tokens/shadows.dart`). La geometría (blur, offset, spread, alfa) es de la
  * capa UX; el color de la sombra sale de la paleta (negro). `Modifier.shadow`
  * de Compose no expone offset ni spread (D-10): [aqShadow] apila una sombra
@@ -1237,7 +1237,7 @@ enum class AqShadow(val light: List<AqShadowLayer>, val dark: List<AqShadowLayer
 
 /**
  * Aplica las capas de [level] según el tema activo (claro/oscuro). El pintado
- * es por plataforma: Android reproduce los `BoxShadow` de Moon con
+ * es por plataforma: Android reproduce los `BoxShadow` de la referencia con
  * `BlurMaskFilter` (blur/offset/spread reales); el resto usa la aproximación
  * por elevación de `Modifier.shadow`.
  */
@@ -1248,23 +1248,23 @@ fun Modifier.aqShadow(level: AqShadow, shape: Shape = RectangleShape): Modifier 
     return aqShadowPlatform(layers, shape)
 }
 
-/** Identidad de contexto X-06: pares fijos de colores Moon, validados a AA. */
+/** Identidad de contexto X-06: pares fijos de colores, validados a AA. */
 data class AqAccent(val id: String, val background: Color, val onAccent: Color)
 
 object AqAccents {
-    val System = AqAccent("system", AqPalette.piccolo, AqPalette.goten)
+    val System = AqAccent("system", AqPalette.brand, AqPalette.onBrand)
 
-    private val Blue = AqAccent("blue", AqPalette.whis, AqPalette.goten)
-    private val Green = AqAccent("green", AqPalette.accentGreen, AqPalette.goten)
-    private val Red = AqAccent("red", AqPalette.dodoria, AqPalette.goten)
-    private val Brown = AqAccent("brown", AqPalette.nappa, AqPalette.goten)
-    private val Bronze = AqAccent("bronze", AqPalette.accentBronze, AqPalette.goten)
-    private val Slate = AqAccent("slate", AqPalette.lightTrunks, AqPalette.goten)
-    private val Ink = AqAccent("ink", AqPalette.lightBulma, AqPalette.goten)
-    private val Mint = AqAccent("mint", AqPalette.hit, AqPalette.popo)
-    private val Aqua = AqAccent("aqua", AqPalette.cell, AqPalette.popo)
-    private val Amber = AqAccent("amber", AqPalette.krillin, AqPalette.popo)
-    private val Coral = AqAccent("coral", AqPalette.chichi, AqPalette.popo)
+    private val Blue = AqAccent("blue", AqPalette.blue, AqPalette.onBrand)
+    private val Green = AqAccent("green", AqPalette.accentGreen, AqPalette.onBrand)
+    private val Red = AqAccent("red", AqPalette.red, AqPalette.onBrand)
+    private val Brown = AqAccent("brown", AqPalette.umber, AqPalette.onBrand)
+    private val Bronze = AqAccent("bronze", AqPalette.accentBronze, AqPalette.onBrand)
+    private val Slate = AqAccent("slate", AqPalette.lightInkMuted, AqPalette.onBrand)
+    private val Ink = AqAccent("ink", AqPalette.lightInk, AqPalette.onBrand)
+    private val Mint = AqAccent("mint", AqPalette.teal, AqPalette.black)
+    private val Aqua = AqAccent("aqua", AqPalette.tealSoft, AqPalette.black)
+    private val Amber = AqAccent("amber", AqPalette.amber, AqPalette.black)
+    private val Coral = AqAccent("coral", AqPalette.rose, AqPalette.black)
 
     val Admitted: List<AqAccent> = listOf(
         Blue, Green, Red, Brown, Bronze, Slate, Ink, Mint, Aqua, Amber, Coral,

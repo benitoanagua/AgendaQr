@@ -19,7 +19,7 @@ import kotlin.math.tan
 /**
  * Geometría de una esquina squircle (aproximación de Figma con curvas de
  * Bézier + arco circular central). Port de `ProcessedSquircleRadius`
- * (`moon_design` 1.1.0, `utils/squircle/processed_squircle_radius.dart`),
+ * (especificación de formas del spec),
  * a su vez basado en «Desperately seeking squircles» (Figma) y en
  * `MartinRGB/Figma_Squircles_Approximation`.
  *
@@ -140,16 +140,16 @@ private fun Path.addSquircleCorner(
 
 /**
  * Forma squircle (esquinas superelípticas) para superficies y controles de la
- * capa UX (ADR-0039). Equivale a `MoonClipSquircleRect` / `MoonSquircleBorder`.
+ * capa UX (ADR-0039). Equivale a la forma squircle del spec / borde squircle del spec.
  */
 class AqSquircleShape(
     private val cornerRadius: Dp,
     private val smoothing: Float = AqCorner.Smoothing,
     /** `true` redondea solo las dos esquinas superiores (bottom sheet de
-     *  Moon: `MoonSquircleBorderRadius.only(topLeft, topRight)`). */
+     *  spec: `borderRadius.only(topLeft, topRight)`). */
     private val topCornersOnly: Boolean = false,
     /** `true` redondea solo las dos esquinas derechas (drawer lateral de
-     *  Moon v1: `borderRadius` en `topEnd`/`bottomEnd`, inicio escuadro). */
+     *  spec v1: `borderRadius` en `topEnd`/`bottomEnd`, inicio escuadro). */
     private val endCornersOnly: Boolean = false,
 ) : Shape {
 
@@ -250,13 +250,13 @@ object AqSquircles {
     val SurfaceSm: Shape = AqSquircleShape(AqCorner.SurfaceSm)
     val SurfaceMd: Shape = AqSquircleShape(AqCorner.SurfaceMd)
     val SurfaceLg: Shape = AqSquircleShape(AqCorner.SurfaceLg)
-    /** `surfaceLg` solo en las esquinas superiores (bottom sheet de Moon:
+    /** `surfaceLg` solo en las esquinas superiores (bottom sheet del spec:
      *  `bottom_sheet_theme.dart` `borderRadius.surfaceLg` aplicado con
      *  `MoonSquircleBorderRadius.only(topLeft, topRight)`). */
     val SurfaceTopLg: Shape = AqSquircleShape(AqCorner.SurfaceLg, topCornersOnly = true)
     /** Bottom sheet Moon v1: radio superior 12 (`surfaceMd`, antes 16). */
     val SurfaceTopMd: Shape = AqSquircleShape(AqCorner.SurfaceMd, topCornersOnly = true)
-    /** Drawer lateral Moon v1: esquinas derechas `surfaceMd` (12),
+    /** Drawer lateral del spec v1: esquinas derechas `surfaceMd` (12),
      *  inicio escuadro contra el borde de pantalla. */
     val SurfaceEndMd: Shape = AqSquircleShape(AqCorner.SurfaceMd, endCornersOnly = true)
     /** Círculo/ovalo completo: radio `AqRadius.ExtraLarge` (16dp) se clampa
