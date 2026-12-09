@@ -1,7 +1,7 @@
 # Agenda QR — mapa semántico de iconos Phosphor
 
-**Estado:** implementado en código (ADR-0052); tests/CI multiplataforma pendientes de confirmación.  
-**Fuente:** Phosphor Icons `@phosphor-icons/core` v2.0.8, MIT.  
+**Estado:** normativo (ADR-0052).
+**Fuente:** Phosphor Icons `@phosphor-icons/core` v2.0.8, MIT.
 **API pública:** `AqIcons` en `core/ui`; los features no importan vectores del paquete ni crean iconos.
 
 | Concepto Agenda QR | Glifo Phosphor objetivo | Peso base | Nota de revisión |
