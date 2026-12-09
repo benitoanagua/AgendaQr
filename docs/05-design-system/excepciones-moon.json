@@ -215,6 +215,7 @@
     { "id": "E-49", "ambito": "cobertura", "componente": "AqCombobox", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
     { "id": "E-50", "ambito": "cobertura", "componente": "AqPagination", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
     { "id": "E-51", "ambito": "cobertura", "componente": "AqSidebar", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
-    { "id": "E-52", "ambito": "cobertura", "componente": "AqLeaderboard", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" }
+    { "id": "E-52", "ambito": "cobertura", "componente": "AqLeaderboard", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" },
+    { "id": "E-53", "ambito": "cobertura", "componente": "AqBottomSheet", "metrica": "geometria", "valor_moon": "n/a", "valor_aq": "n/a", "motivo": "sin datos de geometria en moon-ref-metricas.json (pendiente de extraccion del tema de widget)", "referencia": "pendiente" }
   ]
 }
