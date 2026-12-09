@@ -88,10 +88,12 @@ fun AqSelect(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
+    // Bordes funcionales (PV-03): inactivo `functionalBorder` (≥ 3:1),
+    // expandido/enfocado `Focus`, error `Danger`.
     val borderColor = when {
         isError -> AqColor.Danger
         expanded -> AqColor.Focus
-        else -> AqColor.Border
+        else -> AqColor.FunctionalBorder
     }
     val shape = when (size) {
         AqTextInputSize.Sm -> AqSquircles.InteractiveXs

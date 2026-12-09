@@ -503,7 +503,8 @@ private fun AqCheckboxGlyph(
         label = "aqCheckbox",
     )
     val fillColor = AqColor.BrandFill
-    val borderColor = AqColor.TextSecondary
+    // Borde inactivo funcional (PV-03): ≥ 3:1.
+    val borderColor = AqColor.FunctionalBorder
     val markColor = AqColor.OnBrandFill
     val strokeWidth = AqLayout.CheckboxStrokeWidth
     Canvas(

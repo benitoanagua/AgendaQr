@@ -57,7 +57,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 1. **Propósito y cuándo usar / cuándo no.** Acción primaria, secundaria o terciaria de una pantalla. Usar para la acción principal del usuario; no como navegación pura (usar `AqTab`/`AqNavLink`).
 2. **Anatomía.** contenedor, etiqueta, icono opcional (leading/trailing), indicador de loading.
 3. **Variantes y tamaños.** xs (alto 24 = `AqSize.Xs`, radio 4 = `AqCorner.InteractiveXs`, relleno 8 = `AqSize.X4s`, hueco 4 = `AqSize.X5s`), sm (32 / `InteractiveSm` / 12 / 4), md (40 / `InteractiveSm` / 16 / 8), lg (48 / `InteractiveSm` / 16 / 12), xl (56 / `InteractiveMd` / 24 / 16). `fullWidth` llena el ancho del padre; el alto sigue el tamaño.
-4. **Matriz de estados.** reposo (`brandFill`), hover (`brandFillHover`), pressed (escala 0,96, sin cambiar relleno ni texto, `AqMotion.DurationMediumMs`), disabled (`brandFillDisabled`, opacidad 0,6), loading (indicador, sin relleno nuevo), seleccionado (`brandFillSelected`), error (`dangerFill` si es variante destructiva).
+4. **Matriz de estados.** reposo (relleno `surface`, borde `functionalBorder` ≥ 3:1 en variante Default; relleno `brandFill` en Primary), hover (`brandFillHover`), pressed (escala 0,96, sin cambiar relleno ni texto, `AqMotion.DurationMediumMs`), disabled (opacidad 0,6), loading (indicador, sin relleno nuevo), seleccionado (`brandFillSelected`), error (`dangerFill` si es variante destructiva).
 5. **Comportamiento e interacción.** clic, foco visible, área táctil ≥ 48 dp (`AqTouchTarget` sin deformar la caja), desactivar animación con reduced motion.
 6. **Accesibilidad.** rol `Role.Button`, etiqueta accesible, contraste texto/fondo ≥ 4,5:1.
 7. **Contenido.** etiqueta del llamador (AppStrings), nunca copy hardcodeado en el componente.
@@ -69,7 +69,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 1. **Propósito.** Campo de entrada de texto. Usar para entrada libre; no para selección cerrada (usar `AqSelect`).
 2. **Anatomía.** etiqueta (superior en sm/md/lg, flotante solo en xl), caja, icono leading/trailing opcional, mensaje de ayuda/error.
 3. **Variantes y tamaños.** sm (alto 32 = `AqSize.Xs`, radio `InteractiveXs`, relleno 8), md (40 / `InteractiveSm` / 12), lg (48 / `InteractiveSm` / 12), xl (56 / `InteractiveSm` / 16). Padding vertical sm 2 / md 4 / lg 6 / xl 9 (`AqLayout.InputPaddingVertical*`).
-4. **Matriz de estados.** reposo (borde `border`), foco (borde `brand`), error (borde `red`), disabled (opacidad 0,6), readonly.
+4. **Matriz de estados.** reposo (borde `functionalBorder` ≥ 3:1), foco (borde `brand`), error (borde `Danger`), disabled (opacidad 0,6), readonly.
 5. **Comportamiento.** entrada de texto, foco, validación en blur, área táctil ≥ 48 dp sin deformar caja.
 6. **Accesibilidad.** rol `Role.TextInput`, `contentDescription` = nombre accesible, label visual no duplica semántica.
 7. **Contenido.** valor y placeholder del llamador.
@@ -117,7 +117,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 1. **Propósito.** Control binario ON/OFF. Usar para ajustes de toggle; no para selección múltiple (usar `AqCheckbox`).
 2. **Anatomía.** pista, pulgar, glifo Check/X (Phosphor), etiqueta opcional (`labelFirst`).
 3. **Variantes y tamaños.** x2s (alto 16, radio 4 = alto/4, ancho 32, pulgar 12), xs (24 / radio 6 / ancho 44 / pulgar 16), sm (32 / radio 8 / ancho 60 / pulgar 20). Rectángulo redondeado, no cápsula (ADR-0054).
-4. **Matriz de estados.** OFF (pista `border`/`line`, pulgar `black`), ON (pista `brandFill`, pulgar `black`), disabled (opacidad 0,6), checked/unchecked animado (200 ms, `InOutCubic`).
+4. **Matriz de estados.** OFF (pista `border` + contorno `functionalBorder` ≥ 3:1, pulgar `black`), ON (pista `brandFill` + contorno `border` en claro / `EmphasisBorder` en oscuro, pulgar `black`), disabled (opacidad 0,6), checked/unchecked animado (200 ms, `InOutCubic`).
 5. **Comportamiento.** toggle, clic, área táctil ≥ 48 dp sin deformar pista, glifo Check/X Phosphor.
 6. **Accesibilidad.** rol `Role.Switch`, estado `selected`, nombre accesible.
 7. **Contenido.** etiqueta del llamador.
@@ -188,8 +188,8 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 
 1. **Propósito.** Área de texto multilínea. Usar para notas largas; no para entrada corta (usar `AqTextInput`).
 2. **Anatomía.** etiqueta, caja multilínea, contador n/máx opcional.
-3. **Variantes y tamaños.** md (alto 132 = `AqLayout.TextAreaHeight`, radio `InteractiveSm`, relleno 12, borde `border`).
-4. **Matriz de estados.** reposo, foco, error, disabled, readonly.
+3. **Variantes y tamaños.** md (alto 132 = `AqLayout.TextAreaHeight`, radio `InteractiveSm`, relleno 12, borde `functionalBorder` ≥ 3:1).
+4. **Matriz de estados.** reposo (borde `functionalBorder`), foco (borde `brand`), error (borde `Danger`), disabled (opacidad 0,6), readonly.
 5. **Comportamiento.** entrada multilínea, auto-altura opcional, contador alineado derecho, área táctil 48 dp.
 6. **Accesibilidad.** rol `Role.TextInput`, etiqueta, mensajes de error anunciados.
 7. **Contenido.** valor del llamador.
@@ -213,7 +213,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 1. **Propósito.** Campo de código de autenticación (PIN). Usar para verificación de 4-6 dígitos.
 2. **Anatomía.** casillas individuales, borde de tecla, animación de error.
 3. **Variantes y tamaños.** xl (alto 56, radio `InteractiveSm`, hueco 8 = `AqSize.X4s`).
-4. **Matriz de estados.** reposo, foco, error, completed.
+4. **Matriz de estados.** reposo (borde `functionalBorder` ≥ 3:1), foco (borde `brand`), error (borde `Danger`), completed.
 5. **Comportamiento.** entrada dígito a dígito, auto-avance, borrado, área táctil 48 dp por tecla.
 6. **Accesibilidad.** cada casilla anunciada, rol de entrada.
 7. **Contenido.** valor del llamador.
@@ -225,7 +225,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 1. **Propósito.** Campo de selección cerrado (`AqSelect`) o con búsqueda (`AqCombobox`/`AqSearchInput`). Usar para elegir de una lista; no para entrada libre (usar `AqTextInput`).
 2. **Anatomía.** etiqueta, caja, chevron, menú `AqDropdown` anclado, etiqueta flotante solo en xl.
 3. **Variantes y tamaños.** sm (alto 32, radio `InteractiveXs`, relleno 8), md (40 / `InteractiveSm` / 12), lg (48 / `InteractiveSm` / 12), xl (56 / `InteractiveSm` / 16).
-4. **Matriz de estados.** reposo, expandido, foco, error, disabled.
+4. **Matriz de estados.** reposo (borde `functionalBorder` ≥ 3:1), expandido, foco (borde `brand`), error (borde `Danger`), disabled.
 5. **Comportamiento.** abrir menú anclado, seleccionar opción, área táctil ≥ 48 dp sin deformar caja, `AqDropdown` solo como menú.
 6. **Accesibilidad.** rol `Role.TextInput`/`Role.Menu`, etiqueta, opción seleccionada anunciada.
 7. **Contenido.** opciones y valor del llamador.
@@ -237,7 +237,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 1. **Propósito.** Selección excluyente (`AqRadio`) o múltiple (`AqCheckbox`). Usar en formularios; no como toggle (usar `AqSwitch`).
 2. **Anatomía.** glifo (24 × 24 = `AqSize.Xs`), etiqueta, borde (`AqStroke.Default` = 1 dp).
 3. **Variantes y tamaños.** xs (alto 24, radio 12 = `RadioOuterRadius`, punto interior 6 = `RadioInnerRadius`).
-4. **Matriz de estados.** seleccionado/no seleccionado, disabled, error.
+4. **Matriz de estados.** seleccionado/no seleccionado, disabled, error. Borde inactivo del checkbox: `functionalBorder` ≥ 3:1.
 5. **Comportamiento.** toggle, `Role.Radio`/`Role.Checkbox`, estado `selected`, área táctil 48 dp.
 6. **Accesibilidad.** rol, estado, etiqueta accesible, glifo con contraste AA.
 7. **Contenido.** etiqueta del llamador.

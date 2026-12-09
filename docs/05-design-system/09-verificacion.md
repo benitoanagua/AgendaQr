@@ -2,7 +2,7 @@
 
 **Estado:** Normativo — vigente.
 
-La spec se verifica mediante gates y pruebas estáticas (no hay comparador pixel ni harness Flutter). Todas las pruebas de geometría, estados y contraste existentes deben seguir pasando sin relajar umbrales ni tolerancias (R1: cero cambio visual).
+La spec se verifica mediante gates y pruebas estáticas (no hay comparador pixel ni harness Flutter). Las pruebas de geometría, estados y contraste no se relajan: un cambio visual exige cambiar la spec (y su ADR), no los umbrales ni las tolerancias.
 
 ## Gates y qué verifican
 
@@ -31,8 +31,4 @@ Todas estas tareas se agregan en `./gradlew verifyAgendaQrArchitecture`.
 
 ## Galería de capturas
 
-`./gradlew captureGallery -Pagendaqr.capture=true -PallowDebugSigningForRc=true` produce la galería estricta por superficie (360 dp, claro/oscuro, fuente 100 %) y `verifyScreenContract` la valida cuando existe. Las capturas claro/oscuro deben ser idénticas a la línea base (R1).
-
-## Qué se retiró
-
-El comparador pixel y el harness Flutter (`tools/moon-compare`), el SDK Flutter de referencia (`tools/moonref`), la evidencia pixel (`docs/05-design-system/evidencia/`), los gates `verifyMoonFidelity*` y el haránez Dart/Flutter se retiraron. La fuente de verdad geométrica es ahora `spec/componentes.json` y la fuente de tokens es `spec/tokens.json`.
+`./gradlew captureGallery -Pagendaqr.capture=true -PallowDebugSigningForRc=true` produce la galería estricta por superficie (360 dp, claro/oscuro, fuente 100 %) y `verifyScreenContract` la valida cuando existe. Las capturas claro/oscuro solo cambian por un cambio de spec registrado en un ADR.

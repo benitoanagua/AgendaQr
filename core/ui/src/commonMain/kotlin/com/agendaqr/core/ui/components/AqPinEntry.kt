@@ -179,7 +179,7 @@ private fun KeypadKey(
                 if (pressed) AqColor.SurfaceActive else AqColor.SurfaceContainerHighest,
                 AqSquircles.InteractiveSm,
             )
-            .border(AqMetrics.Border, AqColor.Border, AqSquircles.InteractiveSm)
+            .border(AqMetrics.Border, AqColor.FunctionalBorder, AqSquircles.InteractiveSm)
             .clickable(
                 role = Role.Button,
                 interactionSource = interactionSource,

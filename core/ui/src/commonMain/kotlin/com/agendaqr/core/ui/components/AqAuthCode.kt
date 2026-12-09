@@ -73,11 +73,12 @@ fun AqAuthCode(
             repeat(length) { index ->
                 val char = value.getOrNull(index)
                 val isSelected = index == cursor
-                val borderColor by animateColorAsState(
+                // Borde funcional (PV-03): inactivo ≥ 3:1.
+    val borderColor by animateColorAsState(
                     targetValue = when {
                         isError -> AqColor.Danger
                         isSelected -> AqColor.Focus
-                        else -> AqColor.Border
+                        else -> AqColor.FunctionalBorder
                     },
                     animationSpec = tween(
                         durationMillis = AqMotion.DurationMediumMs,

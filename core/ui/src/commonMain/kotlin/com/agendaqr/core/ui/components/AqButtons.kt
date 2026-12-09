@@ -148,7 +148,8 @@ internal fun resolveAqButtonColors(
     }
     return when (variant) {
         AqButtonVariant.Primary -> AqButtonColors(scheme.brandFill, scheme.onBrandFill)
-        AqButtonVariant.Default -> AqButtonColors(scheme.surface, scheme.textPrimary, scheme.border)
+        // Variante Default: botón de acción, su borde debe cumplir ≥ 3:1 (PV-03).
+        AqButtonVariant.Default -> AqButtonColors(scheme.surface, scheme.textPrimary, scheme.functionalBorder)
         AqButtonVariant.Danger -> AqButtonColors(scheme.dangerFill, scheme.onDanger)
         AqButtonVariant.Light -> AqButtonColors(scheme.emphasisSurface, scheme.emphasisText)
         AqButtonVariant.Outline -> AqButtonColors(

@@ -99,11 +99,12 @@ fun AqTextArea(
         lengthExceeded -> "Se excedió el límite de $maxLength caracteres"
         else -> null
     }
-    // Moon text_area: inactivo `beerus`, activo `piccolo`, error `chichi`.
+    // Bordes funcionales (PV-03): inactivo `functionalBorder` (≥ 3:1),
+    // activo `piccolo`, error `chichi` (chichi→AqColor.Danger).
     val borderColor = when {
         effectiveIsError -> AqColor.Danger
         focused -> AqColor.Focus
-        else -> AqColor.Border
+        else -> AqColor.FunctionalBorder
     }
     val shape = AqSquircles.InteractiveSm
     // `textPadding` de Moon: EdgeInsets.all(x2s).

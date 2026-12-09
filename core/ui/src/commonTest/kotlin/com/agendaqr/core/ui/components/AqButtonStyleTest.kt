@@ -62,11 +62,11 @@ class AqButtonStyleTest {
                 resolveAqButtonColors(AqButtonVariant.Primary, scheme, enabled = false),
             )
             assertEquals(
-                AqButtonColors(scheme.surface, scheme.textPrimary, scheme.border),
+                AqButtonColors(scheme.surface, scheme.textPrimary, scheme.functionalBorder),
                 resolveAqButtonColors(AqButtonVariant.Default, scheme, enabled = true),
             )
             assertEquals(
-                AqButtonColors(scheme.surface, scheme.textPrimary, scheme.border),
+                AqButtonColors(scheme.surface, scheme.textPrimary, scheme.functionalBorder),
                 resolveAqButtonColors(AqButtonVariant.Default, scheme, enabled = true),
             )
             assertEquals(

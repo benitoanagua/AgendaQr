@@ -8,8 +8,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Pares de estado y acento de Moon (`MoonColors`), más la paleta de
- * identidad de contextos validada en X-06.
+ * Pares de estado y acento del Design System, más la paleta de identidad
+ * de contextos validada en X-06.
  */
 class AqContrastPairsTest {
 
@@ -148,10 +148,28 @@ class AqContrastPairsTest {
                 "chip EmphasisText/surface" to (scheme.emphasisText to scheme.surface),
                 "chip EmphasisIcon/surface" to (scheme.emphasisIcon to scheme.surface),
                 "link/surface" to (scheme.link to scheme.surface),
+                // T1: bordes funcionales de reposo de controles de entrada y
+                // acción sobre sus superficies (PV-03: ≥ 3:1, no textuales).
+                "AqTextInput border/inputSurface" to (scheme.functionalBorder to scheme.inputSurface),
+                "AqTextArea border/inputSurface" to (scheme.functionalBorder to scheme.inputSurface),
+                "AqSelect border/inputSurface" to (scheme.functionalBorder to scheme.inputSurface),
+                "AqAuthCode border/background" to (scheme.functionalBorder to scheme.background),
+                "AqCheckbox border/surface" to (scheme.functionalBorder to scheme.surface),
+                "AqButton.Default border/surface" to (scheme.functionalBorder to scheme.surface),
             ).forEach { (label, colors) ->
                 assertTrue(
                     contrastRatio(colors.first, colors.second) >= 4.5,
                     "$name $label = ${contrastRatio(colors.first, colors.second)} < 4.5:1",
+                )
+            }
+            // Bordes funcionales de reposo son elementos no textuales: exigen
+            // >= 3:1 (WCAG 1.4.11), no 4.5:1.
+            listOf(
+                "AqPinEntry key border/background" to (scheme.functionalBorder to scheme.surfaceContainerHighest),
+            ).forEach { (label, colors) ->
+                assertTrue(
+                    contrastRatio(colors.first, colors.second) >= 3.0,
+                    "$name $label = ${contrastRatio(colors.first, colors.second)} < 3:1",
                 )
             }
             // `border` y `divider` son decorativos (beerus, < 3:1 a propósito por

@@ -61,7 +61,8 @@ fun AqTextInputGroup(
     val hovered by interactionSource.collectIsHoveredAsState()
     val shape = AqSquircles.InteractiveSm
     val allErrors = errors.isNotEmpty() && errors.size >= children.size
-    val borderColor = if (allErrors) AqColor.Danger else AqColor.Border
+    // Borde funcional del contenedor (PV-03): ≥ 3:1.
+    val borderColor = if (allErrors) AqColor.Danger else AqColor.FunctionalBorder
     Column(
         modifier = modifier
             .fillMaxWidth()

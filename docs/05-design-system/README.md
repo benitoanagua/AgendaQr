@@ -6,8 +6,8 @@ El Design System de Agenda QR (provisionalmente "Aq Design System", coherente co
 
 ## Jerarquía de fuentes
 
-| Nivel | Archivo | Responsabilidad |
-|---|---|---|
+| Archivo | Responsabilidad |
+|---|---|
 | [README](README.md) | Entrada única: principios, precedencia, gobernanza y validación |
 | [01-principios.md](01-principios.md) | Identidad, principios y anti-patrones (no es Material) |
 | [02-fundamentos.md](02-fundamentos.md) | Color, tipografía, forma/squircle, elevación, movimiento, layout, estados, iconografía, adaptación a tamaños de ventana |
@@ -50,7 +50,7 @@ El Design System de Agenda QR (provisionalmente "Aq Design System", coherente co
 Ejecutar las tareas de `docs/QUALITY.md`. Como mínimo:
 
 - `./gradlew verifyAgendaQrArchitecture` (incluye `verifyDocs`, `verifyNoScripts`, `verifyDesignSystemCompliance`, `verifyDesignSystemFixtures`, `verifyControlMinSize`, `verifyLayoutGeometry`, `verifySpecConformance`, `verifySpecConformanceCoverage`, `verifyComponentRegistry`, `verifySharedComponentConfiguration`, `verifyProductIconCatalog`, `verifyTokensInSync`, `verifyScreenContract`, `verifyUxTransitionContracts`).
-- `./gradlew :core:ui:testDebugUnitTest` y `:feature:destinations:presentation:testDebugUnitTest` (mismos resultados que la línea base; sin relajar umbrales ni tolerancias — R1: cero cambio visual).
-- `./gradlew captureGallery -Pagendaqr.capture=true -PallowDebugSigningForRc=true` (capturas claro/oscuro idénticas a la línea base).
+- `./gradlew :core:ui:testDebugUnitTest` y `:feature:destinations:presentation:testDebugUnitTest` (sin relajar umbrales ni tolerancias).
+- `./gradlew captureGallery -Pagendaqr.capture=true -PallowDebugSigningForRc=true`: las capturas claro/oscuro solo cambian por un cambio de spec registrado en un ADR.
 
 La historia de cambios vive en `git log`; los documentos describen el estado actual, sin rondas, fases, auditorías ni evidencia pixel obsoleta.

@@ -4,72 +4,18 @@
 
 ## Color
 
-### Paleta primitiva (capa `ref`)
+Los valores (primitivas `ref`, derivados y los 60 roles `AqColorScheme` por tema) viven en [`03-tokens.md`](03-tokens.md) y `spec/tokens.json`; este documento fija solo las reglas:
 
-Los valores son idénticos a los de la fuente de referencia (atribución MIT conservada en `10-licencias-terceros.md`), con nombres propios:
-
-| Primitiva | Valor | Notas |
-|---|---|---|
-| brand | #FF5C33CF | marca (idéntico claro/oscuro) |
-| teal | #FF1BD29A | |
-| canvas | #FFFFFFFF | fondo de página claro |
-| ink | #FF000000 | texto primario claro |
-| line | #FFDCDEE3 | borde y divisor claro |
-| hoverOverlay | #0A000000 | superposición de hover, alpha 0,04 |
-| black | #FF000000 | negro puro (pulgar del switch, sombra del pin) |
-| amber | #FFFFB319 | |
-| rose | #FFFF4E64 | |
-| green | #FF49B356 | estado éxito, insignia de avatar |
-| red | #FFD33030 | estado peligro (relleno) |
-| bronze | #FFB3804A | |
-| umber | #FF725550 | |
-| onBrand | #FFFFFFFF | texto sobre marca |
-| scrim | #8F000000 | velo de modal, alpha 0,56 |
-| tealSoft | #FF95F1D5 | |
-| surface | #FFF6F7F9 | superficie claro |
-| inkMuted | #FF687083 | texto secundario claro |
-| qrCanvas | #FFFFFFFF | QR siempre negro sobre blanco |
-
-Los valores derivados (accentGreen, accentBronze, brandHover, brandActive, darkness variants, emphasis surfaces, selection, danger/success/warning containers, etc.) viven en `spec/tokens.json` capa `ref` → `coloresDerivados*` y se traducen a `AqPalette` vía `generateAqTokens`.
-
-### Roles semánticos (capa `sys`)
-
-Cada tema (claro/oscuro) expone los 60 roles de `AqColorScheme`. Ejemplos clave:
-
-| Rol | Claro | Oscuro | Origen |
-|---|---|---|---|
-| background | #FFFFFF canvas | #000000 canvas | goku |
-| surface | #FFF6F7F9 surface | #FF1F1F1F surface | gohan |
-| border | #FFDCDEE3 line | #FF292929 line | beerus |
-| functionalBorder | #FF687083 inkMuted | #FF94989E inkMuted | trunks (>= 3:1, PV-03) |
-| textPrimary | #000000 ink | #FFFFFF ink | bulma |
-| brandFill | #FF5C33CF brand | #FF5C33CF brand | piccolo |
-| focus | #FF5C33CF brand | #FFA58FE5 brandTextoOscuro | PV-02 (oscuro) |
-| scrim | #8F000000 scrim | #8F000000 scrim | zeno |
-
-`functionalBorder` (≥ 3:1) se usa para bordes que delimitan contenido o acciones; `border` (1,3:1) solo para divisores y bordes decorativos (ADR-0060).
+- Tres capas: primitiva (`ref`) → semántica (`sys`) → componente (`comp`). Un componente consume roles semánticos, nunca primitivas.
+- `brand` es idéntico en claro y oscuro. En oscuro, texto, icono, borde y foco de énfasis usan `brand` aclarado (`#A58FE5`, ≥ 5:1); los rellenos de botón conservan `brand` (PV-02).
+- `functionalBorder` (≥ 3:1) delimita contenido o acciones; `border` (≈ 1,3:1) solo divisores y bordes decorativos (ADR-0060, PV-03).
+- El texto de estado usa versiones oscurecidas de `green`, `amber` y `red`; los rellenos conservan el color de estado (PV-04).
+- Los contenedores tonales mezclan el color de estado sobre la superficie y cada par contenido/contenedor se prueba a AA (PV-05).
+- El QR es siempre negro sobre blanco, en cualquier tema (`qrCanvas`).
 
 ## Tipografía
 
-Familia: **Inter 4.0 (SIL OFL 1.1)**, empaquetada como recursos multiplataforma y cargada desde `AqTheme`. Sustitución de Averta Std (comercial) por licencia (D-05).
-
-La escala de texto hereda los tamaños (12, 14, 16, 18, 20, 24, 32, 40 sp) con interlineados del producto. No se define tracking (0 sp).
-
-| Rol | Tamaño / interlineado | Peso |
-|---|---|---|
-| Heading3Xl | 40 / 48 sp | semibold 600 |
-| Heading2Xl | 32 / 40 sp | semibold 600 |
-| HeadingXl | 24 / 32 sp | semibold 600 |
-| HeadingLg | 18 / 24 sp | semibold 600 |
-| HeadingMd | 16 / 20 sp | semibold 600 |
-| HeadingSm | 14 / 20 sp | semibold 600 |
-| HeadingXs | 12 / 16 sp | semibold 600 |
-| BodyLg | 18 / 28 sp | regular 400 |
-| BodyMd | 16 / 24 sp | regular 400 |
-| BodySm | 14 / 20 sp | regular 400 |
-| BodyXs | 12 / 16 sp | regular 400 |
-
-Los tamaños arbitrarios aplican el ratio de `heading-2xl` (1,25) o `body-md` (1,5) (PV-05 original, ahora ratio tipográfico); los roles canónicos conservan su `lineHeight`.
+Familia única: **Inter 4.0 (SIL OFL 1.1)**, empaquetada como recurso multiplataforma y cargada desde `AqTheme` (sustituye a Averta Std, comercial; D-05). La escala (11 roles Heading/Body de 12 a 40 sp, más el rol `Amount` del campo hero de importe), pesos (encabezados semibold 600, cuerpo regular 400) e interlineados están en [`03-tokens.md`](03-tokens.md) §3. No se define tracking (0 sp). Un tamaño fuera de la escala aplica el ratio de `heading-2xl` (1,25) o `body-md` (1,5) (PV-06).
 
 ## Forma y squircle
 
@@ -89,11 +35,11 @@ Suavizado squircle por defecto: **0,9** (`AqCorner.Smoothing`); el valor 1,0 pro
 
 ## Elevación y sombras
 
-Capas (`AqShadow`): sm, md, lg, xl. Cada capa define blur, offsetY, spread y alfa, por tema claro/oscuro. `Modifier.aqShadow(level, shape)` las apila; el color de sombra sale de la paleta (negro).
+Capas `AqShadow`: sm, md, lg, xl; cada una define blur, offsetY, spread y alfa por tema. `Modifier.aqShadow(level, shape)` las apila (`Modifier.shadow` de Compose no expone offset ni spread; D-10) y el color sale de la paleta (negro).
 
-`Modifier.shadow` de Compose no expone offset ni spread (D-10); `aqShadow` reproduce `BoxShadow` de Flutter por plataforma:
-- Android: `BlurMaskFilter` por capa (`BlurMaskFilter` ya convierte radio→sigma internamente; no pre-convertir).
-- iOS / wasmJs: aproximación por elevación (excepciones E-21 / E-22, pendiente de pintor Skia nativo).
+- **Solo las capas flotantes llevan sombra** (dropdown, popover, select, tooltip, toast, drawer, modal, bottom sheet, pull-to-refresh, progress pin) y el acordeón, que la define el spec. Las tarjetas de contenido son **planas**: `AqColor.Surface` + borde de 1 dp `AqColor.Border` (ADR-0062).
+- En tema oscuro los flotantes añaden un borde de 1 dp `AqColor.Border`, porque la sombra negra apenas se percibe sobre `#000`.
+- Android reproduce `BoxShadow` con `BlurMaskFilter` por capa. iOS y wasmJs usan el fallback por elevación (excepciones E-21/E-22) hasta que exista el pintor Skia exacto.
 
 ## Movimiento
 
