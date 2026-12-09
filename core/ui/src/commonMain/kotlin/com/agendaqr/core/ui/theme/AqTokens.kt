@@ -43,81 +43,81 @@ import kotlin.math.pow
  */
 internal object AqPalette {
     // MoonColors (nombres de Moon). Valores idénticos en claro y oscuro.
-    val piccolo = Color(0xFF5C33CF)
-    val hit = Color(0xFF1BD29A)
-    val goten = Color(0xFFFFFFFF)
-    val popo = Color(0xFF000000)
-    val krillin = Color(0xFFFFB319)
-    val chichi = Color(0xFFFF4E64)
-    val roshi = Color(0xFF49B356)
-    val dodoria = Color(0xFFD33030)
-    val cell = Color(0xFF95F1D5)
-    val raditz = Color(0xFFB3804A)
-    val whis = Color(0xFF3448F0)
-    val nappa = Color(0xFF725550)
-    /** `jiren` de MoonColors: piccolo al 12 %; idéntico en ambos temas. */
-    val jiren = Color(0x1F5C33CF)
-    /** Derivados para acentos: roshi y raditz oscurecidos hasta AA con texto blanco. */
+    val brand = Color(0xFF5C33CF)
+    val teal = Color(0xFF1BD29A)
+    val onBrand = Color(0xFFFFFFFF)
+    val black = Color(0xFF000000)
+    val amber = Color(0xFFFFB319)
+    val rose = Color(0xFFFF4E64)
+    val green = Color(0xFF49B356)
+    val red = Color(0xFFD33030)
+    val tealSoft = Color(0xFF95F1D5)
+    val bronze = Color(0xFFB3804A)
+    val blue = Color(0xFF3448F0)
+    val umber = Color(0xFF725550)
+    /** `brandElevado12` de MoonColors: brand al 12 %; idéntico en ambos temas. */
+    val brandElevado12 = Color(0x1F5C33CF)
+    /** Derivados para acentos: green y bronze oscurecidos hasta AA con texto blanco. */
     val accentGreen = Color(0xFF2C6B34)
     val accentBronze = Color(0xFF745330)
-    val zeno = Color(0x8F000000)
+    val scrim = Color(0x8F000000)
 
     // MoonColors.light
-    val lightBeerus = Color(0xFFDCDEE3)
-    val lightGoku = Color(0xFFFFFFFF)
-    val lightGohan = Color(0xFFF6F7F9)
-    val lightBulma = Color(0xFF000000)
-    val lightTrunks = Color(0xFF687083)
-    val lightHeles = Color(0x0A000000)
+    val lightLine = Color(0xFFDCDEE3)
+    val lightCanvas = Color(0xFFFFFFFF)
+    val lightSurface = Color(0xFFF6F7F9)
+    val lightInk = Color(0xFF000000)
+    val lightInkMuted = Color(0xFF687083)
+    val lightHoverOverlay = Color(0x0A000000)
 
     // MoonColors.dark
-    val darkBeerus = Color(0xFF292929)
-    val darkGoku = Color(0xFF000000)
-    val darkGohan = Color(0xFF1F1F1F)
-    val darkBulma = Color(0xFFFFFFFF)
-    val darkTrunks = Color(0xFF94989E)
-    val darkHeles = Color(0x14FFFFFF)
+    val darkLine = Color(0xFF292929)
+    val darkCanvas = Color(0xFF000000)
+    val darkSurface = Color(0xFF1F1F1F)
+    val darkInk = Color(0xFFFFFFFF)
+    val darkInkMuted = Color(0xFF94989E)
+    val darkHoverOverlay = Color(0x14FFFFFF)
 
     /** Moon resuelve disabled con opacidad 0,6 (`MoonOpacities`). */
-    val piccoloDisabled = Color(0x995C33CF)
-    val lightTrunksDisabled = Color(0x99687083)
-    val darkTrunksDisabled = Color(0x9994989E)
+    val brandDisabled = Color(0x995C33CF)
+    val inkMutedDisabledClaro = Color(0x99687083)
+    val inkMutedDisabledOscuro = Color(0x9994989E)
 
-    // Derivados claro (piccolo/dodoria hacia negro; rellenos tonales 8-20 %).
-    val lightBrandHover = Color(0xFF512DB6)
-    val lightBrandActive = Color(0xFF46279D)
-    val lightEmphasisSurface = Color(0xFFEBE7F9)
-    val lightEmphasisSurfaceHover = Color(0xFFDED6F5)
-    val lightSelectionFill = Color(0xFFDED6F5)
-    val lightSurfaceHigh = Color(0xFFECEDEF)
-    val lightDanger = Color(0xFFBA2A2A)
-    val lightDangerActive = Color(0xFFA02424)
-    val lightDangerContainer = Color(0xFFFBEEEE)
-    val lightDangerDisabled = Color(0xFFEDACAC)
-    val lightSuccess = Color(0xFF2C6B34)
-    val lightSuccessFill = Color(0xFF337D3C)
-    val lightSuccessContainer = Color(0xFFEDF7EE)
-    val lightWarning = Color(0xFF805A0C)
-    val lightWarningContainer = Color(0xFFFFF6E3)
-    val lightInfoContainer = Color(0xFFEFF0FE)
+    // Derivados claro (brand/red hacia negro; rellenos tonales 8-20 %).
+    val brandHoverClaro = Color(0xFF512DB6)
+    val brandActiveClaro = Color(0xFF46279D)
+    val emphasisSurfaceClaro = Color(0xFFEBE7F9)
+    val emphasisSurfaceHoverClaro = Color(0xFFDED6F5)
+    val selectionFillClaro = Color(0xFFDED6F5)
+    val surfaceHighClaro = Color(0xFFECEDEF)
+    val dangerClaro = Color(0xFFBA2A2A)
+    val dangerActiveClaro = Color(0xFFA02424)
+    val dangerContainerClaro = Color(0xFFFBEEEE)
+    val dangerDisabledClaro = Color(0xFFEDACAC)
+    val successClaro = Color(0xFF2C6B34)
+    val successFillClaro = Color(0xFF337D3C)
+    val successContainerClaro = Color(0xFFEDF7EE)
+    val warningClaro = Color(0xFF805A0C)
+    val warningContainerClaro = Color(0xFFFFF6E3)
+    val infoContainerClaro = Color(0xFFEFF0FE)
 
-    // Derivados oscuro (piccolo/whis/chichi hacia blanco; tonos sobre gohan).
-    val darkBrandHover = Color(0xFF6943D3)
-    val darkBrandActive = Color(0xFF7654D7)
-    val darkPiccoloText = Color(0xFFA58FE5)
-    val darkEmphasisSurface = Color(0xFF2B2342)
-    val darkEmphasisSurfaceHover = Color(0xFF332557)
-    val darkSelectionFill = Color(0xFF372765)
-    val darkSelectionSurface = Color(0xFF302550)
-    val darkSurfaceHighest = Color(0xFF3A3A3A)
-    val darkDanger = Color(0xFFFF7A8B)
-    val darkDangerActive = Color(0xFFBA2A2A)
-    val darkDangerContainer = Color(0xFF43272A)
-    val darkDangerDisabled = Color(0xFF6A1818)
-    val darkSuccessContainer = Color(0xFF263728)
-    val darkWarningContainer = Color(0xFF43371E)
-    val darkInfo = Color(0xFF8F9AF7)
-    val darkInfoContainer = Color(0xFF232749)
+    // Derivados oscuro (brand/blue/rose hacia blanco; tonos sobre superficie oscuro).
+    val brandHoverOscuro = Color(0xFF6943D3)
+    val brandActiveOscuro = Color(0xFF7654D7)
+    val brandTextoOscuro = Color(0xFFA58FE5)
+    val emphasisSurfaceOscuro = Color(0xFF2B2342)
+    val emphasisSurfaceHoverOscuro = Color(0xFF332557)
+    val selectionFillOscuro = Color(0xFF372765)
+    val selectionSurfaceOscuro = Color(0xFF302550)
+    val surfaceHighestOscuro = Color(0xFF3A3A3A)
+    val dangerOscuro = Color(0xFFFF7A8B)
+    val dangerActiveOscuro = Color(0xFFBA2A2A)
+    val dangerContainerOscuro = Color(0xFF43272A)
+    val dangerDisabledOscuro = Color(0xFF6A1818)
+    val successContainerOscuro = Color(0xFF263728)
+    val warningContainerOscuro = Color(0xFF43371E)
+    val infoOscuro = Color(0xFF8F9AF7)
+    val infoContainerOscuro = Color(0xFF232749)
 
     /** X-03: el QR siempre negro sobre blanco, con independencia del tema. */
     val qrCanvas = Color(0xFFFFFFFF)
@@ -189,131 +189,131 @@ data class AqColorScheme(
 )
 
 val LightAqColorScheme = AqColorScheme(
-    background = AqPalette.lightGoku,
-    surface = AqPalette.lightGohan,
-    surfaceSecondary = AqPalette.lightGohan,
-    inputSurface = AqPalette.lightGohan,
-    border = AqPalette.lightBeerus,
-    // D-02: beerus (1,3:1) no sirve como límite funcional; se usa trunks (>= 3:1).
-    functionalBorder = AqPalette.lightTrunks,
-    divider = AqPalette.lightBeerus,
-    textPrimary = AqPalette.lightBulma,
-    textSecondary = AqPalette.lightTrunks,
-    textPlaceholder = AqPalette.lightTrunks,
-    textTertiary = AqPalette.lightTrunks,
-    brandFill = AqPalette.piccolo,
-    brandFillHover = AqPalette.lightBrandHover,
-    brandFillActive = AqPalette.lightBrandActive,
-    brandFillSelected = AqPalette.piccolo,
-    brandFillDisabled = AqPalette.piccoloDisabled,
-    onBrandFill = AqPalette.goten,
-    onBrandFillDisabled = AqPalette.goten,
-    emphasisFill = AqPalette.piccolo,
-    emphasisBorder = AqPalette.piccolo,
-    emphasisText = AqPalette.piccolo,
-    emphasisIcon = AqPalette.piccolo,
-    emphasisSurface = AqPalette.lightEmphasisSurface,
-    emphasisSurfaceHover = AqPalette.lightEmphasisSurfaceHover,
-    emphasisOnFill = AqPalette.goten,
-    link = AqPalette.piccolo,
-    selectionFill = AqPalette.lightSelectionFill,
-    selectionSurface = AqPalette.lightEmphasisSurface,
-    selectionBorder = AqPalette.piccolo,
-    selectionIcon = AqPalette.piccolo,
-    danger = AqPalette.lightDanger,
-    dangerFill = AqPalette.dodoria,
-    onDanger = AqPalette.goten,
-    dangerContainer = AqPalette.lightDangerContainer,
-    success = AqPalette.lightSuccess,
-    successFill = AqPalette.lightSuccessFill,
-    onSuccessFill = AqPalette.goten,
-    successContainer = AqPalette.lightSuccessContainer,
-    warning = AqPalette.lightWarning,
-    warningFill = AqPalette.krillin,
-    onWarningFill = AqPalette.popo,
-    warningContainer = AqPalette.lightWarningContainer,
-    info = AqPalette.whis,
-    infoContainer = AqPalette.lightInfoContainer,
-    focus = AqPalette.piccolo,
-    disabled = AqPalette.lightHeles,
-    onDisabled = AqPalette.lightTrunksDisabled,
-    inverseSurface = AqPalette.lightBulma,
-    inverseOnSurface = AqPalette.lightGoku,
-    scrim = AqPalette.zeno,
+    background = AqPalette.lightCanvas,
+    surface = AqPalette.lightSurface,
+    surfaceSecondary = AqPalette.lightSurface,
+    inputSurface = AqPalette.lightSurface,
+    border = AqPalette.lightLine,
+    // D-02: line (1,3:1) no sirve como límite funcional; se usa inkMuted (>= 3:1).
+    functionalBorder = AqPalette.lightInkMuted,
+    divider = AqPalette.lightLine,
+    textPrimary = AqPalette.lightInk,
+    textSecondary = AqPalette.lightInkMuted,
+    textPlaceholder = AqPalette.lightInkMuted,
+    textTertiary = AqPalette.lightInkMuted,
+    brandFill = AqPalette.brand,
+    brandFillHover = AqPalette.brandHoverClaro,
+    brandFillActive = AqPalette.brandActiveClaro,
+    brandFillSelected = AqPalette.brand,
+    brandFillDisabled = AqPalette.brandDisabled,
+    onBrandFill = AqPalette.onBrand,
+    onBrandFillDisabled = AqPalette.onBrand,
+    emphasisFill = AqPalette.brand,
+    emphasisBorder = AqPalette.brand,
+    emphasisText = AqPalette.brand,
+    emphasisIcon = AqPalette.brand,
+    emphasisSurface = AqPalette.emphasisSurfaceClaro,
+    emphasisSurfaceHover = AqPalette.emphasisSurfaceHoverClaro,
+    emphasisOnFill = AqPalette.onBrand,
+    link = AqPalette.brand,
+    selectionFill = AqPalette.selectionFillClaro,
+    selectionSurface = AqPalette.emphasisSurfaceClaro,
+    selectionBorder = AqPalette.brand,
+    selectionIcon = AqPalette.brand,
+    danger = AqPalette.dangerClaro,
+    dangerFill = AqPalette.red,
+    onDanger = AqPalette.onBrand,
+    dangerContainer = AqPalette.dangerContainerClaro,
+    success = AqPalette.successClaro,
+    successFill = AqPalette.successFillClaro,
+    onSuccessFill = AqPalette.onBrand,
+    successContainer = AqPalette.successContainerClaro,
+    warning = AqPalette.warningClaro,
+    warningFill = AqPalette.amber,
+    onWarningFill = AqPalette.black,
+    warningContainer = AqPalette.warningContainerClaro,
+    info = AqPalette.blue,
+    infoContainer = AqPalette.infoContainerClaro,
+    focus = AqPalette.brand,
+    disabled = AqPalette.lightHoverOverlay,
+    onDisabled = AqPalette.inkMutedDisabledClaro,
+    inverseSurface = AqPalette.lightInk,
+    inverseOnSurface = AqPalette.lightCanvas,
+    scrim = AqPalette.scrim,
     qrCanvas = AqPalette.qrCanvas,
-    surfaceContainerLow = AqPalette.lightGoku,
-    surfaceContainer = AqPalette.lightGohan,
-    surfaceContainerHigh = AqPalette.lightSurfaceHigh,
-    surfaceContainerHighest = AqPalette.lightBeerus,
-    surfaceActive = AqPalette.lightSurfaceHigh,
-    componentActive = AqPalette.lightGohan,
-    dangerActive = AqPalette.lightDangerActive,
-    dangerDisabled = AqPalette.lightDangerDisabled,
+    surfaceContainerLow = AqPalette.lightCanvas,
+    surfaceContainer = AqPalette.lightSurface,
+    surfaceContainerHigh = AqPalette.surfaceHighClaro,
+    surfaceContainerHighest = AqPalette.lightLine,
+    surfaceActive = AqPalette.surfaceHighClaro,
+    componentActive = AqPalette.lightSurface,
+    dangerActive = AqPalette.dangerActiveClaro,
+    dangerDisabled = AqPalette.dangerDisabledClaro,
     transparent = AqPalette.transparent,
 )
 
 val DarkAqColorScheme = AqColorScheme(
-    background = AqPalette.darkGoku,
-    surface = AqPalette.darkGohan,
-    surfaceSecondary = AqPalette.darkGohan,
-    inputSurface = AqPalette.darkGohan,
-    border = AqPalette.darkBeerus,
-    functionalBorder = AqPalette.darkTrunks,
-    divider = AqPalette.darkBeerus,
-    textPrimary = AqPalette.darkBulma,
-    textSecondary = AqPalette.darkTrunks,
-    textPlaceholder = AqPalette.darkTrunks,
-    textTertiary = AqPalette.darkTrunks,
-    brandFill = AqPalette.piccolo,
-    brandFillHover = AqPalette.darkBrandHover,
-    brandFillActive = AqPalette.darkBrandActive,
-    brandFillSelected = AqPalette.piccolo,
-    brandFillDisabled = AqPalette.piccoloDisabled,
-    onBrandFill = AqPalette.goten,
-    onBrandFillDisabled = AqPalette.goten,
-    // D-02: piccolo sobre negro da 2,8:1; texto, icono, borde y foco usan su
+    background = AqPalette.darkCanvas,
+    surface = AqPalette.darkSurface,
+    surfaceSecondary = AqPalette.darkSurface,
+    inputSurface = AqPalette.darkSurface,
+    border = AqPalette.darkLine,
+    functionalBorder = AqPalette.darkInkMuted,
+    divider = AqPalette.darkLine,
+    textPrimary = AqPalette.darkInk,
+    textSecondary = AqPalette.darkInkMuted,
+    textPlaceholder = AqPalette.darkInkMuted,
+    textTertiary = AqPalette.darkInkMuted,
+    brandFill = AqPalette.brand,
+    brandFillHover = AqPalette.brandHoverOscuro,
+    brandFillActive = AqPalette.brandActiveOscuro,
+    brandFillSelected = AqPalette.brand,
+    brandFillDisabled = AqPalette.brandDisabled,
+    onBrandFill = AqPalette.onBrand,
+    onBrandFillDisabled = AqPalette.onBrand,
+    // D-02: brand sobre negro da 2,8:1; texto, icono, borde y foco usan su
     // versión aclarada (derivado) para llegar a AA.
-    emphasisFill = AqPalette.piccolo,
-    emphasisBorder = AqPalette.darkPiccoloText,
-    emphasisText = AqPalette.darkPiccoloText,
-    emphasisIcon = AqPalette.darkPiccoloText,
-    emphasisSurface = AqPalette.darkEmphasisSurface,
-    emphasisSurfaceHover = AqPalette.darkEmphasisSurfaceHover,
-    emphasisOnFill = AqPalette.goten,
-    link = AqPalette.darkPiccoloText,
-    selectionFill = AqPalette.darkSelectionFill,
-    selectionSurface = AqPalette.darkSelectionSurface,
-    selectionBorder = AqPalette.darkPiccoloText,
-    selectionIcon = AqPalette.darkPiccoloText,
-    danger = AqPalette.darkDanger,
-    dangerFill = AqPalette.dodoria,
-    onDanger = AqPalette.goten,
-    dangerContainer = AqPalette.darkDangerContainer,
-    success = AqPalette.roshi,
-    successFill = AqPalette.lightSuccessFill,
-    onSuccessFill = AqPalette.goten,
-    successContainer = AqPalette.darkSuccessContainer,
-    warning = AqPalette.krillin,
-    warningFill = AqPalette.krillin,
-    onWarningFill = AqPalette.popo,
-    warningContainer = AqPalette.darkWarningContainer,
-    info = AqPalette.darkInfo,
-    infoContainer = AqPalette.darkInfoContainer,
-    focus = AqPalette.darkPiccoloText,
-    disabled = AqPalette.darkHeles,
-    onDisabled = AqPalette.darkTrunksDisabled,
-    inverseSurface = AqPalette.darkBulma,
-    inverseOnSurface = AqPalette.darkGoku,
-    scrim = AqPalette.zeno,
+    emphasisFill = AqPalette.brand,
+    emphasisBorder = AqPalette.brandTextoOscuro,
+    emphasisText = AqPalette.brandTextoOscuro,
+    emphasisIcon = AqPalette.brandTextoOscuro,
+    emphasisSurface = AqPalette.emphasisSurfaceOscuro,
+    emphasisSurfaceHover = AqPalette.emphasisSurfaceHoverOscuro,
+    emphasisOnFill = AqPalette.onBrand,
+    link = AqPalette.brandTextoOscuro,
+    selectionFill = AqPalette.selectionFillOscuro,
+    selectionSurface = AqPalette.selectionSurfaceOscuro,
+    selectionBorder = AqPalette.brandTextoOscuro,
+    selectionIcon = AqPalette.brandTextoOscuro,
+    danger = AqPalette.dangerOscuro,
+    dangerFill = AqPalette.red,
+    onDanger = AqPalette.onBrand,
+    dangerContainer = AqPalette.dangerContainerOscuro,
+    success = AqPalette.green,
+    successFill = AqPalette.successFillClaro,
+    onSuccessFill = AqPalette.onBrand,
+    successContainer = AqPalette.successContainerOscuro,
+    warning = AqPalette.amber,
+    warningFill = AqPalette.amber,
+    onWarningFill = AqPalette.black,
+    warningContainer = AqPalette.warningContainerOscuro,
+    info = AqPalette.infoOscuro,
+    infoContainer = AqPalette.infoContainerOscuro,
+    focus = AqPalette.brandTextoOscuro,
+    disabled = AqPalette.darkHoverOverlay,
+    onDisabled = AqPalette.inkMutedDisabledOscuro,
+    inverseSurface = AqPalette.darkInk,
+    inverseOnSurface = AqPalette.darkCanvas,
+    scrim = AqPalette.scrim,
     qrCanvas = AqPalette.qrCanvas,
-    surfaceContainerLow = AqPalette.darkGoku,
-    surfaceContainer = AqPalette.darkGohan,
-    surfaceContainerHigh = AqPalette.darkBeerus,
-    surfaceContainerHighest = AqPalette.darkSurfaceHighest,
-    surfaceActive = AqPalette.darkBeerus,
-    componentActive = AqPalette.darkGohan,
-    dangerActive = AqPalette.darkDangerActive,
-    dangerDisabled = AqPalette.darkDangerDisabled,
+    surfaceContainerLow = AqPalette.darkCanvas,
+    surfaceContainer = AqPalette.darkSurface,
+    surfaceContainerHigh = AqPalette.darkLine,
+    surfaceContainerHighest = AqPalette.surfaceHighestOscuro,
+    surfaceActive = AqPalette.darkLine,
+    componentActive = AqPalette.darkSurface,
+    dangerActive = AqPalette.dangerActiveOscuro,
+    dangerDisabled = AqPalette.dangerDisabledOscuro,
     transparent = AqPalette.transparent,
 )
 
@@ -408,15 +408,15 @@ object AqColor {
     val OnDisabled: Color @Composable get() = LocalAqColorScheme.current.onDisabled
     val QrCanvas: Color @Composable get() = LocalAqColorScheme.current.qrCanvas
     val Scrim: Color @Composable get() = LocalAqColorScheme.current.scrim
-    /** `jiren` de MoonColors: piccolo al 12 %; idéntico en ambos temas
-     *  (fondo activo de chips/controles de hover secundarios de Moon). */
-    val Jiren: Color get() = AqPalette.jiren
-    /** `popo` de MoonColors (negro puro en ambos temas): contenido sobre
-     *  superficies claras invertidas como el pulgar del switch. */
-    val Popo: Color get() = AqPalette.popo
-    /** `roshi` de MoonColors (verde de estado, idéntico en ambos temas):
-     *  color de la insignia de [AqAvatar] (`avatar_theme.dart`). */
-    val Roshi: Color get() = AqPalette.roshi
+    /** Color de marca elevado (brand al 12 %; idéntico en ambos temas).
+     *  Fondo activo de chips y controles de hover secundarios. */
+    val BrandElevated: Color get() = AqPalette.brandElevado12
+    /** Negro puro en ambos temas: contenido sobre superficies claras
+     *  invertidas como el pulgar del switch y sombra del progress pin. */
+    val PureBlack: Color get() = AqPalette.black
+    /** Verde de estado (idéntico en ambos temas): color de la insignia de
+     *  [AqAvatar]. */
+    val StatusGreen: Color get() = AqPalette.green
     val Transparent: Color = Color.Transparent
 }
 
@@ -668,7 +668,7 @@ object AqLayout {
     val ProgressPinArrowWidth: Dp = AqSize.X4s
     val ProgressPinDistance: Dp = AqSize.X5s
     val ProgressPinBorderWidth: Dp = AqSize.X6s
-    /** `drawShadow(path, popo, 6)` de Flutter: el engine convierte la
+    /** `drawShadow(path, black, 6)` de Flutter: el engine convierte la
      *  elevación en una silueta difuminada desplazada hacia abajo; estos
      *  valores reproducen esa capa única en `aqShadowPlatform`. */
     val ProgressPinShadowElevation: Dp = 6.dp
@@ -1252,19 +1252,19 @@ fun Modifier.aqShadow(level: AqShadow, shape: Shape = RectangleShape): Modifier 
 data class AqAccent(val id: String, val background: Color, val onAccent: Color)
 
 object AqAccents {
-    val System = AqAccent("system", AqPalette.piccolo, AqPalette.goten)
+    val System = AqAccent("system", AqPalette.brand, AqPalette.onBrand)
 
-    private val Blue = AqAccent("blue", AqPalette.whis, AqPalette.goten)
-    private val Green = AqAccent("green", AqPalette.accentGreen, AqPalette.goten)
-    private val Red = AqAccent("red", AqPalette.dodoria, AqPalette.goten)
-    private val Brown = AqAccent("brown", AqPalette.nappa, AqPalette.goten)
-    private val Bronze = AqAccent("bronze", AqPalette.accentBronze, AqPalette.goten)
-    private val Slate = AqAccent("slate", AqPalette.lightTrunks, AqPalette.goten)
-    private val Ink = AqAccent("ink", AqPalette.lightBulma, AqPalette.goten)
-    private val Mint = AqAccent("mint", AqPalette.hit, AqPalette.popo)
-    private val Aqua = AqAccent("aqua", AqPalette.cell, AqPalette.popo)
-    private val Amber = AqAccent("amber", AqPalette.krillin, AqPalette.popo)
-    private val Coral = AqAccent("coral", AqPalette.chichi, AqPalette.popo)
+    private val Blue = AqAccent("blue", AqPalette.blue, AqPalette.onBrand)
+    private val Green = AqAccent("green", AqPalette.accentGreen, AqPalette.onBrand)
+    private val Red = AqAccent("red", AqPalette.red, AqPalette.onBrand)
+    private val Brown = AqAccent("brown", AqPalette.umber, AqPalette.onBrand)
+    private val Bronze = AqAccent("bronze", AqPalette.accentBronze, AqPalette.onBrand)
+    private val Slate = AqAccent("slate", AqPalette.lightInkMuted, AqPalette.onBrand)
+    private val Ink = AqAccent("ink", AqPalette.lightInk, AqPalette.onBrand)
+    private val Mint = AqAccent("mint", AqPalette.teal, AqPalette.black)
+    private val Aqua = AqAccent("aqua", AqPalette.tealSoft, AqPalette.black)
+    private val Amber = AqAccent("amber", AqPalette.amber, AqPalette.black)
+    private val Coral = AqAccent("coral", AqPalette.rose, AqPalette.black)
 
     val Admitted: List<AqAccent> = listOf(
         Blue, Green, Red, Brown, Bronze, Slate, Ink, Mint, Aqua, Amber, Coral,

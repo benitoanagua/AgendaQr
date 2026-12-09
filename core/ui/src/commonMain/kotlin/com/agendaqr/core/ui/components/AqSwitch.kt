@@ -57,12 +57,11 @@ import com.agendaqr.core.ui.icons.vectorForSize
  *   no la cápsula `radius=999` del spec Moon. El pulgar es un cuadrado de
  *   12 / 16 / 24 dp con el mismo radio, así la esquina del pulgar casa con
  *   la del contorno de la pista.
- * - Colores (`switch_theme.dart`, ADR-0055): pista activa
- *   `piccolo`→[AqColor.BrandFill], inactiva `beerus`→[AqColor.Border],
- *   pulgar `goten`→[AqColor.OnBrandFill], icono del pulgar
- *   `popo`→[AqColor.Popo], texto activo `goten`, inactivo
- *   `bulma`→[AqColor.TextPrimary]. La pista inactiva `beerus` queda a
- *   ~1,3:1 de la superficie (bajo el 3:1 de D-02): es la asignación
+ * - Colores (ADR-0055): pista activa `brand`→[AqColor.BrandFill],
+ *   inactiva `line`→[AqColor.Border], pulgar `onBrand`→[AqColor.OnBrandFill],
+ *   icono del pulgar `black`→[AqColor.PureBlack]. La pista inactiva
+ *   `line` queda a ~1,3:1 de la superficie (bajo el 3:1 de D-02): es la
+ *   asignación
  *   visual de Moon y el estado OFF se distingue por la posición del
  *   pulgar, su sombra y la semántica `Role.Switch`/`selected`
  *   (desviación documentada en ADR-0055, que supersede la excepción
@@ -103,7 +102,7 @@ fun AqSwitch(
             imageVector = AqPhosphorIcon.Check.vectorForSize(AqSize.X3s),
             contentDescription = null,
             size = AqSize.X3s,
-            tint = AqColor.Popo,
+            tint = AqColor.PureBlack,
         )
     },
     inactiveThumbWidget: (@Composable () -> Unit)? = {
@@ -111,7 +110,7 @@ fun AqSwitch(
             imageVector = AqPhosphorIcon.X.vectorForSize(AqSize.X3s),
             contentDescription = null,
             size = AqSize.X3s,
-            tint = AqColor.Popo,
+            tint = AqColor.PureBlack,
         )
     },
 ) {

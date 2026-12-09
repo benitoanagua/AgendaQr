@@ -10,8 +10,8 @@ import kotlin.test.assertTrue
 
 /**
  * Identidad de contextos (X-06): pares deterministas de colores Moon
- * (`MoonColors`), todos validados a AA. El acento de sistema es `piccolo` +
- * blanco; verde y bronce son derivados oscurecidos de `roshi` y `raditz`.
+ * (`MoonColors`), todos validados a AA. El acento de sistema es `brand` +
+ * blanco; verde y bronce son derivados oscurecidos de `green` y `bronze`.
  */
 class AqAccentTest {
 
@@ -55,21 +55,21 @@ class AqAccentTest {
             .associate { it.id to hex(it.background) }
         assertEquals(expected, actual)
 
-        // Par completo: texto blanco (goten) sobre los acentos oscuros y negro
-        // (popo) sobre los claros.
+        // Par completo: texto blanco (onBrand) sobre los acentos oscuros y negro
+        // (black) sobre los claros.
         val expectedOn = mapOf(
-            "system" to AqPalette.goten,
-            "blue" to AqPalette.goten,
-            "green" to AqPalette.goten,
-            "red" to AqPalette.goten,
-            "brown" to AqPalette.goten,
-            "bronze" to AqPalette.goten,
-            "slate" to AqPalette.goten,
-            "ink" to AqPalette.goten,
-            "mint" to AqPalette.popo,
-            "aqua" to AqPalette.popo,
-            "amber" to AqPalette.popo,
-            "coral" to AqPalette.popo,
+            "system" to AqPalette.onBrand,
+            "blue" to AqPalette.onBrand,
+            "green" to AqPalette.onBrand,
+            "red" to AqPalette.onBrand,
+            "brown" to AqPalette.onBrand,
+            "bronze" to AqPalette.onBrand,
+            "slate" to AqPalette.onBrand,
+            "ink" to AqPalette.onBrand,
+            "mint" to AqPalette.black,
+            "aqua" to AqPalette.black,
+            "amber" to AqPalette.black,
+            "coral" to AqPalette.black,
         )
         assertEquals(
             expectedOn,
@@ -86,8 +86,8 @@ class AqAccentTest {
             val ratio = contrast(accent.background, accent.onAccent)
             assertTrue(ratio >= 4.5, "${accent.id}: onAccent/background = $ratio < 4.5")
             assertTrue(
-                accent.onAccent == AqPalette.goten || accent.onAccent == AqPalette.popo,
-                "${accent.id}: onAccent debe ser goten o popo de Moon",
+                accent.onAccent == AqPalette.onBrand || accent.onAccent == AqPalette.black,
+                "${accent.id}: onAccent debe ser onBrand o black de Moon",
             )
         }
     }

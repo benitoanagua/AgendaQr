@@ -45,9 +45,9 @@ import com.agendaqr.core.ui.theme.AqSquircles
  * - Radio: interactiveXs (sm) / interactiveSm (md) — esquinas suavizadas,
  *   NO píldora completa.
  * - Colores: reposo fondo `goku`→[AqColor.Background], texto `textPrimary`;
- *   activo fondo `jiren`→[AqColor.Jiren], borde `piccolo`→[AqColor.BrandFill]
+ *   activo fondo `brandElevado`→[AqColor.BrandElevated], borde `brand`→[AqColor.BrandFill]
  *   si [showBorder]; texto e icono activos en [AqColor.EmphasisText] /
- *   [AqColor.EmphasisIcon] (AA en oscuro; BrandFill sobre jiren da 2.68:1 <
+ *   [AqColor.EmphasisIcon] (AA en oscuro; BrandFill sobre BrandElevated da 2.68:1 <
  *   4.5:1). Transición de 200 ms `easeInOutCubic` (hover effect de Moon usa
  *   la transición por defecto).
  * - Geometría: padding horizontal x3s (sm) / x2s (md) solo en los bordes
@@ -80,7 +80,7 @@ fun AqChip(
     val interactionSource = remember { MutableInteractionSource() }
     val isSelected = selected
     val container by animateColorAsState(
-        targetValue = if (isSelected && enabled) AqColor.Jiren else AqColor.Background,
+        targetValue = if (isSelected && enabled) AqColor.BrandElevated else AqColor.Background,
         animationSpec = tween(
             durationMillis = AqMotion.DurationMediumMs,
             easing = AqMotion.Easings.InOutCubic,

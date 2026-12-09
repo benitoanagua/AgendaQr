@@ -36,8 +36,8 @@ import com.agendaqr.core.ui.theme.AqSquircles
  *   (`borders.interactive*`), NO círculo completo.
  * - Texto de iniciales: `heading.text10/12/default/16/16/20` (semibold).
  * - Colores: fondo `goku`→[AqColor.Background], texto `textPrimary`,
- *   icono `iconPrimary`→[AqColor.TextPrimary], insignia `roshi`→
- *   [AqColor.Roshi].
+ *   icono `iconPrimary`→[AqColor.TextPrimary], insignia `statusGreen`→
+ *   [AqColor.StatusGreen].
  * - Insignia: diámetro `avatarSize × 12/64` y margen `avatarSize × 4/64`
  *   (`badgeSizeValue`/`badgeMarginValue` de `avatar_sizes.dart`,
  *   [AqComposition]).
@@ -53,7 +53,7 @@ fun AqAvatar(
     /** Muestra la insignia de punto de Moon (`showBadge`) cuando no hay
      *  slot [badge] personalizado. */
     showBadge: Boolean = false,
-    badgeColor: androidx.compose.ui.graphics.Color = AqColor.Roshi,
+    badgeColor: androidx.compose.ui.graphics.Color = AqColor.StatusGreen,
     contentDescription: String,
     modifier: Modifier = Modifier,
 ) {

@@ -31,8 +31,8 @@ internal actual fun Modifier.aqPinShadowPlatform(
     val halo = pinRadius + blur + arrowHeight
     val brush = Brush.radialGradient(
         colors = listOf(
-            AqColor.Popo.copy(alpha = alpha),
-            AqColor.Popo.copy(alpha = alpha * 0.55f),
+            AqColor.PureBlack.copy(alpha = alpha),
+            AqColor.PureBlack.copy(alpha = alpha * 0.55f),
             AqColor.Transparent,
         ),
         center = Offset(cx, cy),
