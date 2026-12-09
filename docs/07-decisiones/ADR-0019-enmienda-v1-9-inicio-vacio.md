@@ -1,18 +1,12 @@
 # ADR-0019 — Enmienda V1.9: inicio vacío y separadores oscuros
 
-## Estado
-Aceptado.
-
-## Contexto
-El estado vacío de Inicio no usa el FAB como única acción ni carece de botón
-propio: el vacío de primera ejecución muestra la acción
-"Traer un QR", el FAB se oculta mientras no haya destinos ni búsqueda activa,
-y se retira el encabezado "Todos los destinos" sobre el vacío.
+**Estado:** ACEPTADO
 
 ## Decisión
-- Registrar la enmienda como V1.9 de la especificación UX/UI.
-- Separadores y bordes: usan el rol semántico `divider`/`border` del tema; esta decisión de producto no fija colores hex ni reemplaza los tokens Moon.
+
+- En primera ejecución (sin destinos ni búsqueda activa) Inicio muestra el estado vacío con la acción «Traer un QR». El FAB se oculta y no hay encabezado «Todos los destinos» sobre el vacío.
+- Separadores y bordes usan los roles semánticos `divider` y `border` del tema; esta decisión no fija colores.
 
 ## Consecuencias
-- `DestinationsScreen` actualizado: `scrollable` condicional, acción en el vacío,
-  FAB oculto en primera ejecución, sin encabezado sobre el vacío.
+
+Se registra como V1.9 de la especificación UX/UI. `DestinationsScreen` implementa el comportamiento.

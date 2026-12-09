@@ -114,12 +114,13 @@ fun AqTextInput(
         lengthExceeded -> "Se excedió el límite de $maxLength caracteres"
         else -> null
     }
-    // Moon text_input: inactivo `beerus`, activo/enfocado `piccolo`,
+    // Bordes funcionales (PV-03): inactivo `line`/`border` no alcanza 3:1;
+    // se usa `functionalBorder` (≥ 3:1). Activo/enfocado `piccolo`,
     // error `chichi` (chichi→AqColor.Danger).
     val borderColor = when {
         effectiveIsError -> AqColor.Danger
         focused -> AqColor.Focus
-        else -> AqColor.Border
+        else -> AqColor.FunctionalBorder
     }
     val shape: androidx.compose.ui.graphics.Shape = when (size) {
         AqTextInputSize.Sm -> AqSquircles.InteractiveXs

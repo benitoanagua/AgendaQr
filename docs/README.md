@@ -38,42 +38,44 @@
 | [`05-design-system/08-component-lab.md`](05-design-system/08-component-lab.md) | Component Lab web (wasmJs): ejecución y registro de componentes |
 | [`05-design-system/09-verificacion.md`](05-design-system/09-verificacion.md) | Qué gates/pruebas verifican la spec y cómo se ejecutan |
 | [`05-design-system/10-licencias-terceros.md`](05-design-system/10-licencias-terceros.md) | Licencias, atribución y distribución de recursos |
+
 ## Decisiones
+
 | Documento | Contenido |
 |---|---|
-|---|---|
 | [`07-decisiones/01-decisiones-aprobadas.md`](07-decisiones/01-decisiones-aprobadas.md) | Decisiones aprobadas D-01…D-20 |
-| [`07-decisiones/ADR-0003-creacion-de-contextos.md`](07-decisiones/ADR-0003-creacion-de-contextos.md) | ADR: creación de contextos |
-| [`07-decisiones/ADR-0004-requeue-dead-letter.md`](07-decisiones/ADR-0004-requeue-dead-letter.md) | ADR: requeue/dead-letter |
-| [`07-decisiones/ADR-0006-politica-orientacion.md`](07-decisiones/ADR-0006-politica-orientacion.md) | ADR: política de orientación |
-| [`07-decisiones/ADR-0007-capturas-de-referencia.md`](07-decisiones/ADR-0007-capturas-de-referencia.md) | ADR: verificación de layout sin capturas versionadas |
-| [`07-decisiones/ADR-0008-guia-de-voz.md`](07-decisiones/ADR-0008-guia-de-voz.md) | ADR: guía de voz |
-| [`07-decisiones/ADR-0009-privacidad-en-pantalla.md`](07-decisiones/ADR-0009-privacidad-en-pantalla.md) | ADR: privacidad (propuesto) |
-| [`07-decisiones/ADR-0010-uiautomator-en-instrumentados.md`](07-decisiones/ADR-0010-uiautomator-en-instrumentados.md) | ADR: UiAutomator |
-| [`07-decisiones/ADR-0016-identidad-local-sin-cuenta.md`](07-decisiones/ADR-0016-identidad-local-sin-cuenta.md) | ADR: identidad local sin cuenta, login no obligatorio, namespace por perfil, PIN, migración y limitaciones |
-| [`07-decisiones/ADR-0018-correcciones-ux-captura-rapida.md`](07-decisiones/ADR-0018-correcciones-ux-captura-rapida.md) | ADR: correcciones UX de captura rápida (enmienda ADR-0016 y la congelación UX en su alcance) |
-| [`07-decisiones/ADR-0019-enmienda-v1-9-inicio-vacio.md`](07-decisiones/ADR-0019-enmienda-v1-9-inicio-vacio.md) | ADR: enmienda V1.9 inicio vacío y separadores oscuros |
-| [`07-decisiones/ADR-0031-adopcion-primitivos-componentes-sin-uso.md`](07-decisiones/ADR-0031-adopcion-primitivos-componentes-sin-uso.md) | ADR: política de adopción/retiro de componentes sin uso y criterio de componentes nuevos |
-| [`07-decisiones/ADR-0033-limites-de-campo-y-contador.md`](07-decisiones/ADR-0033-limites-de-campo-y-contador.md) | ADR: límites de campo y contador de caracteres |
-| [`07-decisiones/ADR-0034-seleccion-multiple-por-lote.md`](07-decisiones/ADR-0034-seleccion-multiple-por-lote.md) | ADR: selección múltiple por lote y política de confirmación destructiva |
-| [`07-decisiones/ADR-0035-insignia-navegacion-badge.md`](07-decisiones/ADR-0035-insignia-navegacion-badge.md) | ADR: insignia de navegación (badge de comprobantes sin asociar) |
-| [`07-decisiones/ADR-0036-descarte-teclado-propio-importe.md`](07-decisiones/ADR-0036-descarte-teclado-propio-importe.md) | ADR: descarte del teclado propio para el importe |
-| [`07-decisiones/ADR-0037-capacidad-share-extension.md`](07-decisiones/ADR-0037-capacidad-share-extension.md) | ADR: capacidad de plataforma para Share Extension |
-| [`07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md`](07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md) | ADR: geometría del spec, ancho adaptable y contrato de layout |
-| [`07-decisiones/ADR-0045-bandeja-sin-asociar-vacio-y-seleccion.md`](07-decisiones/ADR-0045-bandeja-sin-asociar-vacio-y-seleccion.md) | ADR: bandeja sin asociar — copy de vacío y pulsación larga |
-| [`07-decisiones/ADR-0049-component-lab-web-wasm.md`](07-decisiones/ADR-0049-component-lab-web-wasm.md) | ADR: Component Lab web (wasmJs) como módulo `:core:ui-lab` con registro de componentes |
-| [`07-decisiones/ADR-0051-switch-sin-halo-e-iconos-phosphor.md`](07-decisiones/ADR-0051-switch-sin-halo-e-iconos-phosphor.md) | ADR: recorte de la sombra del pulgar del switch e iconografía Phosphor en slots (geometría → ADR-0054, color → ADR-0055) |
-| [`07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md`](07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md) | ADR: Phosphor como catálogo único de iconos de producto; retiro de la familia de iconos previa |
-| [`07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md`](07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md) | ADR: una configuración de componentes compartida por Lab, galería y producción |
-| [`07-decisiones/ADR-0054-switch-rectangulo-redondeado.md`](07-decisiones/ADR-0054-switch-rectangulo-redondeado.md) | ADR: `AqSwitch` pasa de cápsula a rectángulo redondeado (radio = alto/4); supersede la geometría de ADR-0051 |
-| [`07-decisiones/ADR-0055-switch-colores-segun-spec.md`](07-decisiones/ADR-0055-switch-colores-segun-spec.md) | ADR: colores de `AqSwitch` según el spec (pista OFF line, ON brand); supersede la excepción de color de ADR-0055 |
-| [`07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md`](07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md) | ADR: patrón de selección por lote en Inicio (tap abre, long-press selecciona, borrado visible, "seleccionar todo" sobre visibles) |
-| [`07-decisiones/ADR-0057-orden-formulario-destino.md`](07-decisiones/ADR-0057-orden-formulario-destino.md) | ADR: reorden del formulario de destino (QR primero, nombre, categoría, contexto, nota, favorito) + foco al primer error |
-| [`07-decisiones/ADR-0058-pull-to-refresh-inicio.md`](07-decisiones/ADR-0058-pull-to-refresh-inicio.md) | ADR: pull-to-refresh en Inicio recarga datos locales con feedback |
-| [`07-decisiones/ADR-0060-contraste-y-divisores.md`](07-decisiones/ADR-0060-contraste-y-divisores.md) | ADR: contraste de texto y divisores (textTertiary == textSecondary; divisores decorativos fieles al spec) |
-| [`07-decisiones/ADR-0061-sombras-ui-kit.md`](07-decisiones/ADR-0061-sombras-ui-kit.md) | ADR: corrección de sombras y defectos del UI kit (core/ui); fuente de fidelidad del spec |
-| [`07-decisiones/ADR-0062-sombra-plana-ui-kit.md`](07-decisiones/ADR-0062-sombra-plana-ui-kit.md) | ADR: corrección de sombras, estilo plano en tarjetas estáticas y borde de 1 dp en flotantes oscuro |
-| [`ADR-0063-diseno-sistema-spec-first.md`](07-decisiones/ADR-0063-diseno-sistema-spec-first.md) | ADR: Design System spec-first; Moon como inspiraciM-CM-3n histM-CM-3orica |
+| [`07-decisiones/ADR-0003-creacion-de-contextos.md`](07-decisiones/ADR-0003-creacion-de-contextos.md) | Creación de contextos |
+| [`07-decisiones/ADR-0004-requeue-dead-letter.md`](07-decisiones/ADR-0004-requeue-dead-letter.md) | Recuperación de mutaciones en cuarentena (`DEAD_LETTER`); propuesta |
+| [`07-decisiones/ADR-0006-politica-orientacion.md`](07-decisiones/ADR-0006-politica-orientacion.md) | Política de orientación |
+| [`07-decisiones/ADR-0007-capturas-de-referencia.md`](07-decisiones/ADR-0007-capturas-de-referencia.md) | Verificación de layout sin capturas versionadas |
+| [`07-decisiones/ADR-0008-guia-de-voz.md`](07-decisiones/ADR-0008-guia-de-voz.md) | Guía de voz |
+| [`07-decisiones/ADR-0009-privacidad-en-pantalla.md`](07-decisiones/ADR-0009-privacidad-en-pantalla.md) | Privacidad en pantalla (propuesto) |
+| [`07-decisiones/ADR-0010-uiautomator-en-instrumentados.md`](07-decisiones/ADR-0010-uiautomator-en-instrumentados.md) | UiAutomator en instrumentados |
+| [`07-decisiones/ADR-0016-identidad-local-sin-cuenta.md`](07-decisiones/ADR-0016-identidad-local-sin-cuenta.md) | Identidad local sin cuenta, PIN, namespace por perfil y migración |
+| [`07-decisiones/ADR-0018-correcciones-ux-captura-rapida.md`](07-decisiones/ADR-0018-correcciones-ux-captura-rapida.md) | Correcciones UX de captura rápida (enmienda ADR-0016) |
+| [`07-decisiones/ADR-0019-enmienda-v1-9-inicio-vacio.md`](07-decisiones/ADR-0019-enmienda-v1-9-inicio-vacio.md) | Inicio vacío y separadores oscuros (V1.9) |
+| [`07-decisiones/ADR-0031-adopcion-primitivos-componentes-sin-uso.md`](07-decisiones/ADR-0031-adopcion-primitivos-componentes-sin-uso.md) | Adopción y retiro de componentes del design system |
+| [`07-decisiones/ADR-0033-limites-de-campo-y-contador.md`](07-decisiones/ADR-0033-limites-de-campo-y-contador.md) | Límites de campo y contador de caracteres |
+| [`07-decisiones/ADR-0034-seleccion-multiple-por-lote.md`](07-decisiones/ADR-0034-seleccion-multiple-por-lote.md) | Selección múltiple por lote y confirmación destructiva |
+| [`07-decisiones/ADR-0035-insignia-navegacion-badge.md`](07-decisiones/ADR-0035-insignia-navegacion-badge.md) | Insignia de navegación (comprobantes sin asociar) |
+| [`07-decisiones/ADR-0036-descarte-teclado-propio-importe.md`](07-decisiones/ADR-0036-descarte-teclado-propio-importe.md) | Descarte del teclado propio para el importe |
+| [`07-decisiones/ADR-0037-capacidad-share-extension.md`](07-decisiones/ADR-0037-capacidad-share-extension.md) | Capacidad de plataforma para Share Extension |
+| [`07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md`](07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md) | Geometría del spec y contrato de layout |
+| [`07-decisiones/ADR-0045-bandeja-sin-asociar-vacio-y-seleccion.md`](07-decisiones/ADR-0045-bandeja-sin-asociar-vacio-y-seleccion.md) | Bandeja sin asociar: vacío y pulsación larga |
+| [`07-decisiones/ADR-0049-component-lab-web-wasm.md`](07-decisiones/ADR-0049-component-lab-web-wasm.md) | Component Lab web (wasmJs) y `AqComponentRegistry` |
+| [`07-decisiones/ADR-0051-switch-sin-halo-e-iconos-phosphor.md`](07-decisiones/ADR-0051-switch-sin-halo-e-iconos-phosphor.md) | Switch sin halo; Check/X Phosphor por defecto |
+| [`07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md`](07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md) | Phosphor como catálogo único de iconos |
+| [`07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md`](07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md) | Una configuración de componentes para Lab, galería y producción |
+| [`07-decisiones/ADR-0054-switch-rectangulo-redondeado.md`](07-decisiones/ADR-0054-switch-rectangulo-redondeado.md) | `AqSwitch` rectangular redondeado (radio = alto/4) |
+| [`07-decisiones/ADR-0055-switch-colores-segun-spec.md`](07-decisiones/ADR-0055-switch-colores-segun-spec.md) | Colores de `AqSwitch` según el spec y desviación de contraste |
+| [`07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md`](07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md) | Selección por lote en Inicio |
+| [`07-decisiones/ADR-0057-orden-formulario-destino.md`](07-decisiones/ADR-0057-orden-formulario-destino.md) | Orden del formulario de destino y foco al primer error |
+| [`07-decisiones/ADR-0058-pull-to-refresh-inicio.md`](07-decisiones/ADR-0058-pull-to-refresh-inicio.md) | Pull-to-refresh en Inicio recarga datos locales |
+| [`07-decisiones/ADR-0060-contraste-y-divisores.md`](07-decisiones/ADR-0060-contraste-y-divisores.md) | Contraste de texto y divisores |
+| [`07-decisiones/ADR-0062-sombra-plana-ui-kit.md`](07-decisiones/ADR-0062-sombra-plana-ui-kit.md) | Sombras del UI kit: corrección, estilo plano y borde oscuro en flotantes |
+| [`07-decisiones/ADR-0063-diseno-sistema-spec-first.md`](07-decisiones/ADR-0063-diseno-sistema-spec-first.md) | Design System spec-first; Moon como inspiración histórica |
+| [`07-decisiones/ADR-0064-bordes-funcionales-controles.md`](07-decisiones/ADR-0064-bordes-funcionales-controles.md) | Bordes funcionales (≥ 3:1) en controles de entrada y acción |
+
 ## Cómo se mantiene
 
 - Una sola fuente por tema: producto, arquitectura, calidad, estado y operaciones

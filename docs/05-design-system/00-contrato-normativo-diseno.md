@@ -41,41 +41,9 @@ El Design System de Agenda QR (Aq*) es la autoridad visual para color, anatomía
 9. **Espaciado y geometría.** Las separaciones, rellenos y gaps propios de cada componente reproducen sus medidas de `spec/componentes.json`. `AqLayout` centraliza la composición de producto (`BetweenOrganisms`, `InGroup`, `CellPadding`, `CardPadding`, `LabelToField`, `DockVertical`) y declara cada valor como token; una separación de pantalla no se etiqueta como token del spec si el spec no define ese patrón. Nunca se usa `AqSize` como escala genérica de huecos ni se escriben literales visuales en componentes.
 
 
-### Roles semánticos de partida (tema claro / oscuro)
+### Dónde está el resto
 
-| Rol semántico | Claro | Oscuro |
-|---|---|---|
-| Fondo de página | `#FFFFFF` canvas | `#000000` canvas |
-| Superficie | `#FFF6F7F9` surface | `#FF1F1F1F` surface |
-| Texto primario | `#000000` ink | `#FFFFFF` ink |
-| Texto secundario | `#FF687083` inkMuted | `#FF94989E` inkMuted |
-| Borde / divisor | `#FFDCDEE3` line | `#FF292929` line |
-| Acción rellena, foco | `#FF5C33CF` brand | `#FF5C33CF` brand (foco `#FFA58FE5`) |
-| Texto sobre acción | `#FFFFFF` onBrand | `#FFFFFF` onBrand |
-| Crítico (relleno) | `#FFD33030` red | `#FFD33030` red |
-| Éxito (relleno) | `#FF337D3C` | `#FF337D3C` |
-| Advertencia (relleno) | `#FFFFB319` amber | `#FFFFB319` amber |
-| Información | `#FF3448F0` tealSoft | `#FF8F9AF7` |
-| Velo de modal | `#8F000000` scrim | `#8F000000` scrim |
-
-El resto de roles se deriva según PV-01…PV-05 y se valida a AA en `AqSchemeTest` y `AqContrastPairsTest`.
-
-### Jerarquía de selección, alertas, formularios y acciones (8.4)
-
-Reglas únicas del sistema; una pantalla nunca crea un patrón paralelo.
-
-**Selección — tabs vs segmentado vs chips.** Un solo lenguaje visual de selección: pista `surfaceSecondary` + píldora activa + badge de conteo.
-- `AqTabs` = navegación entre vistas hermanas de una misma superficie (QR · Actividades · Comprobantes). Semántica `Role.Tab` + `selected`, fila desplazable, objetivo ≥48 dp. El conteo vive en `AqTab.count`, nunca como texto suelto bajo la barra.
-- `AqSegmentedControl` = elección excluyente dentro de un formulario o filtro (Pago/Cobro, Todos/Favoritos). Semántica de radio.
-- `AqChipGroup` = conjunto compacto de opciones o atajos (moneda, Hoy/Ayer, sugerencias). La selección no depende solo del color: check + relleno de acento + borde reforzado.
-
-**Alertas.** `AqStatusBanner` = estado persistente/accionable bajo la barra superior (vía `AppStatusHost` o local). `AqSnackbarHost`/`AqFeedbackEvent` = confirmaciones transitorias. Los indicadores offline/pendientes compactos usan badge/píldora, no banner completo. En el banner, el icono leading es la semántica del tono (`AqTone.iconVector`, distinto por variante) y el cierre es `AqIcons.Close` (X simple, acción ≥48 dp con descripción), nunca el mismo glifo del estado.
-
-**Formularios.** Jerarquía fija: 1) campo hero (`AqAmountInput`, tipografía `Amount` + símbolo de moneda); 2) secundarios en `AqFormSection` con encabezado ÚNICO — el título nombra el grupo y nunca se repite como label de campo; 3) opcionales con UN marcador discreto (`optionalLabel`, p. ej. "Opcional"), prohibido "(opcional)" dentro de la etiqueta; 4) acción primaria fija y dominante (`AqBottomAction`). Campos compuestos usan `AqFormField` (label + opcional + ayuda/error). Los atajos de fecha (Hoy/Ayer) son `AqChipGroup` acoplados al campo y reflejan el día elegido. "Otra…" muestra el valor elegido en la etiqueta del chip, sin duplicar el label del grupo.
-
-**Acciones.** Una acción primaria por pantalla. Jerarquía: `AqPrimaryButton` > `AqSecondaryButton`/`AqOutlineButton` > `AqTextAction` > destructiva (`AqDangerButton` o `AqTextActionVariant.Danger`) que exige `AqDialog(destructive = true)` cuando es irreversible. En la barra superior caben máximo 2 acciones visibles + overflow: visibles las contextuales, en overflow las destructivas o infrecuentes, y nunca la misma acción en ambos sitios. En el detalle, la acción secundaria vive dentro de su sección y la destructiva va separada al final (o en overflow según el modelo de acciones de la pantalla), con una sola vía de ejecución.
-
-**Filas clave-valor.** Los metadatos de detalle usan `AqMetaRow` (etiqueta/valor con icono opcional); el monto y el tipo conservan la jerarquía hero (cifra grande + `AqTonalTag`).
+Los valores de color y los roles semánticos de ambos temas viven en [`03-tokens.md`](03-tokens.md). Los patrones de selección, alertas, formularios, acciones y filas clave-valor viven en [`05-patrones.md`](05-patrones.md): son reglas únicas del sistema y una pantalla nunca crea un patrón paralelo.
 
 ## 3. Extensiones del producto
 

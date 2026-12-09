@@ -2,7 +2,7 @@
 
 **Estado:** Normativo — fuente única de tokens (ADR-0063).
 **Fuente máquina-legible:** [`spec/tokens.json`](spec/tokens.json) (tres capas DTCG: `ref`, `sys`, `comp`).
-Este documento espeja `spec/tokens.json` y los valores de `core/ui/.../theme/AqTokens.kt` (capas `AqPalette`, `AqColorScheme`, `AqColor`). Ningún valor numérico cambió respecto a la fuente de referencia (R1).
+Este documento espeja `spec/tokens.json` y los valores de `core/ui/.../theme/AqTokens.kt` (capas `AqPalette`, `AqColorScheme`, `AqColor`).
 
 ## 1. Primitivas de color (capa `ref`)
 
@@ -14,7 +14,7 @@ Este documento espeja `spec/tokens.json` y los valores de `core/ui/.../theme/AqT
 | `ink` | #FF000000 | texto primario claro |
 | `line` | #FFDCDEE3 | borde y divisor claro |
 | `hoverOverlay` | #0A000000 | superposición de hover, alfa 0,04 |
-| `black` | #FF000000 | negro puro (pulgar del switch, sombra del pin) |
+| `black` | #FF000000 | negro puro (glifo del pulgar del switch, sombra del pin) |
 | `amber` | #FFFFB319 | |
 | `rose` | #FFFF4E64 | |
 | `green` | #FF49B356 | estado éxito, insignia de avatar |
@@ -58,6 +58,7 @@ Este documento espeja `spec/tokens.json` y los valores de `core/ui/.../theme/AqT
 | `successContainer` | #FFEDF7EE |
 | `warning` | #FF805A0C |
 | `warningContainer` | #FFFFF6E3 |
+| `info` | #FF3448F0 |
 | `infoContainer` | #FFEFF0FE |
 | `brandDisabled` | #995C33CF (alfa 0,60) |
 | `inkMutedDisabled` | #99687083 (alfa 0,60) |
@@ -138,6 +139,15 @@ Familia: **Inter 4.0 (SIL OFL 1.1)**, empaquetada como recursos multiplataforma 
 | `BodyMd` | 16 / 24 sp | regular 400 |
 | `BodySm` | 14 / 20 sp | regular 400 |
 | `BodyXs` | 12 / 16 sp | regular 400 |
+
+**Roles de producto** (derivados de los anteriores, `AqTypography`):
+
+| Rol | Definición | Uso |
+|---|---|---|
+| `Amount` | 32 / 40 sp, semibold 600, numerales tabulares (`tnum`) | cifra hero del importe (`AqAmountInput`, detalle) |
+| `AmountSymbol` | 14 / 20 sp, bold 700 | símbolo de moneda junto al importe |
+| `RowTitle` | `BodyMd` (16 / 24 sp) en semibold 600 | título de fila de lista |
+| `Body` / `Label` / `Caption` | `BodySm` / `BodyMd` / `BodyXs` | cuerpo, etiqueta de campo, texto auxiliar |
 
 Los tamaños heredan la escala del spec (12, 14, 16, 18, 20, 24, 32, 40 sp). No se define tracking (0 sp). Los tamaños arbitrarios aplican el ratio de `heading-2xl` (1,25) o `body-md` (1,5) (PV-06).
 
