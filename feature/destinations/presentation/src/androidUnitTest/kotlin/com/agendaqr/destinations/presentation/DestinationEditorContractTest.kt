@@ -57,7 +57,7 @@ class DestinationEditorContractTest {
                     error = null,
                     onClearError = {},
                     onRetryError = {},
-                    onCreateContext = { _, _ -> },
+                    onCreateCtx = { _, _, _ -> },
                     justCreatedContextId = null,
                 )
             }
@@ -87,7 +87,7 @@ class DestinationEditorContractTest {
                     error = null,
                     onClearError = {},
                     onRetryError = {},
-                    onCreateContext = { _, _ -> },
+                    onCreateCtx = { _, _, _ -> },
                     justCreatedContextId = null,
                 )
             }

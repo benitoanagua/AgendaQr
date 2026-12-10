@@ -23,6 +23,7 @@ import agendaqr.core.ui.generated.resources.inter_bold
 import agendaqr.core.ui.generated.resources.inter_medium
 import agendaqr.core.ui.generated.resources.inter_regular
 import agendaqr.core.ui.generated.resources.inter_semi_bold
+import agendaqr.core.ui.generated.resources.jetbrains_mono_regular
 import org.jetbrains.compose.resources.Font
 import kotlin.math.pow
 
@@ -324,6 +325,9 @@ val LocalAqColorScheme = compositionLocalOf { LightAqColorScheme }
 /** Familia de la interfaz. Se resuelve dentro de la composición (recursos CMP). */
 val LocalAqFontFamily = compositionLocalOf<FontFamily> { FontFamily.Default }
 
+/** Familia mono para importes y badges. Se resuelve dentro de la composición. */
+val LocalAqMonoFontFamily = compositionLocalOf<FontFamily> { FontFamily.Default }
+
 /**
  * Carga los TTF estáticos de Inter (SIL OFL 1.1) distribuidos como recursos
  * multiplataforma. No se empaqueta fuente propia (Averta Std es comercial),
@@ -335,6 +339,17 @@ internal fun rememberAqInterFontFamily(): FontFamily = FontFamily(
     Font(resource = Res.font.inter_medium, weight = AqWeight.Medium),
     Font(resource = Res.font.inter_semi_bold, weight = AqWeight.SemiBold),
     Font(resource = Res.font.inter_bold, weight = AqWeight.Bold),
+)
+
+/**
+ * Carga JetBrains Mono (SIL OFL 1.1) para alineamiento numérico de importes.
+ * Solo se registra el corte Regular; los pesos mayores se resuelven con
+ * sintética del runtime (evita negrita falsa si no hay red para descargar
+ * los cortes adicionales).
+ */
+@Composable
+internal fun rememberAqMonoFontFamily(): FontFamily = FontFamily(
+    Font(resource = Res.font.jetbrains_mono_regular, weight = AqWeight.Regular),
 )
 
 /**
@@ -927,6 +942,12 @@ object AqType {
     val Body6: TextUnit = 6.sp
     /** `body.text20`/`heading.text20`: iniciales del avatar x2l. */
     val Body20: TextUnit = 20.sp
+    /** Rol mono para badges, encabezados de día y contadores. */
+    val Mono: TextUnit = 14.sp
+    val LineHeightMono: TextUnit = 20.sp
+    /** Rol mono para importes (alignamiento numérico). */
+    val MonoAmount: TextUnit = 16.sp
+    val LineHeightMonoAmount: TextUnit = 22.sp
     val LineHeightLabel = LineHeightBodyMd
     val LineHeightDialog = LineHeightBodyLg
     val LineHeightBody = LineHeightBodySm
@@ -1120,6 +1141,20 @@ object AqTextStyles {
     val SectionHeader = BodySm
     /** Rol de producto: `heading-lg`, antes mezclado con `body-lg`. */
     val Title = HeadingLg
+    /** Rol mono para badges, encabezados de día y contadores. */
+    val Mono = TextStyle(
+        fontSize = AqType.Mono,
+        lineHeight = AqType.LineHeightMono,
+        fontWeight = AqWeight.Medium,
+        letterSpacing = AqTracking.Normal,
+    )
+    /** Rol mono para importes (alignamiento numérico). */
+    val MonoAmount = TextStyle(
+        fontSize = AqType.MonoAmount,
+        lineHeight = AqType.LineHeightMonoAmount,
+        fontWeight = AqWeight.SemiBold,
+        letterSpacing = AqTracking.Normal,
+    )
 }
 
 /** Duraciones y curvas; los roles de producto son X-04. */

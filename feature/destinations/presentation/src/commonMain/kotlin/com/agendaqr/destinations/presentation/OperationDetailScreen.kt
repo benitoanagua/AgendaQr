@@ -1,6 +1,7 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqSquircles
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqWeight
+import com.agendaqr.core.ui.theme.LocalAqMonoFontFamily
 import com.agendaqr.destinations.data.SyncResource
 import com.agendaqr.destinations.domain.*
 
@@ -119,8 +121,14 @@ internal fun OperationDetailScreen(
                 amountText?.let {
                     AqText(
                         it,
-                        size = AqType.Amount,
+                        size = AqType.MonoAmount,
                         fontWeight = AqWeight.SemiBold,
+                        color = if (operation.type == OperationType.COBRO) {
+                            AqColor.Success
+                        } else {
+                            AqColor.Danger
+                        },
+                        fontFamily = LocalAqMonoFontFamily.current,
                     )
                 }
                 Row(
@@ -180,7 +188,21 @@ internal fun OperationDetailScreen(
             )
         }
 
-        AqSectionTitle(text = AppStrings.SeccionComprobantes)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AqSectionTitle(text = AppStrings.SeccionComprobantes)
+            AqText(
+                text = AppStrings.AsociarComprobante,
+                size = AqType.Label,
+                color = AqColor.Link,
+                modifier = Modifier
+                    .clickable { viewModel.onAction(OperationAction.OpenUnassociated) }
+                    .padding(AqSpacing.Xs),
+            )
+        }
         if (state.operationComprobantes.isEmpty()) {
             AqText(AppStrings.SinComprobanteAdjunto, color = AqColor.TextSecondary)
         } else {

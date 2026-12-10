@@ -3,6 +3,7 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,19 +17,34 @@ import com.agendaqr.core.ui.components.AqAccordion
 import com.agendaqr.core.ui.components.AqAppBarAction
 import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.core.ui.components.AqButtonVariant
+import com.agendaqr.core.ui.components.AqEditorialHeader
+import com.agendaqr.core.ui.components.AqFavoriteToggle
 import com.agendaqr.core.ui.components.AqIcons
 import com.agendaqr.core.ui.components.AqMenuItem
 import com.agendaqr.core.ui.components.AqModal
 import com.agendaqr.core.ui.components.AqQrPreview
 import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqToastHost
+import com.agendaqr.core.ui.components.AqSectionTitle
 import com.agendaqr.core.ui.components.AqText
+import com.agendaqr.core.ui.components.AqToastHost
 import com.agendaqr.core.ui.components.AqToastHostState
 import com.agendaqr.core.ui.components.rememberAqClipboard
+import com.agendaqr.core.ui.theme.AqColor
+import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqType
+import com.agendaqr.core.ui.theme.AqWeight
+import com.agendaqr.core.ui.theme.LocalAqMonoFontFamily
 import com.agendaqr.destinations.domain.Destination
+import com.agendaqr.destinations.domain.Operation
+import com.agendaqr.destinations.domain.OperationType
+import com.agendaqr.destinations.presentation.operationAmountText
+import com.agendaqr.destinations.presentation.operationTitle
+import com.agendaqr.destinations.presentation.operationTypeIcon
+import com.agendaqr.destinations.presentation.operationTypeTone
+
+private const val RECENT_ACTIVITIES_LIMIT = 3
 
 /**
  * S05 — Detalle de un destino.
@@ -40,10 +56,16 @@ import com.agendaqr.destinations.domain.Destination
  * El valor codificado del QR nunca se muestra como texto: la fila de
  * acceso al QR lleva la vista previa como miniatura y metadatos humanos
  * (categoría/nota), no datos técnicos.
+ *
+ * Muestra las últimas actividades del destino (hasta [RECENT_ACTIVITIES_LIMIT])
+ * con enlace "Ver todas" cuando hay más, y permite alternar el favorito.
  */
 @Composable
 fun DestinationDetailScreen(
     destination: Destination,
+    operations: List<Operation> = emptyList(),
+    isFavorite: Boolean = false,
+    onToggleFavorite: ((Boolean) -> Unit)? = null,
     onShowQr: () -> Unit = {},
     onEdit: () -> Unit = {},
     onDelete: () -> Unit = {},
@@ -59,10 +81,23 @@ fun DestinationDetailScreen(
         destination.category?.takeIf { it.isNotBlank() },
         destination.note?.takeIf { it.isNotBlank() },
     ).joinToString(" · ").takeIf { it.isNotBlank() }
+    val recentActivities = operations.take(RECENT_ACTIVITIES_LIMIT)
+    val hasMoreActivities = operations.size > RECENT_ACTIVITIES_LIMIT
     AqScreen(
         title = destination.name.ifBlank { AppStrings.SinNombre },
         onBack = onBack,
         backLabel = AppStrings.Volver,
+        actions = if (onToggleFavorite != null) {
+            listOf(
+                AqAppBarAction(
+                    label = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito,
+                    icon = AqIcons.Favorite,
+                    onClick = { onToggleFavorite(!isFavorite) },
+                ),
+            )
+        } else {
+            emptyList()
+        },
         overflowActions = listOf(
             AqAppBarAction(AppStrings.RegistrarOperacion, AqIcons.Register, onRegisterOperation),
             AqAppBarAction(AppStrings.Editar, AqIcons.Edit, onEdit),
@@ -86,6 +121,15 @@ fun DestinationDetailScreen(
                         encodedQr = destination.qr.encoded,
                         size = AqSize.Md,
                     )
+                },
+                trailing = {
+                    if (onToggleFavorite != null) {
+                        AqFavoriteToggle(
+                            favorite = isFavorite,
+                            onCheckedChange = { onToggleFavorite(it) },
+                            contentDescription = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito,
+                        )
+                    }
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -127,6 +171,78 @@ fun DestinationDetailScreen(
                 variant = AqButtonVariant.Text,
                 modifier = Modifier.fillMaxWidth(),
             )
+            // Últimas actividades del destino.
+            if (recentActivities.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
+                ) {
+                    AqSectionTitle(text = AppStrings.UltimasActividades)
+                    recentActivities.forEachIndexed { index, activity ->
+                        val amountText = operationAmountText(activity)
+                        val amountColor = if (activity.type == OperationType.COBRO) {
+                            AqColor.Success
+                        } else {
+                            AqColor.Danger
+                        }
+                        val isLast = index == recentActivities.lastIndex
+                        AqMenuItem(
+                            title = operationTitle(activity),
+                            subtitle = activity.concept?.takeIf { it.isNotBlank() },
+                            onClick = { },
+                            leading = {
+                                com.agendaqr.core.ui.components.AqIcon(
+                                    imageVector = operationTypeIcon(activity.type),
+                                    contentDescription = null,
+                                    size = com.agendaqr.core.ui.theme.AqMetrics.IconSizeCompact,
+                                    tint = amountColor,
+                                )
+                            },
+                            trailing = {
+                                amountText?.let {
+                                    AqText(
+                                        it,
+                                        size = AqType.MonoAmount,
+                                        fontWeight = AqWeight.SemiBold,
+                                        color = amountColor,
+                                        fontFamily = LocalAqMonoFontFamily.current,
+                                    )
+                                }
+                            },
+                            meta = {
+                                androidx.compose.foundation.layout.Row(
+                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(com.agendaqr.core.ui.theme.AqSpacing.Xs),
+                                ) {
+                                    com.agendaqr.core.ui.components.AqIcon(
+                                        imageVector = com.agendaqr.core.ui.components.AqIcons.Calendar,
+                                        contentDescription = null,
+                                        size = com.agendaqr.core.ui.theme.AqMetrics.IconSizeCompact,
+                                        tint = com.agendaqr.core.ui.theme.AqColor.TextTertiary,
+                                    )
+                                    AqText(
+                                        text = com.agendaqr.destinations.presentation.formatDate(activity.occurredAt),
+                                        color = com.agendaqr.core.ui.theme.AqColor.TextTertiary,
+                                        size = com.agendaqr.core.ui.theme.AqType.Caption,
+                                    )
+                                }
+                            },
+                            selected = false,
+                            showDivider = !isLast,
+                        )
+                    }
+                    if (hasMoreActivities) {
+                        com.agendaqr.core.ui.components.AqText(
+                            text = AppStrings.VerMas,
+                            size = com.agendaqr.core.ui.theme.AqType.BodySm,
+                            color = com.agendaqr.core.ui.theme.AqColor.Link,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = AqSpacing.Xs),
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -138,8 +254,6 @@ fun DestinationDetailScreen(
             destructive = true,
             onConfirm = {
                 showDeleteConfirm = false
-                // El guardado local y el encolado son atómicos (§5): el
-                // anuncio es inmediato y el host sobrevive a la navegación.
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 appHosts?.toastHost?.show(AppStrings.Eliminado)
                 onDelete()

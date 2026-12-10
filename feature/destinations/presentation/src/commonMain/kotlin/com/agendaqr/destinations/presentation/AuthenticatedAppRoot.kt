@@ -245,8 +245,8 @@ internal fun AuthenticatedAppRoot(
                         onRetrySync = retrySync,
                         destinationsViewModel = graph.destinationsViewModel,
                         contextState = contextState,
-                        onCreateContext = { name, note ->
-                            graph.contextsViewModel.onAction(ContextAction.Create(name, note))
+                        onCreateCtx = { name: String, note: String?, iconKey: String? ->
+                            graph.contextsViewModel.onAction(ContextAction.Create(name, note, iconKey))
                         },
                     )
                     AppRoute.Home -> HomeSurface(
@@ -259,6 +259,7 @@ internal fun AuthenticatedAppRoot(
                         appHosts = appHosts,
                         syncLookup = syncLookup,
                         onRetrySync = retrySync,
+                        operations = operationState.operations,
                         onSearchOpened = {
                             searchReturnDestinationId = null
                             searchAutoFocus = true
@@ -317,7 +318,7 @@ private fun OperationsSurface(
     onRetrySync: () -> Unit,
     destinationsViewModel: DestinationsViewModel,
     contextState: ContextsUiState,
-    onCreateContext: (name: String, note: String?) -> Unit,
+    onCreateCtx: (name: String, note: String?, iconKey: String?) -> Unit,
 ) {
     when (val route = state.route) {
         OperationRoute.List -> OperationListScreen(
@@ -332,7 +333,7 @@ private fun OperationsSurface(
             viewModel = viewModel,
             existing = null,
             appHosts = appHosts,
-            onCreateContext = onCreateContext,
+            onCreateCtx = onCreateCtx,
             justCreatedContextId = contextState.justCreatedContextId,
         )
         is OperationRoute.Edit -> OperationEditorScreen(
@@ -340,7 +341,7 @@ private fun OperationsSurface(
             viewModel = viewModel,
             existing = state.operations.firstOrNull { it.id == route.id },
             appHosts = appHosts,
-            onCreateContext = onCreateContext,
+            onCreateCtx = onCreateCtx,
             justCreatedContextId = contextState.justCreatedContextId,
         )
         is OperationRoute.Detail -> OperationDetailScreen(

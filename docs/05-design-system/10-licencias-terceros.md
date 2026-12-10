@@ -53,6 +53,21 @@ SOFTWARE.
 - Aviso incluido también en `androidApp/third-party-notices/` y empaquetado
   como asset Android. La distribución de avisos en iOS no está verificada.
 
+## JetBrains Mono — SIL Open Font License 1.1
+
+- Fuente: release del proyecto JetBrains Mono
+  (<https://github.com/JetBrains/JetBrains-Mono>), TTF estático Regular.
+- Licencia: SIL Open Font License 1.1; texto íntegro en
+  `core/ui/src/commonMain/composeResources/files/JetBrainsMono-OFL.txt`.
+- Uso: un TTF estático (`jetbrains_mono_regular`) empaquetado como recurso
+  multiplataforma y cargado desde `AqTheme` para los roles tipográficos
+  mono (`AqType.Mono`, `AqType.MonoAmount`) usados en importes y badges.
+- Solo se registra el corte Regular; los pesos mayores se resuelven con
+  sintética del runtime. No se descargaron cortes adicionales por falta de
+  conectividad durante la implementación.
+- Aviso incluido también en `androidApp/third-party-notices/` y
+  `iosApp/ThirdPartyNotices.txt`.
+
 ```text
 Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 

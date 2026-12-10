@@ -62,6 +62,8 @@ internal object AppStrings {
     val Comprobante2 = "Comprobante · "
     val ComprobantesSinAsociar = "Comprobantes sin asociar"
     val Comprobantes = "Comprobantes"
+    /** Enlace para asociar un comprobante desde el detalle de una actividad. */
+    val AsociarComprobante = "Asociar comprobante"
     val Concepto = "Concepto: "
     val Contextos = "Contextos"
     val Contrasena = "Contraseña"
@@ -205,6 +207,7 @@ internal object AppStrings {
     val SinContextos = "Sin contextos"
     val SinContextosDisponibles = "Sin contextos disponibles."
     val SinResultados = "Sin resultados"
+    val Resultados = "resultados"
     val NoSeEncontraronResultados = "No se encontraron resultados"
     val TraeAAgendaQrAlgo = "Trae a Agenda QR algo que ya tienes."
     val TraeVariosElementosAAgenda = "Trae varios elementos a Agenda QR."
@@ -290,6 +293,8 @@ internal object AppStrings {
     val AsociarAhora = "Asociar ahora"
     val AunNoHayOperaciones = "Aún no hay actividades"
     val AunNoHayComprobantes = "Aún no hay comprobantes"
+    /** Encabezado de la sección de últimas actividades del detalle de destino. */
+    val UltimasActividades = "Últimas actividades"
     val comprobantesEnContextoHint = "Los comprobantes vinculados a este contexto aparecen aquí."
     val NoHayCoincidencias = "No hay coincidencias"
     val registerFirstPaymentHint = "Registra tu primer pago o cobro."
@@ -386,6 +391,10 @@ internal object AppStrings {
     val OtrosDestinos = "Otros destinos"
     /** Sufijo de conteo para el badge del header editorial de Contextos. */
     val Grupos = "grupos"
+    /** Etiqueta de la tarjeta resumen del mes en la lista de operaciones. */
+    val ResumenDelMes = "Resumen del mes"
+    /** Título de la sección de selección de ícono en el diálogo de creación de contexto. */
+    val Icono = "Ícono"
     /** Estado vacío propio del filtro Favoritos cuando no hay ninguno. */
     val AunNoHayFavoritos = "Aún no tienes favoritos"
     val MarcaUnDestinoConEstrella = "Marca un destino con la estrella para verlo aquí."

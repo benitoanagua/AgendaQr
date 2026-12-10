@@ -50,7 +50,7 @@ fun DestinationEditorScreen(
     error: UserFacingError? = null,
     onClearError: () -> Unit = {},
     onRetryError: () -> Unit = {},
-    onCreateContext: (name: String, note: String?) -> Unit = { _, _ -> },
+    onCreateCtx: (name: String, note: String?, iconKey: String?) -> Unit = { _, _, _ -> },
     justCreatedContextId: String? = null,
 ) {
     val isNew = existing == null
@@ -215,7 +215,7 @@ fun DestinationEditorScreen(
             onSelect = { id -> selection = selection.select(id) },
             onRemove = { selection = selection.removeContext() },
             onCancel = { selection = selection.cancelPicker() },
-            onCreateContext = onCreateContext,
+            onCreateCtx = onCreateCtx,
             justCreatedContextId = justCreatedContextId,
         )
     }

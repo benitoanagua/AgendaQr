@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.padding
+import com.agendaqr.core.ui.components.AqHairline
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -22,6 +24,7 @@ import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.core.ui.components.AqButtonSize
 import com.agendaqr.core.ui.components.AqButtonVariant
 import com.agendaqr.core.ui.components.AqCheckbox
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqEmptyPlaceholder
 import com.agendaqr.core.ui.components.AqIcon
 import com.agendaqr.core.ui.components.AqIcons
@@ -32,6 +35,7 @@ import com.agendaqr.core.ui.components.AqNavDestination
 import com.agendaqr.core.ui.components.AqScreen
 import com.agendaqr.core.ui.components.AqSelectionToolbar
 import com.agendaqr.core.ui.components.AqSegmentedControl
+import com.agendaqr.core.ui.components.AqSectionTitle
 import com.agendaqr.core.ui.components.AqSegmentedOption
 import com.agendaqr.core.ui.components.AqSkeletonBlock
 import com.agendaqr.core.ui.components.AqSearchInput
@@ -45,6 +49,7 @@ import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqSquircles
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqWeight
+import com.agendaqr.core.ui.theme.LocalAqMonoFontFamily
 import com.agendaqr.destinations.data.SyncResource
 import com.agendaqr.destinations.domain.*
 
@@ -80,7 +85,7 @@ internal fun OperationListScreen(
     val toastHost = appHosts?.toastHost
 
     AqScreen(
-        title = AppStrings.Operaciones,
+        title = "",
         topBar = if (selectionMode) {
             {
                 AqSelectionToolbar(
@@ -117,144 +122,228 @@ internal fun OperationListScreen(
         },
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
-        ) {
-            AqSearchInput(
-                label = AppStrings.Buscar,
-                value = state.query,
-                onValueChange = { viewModel.onAction(OperationAction.Search(it)) },
-                placeholder = AppStrings.BuscarOperaciones,
-                clearLabel = AppStrings.Limpiar,
-                onClear = { viewModel.onAction(OperationAction.Search("")) },
+        // §S07: header editorial con título, badge del mes más reciente y
+        // overflow de comprobantes sin asociar.
+        val monthlyGroups = groupOperationsByMonthAndDay(paged)
+        val latestMonth = monthlyGroups.firstOrNull()
+        val latestMonthLabel = latestMonth?.monthLabel?.let { monthAbbreviatedLabel(latestMonth.monthKey) }
+        val overflowActions = mutableListOf<AqAppBarAction>()
+        if (state.unassociated.isNotEmpty()) {
+            overflowActions += AqAppBarAction(
+                AppStrings.ComprobantesSinAsociar + " (" + state.unassociated.size + ")",
+                icon = AqIcons.Inbox,
+                onClick = { viewModel.onAction(OperationAction.OpenUnassociated) },
             )
-            AqSegmentedControl(
-                options = listOf(
-                    com.agendaqr.core.ui.components.AqSegmentedOption(
-                        label = AppStrings.Todas, count = operations.size),
-                    com.agendaqr.core.ui.components.AqSegmentedOption(
-                        label = AppStrings.Pago, icon = AqIcons.Expense, count = pagosCount),
-                    com.agendaqr.core.ui.components.AqSegmentedOption(
-                        label = AppStrings.Cobro, icon = AqIcons.Income,
-                        activeTone = AqTone.Success, count = cobrosCount),
-                ),
-                selectedIndex = typeFilter,
-                onSelect = { typeFilter = it },
-                modifier = Modifier.fillMaxWidth(),
+        }
+        AqEditorialHeader(
+            title = AppStrings.Operaciones,
+            badge = latestMonthLabel,
+            overflowActions = overflowActions,
+            overflowLabel = AppStrings.Mas,
+        )
+        AqSearchInput(
+            label = AppStrings.Buscar,
+            value = state.query,
+            onValueChange = { viewModel.onAction(OperationAction.Search(it)) },
+            placeholder = AppStrings.BuscarOperaciones,
+            clearLabel = AppStrings.Limpiar,
+            onClear = { viewModel.onAction(OperationAction.Search("")) },
+        )
+        AqSegmentedControl(
+            options = listOf(
+                com.agendaqr.core.ui.components.AqSegmentedOption(
+                    label = AppStrings.Todas, count = operations.size),
+                com.agendaqr.core.ui.components.AqSegmentedOption(
+                    label = AppStrings.Pago, icon = AqIcons.Expense, count = pagosCount),
+                com.agendaqr.core.ui.components.AqSegmentedOption(
+                    label = AppStrings.Cobro, icon = AqIcons.Income,
+                    activeTone = AqTone.Success, count = cobrosCount),
+            ),
+            selectedIndex = typeFilter,
+            onSelect = { typeFilter = it },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.isLoadingOperations) {
+            AqSkeletonBlock(lines = 4)
+        } else if (filtered.isEmpty()) {
+            AqEmptyPlaceholder(
+                icon = AqIcons.Register,
+                title = AppStrings.AunNoHayOperaciones,
+                subtitle = AppStrings.registerFirstPaymentHint,
+                actionLabel = AppStrings.RegistrarOperacion,
+                onAction = { viewModel.onAction(OperationAction.New) },
+                modifier = Modifier.weight(1f),
+                fillViewport = true,
             )
-            if (state.unassociated.isNotEmpty()) {
-                AqButton(
-                    label = AppStrings.ComprobantesSueltos + " (" + state.unassociated.size + ")",
-                    onClick = { viewModel.onAction(OperationAction.OpenUnassociated) },
-                    icon = AqIcons.Inbox,
-                    variant = AqButtonVariant.Text,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            if (state.isLoadingOperations) {
-                AqSkeletonBlock(lines = 4)
-            } else if (filtered.isEmpty()) {
-                AqEmptyPlaceholder(
-                    icon = AqIcons.Register,
-                    title = AppStrings.AunNoHayOperaciones,
-                    subtitle = AppStrings.registerFirstPaymentHint,
-                    actionLabel = AppStrings.RegistrarOperacion,
-                    onAction = { viewModel.onAction(OperationAction.New) },
-                    modifier = Modifier.weight(1f),
-                    fillViewport = true,
-                )
-            } else {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    paged.forEachIndexed { index, operation ->
-                        val amountText = operationAmountText(operation)
-                        val amountColor = if (operation.type == OperationType.COBRO) {
-                            AqColor.Success
-                        } else {
-                            AqColor.Danger
-                        }
-                        val isLast = index == paged.lastIndex
-                        AqMenuItem(
-                            title = operationTitle(operation),
-                            subtitle = operation.concept?.takeIf { it.isNotBlank() },
-                            onClick = {
-                                if (selectionMode) {
-                                    selectedIds = if (selectedIds.contains(operation.id)) {
-                                        selectedIds - operation.id
-                                    } else {
-                                        selectedIds + operation.id
-                                    }
-                                } else {
-                                    viewModel.onAction(OperationAction.Open(operation.id))
-                                }
-                            },
-                            onLongClick = if (selectionMode) null else {
-                                { selectedIds = setOf(operation.id) }
-                            },
-                            onLongClickLabel = AppStrings.SeleccionarOperacion,
-                            leading = {
-                                if (selectionMode) {
-                                    AqCheckbox(
-                                        label = "",
-                                        checked = selectedIds.contains(operation.id),
-                                        onCheckedChange = { checked ->
-                                            selectedIds = if (checked) {
-                                                selectedIds + operation.id
-                                            } else {
-                                                selectedIds - operation.id
-                                            }
-                                        },
-                                    )
-                                } else {
-                                    AqIcon(
-                                        imageVector = operationTypeIcon(operation.type),
-                                        contentDescription = null,
-                                        size = AqMetrics.IconSizeCompact,
-                                        tint = operationTypeTone(operation.type).content(),
-                                    )
-                                }
-                            },
-                            trailing = {
-                                amountText?.let {
+        } else {
+            // Tarjeta resumen del mes más reciente (sin filtros): balance neto por moneda.
+            groupOperationsByMonthAndDay(operations).firstOrNull()?.balanceByCurrency?.let { balances ->
+                if (balances.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
+                    ) {
+                        AqSectionTitle(text = AppStrings.ResumenDelMes)
+                        val entries = balances.entries.sortedBy { it.key }.toList()
+                        entries.forEachIndexed { index, (currency, balance) ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column {
                                     AqText(
-                                        it,
-                                        size = AqType.SectionHeader,
-                                        fontWeight = AqWeight.SemiBold,
-                                        color = amountColor,
-                                    )
-                                }
-                            },
-                            meta = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
-                                ) {
-                                    AqIcon(
-                                        imageVector = AqIcons.Calendar,
-                                        contentDescription = null,
-                                        size = AqMetrics.IconSizeCompact,
-                                        tint = AqColor.TextTertiary,
-                                    )
-                                    AqText(
-                                        formatDate(operation.occurredAt),
-                                        color = AqColor.TextTertiary,
+                                        text = currency,
                                         size = AqType.Caption,
+                                        color = AqColor.TextSecondary,
+                                    )
+                                    AqText(
+                                        text = when {
+                                            currency == "ARS" -> AppStrings.Pago
+                                            currency == "USD" -> AppStrings.Cobro
+                                            else -> AppStrings.Pago
+                                        },
+                                        size = AqType.BodySm,
+                                        color = AqColor.TextPrimary,
                                     )
                                 }
-                            },
-                            selected = selectedIds.contains(operation.id),
-                            showDivider = !isLast,
-                        )
+                                AqText(
+                                    text = formatBalance(balance),
+                                    size = AqType.MonoAmount,
+                                    fontWeight = AqWeight.SemiBold,
+                                    color = if (balance.startsWith("−")) AqColor.Danger else AqColor.Success,
+                                    fontFamily = LocalAqMonoFontFamily.current,
+                                )
+                            }
+                            if (index < entries.lastIndex) {
+                                AqHairline()
+                            }
+                        }
                     }
                 }
-                if (paged.size < filtered.size) {
-                    com.agendaqr.core.ui.components.AqLoadMore(
-                        onLoadMore = { visibleCount = (visibleCount + 50).coerceAtMost(filtered.size) },
-                        loadMoreLabel = AppStrings.CargarMas,
-                        loadingLabel = AppStrings.Cargando,
-                        endLabel = AppStrings.NoHayMasElementos,
-                    )
+            }
+            // Lista agrupada por mes y día.
+            monthlyGroups.forEach { monthlyGroup ->
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
+                ) {
+                    // Encabezado de mes (solo si hay más de un mes).
+                    if (monthlyGroups.size > 1) {
+                        AqText(
+                            text = monthlyGroup.monthLabel,
+                            size = AqType.Label,
+                            fontWeight = AqWeight.SemiBold,
+                            color = AqColor.TextSecondary,
+                            modifier = Modifier.padding(top = AqSpacing.Xs),
+                        )
+                    }
+                    monthlyGroup.days.forEach { dailyGroup ->
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
+                        ) {
+                            // Encabezado de día: mono, día + mes abreviado.
+                            AqText(
+                                text = (dailyGroup.dayLabel + " " + monthAbbreviatedLabel(dailyGroup.dayKey)).uppercase(),
+                                size = AqType.Mono,
+                                fontWeight = AqWeight.Medium,
+                                color = AqColor.TextTertiary,
+                                fontFamily = LocalAqMonoFontFamily.current,
+                                modifier = Modifier.padding(top = AqSpacing.Xs),
+                            )
+                            dailyGroup.operations.forEachIndexed { index, operation ->
+                                val amountText = operationAmountText(operation)
+                                val amountColor = if (operation.type == OperationType.COBRO) {
+                                    AqColor.Success
+                                } else {
+                                    AqColor.Danger
+                                }
+                                val isLast = index == dailyGroup.operations.lastIndex
+                                AqMenuItem(
+                                    title = operationTitle(operation),
+                                    subtitle = operation.concept?.takeIf { it.isNotBlank() },
+                                    onClick = {
+                                        if (selectionMode) {
+                                            selectedIds = if (selectedIds.contains(operation.id)) {
+                                                selectedIds - operation.id
+                                            } else {
+                                                selectedIds + operation.id
+                                            }
+                                        } else {
+                                            viewModel.onAction(OperationAction.Open(operation.id))
+                                        }
+                                    },
+                                    onLongClick = if (selectionMode) null else {
+                                        { selectedIds = setOf(operation.id) }
+                                    },
+                                    onLongClickLabel = AppStrings.SeleccionarOperacion,
+                                    leading = {
+                                        if (selectionMode) {
+                                            AqCheckbox(
+                                                label = "",
+                                                checked = selectedIds.contains(operation.id),
+                                                onCheckedChange = { checked ->
+                                                    selectedIds = if (checked) {
+                                                        selectedIds + operation.id
+                                                    } else {
+                                                        selectedIds - operation.id
+                                                    }
+                                                },
+                                            )
+                                        } else {
+                                            AqIcon(
+                                                imageVector = operationTypeIcon(operation.type),
+                                                contentDescription = null,
+                                                size = AqMetrics.IconSizeCompact,
+                                                tint = operationTypeTone(operation.type).content(),
+                                            )
+                                        }
+                                    },
+                                    trailing = {
+                                        amountText?.let {
+                                            AqText(
+                                                it,
+                                                size = AqType.MonoAmount,
+                                                fontWeight = AqWeight.SemiBold,
+                                                color = amountColor,
+                                                fontFamily = LocalAqMonoFontFamily.current,
+                                            )
+                                        }
+                                    },
+                                    meta = {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
+                                        ) {
+                                            AqIcon(
+                                                imageVector = AqIcons.Calendar,
+                                                contentDescription = null,
+                                                size = AqMetrics.IconSizeCompact,
+                                                tint = AqColor.TextTertiary,
+                                            )
+                                            AqText(
+                                                formatDate(operation.occurredAt),
+                                                color = AqColor.TextTertiary,
+                                                size = AqType.Caption,
+                                            )
+                                        }
+                                    },
+                                    selected = selectedIds.contains(operation.id),
+                                    showDivider = !isLast,
+                                )
+                            }
+                        }
+                    }
                 }
+            }
+            if (paged.size < filtered.size) {
+                com.agendaqr.core.ui.components.AqLoadMore(
+                    onLoadMore = { visibleCount = (visibleCount + 50).coerceAtMost(filtered.size) },
+                    loadMoreLabel = AppStrings.CargarMas,
+                    loadingLabel = AppStrings.Cargando,
+                    endLabel = AppStrings.NoHayMasElementos,
+                )
             }
         }
     }

@@ -5,6 +5,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import com.agendaqr.core.ui.components.AqNavChromeState
 import com.agendaqr.core.ui.components.aqReducedSurfaceEnter
+import com.agendaqr.destinations.domain.Operation
+import com.agendaqr.destinations.domain.ToggleFavoriteUseCase
 import com.agendaqr.core.ui.components.aqReducedSurfaceExit
 import com.agendaqr.core.ui.components.aqSurfaceEnter
 import com.agendaqr.core.ui.components.aqSurfaceExit
@@ -27,6 +29,8 @@ internal fun HomeSurface(
     appHosts: AppHosts? = null,
     syncLookup: ElementSyncLookup,
     onRetrySync: () -> Unit,
+    operations: List<Operation> = emptyList(),
+    onCreateCtx: (name: String, note: String?, iconKey: String?) -> Unit = { _, _, _ -> },
     onSearchOpened: () -> Unit = {},
     /** Back desde el detalle del QR (S05: puede restaurar la Búsqueda). */
     onDetailBack: () -> Unit = { graph.destinationsViewModel.onAction(DestinationAction.Back) },
@@ -68,9 +72,7 @@ internal fun HomeSurface(
                     graph.operationsViewModel.onAction(OperationAction.New)
                     nav.push(AppRoute.Operations)
                 },
-                onCreateContext = { name, note ->
-                    graph.contextsViewModel.onAction(ContextAction.Create(name, note))
-                },
+                onCreateCtx = onCreateCtx,
             )
             DestinationRoute.Add -> AddDestinationScreen(
                 onImport = { assets ->
@@ -99,8 +101,13 @@ internal fun HomeSurface(
                 if (destination == null) {
                     DestinationNotFound(onBack = { graph.destinationsViewModel.onAction(DestinationAction.Back) })
                 } else {
+                    val destinationOperations =
+                        operations.filter { it.destinationId == destination.id }
                     DestinationDetailScreen(
                         destination = destination,
+                        operations = destinationOperations,
+                        isFavorite = destination.favorite,
+                        onToggleFavorite = null,
                         appHosts = appHosts,
                         onShowQr = { graph.destinationsViewModel.onAction(DestinationAction.ShowQr(destination.id)) },
                         onEdit = { graph.destinationsViewModel.onAction(DestinationAction.Edit(destination.id)) },

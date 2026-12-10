@@ -112,6 +112,7 @@ fun AqTheme(
     CompositionLocalProvider(
         LocalAqColorScheme provides scheme,
         LocalAqFontFamily provides rememberAqInterFontFamily(),
+        LocalAqMonoFontFamily provides rememberAqMonoFontFamily(),
         LocalAqWindowClass provides windowClass,
     ) {
         MaterialTheme(

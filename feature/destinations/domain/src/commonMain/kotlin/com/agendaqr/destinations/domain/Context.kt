@@ -14,9 +14,18 @@ data class Context(
     val id: String,
     val name: String,
     val note: String? = null,
+    /** Clave de icono (basket/store/wrench/coffee/folder). Desconocida o nula → folder. */
+    val iconKey: String? = null,
     val createdAt: Long,
     val updatedAt: Long,
 )
+
+/** Claves de icono válidas para un contexto. Desconocida o nula → "folder". */
+val validContextIconKeys = listOf("basket", "store", "wrench", "coffee", "folder")
+
+/** Devuelve la clave de icono válida, o "folder" si es nula o desconocida. */
+fun resolveContextIconKey(iconKey: String?): String =
+    if (iconKey != null && iconKey in validContextIconKeys) iconKey else "folder"
 
 interface ContextRepository {
     fun observe(): Flow<List<Context>>

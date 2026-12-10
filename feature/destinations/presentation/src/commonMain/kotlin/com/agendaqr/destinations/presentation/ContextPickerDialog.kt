@@ -63,7 +63,7 @@ internal fun ContextPickerDialog(
     onSelect: (String) -> Unit,
     onRemove: () -> Unit,
     onCancel: () -> Unit,
-    onCreateContext: (name: String, note: String?) -> Unit,
+    onCreateCtx: (name: String, note: String?, iconKey: String?) -> Unit,
     justCreatedContextId: String? = null,
 ) {
     val toastHost: com.agendaqr.core.ui.components.AqToastHostState? = null
@@ -120,7 +120,7 @@ internal fun ContextPickerDialog(
                 AqButton(
                     label = AppStrings.Crear,
                     onClick = {
-                        onCreateContext(name, note)
+                        onCreateCtx(name, note, null)
                     },
                     variant = AqButtonVariant.Primary,
                     modifier = Modifier.fillMaxWidth(),

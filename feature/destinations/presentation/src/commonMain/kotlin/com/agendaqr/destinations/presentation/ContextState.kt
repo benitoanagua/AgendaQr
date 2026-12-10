@@ -29,7 +29,7 @@ sealed interface ContextAction {
     data object Back : ContextAction
     data object ClearError : ContextAction
     /** U3/ADR-0003 (opción C): crear contexto (Nombre obligatorio). */
-    data class Create(val name: String, val note: String?) : ContextAction
+    data class Create(val name: String, val note: String?, val iconKey: String? = null) : ContextAction
     /** Re-ejecuta la creación fallida (el banner REINTENTAR reintenta). */
     data object RetryFailed : ContextAction
 }
@@ -111,6 +111,7 @@ class ContextsViewModel(
             id = newEntityId("context"),
             name = name,
             note = action.note?.trim()?.takeIf { it.isNotBlank() },
+            iconKey = action.iconKey,
             createdAt = now,
             updatedAt = now,
         )

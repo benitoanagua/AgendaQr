@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +33,9 @@ fun AqText(
     fontWeight: FontWeight? = null,
     color: Color = AqColor.TextPrimary,
     textAlign: TextAlign? = null,
+    /** Familia de fuente: por defecto la de interfaz (Inter). Usar
+     *  [LocalAqMonoFontFamily.current] para importes y badges. */
+    fontFamily: FontFamily = AqType.FamilyUi,
     /** Límite de líneas con elipsis (p. ej. contenido largo plegado). */
     maxLines: Int = Int.MAX_VALUE,
     /** Declara el nodo como encabezado semántico (solo encabezados reales). */
@@ -44,7 +48,7 @@ fun AqText(
         modifier = baseModifier.then(modifier),
         fontSize = size,
         lineHeight = role.lineHeight,
-        fontFamily = AqType.FamilyUi,
+        fontFamily = fontFamily,
         fontWeight = fontWeight ?: role.weight,
         letterSpacing = role.tracking,
         color = color,

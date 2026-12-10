@@ -67,6 +67,8 @@ object AqIcons {
     val Expense: ImageVector get() = PhosphorProductVectors03.ArrowUp
     val Attachment: ImageVector get() = PhosphorProductVectors03.Paperclip
     val Store: ImageVector get() = PhosphorProductVectors03.Basket
+    /** Cesta de compra (clave `basket` del contexto). */
+    val Basket: ImageVector get() = PhosphorProductVectors03.Basket
     val Calendar: ImageVector get() = PhosphorProductVectors03.CalendarBlank
     val Clock: ImageVector get() = PhosphorProductVectors03.Clock
     val ChevronRight: ImageVector get() = PhosphorProductVectors03.CaretRight

@@ -26,7 +26,7 @@ class UxHomeHubTest {
     private fun render(
         onAction: (DestinationAction) -> Unit = {},
         onRegisterOperation: () -> Unit = {},
-        onCreateContext: (String, String?) -> Unit = { _, _ -> },
+        onCreateCtx: (String, String?, String?) -> Unit = { _, _, _ -> },
     ) {
         compose.setContent {
             AqTheme {
@@ -45,7 +45,7 @@ class UxHomeHubTest {
                     ),
                     onAction = onAction,
                     onRegisterOperation = onRegisterOperation,
-                    onCreateContext = onCreateContext,
+                    onCreateCtx = onCreateCtx,
                 )
             }
         }
@@ -82,7 +82,7 @@ class UxHomeHubTest {
     @Test
     fun grid_crear_contexto_opens_the_creation_dialog() {
         var created: Pair<String, String?>? = null
-        render(onCreateContext = { name, note -> created = name to note })
+        render(onCreateCtx = { name, note, _ -> created = name to note })
         compose.onNodeWithText(AppStrings.CrearContexto).performClick()
         compose.waitForIdle()
         // El diálogo de creación existente pide el nombre.
