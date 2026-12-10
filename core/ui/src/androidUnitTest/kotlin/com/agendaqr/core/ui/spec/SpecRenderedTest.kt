@@ -193,6 +193,7 @@ class SpecRenderedTest {
                     size = if (size == "sm") AqChipSize.Sm else AqChipSize.Md,
                 )
             },
+            tag = "aq-chip-visual",
             checkWidth = false,
         )
 
