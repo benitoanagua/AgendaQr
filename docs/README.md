@@ -76,6 +76,7 @@
 | [`07-decisiones/ADR-0063-diseno-sistema-spec-first.md`](07-decisiones/ADR-0063-diseno-sistema-spec-first.md) | Design System spec-first; Moon como inspiración histórica |
 | [`07-decisiones/ADR-0064-bordes-funcionales-controles.md`](07-decisiones/ADR-0064-bordes-funcionales-controles.md) | Bordes funcionales (≥ 3:1) en controles de entrada y acción |
 | [`07-decisiones/ADR-0065-chip-48dp-touch-target.md`](07-decisiones/ADR-0065-chip-48dp-touch-target.md) | ADR: Área táctil de 48 dp en `AqChip` |
+| [`07-decisiones/ADR-0066-layout-responsivo.md`](07-decisiones/ADR-0066-layout-responsivo.md) | ADR: Layout responsive con clases de ventana |
 
 ## Cómo se mantiene
 

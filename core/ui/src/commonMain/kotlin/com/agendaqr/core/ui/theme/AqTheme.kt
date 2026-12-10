@@ -11,6 +11,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
 
 internal fun AqColorScheme.asMaterialColorScheme(darkTheme: Boolean): ColorScheme {
     return if (darkTheme) {
@@ -101,9 +103,16 @@ fun AqTheme(
     content: @Composable () -> Unit,
 ) {
     val scheme = if (darkTheme) DarkAqColorScheme else LightAqColorScheme
+    val widthDp = LocalConfiguration.current.screenWidthDp
+    val windowClass = when {
+        widthDp < 600f -> AqWindowClass.Compact
+        widthDp < 840f -> AqWindowClass.Medium
+        else -> AqWindowClass.Expanded
+    }
     CompositionLocalProvider(
         LocalAqColorScheme provides scheme,
         LocalAqFontFamily provides rememberAqInterFontFamily(),
+        LocalAqWindowClass provides windowClass,
     ) {
         MaterialTheme(
             typography = AqMaterialTypography.withAqFontFamily(AqType.FamilyUi),

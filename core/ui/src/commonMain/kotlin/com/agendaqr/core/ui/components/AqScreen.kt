@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -23,6 +24,14 @@ import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqLayout
 import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqSpacing
+import com.agendaqr.core.ui.theme.AqWindowClass
+import com.agendaqr.core.ui.theme.ContentMaxWidthCompact
+import com.agendaqr.core.ui.theme.ContentMaxWidthMedium
+import com.agendaqr.core.ui.theme.ContentMaxWidthExpanded
+import com.agendaqr.core.ui.theme.LocalAqWindowClass
+import com.agendaqr.core.ui.theme.WindowMarginCompact
+import com.agendaqr.core.ui.theme.WindowMarginMedium
+import com.agendaqr.core.ui.theme.WindowMarginExpanded
 
 /**
  * Contenedor de pantalla sobre piezas Moon.
@@ -71,6 +80,18 @@ fun AqScreen(
     Box(
         modifier = modifier.fillMaxSize(),
     ) {
+        val windowClass = LocalAqWindowClass.current
+        val windowMargin = when (windowClass) {
+            AqWindowClass.Compact -> WindowMarginCompact
+            AqWindowClass.Medium -> WindowMarginMedium
+            AqWindowClass.Expanded -> WindowMarginExpanded
+        }
+        val contentMaxWidth = when (windowClass) {
+            AqWindowClass.Compact -> ContentMaxWidthCompact
+            AqWindowClass.Medium -> ContentMaxWidthMedium
+            AqWindowClass.Expanded -> ContentMaxWidthExpanded
+        }
+
         Column(
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -114,8 +135,11 @@ fun AqScreen(
                         },
                     )
                     .padding(
-                        horizontal = AqSpacing.ScreenMargin,
+                        horizontal = windowMargin,
                         vertical = AqSpacing.ScreenMargin,
+                    )
+                    .then(
+                        Modifier.widthIn(max = contentMaxWidth)
                     ),
                 verticalArrangement = Arrangement.spacedBy(contentSpacing),
             ) {
@@ -141,7 +165,7 @@ fun AqScreen(
                         )
                         .imePadding()
                         .padding(
-                            horizontal = AqSpacing.ScreenMargin,
+                            horizontal = windowMargin,
                             vertical = AqLayout.DockVertical,
                         ),
                     horizontalAlignment = Alignment.CenterHorizontally,
