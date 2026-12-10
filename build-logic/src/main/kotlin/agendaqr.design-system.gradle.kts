@@ -2182,6 +2182,102 @@ tasks.register("verifyAgendaQrArchitecture") {
         "verifySharedComponentConfigurationFixtures",
         "verifyProductIconCatalog",
         "verifyTokensInSync",
+        "verifyCatalogCoversExports",
     )
     description = "Runs the complete Agenda QR architecture and design-system gates."
+}
+
+tasks.register("verifyCatalogCoversExports") {
+    group = "verification"
+    description = "Verifica que todo Aq* público en core/ui/components tenga fila en el catálogo (04-componentes.md) y que no haya excepciones zombie ni entradas huérfanas."
+    doLast {
+        val componentsDir = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components")
+        require(componentsDir.isDirectory) { "catálogo: no existe $componentsDir" }
+
+        // 1. Todos los Aq* públicos en core/ui/components
+        val publicComponents = linkedMapOf<String, String>()
+        componentsDir.walkTopDown()
+            .filter { it.isFile && it.extension == "kt" }
+            .forEach { source ->
+                source.readLines().forEachIndexed { index, line ->
+                    val trimmed = line.trimStart()
+                    Regex("""^(?:@Composable\s+)?fun\s+(Aq[A-Za-z0-9_]+)\b(?!\.)""").find(trimmed)?.let { match ->
+                        publicComponents.putIfAbsent(match.groupValues[1], source.name)
+                    }
+                }
+            }
+
+        // 2. Componentes en el catálogo (04-componentes.md)
+        val catalogFile = file("docs/05-design-system/04-componentes.md")
+        require(catalogFile.isFile) { "catálogo: no existe $catalogFile" }
+        val catalogContent = catalogFile.readText()
+        val catalogIds = linkedMapOf<String, String>()
+        catalogContent.lines().forEach { line ->
+            if (!line.startsWith("|")) return@forEach
+            val cells = line.split("|").map { it.trim() }
+            if (cells.size < 4) return@forEach
+            val componentId = cells[1].removeSurrounding("`").trim()
+            val estado = cells[cells.size - 1].removeSurrounding("`").trim()
+            if (componentId.startsWith("Aq")) {
+                catalogIds[componentId] = estado
+            }
+        }
+
+        // 3. Excepciones de cobertura (spec/excepciones.json)
+        val exceptionsFile = file("docs/05-design-system/spec/excepciones.json")
+        require(exceptionsFile.isFile) { "catálogo: no existe $exceptionsFile" }
+        val exceptions = linkedMapOf<String, String>()
+        try {
+            val root = JsonSlurper().parseText(exceptionsFile.readText())
+            if (root is Map<*, *>) {
+                val exc = root["excepciones"]
+                if (exc is List<*>) {
+                    exc.forEach { entry ->
+                        val map = entry as Map<String, Any>
+                        val id = map["id"]?.toString() ?: return@forEach
+                        val compCell = map["componente"]?.toString() ?: return@forEach
+                        compCell.split(",").forEach { comp ->
+                            val name = comp.trim()
+                            if (name.startsWith("Aq")) {
+                                exceptions[name] = id
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            // Si no se puede parsear, no hay excepciones.
+        }
+
+        val violations = mutableListOf<String>()
+
+        // Cada Aq* público debe estar en el catálogo o tener excepción
+        publicComponents.keys.forEach { name ->
+            if (name !in catalogIds && name !in exceptions) {
+                violations += "catálogo: '$name' es público en core/ui/components pero no tiene fila en 04-componentes.md ni excepción en spec/excepciones.json"
+            }
+        }
+
+        // Cada excepción debe tener componente correspondiente en el catálogo o en producción (no zombies)
+        exceptions.keys.forEach { name ->
+            if (name !in catalogIds && name !in publicComponents.keys) {
+                violations += "excepción: '$name' en spec/excepciones.json no tiene componente público en core/ui/components ni fila en el catálogo"
+            }
+        }
+
+        // Cada entrada del catálogo debe tener componente público en producción (sin entradas huérfanas)
+        catalogIds.keys.forEach { name ->
+            if (name !in publicComponents.keys) {
+                violations += "catálogo: '$name' tiene fila en 04-componentes.md pero no hay componente público en core/ui/components"
+            }
+        }
+
+        if (violations.isNotEmpty()) {
+            throw GradleException(
+                "Catálogo vs componentes públicos: ${violations.size} violación(es)\n" +
+                    violations.take(40).joinToString("\n") { "  $it" }
+            )
+        }
+        logger.lifecycle("verifyCatalogCoversExports: PASS (${publicComponents.size} componentes públicos, ${catalogIds.size} filas en catálogo, ${exceptions.size} excepciones)")
+    }
 }
