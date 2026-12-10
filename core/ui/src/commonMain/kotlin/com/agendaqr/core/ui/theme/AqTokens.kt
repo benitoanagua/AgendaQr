@@ -1158,6 +1158,14 @@ object AqMotion {
     const val PredictiveBackShrink = 0.08f
     const val PredictiveBackFade = 0.5f
 
+    /** Roles de movimiento (tarea de movimiento): duraciones para entrada y salida de superficies. */
+    const val DurationEntryMs = 200
+    const val DurationExitMs = 150
+    const val DurationEntryShortMs = 150
+    const val DurationEntryLongMs = 250
+    const val DurationExitShortMs = 100
+    const val DurationExitLongMs = 200
+
     object Easings {
         val Standard: Easing = CubicBezierEasing(
             EasingControlX1,
@@ -1173,6 +1181,10 @@ object AqMotion {
         val InOutCubic: Easing = CubicBezierEasing(0.645f, 0.045f, 0.355f, 1f)
         /** `Curves.fastOutSlowIn` de Flutter: transición del autoplay de [AqCarousel]. */
         val FastOutSlowIn: Easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
+        /** Curva de entrada: desaceleración suave para entrada de superficie. */
+        val EntryIn: Easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
+        /** Curva de salida: aceleración suave para salida de superficie. */
+        val ExitOut: Easing = CubicBezierEasing(0.4f, 0f, 1f, 1f)
     }
 }
 
