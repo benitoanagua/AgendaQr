@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import com.agendaqr.core.ui.components.AqAlert
 import com.agendaqr.core.ui.components.AqAppBarAction
 import com.agendaqr.core.ui.components.AqButton
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqButtonVariant
 import com.agendaqr.core.ui.components.AqEmptyPlaceholder
 import com.agendaqr.core.ui.components.AqMenuItem
@@ -105,7 +106,7 @@ private fun ContextList(
     val navDestinations = navChrome?.destinations.orEmpty()
     val navSelectedId = navChrome?.selectedId
     AqScreen(
-        title = AppStrings.Contextos,
+        title = "",
         onBack = null,
         navDestinations = navDestinations,
         navSelectedId = navSelectedId,
@@ -113,6 +114,14 @@ private fun ContextList(
         statusContent = appHosts?.status,
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
+        // §S06: header editorial con título y conteo de contextos.
+        AqEditorialHeader(
+            title = AppStrings.Contextos,
+            badge = "${state.contexts.size} ${AppStrings.Grupos}",
+            overflowActions = emptyList(),
+            overflowLabel = "",
+        )
+
         state.error?.let { err ->
             val (bannerAction, bannerDismiss) = err.bannerActions(
                 onRetry = { onAction(ContextAction.RetryFailed) },

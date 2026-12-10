@@ -55,6 +55,7 @@ Las medidas espejan `docs/05-design-system/spec/componentes.json` (en dp, estado
 | AqChoiceSet | md | AqChoiceSet | vigente |
 | AqDockAction | md | AqDockAction | vigente |
 | AqDotIndicator | md | AqDotIndicator | vigente |
+| AqEditorialHeader | md | AqEditorialHeader | vigente |
 | AqErrorMessage | md | AqErrorMessage | vigente |
 | AqEvidenceTag | md | AqEvidenceTag | vigente |
 | AqFavoriteToggle | md | AqFavoriteToggle | vigente |
