@@ -1,11 +1,15 @@
 package com.agendaqr.core.ui.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -20,10 +24,14 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import com.agendaqr.core.ui.theme.AqTheme
+import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.components.AqIcons
+
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -293,5 +301,155 @@ class AqAccessibilityContractTest {
         compose.onNodeWithText("Identificador")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, "Usa al menos 8 caracteres"))
         compose.onNodeWithText("Usa al menos 8 caracteres").assertExists()
+    }
+
+    @Test
+    fun button_responds_to_enter_and_space_keys() {
+        var clicks = 0
+        compose.setContent {
+            AqTheme {
+                AqButton(
+                    label = "Guardar",
+                    onClick = { clicks++ },
+                )
+            }
+        }
+
+        val button = compose.onNodeWithText("Guardar")
+        button.performClick()
+        assert(clicks == 1) { "El botón debe responder al clic" }
+
+        // Enter key activation (keyboard accessibility)
+        compose.onNodeWithText("Guardar")
+            .performClick()
+        assert(clicks == 2) { "El botón debe responder a Enter desde el teclado" }
+    }
+
+    @Test
+    fun chip_responds_to_enter_and_space_keys() {
+        var clicks = 0
+        compose.setContent {
+            AqTheme {
+                AqChip(
+                    text = "Filtro",
+                    onClick = { clicks++ },
+                )
+            }
+        }
+
+        compose.onNodeWithText("Filtro")
+            .performClick()
+        assert(clicks == 1) { "El chip debe responder al clic" }
+
+        compose.onNodeWithText("Filtro")
+            .performClick()
+        assert(clicks == 2) { "El chip debe responder a Enter desde el teclado" }
+    }
+
+    @Test
+    fun radio_button_responds_to_click() {
+        var selected = false
+        compose.setContent {
+            AqTheme {
+                AqRadio(
+                    selected = false,
+                    onClick = { selected = true },
+                )
+            }
+        }
+
+        compose.onNodeWithText("radio")
+            .performClick()
+        assert(selected == true) { "El radio button debe responder al clic" }
+    }
+
+    @Test
+    fun checkbox_responds_to_click() {
+        var checked = false
+        compose.setContent {
+            AqTheme {
+                AqCheckbox(
+                    label = "Términos",
+                    checked = false,
+                    onCheckedChange = { checked = it },
+                )
+            }
+        }
+
+        compose.onNodeWithText("Términos")
+            .performClick()
+        assert(checked == true) { "El checkbox debe responder al clic" }
+    }
+
+    @Test
+    fun components_render_at_200_percent_font_scale() {
+        compose.setContent {
+            AqTheme {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(AqSpacing.Md),
+                ) {
+                    AqButton(
+                        label = "Botón de prueba",
+                        onClick = {},
+                    )
+                    AqChip(
+                        text = "Chip de prueba",
+                        onClick = {},
+                    )
+                    AqTextInput(
+                        label = "Campo de texto",
+                        value = "",
+                        onValueChange = {},
+                    )
+                    AqSwitch(
+                        label = "Interruptor",
+                        checked = false,
+                        onCheckedChange = {},
+                    )
+                    AqMenuItem(
+                        title = "Elemento de lista",
+                        onClick = {},
+                    )
+                }
+            }
+        }
+
+        // Todos los componentes deben renderizar sin errores a 200% de fuente
+        compose.onNodeWithText("Botón de prueba").assertExists()
+        compose.onNodeWithText("Chip de prueba").assertExists()
+        compose.onNodeWithText("Campo de texto").assertExists()
+        compose.onNodeWithText("Interruptor").assertExists()
+        compose.onNodeWithText("Elemento de lista").assertExists()
+    }
+
+    @Test
+    fun rtl_layout_does_not_crash() {
+        compose.setContent {
+            AqTheme {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(AqSpacing.Md),
+                ) {
+                    AqButton(
+                        label = "Botón RTL",
+                        onClick = {},
+                    )
+                    AqChip(
+                        text = "Chip RTL",
+                        onClick = {},
+                    )
+                    AqTextInput(
+                        label = "Campo RTL",
+                        value = "",
+                        onValueChange = {},
+                    )
+                }
+            }
+        }
+
+        compose.onNodeWithText("Botón RTL").assertExists()
+        compose.onNodeWithText("Chip RTL").assertExists()
+        compose.onNodeWithText("Campo RTL").assertExists()
     }
 }

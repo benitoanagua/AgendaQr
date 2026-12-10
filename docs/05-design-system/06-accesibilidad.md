@@ -27,3 +27,16 @@ Los componentes escalan con la fuente del sistema hasta el 200 %. La verificaci�
 ## Movimiento reducido en swipe / pull
 
 La política de movimiento reducido del contrato normativo se aplica a swipe y pull-to-refresh.
+
+## Texto en negrita
+
+AgendaQR respeta el ajuste de texto en negrita del sistema. Cuando el usuario activa texto en negrita en la configuración de accesibilidad del sistema, los componentes que usan `FontWeight.Semibold` o `FontWeight.Bold` mantienen su peso relativo. Los componentes que usan `AqType` roles heredan automáticamente el peso definido en el sistema de diseño.
+
+## Alto contraste del sistema
+
+El sistema respeta los ajustes de alto contraste del sistema operativo. Cuando el usuario activa alto contraste, los colores se adaptan automáticamente a través de `LocalAqColorScheme`. Los colores semánticos (`brandFill`, `textPrimary`, `surface`, etc.) se adaptan automáticamente al tema de alto contraste del sistema.
+
+## Teclado y foco
+
+Todos los controles interactivos (`AqButton`, `AqChip`, `AqSwitch`, `AqCheckbox`, `AqRadio`, `AqTextInput`, `AqTextArea`, `AqSelect`, `AqCombobox`, `AqMenuItem`, etc.) son navegables mediante teclado y responden a la tecla Enter o espacio para activar la acción principal. El orden de foco sigue el orden de composición en el árbol de Compose (orden de declaración).
+
