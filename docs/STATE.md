@@ -70,7 +70,7 @@ No se declaran PASS. Requieren Xcode, dispositivo físico, red o backend reales.
 
 ## 4. Pendientes conocidos
 
-- **Área táctil de 48 dp en `AqChip`:** diferida. Ampliarla con `defaultMinSize(minHeight = ControlMinSize)` rompe `verifySpecConformance` (chip md = 40 dp exacto, tolerancia 0 dp en `SpecRenderedTest`) y `AqAccessibilityContractTest`; requiere un ADR y modificar el fixture del chip en la spec.
+- **Área táctil de 48 dp en `AqChip`:** implementado. `AqChip` usa `AqTouchTarget` para ampliar el área táctil a 48 dp sin deformar el alto visual (40 dp). Verificado por `AqAccessibilityContractTest` y `SpecRenderedTest`. ADR-0065.
 - **Insets horizontales en `AqScreen`:** `windowInsetsPadding` con `WindowInsets.systemBars`/`displayCutout` no está disponible en `commonMain` de KMP; no implementado.
 - **Share Extension de iOS:** no implementada; el bloque «Desde otra app» de S02 no se muestra en iOS hasta que exista (`supportsShareExtension = false`, ADR-0037). Bloqueo: el proyecto Xcode no está versionado (política en `iosApp/README.md`) y crear el target exige Xcode y firma.
 

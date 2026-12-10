@@ -106,7 +106,7 @@ class AqAccessibilityContractTest {
         }
 
         // Moon `chip.dart`: el chip md mide `sizes.md` (40 dp) de alto.
-        compose.onNodeWithText("Activos").assertIsSelected().assertHeightIsEqualTo(40.dp)
+        compose.onNodeWithTag("aq-chip-visual", useUnmergedTree = true).assertIsSelected().assertHeightIsEqualTo(40.dp)
     }
 
     @Test

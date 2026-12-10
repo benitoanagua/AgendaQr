@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.selected
@@ -35,6 +36,7 @@ import com.agendaqr.core.ui.theme.AqStateAlpha
 import com.agendaqr.core.ui.theme.AqStroke
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqSquircles
+import com.agendaqr.core.ui.theme.AqTouchTarget
 
 /**
  * Chip seleccionable sobre [MoonChip] (`moon_design` 1.1.0,
@@ -47,18 +49,17 @@ import com.agendaqr.core.ui.theme.AqSquircles
  * - Colores: reposo fondo `goku`→[AqColor.Background], texto `textPrimary`;
  *   activo fondo `brandElevado`→[AqColor.BrandElevated], borde `brand`→[AqColor.BrandFill]
  *   si [showBorder]; texto e icono activos en [AqColor.EmphasisText] /
- *   [AqColor.EmphasisIcon] (AA en oscuro; BrandFill sobre BrandElevated da 2.68:1 <
- *   4.5:1). Transición de 200 ms `easeInOutCubic` (hover effect de Moon usa
- *   la transición por defecto).
+ *   [AqColor.EmphasisIcon] (AA en oscuro; BrandFill sobre BrandElevated da
+ *   2.68:1 < 4.5:1). Transición de 200 ms `easeInOutCubic` (hover effect de
+ *   Moon usa la transición por defecto).
  * - Geometría: padding horizontal x3s (sm) / x2s (md) solo en los bordes
  *   externos (Moon `correctedPadding`: con leading/trailing el padding
  *   lateral es 0 y separa el hueco `x4s`); hueco interno `x4s`; icono
  *   `sizes.xs`; texto `body.textDefault` (14 sp regular).
  * - [selected] activa el estado; [enabled] controla la interacción.
  *   Área táctil ≥ 48 dp sin cambiar el aspecto visual (D-02, ADR-0039 §4.4):
- *   el nodo exterior es el objetivo táctil (48 dp) y el nodo interior pinta
- *   el fondo y el borde de Moon (32/40 dp). Deshabilitado = opacidad 0.6
- *   (MoonOpacities.disabled).
+ *   el nodo táctil es 48 dp y el nodo visual pinta el fondo y el borde de
+ *   Moon (32/40 dp). Deshabilitado = opacidad 0.6 (MoonOpacities.disabled).
  * - [icon] glifo decorativo (slot `leading` de Moon); [count] conteo
  *   opcional anunciado como texto semántico separado del label.
  * - [showBorder]: borde de 1 dp (`defaultBorderWidth`) que Moon solo dibuja
@@ -105,26 +106,14 @@ fun AqChip(
         ),
         label = "aqChipContent",
     )
-    // El Row es el único nodo semántico del chip: mergeDescendants = true
-    // fusiona el texto del label y del count como elementos de una misma
-    // lista, de modo que "Todos" y "12" se leen por separado (nunca
-    // "Todos12") y onNodeWithText resuelve cada uno al nodo táctil.
-    // Moon fija el alto del chip (32/40 dp) y ese contenedor es el objetivo
-    // táctil.
-    //
-    // 2.2 (diferido): ampliar el area tactil a 48 dp sin expandir el borde
-    // visual entraria en conflicto con el gate verifyMoonFidelity (chip md
-    // = 40 dp exacto, tolerancia 0 dp). Requeriria modificar el fixture
-    // spec del chip y un ADR; no se implementa en esta tarea para no romper
-    // el gate de fidelidad.
-    Row(
+    // Área táctil de 48 dp (D-02 / ADR-0039 §4.4): el nodo táctil es 48 dp
+    // sin deformar el alto visual del chip (40 dp para md). El contenido
+    // visual (Row) se centra dentro del área táctil.
+    AqTouchTarget(
+        minTouchSize = AqMetrics.ControlMinSize,
+        mergeDescendants = false,
         modifier = modifier
-            .height(size.height)
-            .defaultMinSize(minWidth = size.height)
-            .semantics(mergeDescendants = true) {
-                this.selected = isSelected
-                this[SemanticsProperties.Role] = Role.Button
-            }
+            .testTag("aq-chip-touch")
             .clickable(
                 role = Role.Button,
                 onClickLabel = text,
@@ -132,48 +121,57 @@ fun AqChip(
                 indication = null,
                 enabled = enabled && onClick != null,
                 onClick = { onClick?.invoke() },
-            )
-            .alpha(if (enabled) 1f else AqStateAlpha.Disabled)
-            .background(container, size.shape)
-            .then(
-                if (showBorder) {
-                    Modifier.border(AqStroke.Default, accent, size.shape)
-                } else {
-                    Modifier
-                },
-            )
-            // Moon `correctedPadding`: el padding horizontal solo aplica
-            // en el borde externo cuando no hay slot leading/trailing.
-            .padding(
-                start = if (icon == null) size.horizontalPadding else AqSpacing.None,
-                end = if (count == null) size.horizontalPadding else AqSpacing.None,
             ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AqLayout.ChipGap),
     ) {
-        icon?.let {
-            AqIcon(
-                imageVector = it,
-                contentDescription = null,
-                size = AqLayout.ChipIconSize,
-                tint = content,
-            )
-        }
-        AqText(
-            text = text,
-            size = AqType.BodySm,
-            color = content,
-            // Sin `weight`: dentro de un Row con scroll horizontal (ancho
-            // infinito) el peso reparte el ancho MÍNIMO y colapsaba la
-            // etiqueta a "Q…". El chip abraza su contenido.
-            maxLines = 1,
-        )
-        count?.let { count ->
+        Row(
+            modifier = Modifier
+                .testTag("aq-chip-visual")
+                .semantics(mergeDescendants = true) {
+                    this.selected = isSelected && enabled
+                    this[SemanticsProperties.Role] = Role.Button
+                }
+                .height(size.height)
+                .defaultMinSize(minWidth = size.height)
+                .alpha(if (enabled) 1f else AqStateAlpha.Disabled)
+                .background(container, size.shape)
+                .then(
+                    if (showBorder) {
+                        Modifier.border(AqStroke.Default, accent, size.shape)
+                    } else {
+                        Modifier
+                    },
+                )
+                // Moon `correctedPadding`: el padding horizontal solo aplica
+                // en el borde externo cuando no hay slot leading/trailing.
+                .padding(
+                    start = if (icon == null) size.horizontalPadding else AqSpacing.None,
+                    end = if (count == null) size.horizontalPadding else AqSpacing.None,
+                ),
+        ) {
+            icon?.let {
+                AqIcon(
+                    imageVector = it,
+                    contentDescription = null,
+                    size = AqLayout.ChipIconSize,
+                    tint = content,
+                )
+            }
             AqText(
-                text = count.toString(),
+                text = text,
                 size = AqType.BodySm,
                 color = content,
+                // Sin `weight`: dentro de un Row con scroll horizontal (ancho
+                // infinito) el peso reparte el ancho MÍNIMO y colapsaba la
+                // etiqueta a "Q…". El chip abraza su contenido.
+                maxLines = 1,
             )
+            count?.let { count ->
+                AqText(
+                    text = count.toString(),
+                    size = AqType.BodySm,
+                    color = content,
+                )
+            }
         }
     }
 }
