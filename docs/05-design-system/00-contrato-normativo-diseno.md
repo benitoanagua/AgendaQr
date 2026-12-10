@@ -65,7 +65,7 @@ Construidas solo con tokens y componentes del spec; no son valores propios.
 |---|---|---|
 | D-01 | Unidades en `dp`/`sp` | En Compose se transcriben 1:1 a dp. |
 | D-02 | Targets táctiles ≥ 48dp | Accesibilidad Android/iOS. `AqTouchTarget` amplía el hit target sin cambiar la caja visual; altura, padding y forma visibles siguen el tamaño del spec. No usar `defaultMinSize(48.dp)` dentro de la superficie visual de un control de menor altura. |
-| D-03 | Navegación y gestos de plataforma | El spec no define algunos mecanismos de navegación móvil; se componen con piezas `Aq*` y APIs de plataforma, conservando tokens y apariencia. |
+| D-03 | Navegación y gestos de plataforma | El spec define componentes `Aq*` con comportamiento idéntico en todas las plataformas. La navegación y gestos de plataforma se adaptan según `05-design-system/05-patrones.md` (sección «Adaptación por plataforma`): navegación inferior con `AqBottomNavigation` en todas las plataformas; flecha de retroceso con `AqAppBar` en todas las plataformas; teclado con `keyboardType` en todas las plataformas; área táctil de 48 dp en Android/wasmJs, 44 dp en iOS (excepción E-21/E-22 para sombras). |
 | D-04 | Bottom sheet con arrastre y expansión | Anatomía de `AqBottomSheet` adaptada al back predictivo. |
 | D-05 | Inter empaquetado | Averta Std (fuente de Moon) es comercial; la app necesita una familia redistribuible, multiplataforma y consistente. |
 | D-06 | Escalado de fuente del sistema hasta 200 % | Requisito de accesibilidad móvil. La capacidad se conserva en producción; la verificación automática cubre 100 %/150 % y el 200 % queda como revisión manual (ADR-0007). |
