@@ -44,6 +44,47 @@ Las medidas espejan `docs/05-design-system/spec/componentes.json` (en dp, estado
 | AqEmptyPlaceholder | md | AqEmptyPlaceholder | vigente |
 | AqLinearLoader | x2s, x3s, x4s, x5s, x6s | AqLinearLoader | vigente |
 | AqTable | md | AqTable | vigente |
+| AqActionGroup | md | AqActionGroup | vigente |
+| AqAmountInput | md | AqAmountInput | vigente |
+| AqAppBar | md | AqAppBar | vigente |
+| AqBottomNavigation | md | AqBottomNavigation | vigente |
+| AqBottomSheet | md | AqBottomSheet | vigente |
+| AqCarousel | sm, md | AqCarousel | vigente |
+| AqCheckboxSet | md | AqCheckboxSet | vigente |
+| AqChipRow | md | AqChipRow | vigente |
+| AqChoiceSet | md | AqChoiceSet | vigente |
+| AqDockAction | md | AqDockAction | vigente |
+| AqDotIndicator | md | AqDotIndicator | vigente |
+| AqErrorMessage | md | AqErrorMessage | vigente |
+| AqEvidenceTag | md | AqEvidenceTag | vigente |
+| AqFavoriteToggle | md | AqFavoriteToggle | vigente |
+| AqFormEntry | md | AqFormEntry | vigente |
+| AqFormSection | md | AqFormSection | vigente |
+| AqHairline | md | AqHairline | vigente |
+| AqHelperMessage | md | AqHelperMessage | vigente |
+| AqKeypad | md | AqKeypad | excepción |
+| AqListSection | md | AqListSection | vigente |
+| AqLoadMore | md | AqLoadMore | vigente |
+| AqNavLink | md | AqNavLink | vigente |
+| AqPinDots | md | AqPinDots | vigente |
+| AqProgressBlock | md | AqProgressBlock | vigente |
+| AqPullToRefresh | md | AqPullToRefresh | vigente |
+| AqQrPreview | md | AqQrPreview | excepción |
+| AqQuickAction | md | AqQuickAction | vigente |
+| AqScannerFrame | md | AqScannerFrame | excepción |
+| AqScreen | md | AqScreen | vigente |
+| AqSectionTitle | md | AqSectionTitle | vigente |
+| AqSelectAll | md | AqSelectAll | vigente |
+| AqSelectionToolbar | md | AqSelectionToolbar | vigente |
+| AqSkeletonBlock | md | AqSkeletonBlock | vigente |
+| AqSkeletonLine | md | AqSkeletonLine | vigente |
+| AqSuccessCheck | md | AqSuccessCheck | vigente |
+| AqSwipeActions | md | AqSwipeActions | vigente |
+| AqText | md | AqText | vigente |
+| AqThumbnail | md | AqThumbnail | vigente |
+| AqThumbnailFallback | md | AqThumbnailFallback | vigente |
+| AqThumbnailSkeleton | md | AqThumbnailSkeleton | vigente |
+| AqToastHost | md | AqToastHost | vigente |
 
 Un componente está en el catálogo o no está; no existen estados "adoptado" / "pendiente".
 Cada Aq* listado tiene cobertura en la galería (`AqDesignSystemGallery` / `AqPreviews` / `AqComponentRegistry`), verificada por `verifySpecConformance`.
@@ -268,4 +309,580 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 8. **Adaptación.** 360 dp, claro/oscuro, fuente grande, scroll horizontal en tabla.
 9. **Conformidad.** `SpecConformanceTest`, `verifyComponentRegistry`; excepciones E-40/E-46/E-47/E-60/E-62 (sin geometría invariante en spec).
 
+### AqActionGroup
+
+1. **Propósito y cuándo usar / cuándo no.** Agrupa varias acciones relacionadas (p. ej. «Guardar», «Descartar», «Reintentar») en una barra horizontal. Usar para acciones secundarias o terciarias de una misma sección; no como sustituto de la acción primaria (usar `AqBottomAction`).
+2. **Anatomía.** contenedor, botones de acción, separadores visuales opcionales.
+3. **Variantes y tamaños.** sm (alto 32 = `AqSize.Sm`, relleno 8 = `AqSize.X4s`), md (40 / `AqSize.Md`, relleno 12 = `AqSize.X3s`). Alto igual al de `AqButton` del mismo tamaño.
+4. **Matriz de estados.** reposo (fondo `surface`), activo/seleccionado (relleno `brandFill` o `brandElevated`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** cada botón es independiente; clic, foco visible, área táctil ≥ 48 dp (`AqTouchTarget` sin deformar la caja).
+6. **Accesibilidad.** rol `Role.Button` por botón, etiquetas accesibles individuales.
+7. **Contenido.** etiquetas del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, scroll horizontal si no caben en el ancho disponible.
+9. **Conformidad.** `SpecConformanceTest`, `verifyComponentRegistry`.
+
+### AqAmountInput
+
+1. **Propósito y cuándo usar / cuándo no.** Campo de importe hero (cifra grande + símbolo de moneda). Usar como campo hero de formularios de operación; no para texto libre (usar `AqTextInput`).
+2. **Anatomía.** símbolo de moneda, caja de cifra, decimales opcionales, mensaje de error.
+3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, radio `InteractiveSm`, relleno 12 = `AqSize.X3s`), lg (48 / `AqSize.Lg`, relleno 12 = `AqSize.X3s`). Tipografía `Amount` (32 sp, semibold, tnum).
+4. **Matriz de estados.** reposo (borde `functionalBorder` ≥ 3:1), foco (borde `brand`), error (borde `Danger`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** entrada numérica, formateo de moneda, foco, área táctil ≥ 48 dp sin deformar caja.
+6. **Accesibilidad.** rol `Role.TextInput`, `contentDescription` con importe y moneda, anuncios de error.
+7. **Contenido.** importe y moneda del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp, etiqueta superior vs flotante por tamaño.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-30 (variante de familia TextInput).
+
+### AqAppBar
+
+1. **Propósito y cuándo usar / cuándo no.** Barra superior de pantalla con título, acciones y flecha atrás. Usar en pantallas de detalle y editores; no en pantallas de lista (usar `AqTabBar`/`AqPillTab`).
+2. **Anatomía.** flecha atrás, título, acciones (hasta 2 visibles), overflow.
+3. **Variantes y tamaños.** md (alto 48 = `AqMetrics.TopBarHeight`, radio 0, relleno 16 = `AqSize.X2s`).
+4. **Matriz de estados.** reposo (fondo `surface`), foco, disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** clic en acciones, back predictivo, flecha atrás navega, área táctil ≥ 48 dp.
+6. **Accesibilidad.** rol `Role.Button` por acción, etiquetas accesibles, título como `Role.Header`.
+7. **Contenido.** título y acciones del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp, overflow para acciones extra.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-26 (chrome de producto).
+
+### AqBottomNavigation
+
+1. **Propósito y cuándo usar / cuándo no.** Barra inferior de navegación entre pestañas principales. Usar en pantallas de inicio y destinos principales; no dentro de modales (usar `AqTabBar`).
+2. **Anatomía.** pestañas, indicador activo, icono/etiqueta por pestaña.
+3. **Variantes y tamaños.** md (alto 56 = `AqSize.Xl`, radio 0, relleno 16 = `AqSize.X2s`, píldora 56×32 = `AqMetrics.NavPillWidth`/`NavPillHeight`).
+4. **Matriz de estados.** activa (relleno `brandElevado`, texto `textPrimary`), inactiva (texto `textSecondary`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** cambio de vista, `Role.Tab` + `selected`, área táctil ≥ 48 dp, swipe entre pestañas.
+6. **Accesibilidad.** rol `Role.Tab`, estado `selected`, conteo en `AqTab.count` si aplica.
+7. **Contenido.** etiquetas e iconos del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp, tablet usa `NavigationRail` (ver `02-fundamentos.md`).
+9. **Conformidad.** `SpecConformanceTest`, excepción E-26 (chrome de producto).
+
+### AqBottomSheet
+
+1. **Propósito y cuándo usar / cuándo no.** Panel flotante que surge desde abajo con contenido secundario. Usar para menús y acciones secundarias; no para navegación principal (usar `AqDrawer`).
+2. **Anatomía.** handle de arrastre, encabezado, contenido, acciones.
+3. **Variantes y tamaños.** md (alto variable, radio `SurfaceMd` = 12, relleno 16 = `AqSize.X2s`, ancho 280 = `AqLayout.DrawerWidth` expandido / 64 = `AqLayout.SidebarWidthCollapsed` colapsado).
+4. **Matriz de estados.** abierto (sombra `AqShadow.Sm`), cerrado, disabled.
+5. **Comportamiento e interacción.** arrastre para expandir/colapsar, back predictivo, clic en scrim para cerrar, área táctil ≥ 48 dp.
+6. **Accesibilidad.** `Role.Dialog`, `paneTitle`, foco gestionado.
+7. **Contenido.** título y contenido del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp, tablet/plegable.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-32 (sin geometría invariante en spec).
+
+### AqCarousel
+
+1. **Propósito y cuándo usar / cuándo no.** Carrusel de ítems con desplazamiento horizontal. Usar para galerías de imágenes o tarjetas destacadas; no para listas de texto (usar lista virtualizada).
+2. **Anatomía.** contenedor scrollable, ítems, indicador de página opcional.
+3. **Variantes y tamaños.** md (alto variable, hueco 16 = `AqLayout.CarouselGap` = `AqSize.X2s`).
+4. **Matriz de estados.** activo, deslizando, disabled.
+5. **Comportamiento e interacción.** swipe horizontal, auto-play opcional, loop, área táctil ≥ 48 dp en ítems interactivos.
+6. **Accesibilidad.** roles de lista, anuncios de cambio de ítem.
+7. **Contenido.** ítems del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, scroll horizontal en tablet.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqCheckboxSet
+
+1. **Propósito y cuándo usar / cuándo no.** Grupo de casillas de selección múltiple. Usar para opciones no excluyentes; no para selección única (usar `AqRadio`/`AqSegmentedControl`).
+2. **Anatomía.** casillas individuales, etiquetas, divisores opcionales.
+3. **Variantes y tamaños.** md (alto 24 = `AqSize.Xs`, radio 12 = `RadioOuterRadius`, punto interior 6 = `RadioInnerRadius`).
+4. **Matriz de estados.** seleccionado/no seleccionado, disabled, error.
+5. **Comportamiento e interacción.** toggle independiente por casilla, `Role.Checkbox`, estado `selected`, área táctil 48 dp.
+6. **Accesibilidad.** rol `Role.Checkbox`, estado, etiqueta accesible, glifo con contraste AA.
+7. **Contenido.** etiquetas del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, glifo 24 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-30 (variante de familia Checkbox).
+
+### AqChipRow
+
+1. **Propósito y cuándo usar / cuándo no.** Fila de chips relacionados. Usar para filtros o etiquetas compactas; no para acciones (usar `AqSegmentedControl`).
+2. **Anatomía.** fila, chips, separadores opcionales.
+3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, hueco 8 = `AqSize.X4s`).
+4. **Matriz de estados.** reposo, seleccionado, disabled.
+5. **Comportamiento e interacción.** clic en chips individuales, área táctil ≥ 48 dp por chip.
+6. **Accesibilidad.** rol `Role.Button` por chip, etiquetas individuales.
+7. **Contenido.** etiquetas del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, scroll horizontal si no caben.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-30 (variante de familia Chip).
+
+### AqChoiceSet
+
+1. **Propósito y cuándo usar / cuándo no.** Grupo de opciones de selección múltiple (como casillas pero con forma de chip). Usar para opciones no excluyentes de forma compacta; no para selección única (usar `AqRadio`).
+2. **Anatomía.** contenedor, chips de opción, divisores opcionales.
+3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, hueco 8 = `AqSize.X4s`).
+4. **Matriz de estados.** seleccionado/no seleccionado, disabled.
+5. **Comportamiento e interacción.** toggle independiente por opción, `Role.Checkbox` por opción, área táctil 48 dp.
+6. **Accesibilidad.** rol `Role.Checkbox` por opción, estado `selected`, etiquetas individuales.
+7. **Contenido.** etiquetas del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, scroll horizontal si no caben.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-30 (variante de familia Checkbox).
+
+### AqDockAction
+
+1. **Propósito y cuándo usar / cuándo no.** Barra inferior de acciones fijas. Usar para la acción primaria fija en pantallas de detalle; no para navegación (usar `AqBottomNavigation`).
+2. **Anatomía.** contenedor, botón(es) de acción, iconos opcionales.
+3. **Variantes y tamaños.** md (alto 48 = `AqSize.Lg`, radio 0, relleno 12 = `AqSize.X2s`).
+4. **Matriz de estados.** reposo (fondo `surface`, borde `line`), activo (relleno `brandFill`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** clic en acciones, área táctil ≥ 48 dp.
+6. **Accesibilidad.** rol `Role.Button` por acción, etiquetas accesibles.
+7. **Contenido.** acciones del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-26 (chrome de producto).
+
+### AqDotIndicator
+
+1. **Propósito y cuándo usar / cuándo no.** Indicador de paginación con puntos. Usar para carruseles o indicadores de paso; no para botones de acción.
+2. **Anatomía.** puntos individuales, punto activo diferenciado.
+3. **Variantes y tamaños.** md (alto 8 = `AqSize.X4s`, hueco 8 = `AqSize.X4s`).
+4. **Matriz de estados.** activo (relleno `brandFill`), inactivo (relleno `surface` o `line`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** cambio de página, área táctil ≥ 48 dp por punto.
+6. **Accesibilidad.** rol `Role.Button` por punto, etiqueta accesible con índice.
+7. **Contenido.** datos del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqErrorMessage
+
+1. **Propósito y cuándo usar / cuándo no.** Mensaje de error persistente con icono y acción de reintento. Usar para estados de error persistente en pantalla; no para toasts transitorios (usar `AqToast`).
+2. **Anatomía.** icono de error, título, mensaje, botón de reintento opcional.
+3. **Variantes y tamaños.** md (alto 56 = `AqSize.Xl`, radio `InteractiveSm`, relleno 16 = `AqSize.X2s`).
+4. **Matriz de estados.** reposo (fondo `dangerContainer`, borde `danger`), foco, disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** clic en reintento, área táctil ≥ 48 dp.
+6. **Accesibilidad.** rol `Role.Alert`, anuncio de error automático.
+7. **Contenido.** título y mensaje del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-26 (chrome de producto).
+
+### AqEvidenceTag
+
+1. **Propósito y cuándo usar / cuándo no.** Insignia de comprobante recibido. Usar para marcar comprobantes recibidos; no implica dinero verificado (X-01).
+2. **Anatomía.** icono, texto «Comprobante recibido».
+3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, radio `InteractiveSm`, relleno 12 = `AqSize.X3s`).
+4. **Matriz de estados.** reposo, seleccionado, disabled.
+5. **Comportamiento e interacción.** clic, área táctil ≥ 48 dp.
+6. **Accesibilidad.** rol `Role.Button`, etiqueta accesible.
+7. **Contenido.** texto «Comprobante recibido».
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-30 (variante de familia Chip).
+
+### AqFavoriteToggle
+
+1. **Propósito y cuándo usar / cuándo no.** Botón de favorito con icono de estrella. Usar para marcar elementos como favoritos; no para selección (usar `AqCheckbox`).
+2. **Anatomía.** estrella, estado relleno/vacío.
+3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, radio `InteractiveSm`, relleno 12 = `AqSize.X3s`).
+4. **Matriz de estados.** activado (relleno `brandFill`, estrella rellena), desactivado (fondo `surface`, estrella vacía), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** toggle, clic, área táctil 48 dp.
+6. **Accesibilidad.** rol `Role.Switch`, estado `selected`, nombre accesible.
+7. **Contenido.** estado del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqFormEntry
+
+1. **Propósito y cuándo usar / cuándo no.** Campo individual dentro de un formulario con label, ayuda y error. Usar para campos de formulario; no como campo independiente (usar `AqTextInput`).
+2. **Anatomía.** label, caja de entrada, ayuda, error.
+3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, radio `InteractiveSm`, relleno 12 = `AqSize.X3s`).
+4. **Matriz de estados.** reposo (borde `functionalBorder` ≥ 3:1), foco (borde `brand`), error (borde `Danger`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** entrada de texto, validación, foco, área táctil ≥ 48 dp.
+6. **Accesibilidad.** rol `Role.TextInput`, etiqueta accesible, mensajes de error anunciados.
+7. **Contenido.** valor y placeholder del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-25 (composición de formulario).
+
+### AqFormSection
+
+1. **Propósito y cuándo usar / cuándo no.** Sección de formulario con encabezado y campos relacionados. Usar para agrupar campos relacionados; no como contenedor decorativo.
+2. **Anatomía.** encabezado, campos, divisores opcionales.
+3. **Variantes y tamaños.** md (alto variable, radio `SurfaceSm` = 8, relleno 16 = `AqSize.X2s`).
+4. **Matriz de estados.** reposo, disabled.
+5. **Comportamiento e interacción.** agrupación de campos, foco secuencial, área táctil ≥ 48 dp en campos interactivos.
+6. **Accesibilidad.** rol de grupo, etiquetas de campos anunciadas.
+7. **Contenido.** campos del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-25 (composición de formulario).
+
+### AqHairline
+
+1. **Propósito y cuándo usar / cuándo no.** Divisor decorativo de 1 dp. Usar para separar elementos visuales; no como borde funcional (usar `functionalBorder`).
+2. **Anatomía.** línea horizontal de 1 dp.
+3. **Variantes y tamaños.** md (alto 1 = `AqMetrics.Border`, ancho variable).
+4. **Matriz de estados.** reposo (color `line`/`beerus`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** sin interacción, decorativo.
+6. **Accesibilidad.** rol no interactivo, marcado como no accesible.
+7. **Contenido.** sin contenido.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-24 (primitiva sin geometría propia).
+
+### AqHelperMessage
+
+1. **Propósito y cuándo usar / cuándo no.** Mensaje de ayuda debajo de un campo. Usar para ayudar al usuario con el campo; no como error (usar mensaje de error).
+2. **Anatomía.** texto de ayuda.
+3. **Variantes y tamaños.** md (alto variable, texto `Caption` = 12 sp).
+4. **Matriz de estados.** reposo, disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** texto estático, sin interacción.
+6. **Accesibilidad.** texto expuesto como `contentDescription`, rol no interactivo.
+7. **Contenido.** texto de ayuda del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-25 (composición de formulario).
+
+### AqKeypad
+
+1. **Propósito y cuándo usar / cuándo no.** Teclado numérico para entrada de PIN o importe. Usar para entrada numérica rápida; no para texto alfanumérico (usar `AqTextInput`).
+2. **Anatomía.** teclas numéricas (0-9), borrar, punto decimal.
+3. **Variantes y tamaños.** md (tecla 48 dp objetivo táctil, tecla visual 32 dp).
+4. **Matriz de estados.** presionado (fondo `surfaceActive`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** entrada dígito a dígito, borrado, área táctil 48 dp por tecla (`AqTouchTarget`).
+6. **Accesibilidad.** rol `Role.Button` por tecla, etiqueta accesible con dígito.
+7. **Contenido.** dígitos del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-27 (dominio QR/PIN).
+
+### AqListSection
+
+1. **Propósito y cuándo usar / cuándo no.** Sección de lista con encabezado y elementos. Usar para agrupar elementos de lista relacionados; no para componentes independientes.
+2. **Anatomía.** encabezado, elementos, divisores opcionales.
+3. **Variantes y tamaños.** md (alto variable, relleno 16 = `AqSize.X2s`).
+4. **Matriz de estados.** reposo, disabled.
+5. **Comportamiento e interacción.** elementos clicables, área táctil ≥ 48 dp por elemento.
+6. **Accesibilidad.** rol de lista, etiquetas de elementos.
+7. **Contenido.** elementos del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqLoadMore
+
+1. **Propósito y cuándo usar / cuándo no.** Indicador de carga de más elementos. Usar al final de listas paginadas; no como botón de acción (usar `AqButton`).
+2. **Anatomía.** indicador de carga (cargador circular), texto de estado.
+3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, radio `InteractiveSm`, relleno 12 = `AqSize.X3s`).
+4. **Matriz de estados.** cargando (animación), completado, disabled.
+5. **Comportamiento e interacción.** mostrar/ocultar según estado de carga, área táctil ≥ 48 dp si es clickeable.
+6. **Accesibilidad.** rol de indicador de progreso, anuncio de estado.
+7. **Contenido.** estado de carga del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqNavLink
+
+1. **Propósito y cuándo usar / cuándo no.** Enlace de navegación entre superficies. Usar para navegación entre vistas hermanas; no para acciones (usar `AqButton`).
+2. **Anatomía.** icono/etiqueta, indicador activo opcional.
+3. **Variantes y tamaños.** md (alto 48 = `AqSize.Lg`, radio 0, relleno 16 = `AqSize.X2s`).
+4. **Matriz de estados.** activo (indicador, texto `textPrimary`), inactivo (texto `textSecondary`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** cambio de vista, `Role.Tab` + `selected`, área táctil ≥ 48 dp.
+6. **Accesibilidad.** rol `Role.Tab`, estado `selected`, etiqueta accesible.
+7. **Contenido.** etiquetas e iconos del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-26 (chrome de producto).
+
+### AqPinDots
+
+1. **Propósito y cuándo usar / cuándo no.** Puntos de entrada de PIN. Usar para entrada de PIN en pantalla de bloqueo; no para entrada numérica general (usar `AqKeypad`).
+2. **Anatomía.** puntos individuales, punto activo.
+3. **Variantes y tamaños.** md (alto 24 = `AqSize.Xs`, punto 12 dp = `PinDotSize`).
+4. **Matriz de estados.** vacío (punto vacío), activo (punto relleno), error (punto `danger`).
+5. **Comportamiento e interacción.** entrada dígito a dígito, borrado, área táctil 48 dp por punto (`AqTouchTarget`).
+6. **Accesibilidad.** rol `Role.TextInput` por punto, nombre accesible.
+7. **Contenido.** valor del PIN del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-27 (dominio QR/PIN).
+
+### AqProgressBlock
+
+1. **Propósito y cuándo usar / cuándo no.** Indicador de progreso bloqueado con barra y etiqueta. Usar para progreso de larga duración; no para indicador rápido (usar `AqCircularLoader`).
+2. **Anatomía.** barra de progreso, etiqueta de porcentaje, estado.
+3. **Variantes y tamaños.** md (alto 8 = `AqSize.X4s`, radio 4 = `InteractiveXs`).
+4. **Matriz de estados.** activo, completado, disabled.
+5. **Comportamiento e interacción.** progreso 0-1, área táctil ≥ 48 dp si es clickeable.
+6. **Accesibilidad.** rol de indicador de progreso, porcentaje anunciado.
+7. **Contenido.** porcentaje y estado del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqPullToRefresh
+
+1. **Propósito y cuándo usar / cuándo no.** Gesto de pull-to-refresh para recargar contenido. Usar en listas desplazables; no como botón de acción (usar `AqButton`).
+2. **Anatomía.** indicador de carga, flecha circular, texto de estado.
+3. **Variantes y tamaños.** md (alto variable, animación 200 ms = `AqMotion.DurationMediumMs`).
+4. **Matriz de estados.** reposo, tirando, cargando, completado.
+5. **Comportamiento e interacción.** gesto de pull, activación en umbral, animación 200 ms.
+6. **Accesibilidad.** anuncio de estado de carga.
+7. **Contenido.** estado de carga del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp, reduced motion.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqQrPreview
+
+1. **Propósito y cuándo usar / cuándo no.** Previsualización de código QR. Usar para mostrar código QR generado; no para escaneo (usar `AqScannerFrame`).
+2. **Anatomía.** cuadrado QR, margen de silencio, etiqueta opcional.
+3. **Variantes y tamaños.** md (alto 240 = `AqMetrics.QrPreviewSize`, radio 0, relleno 16 = `AqSize.X2s`).
+4. **Matriz de estados.** reposo, error (borde `danger`).
+5. **Comportamiento e interacción.** clic para ampliar, área táctil ≥ 48 dp.
+6. **Accesibilidad.** rol `Role.Image`, descripción accesible del contenido QR.
+7. **Contenido.** datos QR del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-27 (dominio QR/PIN).
+
+### AqQuickAction
+
+1. **Propósito y cuándo usar / cuándo no.** Acción rápida en rejilla. Usar para acciones rápidas en pantalla de inicio; no como acción primaria (usar `AqPrimaryButton`).
+2. **Anatomía.** icono, etiqueta, fondo.
+3. **Variantes y tamaños.** md (alto 48 = `AqSize.Lg`, ancho 48 = `AqMetrics.GridIconContainerSize`, radio 8 = `AqCorner.GridIcon`).
+4. **Matriz de estados.** reposo, presionado (escala 0,96), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** clic, área táctil ≥ 48 dp (`AqTouchTarget`).
+6. **Accesibilidad.** rol `Role.Button`, etiqueta accesible.
+7. **Contenido.** icono y etiqueta del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-26 (chrome de producto).
+
+### AqScannerFrame
+
+1. **Propósito y cuándo usar / cuándo no.** Marco de escaneo de QR. Usar en pantalla de escaneo; no como elemento decorativo.
+2. **Anatomía.** marco de escaneo, área de detección, retícula.
+3. **Variantes y tamaños.** md (alto 320 = `AqMetrics.QrReviewSize`, radio 12 = `AqCorner.SurfaceMd`).
+4. **Matriz de estados.** escaneando (animación), detectado, error.
+5. **Comportamiento e interacción.** detección automática, área táctil ≥ 48 dp si es clickeable.
+6. **Accesibilidad.** rol de indicador de progreso, anuncio de detección.
+7. **Contenido.** estado del escaneo del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-27 (dominio QR/PIN).
+
+### AqScreen
+
+1. **Propósito y cuándo usar / cuándo no.** Contenedor de pantalla principal. Usar como raíz de cada pantalla; no como componente interno.
+2. **Anatomía.** área de contenido, posible dock inferior.
+3. **Variantes y tamaños.** md (ancho disponible, alto disponible, relleno 16 = `AqSize.X2s`).
+4. **Matriz de estados.** reposo, claro/oscuro.
+5. **Comportamiento e interacción.** composición de contenido, gestión de zona táctil.
+6. **Accesibilidad.** rol de contenedor, semántica de pantalla.
+7. **Contenido.** contenido del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp, tablet/plegable.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-26 (chrome de producto).
+
+### AqSectionTitle
+
+1. **Propósito y cuándo usar / cuándo no.** Título de sección dentro de un formulario o lista. Usar para agrupar visualmente; no como título de pantalla (usar `AqAppBar`).
+2. **Anatomía.** texto de título, divisor opcional.
+3. **Variantes y tamaños.** md (alto 48 = `AqSize.Lg`, texto `SectionHeader` = 14 sp semibold).
+4. **Matriz de estados.** reposo, disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** texto estático, sin interacción.
+6. **Accesibilidad.** texto expuesto como `contentDescription`, rol no interactivo.
+7. **Contenido.** título del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-25 (composición de formulario).
+
+### AqSelectAll
+
+1. **Propósito y cuándo usar / cuándo no.** Casilla de seleccionar todo. Usar para selección masiva de elementos; no como checkbox individual (usar `AqCheckbox`).
+2. **Anatomía.** casilla, etiqueta «Seleccionar todo».
+3. **Variantes y tamaños.** md (alto 24 = `AqSize.Xs`, radio 12 = `RadioOuterRadius`, punto interior 6 = `RadioInnerRadius`).
+4. **Matriz de estados.** seleccionado/no seleccionado, disabled, indeterminado.
+5. **Comportamiento e interacción.** toggle de todos los elementos, `Role.Checkbox`, estado `selected`, área táctil 48 dp.
+6. **Accesibilidad.** rol `Role.Checkbox`, estado, etiqueta accesible.
+7. **Contenido.** etiqueta del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, glifo 24 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-30 (variante de familia Checkbox).
+
+### AqSelectionToolbar
+
+1. **Propósito y cuándo usar / cuándo no.** Barra de acciones para selección múltiple. Usar en modo selección de listas; no como barra de navegación (usar `AqTabBar`).
+2. **Anatomía.** acciones de selección (archivar, eliminar, etc.), indicador de cuenta.
+3. **Variantes y tamaños.** md (alto 48 = `AqSize.Lg`, radio 0, relleno 16 = `AqSize.X2s`).
+4. **Matriz de estados.** activo, seleccionado (selección no vacía), disabled.
+5. **Comportamiento e interacción.** clic en acciones, área táctil ≥ 48 dp por acción.
+6. **Accesibilidad.** rol `Role.Button` por acción, etiquetas accesibles.
+7. **Contenido.** acciones del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqSkeletonBlock
+
+1. **Propósito y cuándo usar / cuándo no.** Bloque de esqueleto para carga. Usar como placeholder durante carga; no como contenido real.
+2. **Anatomía.** rectángulos de esqueleto (título, texto, imagen).
+3. **Variantes y tamaños.** md (alto variable, radio `SurfaceXs` = 4).
+4. **Matriz de estados.** cargando (animación de shimmer), oculto.
+5. **Comportamiento e interacción.** animación de esqueleto, sin interacción táctil.
+6. **Accesibilidad.** marcado como no accesible (oculto para lectores de pantalla).
+7. **Contenido.** sin contenido (esqueleto).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqSkeletonLine
+
+1. **Propósito y cuándo usar / cuándo no.** Línea de esqueleto para carga. Usar como placeholder de texto durante carga; no como elemento decorativo.
+2. **Anatomía.** línea de esqueleto.
+3. **Variantes y tamaños.** md (alto variable, radio `SurfaceXs` = 4).
+4. **Matriz de estados.** cargando (animación de shimmer), oculto.
+5. **Comportamiento e interacción.** animación de esqueleto, sin interacción táctil.
+6. **Accesibilidad.** marcado como no accesible (oculto para lectores de pantalla).
+7. **Contenido.** sin contenido (esqueleto).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqSuccessCheck
+
+1. **Propósito y cuándo usar / cuándo no.** Insignia de éxito con glifo de check. Usar para indicar éxito de operación; no como botón (usar `AqButton`).
+2. **Anatomía.** círculo verde, glifo de check.
+3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, radio 12 = `RadioOuterRadius`, glifo 24 dp).
+4. **Matriz de estados.** activo (glifo visible), inactivo (oculto), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** mostrar/ocultar según estado, área táctil ≥ 48 dp si es clickeable.
+6. **Accesibilidad.** rol de indicador de estado, anuncio de éxito.
+7. **Contenido.** estado del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-27 (dominio QR/PIN).
+
+### AqSwipeActions
+
+1. **Propósito y cuándo usar / cuándo no.** Acciones reveladas por gesto de swipe en filas de lista. Usar para acciones secundarias en listas; no como acciones principales (usar `AqPrimaryButton`).
+2. **Anatomía.** acciones deslizables, fondo de acción.
+3. **Variantes y tamaños.** md (alto variable = fila de lista, radio `InteractiveSm` = 8).
+4. **Matriz de estados.** oculto, revelado, seleccionado, disabled.
+5. **Comportamiento e interacción.** gesto de swipe, acción al soltar, área táctil ≥ 48 dp por acción.
+6. **Accesibilidad.** rol `Role.Button` por acción, etiquetas accesibles.
+7. **Contenido.** acciones del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqText
+
+1. **Propósito y cuándo usar / cuándo no.** Componente de texto básico. Usar para mostrar texto estático; no como entrada (usar `AqTextInput`).
+2. **Anatomía.** texto.
+3. **Variantes y tamaños.** md (tamaño `AqType.BodySm` = 14 sp, interlineado 20 sp).
+4. **Matriz de estados.** reposo, disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** texto estático, sin interacción.
+6. **Accesibilidad.** texto expuesto como `contentDescription`, rol no interactivo.
+7. **Contenido.** texto del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-24 (texto sin geometría propia).
+
+### AqThumbnail
+
+1. **Propósito y cuándo usar / cuándo no.** Miniatura de imagen. Usar para mostrar miniaturas de comprobantes o imágenes; no como imagen principal (usar `AqQrPreview` para QR).
+2. **Anatomía.** imagen, placeholder opcional, borde opcional.
+3. **Variantes y tamaños.** md (alto 56 = `AqReceiptThumbnailSize`, radio `InteractiveSm` = 8).
+4. **Matriz de estados.** carga (esqueleto), cargado (imagen), error (borde `danger`).
+5. **Comportamiento e interacción.** clic para ampliar, área táctil ≥ 48 dp si es clickeable.
+6. **Accesibilidad.** rol `Role.Image`, descripción accesible de la imagen.
+7. **Contenido.** imagen del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-28 (marco de media).
+
+### AqThumbnailFallback
+
+1. **Propósito y cuándo usar / cuándo no.** Icono de placeholder para miniatura. Usar cuando no hay imagen disponible; no como imagen real (usar `AqThumbnail`).
+2. **Anatomía.** icono de imagen, fondo.
+3. **Variantes y tamaños.** md (alto 56 = `AqReceiptThumbnailSize`, radio `InteractiveSm` = 8).
+4. **Matriz de estados.** reposo, disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** texto estático, sin interacción.
+6. **Accesibilidad.** rol `Role.Image`, descripción accesible.
+7. **Contenido.** descripción del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-28 (marco de media).
+
+### AqThumbnailSkeleton
+
+1. **Propósito y cuándo usar / cuándo no.** Esqueleto de miniatura para carga. Usar durante carga de imagen; no como imagen real (usar `AqThumbnail`).
+2. **Anatomía.** rectángulo de esqueleto.
+3. **Variantes y tamaños.** md (alto 56 = `AqReceiptThumbnailSize`, radio `InteractiveSm` = 8).
+4. **Matriz de estados.** cargando (animación de shimmer), oculto.
+5. **Comportamiento e interacción.** animación de esqueleto, sin interacción táctil.
+6. **Accesibilidad.** marcado como no accesible (oculto para lectores de pantalla).
+7. **Contenido.** sin contenido (esqueleto).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-28 (marco de media).
+
+### AqToastHost
+
+1. **Propósito y cuándo usar / cuándo no.** Contenedor de toasts. Usar para mostrar notificaciones transitorias; no como componente individual (usar `AqToast`).
+2. **Anatomía.** contenedor de toasts, área de apilamiento.
+3. **Variantes y tamaños.** md (alto variable, ancho disponible, relleno 16 = `AqSize.X2s`).
+4. **Matriz de estados.** vacío, con toasts activos, disabled.
+5. **Comportamiento e interacción.** apilamiento de toasts, separación 3000 ms (`AqMotion.ToastDurationMs`), área táctil ≥ 48 dp por toast.
+6. **Accesibilidad.** anuncios de toast automáticos.
+7. **Contenido.** toasts del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+
+### AqActionGroup
+
+1. **Propósito y cuándo usar / cuándo no.** Agrupa varias acciones relacionadas (p. ej. «Guardar», «Descartar», «Reintentar») en una barra horizontal. Usar para acciones secundarias o terciarias de una misma sección; no como sustituto de la acción primaria (usar `AqBottomAction`).
+2. **Anatomía.** contenedor, botones de acción, separadores visuales opcionales.
+3. **Variantes y tamaños.** sm (alto 32 = `AqSize.Sm`, relleno 8 = `AqSize.X4s`), md (40 / `AqSize.Md`, relleno 12 = `AqSize.X3s`). Alto igual al de `AqButton` del mismo tamaño.
+4. **Matriz de estados.** reposo (fondo `surface`), activo/seleccionado (relleno `brandFill` o `brandElevated`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** cada botón es independiente; clic, foco visible, área táctil ≥ 48 dp (`AqTouchTarget` sin deformar la caja).
+6. **Accesibilidad.** rol `Role.Button` por botón, etiquetas accesibles individuales.
+7. **Contenido.** etiquetas del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, scroll horizontal si no caben en el ancho disponible.
+9. **Conformidad.** `SpecConformanceTest`, `verifyComponentRegistry`.
+
+### AqAmountInput
+
+1. **Propósito y cuándo usar / cuándo no.** Campo de importe hero (cifra grande + símbolo de moneda). Usar como campo hero de formularios de operación; no para texto libre (usar `AqTextInput`).
+2. **Anatomía.** símbolo de moneda, caja de cifra, decimales opcionales, mensaje de error.
+3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, radio `InteractiveSm`, relleno 12 = `AqSize.X3s`), lg (48 / `AqSize.Lg`, relleno 12). Tipografía `Amount` (32 sp, semibold, tnum).
+4. **Matriz de estados.** reposo (borde `functionalBorder` ≥ 3:1), foco (borde `brand`), error (borde `Danger`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** entrada numérica, formateo de moneda, foco, área táctil ≥ 48 dp sin deformar caja.
+6. **Accesibilidad.** rol `Role.TextInput`, `contentDescription` con importe y moneda, anuncios de error.
+7. **Contenido.** importe y moneda del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp, etiqueta superior vs flotante por tamaño.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-30 (variante de familia TextInput).
+
+### AqAppBar
+
+1. **Propósito y cuándo usar / cuándo no.** Barra superior de pantalla con título, acciones y flecha atrás. Usar en pantallas de detalle y editores; no en pantallas de lista (usar `AqTabBar`/`AqPillTab`).
+2. **Anatomía.** flecha atrás, título, acciones (hasta 2 visibles), overflow.
+3. **Variantes y tamaños.** md (alto 48 = `AqMetrics.TopBarHeight`, radio 0, relleno 16 = `AqSize.X2s`).
+4. **Matriz de estados.** reposo (fondo `surface`), foco, disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** clic en acciones, back predictivo, flecha atrás navega, área táctil ≥ 48 dp.
+6. **Accesibilidad.** rol `Role.Button` por acción, etiquetas accesibles, título como `Role.Header`.
+7. **Contenido.** título y acciones del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp, overflow para acciones extra.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-26 (chrome de producto).
+
+### AqBottomNavigation
+
+1. **Propósito y cuándo usar / cuándo no.** Barra inferior de navegación entre pestañas principales. Usar en pantallas de inicio y destinos principales; no dentro de modales (usar `AqTabBar`).
+2. **Anatomía.** pestañas, indicador activo, icono/etiqueta por pestaña.
+3. **Variantes y tamaños.** md (alto 56 = `AqSize.Xl`, radio 0, relleno 16 = `AqSize.X2s`, píldora 56×32 = `AqMetrics.NavPillWidth`/`NavPillHeight`).
+4. **Matriz de estados.** activa (relleno `brandElevado`, texto `textPrimary`), inactiva (texto `textSecondary`), disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** cambio de vista, `Role.Tab` + `selected`, área táctil ≥ 48 dp, swipe entre pestañas.
+6. **Accesibilidad.** rol `Role.Tab`, estado `selected`, conteo en `AqTab.count` si aplica.
+7. **Contenido.** etiquetas e iconos del llamador (AppStrings).
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp, tablet usa `NavigationRail` (ver `02-fundamentos.md`).
+9. **Conformidad.** `SpecConformanceTest`, excepción E-26 (chrome de producto).
+
+### AqBottomSheet
+
+1. **Propósito y cuándo usar / cuándo no.** Panel flotante que surge desde abajo con contenido secundario. Usar para menús y acciones secundarias; no para navegación principal (usar `AqDrawer`).
+2. **Anatomía.** handle de arrastre, encabezado, contenido, acciones.
+3. **Variantes y tamaños.** md (alto variable, radio `SurfaceMd` = 12, relleno 16 = `AqSize.X2s`, ancho 280 = `AqLayout.DrawerWidth` expandido / 64 = `AqLayout.SidebarWidthCollapsed` colapsado).
+4. **Matriz de estados.** abierto (sombra `AqShadow.Sm`), cerrado, disabled.
+5. **Comportamiento e interacción.** arrastre para expandir/colapsar, back predictivo, clic en scrim para cerrar, área táctil ≥ 48 dp.
+6. **Accesibilidad.** `Role.Dialog`, `paneTitle`, foco gestionado.
+7. **Contenido.** título y contenido del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp, tablet/plegable.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-32 (sin geometría invariante en spec).
+
+### AqCarousel
+
+1. **Propósito y cuándo usar / cuándo no.** Carrusel de ítems con desplazamiento horizontal. Usar para galerías de imágenes o tarjetas destacadas; no para listas de texto (usar lista virtualizada).
+2. **Anatomía.** contenedor scrollable, ítems, indicador de página opcional.
+3. **Variantes y tamaños.** md (alto variable, hueco 16 = `AqLayout.CarouselGap` = `AqSize.X2s`).
+4. **Matriz de estados.** activo, deslizando, disabled.
+5. **Comportamiento e interacción.** swipe horizontal, auto-play opcional, loop, área táctil ≥ 48 dp en ítems interactivos.
+6. **Accesibilidad.** roles de lista, anuncios de cambio de ítem.
+7. **Contenido.** ítems del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, scroll horizontal en tablet.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-29 (patrón de producto).
+
+### AqCheckboxSet
+
+1. **Propósito y cuándo usar / cuándo no.** Grupo de casillas de selección múltiple. Usar para opciones no excluyentes; no para selección única (usar `AqRadio`/`AqSegmentedControl`).
+2. **Anatomía.** casillas individuales, etiquetas, divisores opcionales.
+3. **Variantes y tamaños.** md (alto 24 = `AqSize.Xs`, radio 12 = `RadioOuterRadius`, punto interior 6 = `RadioInnerRadius`).
+4. **Matriz de estados.** seleccionado/no seleccionado, disabled, error.
+5. **Comportamiento e interacción.** toggle independiente por casilla, `Role.Checkbox`, estado `selected`, área táctil 48 dp.
+6. **Accesibilidad.** rol `Role.Checkbox`, estado, etiqueta accesible, glifo con contraste AA.
+7. **Contenido.** etiquetas del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, glifo 24 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-30 (variante de familia Checkbox).
 
