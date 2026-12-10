@@ -49,6 +49,7 @@ import com.agendaqr.core.ui.components.AqCircularProgress
 import com.agendaqr.core.ui.components.AqDockAction
 import com.agendaqr.core.ui.components.AqDotIndicator
 import com.agendaqr.core.ui.components.AqDrawer
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqDropdown
 import com.agendaqr.core.ui.components.AqEmptyPlaceholder
 import com.agendaqr.core.ui.components.AqErrorMessage
@@ -239,6 +240,17 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
                 AqHairline()
                 AqText(text = "Contenido inferior", color = AqColor.TextPrimary)
             }
+        },
+    ),
+    entry(
+        "AqEditorialHeader", AqComponentCategory.Foundations,
+        state("editorial", "Header editorial") { _ ->
+            AqEditorialHeader(
+                title = "Destinos",
+                badge = "4 destinos",
+                overflowActions = emptyList(),
+                overflowLabel = "Más",
+            )
         },
     ),
     entry(

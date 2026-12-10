@@ -384,6 +384,8 @@ internal object AppStrings {
     val TodosLosDestinos = "Todos los destinos"
     /** Encabezado de la lista cuando el carrusel ya muestra los favoritos. */
     val OtrosDestinos = "Otros destinos"
+    /** Sufijo de conteo para el badge del header editorial de Contextos. */
+    val Grupos = "grupos"
     /** Estado vacío propio del filtro Favoritos cuando no hay ninguno. */
     val AunNoHayFavoritos = "Aún no tienes favoritos"
     val MarcaUnDestinoConEstrella = "Marca un destino con la estrella para verlo aquí."

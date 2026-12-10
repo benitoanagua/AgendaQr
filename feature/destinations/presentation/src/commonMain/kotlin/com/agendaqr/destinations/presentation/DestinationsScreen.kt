@@ -16,12 +16,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.agendaqr.destinations.data.SyncResource
 import com.agendaqr.core.ui.components.AqAlert
+import com.agendaqr.core.ui.components.AqAppBarAction
 import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.core.ui.components.AqButtonSize
 import com.agendaqr.core.ui.components.AqButtonVariant
 import com.agendaqr.core.ui.components.AqCarousel
 import com.agendaqr.core.ui.components.AqCarouselItem
 import com.agendaqr.core.ui.components.AqCheckbox
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqEmptyPlaceholder
 import com.agendaqr.core.ui.components.AqFavoriteToggle
 import com.agendaqr.core.ui.components.AqIcon
@@ -57,7 +59,8 @@ import com.agendaqr.core.ui.components.AqQuickAction
  * carrusel de favoritos y lista agrupada con "Ver QR" por fila.
  *
  * Construido exclusivamente con componentes del spec: [AqScreen] (scaffold con
- * nav [AqPillTab]), [AqAppBar] (vía título/atrás/overflow), [AqSelectionToolbar]
+ * nav [AqPillTab]), [AqEditorialHeader] (título/badge/overflow en lista raíz),
+ * [AqAppBar] (vía título/atrás/overflow), [AqSelectionToolbar]
  * (modo selección G3), [AqMenuItem] (filas), [AqEmptyPlaceholder] (vacío),
  * [AqToastHost] (toasts), [AqModal] (diálogos), [AqButton] y [AqTag]
  * (acciones/etiquetas). Sin símbolos legacy ni wrappers `Aq*`.
@@ -94,7 +97,7 @@ fun DestinationsScreen(
     val toastHost = appHosts?.toastHost
 
     AqScreen(
-        title = AppStrings.Inicio,
+        title = "",
         topBar = if (selectionMode) {
             {
                 val selectAll = state.visibleDestinations.isNotEmpty() && selectedIds.size == state.visibleDestinations.size
@@ -117,20 +120,6 @@ fun DestinationsScreen(
         navDestinations = navDestinations,
         navSelectedId = navSelectedId,
         onNavSelect = { name -> navChrome?.onSelect?.invoke(name); Unit },
-        // Spec §S01: el menú "…" de Inicio ofrece "Cuenta y respaldo"
-        // (nube opcional, ADR-0016) y "Bloquear".
-        overflowActions = listOf(
-            com.agendaqr.core.ui.components.AqAppBarAction(
-                AppStrings.CuentaYRespaldo,
-                onClick = onOpenAccount,
-            ),
-            com.agendaqr.core.ui.components.AqAppBarAction(
-                AppStrings.Bloquear,
-                com.agendaqr.core.ui.components.AqIcons.Lock,
-                onLock,
-            ),
-        ),
-        overflowLabel = AppStrings.Mas,
         statusContent = appHosts?.status,
         // D2: el borrado por lote es siempre alcanzable en modo selección
         // (dock sobre la barra inferior), como en Actividades y Sin asociar.
@@ -154,6 +143,24 @@ fun DestinationsScreen(
         scrollable = false,
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
+        // §S01: header editorial con título, conteo de destinos y menú overflow.
+        AqEditorialHeader(
+            title = AppStrings.Inicio,
+            badge = "${state.destinations.size} ${AppStrings.DestinosPlural}",
+            overflowActions = listOf(
+                AqAppBarAction(
+                    AppStrings.CuentaYRespaldo,
+                    onClick = onOpenAccount,
+                ),
+                AqAppBarAction(
+                    AppStrings.Bloquear,
+                    AqIcons.Lock,
+                    onLock,
+                ),
+            ),
+            overflowLabel = AppStrings.Mas,
+        )
+
         // D9: pull-to-refresh recarga los datos locales (sin cuenta) o refleja
         // el espejo de sincronización continua (con cuenta/nube). El drenado
         // de la cola lo gestiona SyncRecoveryCoordinator de forma continua; el
