@@ -53,6 +53,49 @@ Un solo lenguaje visual: pista `surfaceSecondary` + píldora activa + badge de c
 - `AqSnackbarHost` / `AqToastHost` / `AqFeedbackEvent`: confirmaciones transitorias (toast 3000 ms, `AqMotion.ToastDurationMs`).
 - Los indicadores offline/pendientes compactos usan badge o píldora, no un banner completo.
 
-## Filas clave-valor
+### AqSectionTitle
 
-Los metadatos de detalle usan `AqMetaRow` (etiqueta/valor con icono opcional). El monto y el tipo conservan la jerarquía hero: cifra grande + `AqTonalTag`.
+1. **Propósito y cuándo usar / cuándo no.** Título de sección dentro de un formulario o lista. Usar para agrupar visualmente; no como título de pantalla (usar `AqAppBar`).
+2. **Anatomía.** texto de título, divisor opcional.
+3. **Variantes y tamaños.** md (alto 48 = `AqSize.Lg`, texto `SectionHeader` = 14 sp semibold).
+4. **Matriz de estados.** reposo, disabled (opacidad 0,6).
+5. **Comportamiento e interacción.** texto estático, sin interacción.
+6. **Accesibilidad.** texto expuesto como `contentDescription`, rol no interactivo.
+7. **Contenido.** título del llamador.
+8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
+9. **Conformidad.** `SpecConformanceTest`, excepción E-25 (composición de formulario).
+
+## Adaptación por plataforma
+
+El Design System especifica el comportamiento visual y de interacción de forma consistente en todas las plataformas (Android, iOS, wasmJs). Algunos elementos son idénticos en todas las plataformas; otros se adaptan a las convenciones de cada plataforma.
+
+### Aspectos idénticos en todas las plataformas
+
+| Aspecto | Descripción |
+|---------|-------------|
+| Tokens de color | `AqColorScheme` (claro/oscuro) idéntico en todas las plataformas |
+| Tokens de tamaño | `AqSize`, `AqCorner`, `AqSpacing`, `AqMetrics` idénticos en todas las plataformas |
+| Tipografía | Inter 4.0, mismos pesos y tamaños en todas las plataformas |
+| Iconografía | Phosphor v2.0.8, mismos vectores y pesos en todas las plataformas |
+| Movimiento | `AqMotion` (duraciones y curvas) idéntico en todas las plataformas |
+| Sombras | `AqShadow` (capas, blur, offset, spread, alfa) idéntico en Android; aproximación por elevación en iOS/wasmJs (excepciones E-21, E-22) |
+
+### Adaptaciones específicas por plataforma
+
+| Aspecto | Android | iOS | wasmJs |
+|---------|-------------|-----|--------|
+| Sombras nativas | `BlurMaskFilter` (blur/offset/spread reales) | `Modifier.shadow` (aproximación por elevación) | `Modifier.shadow` (aproximación por elevación) |
+| Navegación inferior | `AqBottomNavigation` con `BottomNavigation` de Compose | `UITabBarController` nativo | `AqBottomNavigation` con Compose |
+| Navegación inferior (3+ pestañas) | `AqBottomNavigation` | `UINavigationController` con `UITabBar` | `AqBottomNavigation` |
+| Navegación superior | `AqAppBar` con `TopAppBar` | `UINavigationBar` nativo | `AqAppBar` con Compose |
+| Botón de retroceso | Flecha en `AqAppBar` + `onBack` | Botón nativo de iOS (swipe desde borde) | Flecha en `AqAppBar` + `onBack` |
+| Teclado | `KeyboardOptions` / `keyboardType` | `UIKeyboardType` nativo | `KeyboardOptions` |
+| Área táctil | 48 dp mínimo (`AqTouchTarget`) | 44 dp mínimo (iOS Human Interface Guidelines) | 48 dp mínimo (`AqTouchTarget`) |
+
+### Reglas de adaptación
+
+1. **Los tokens visuales (color, tamaño, espaciado, tipografía) son idénticos en todas las plataformas.** No se adaptan por plataforma.
+2. **Los componentes `Aq*` se comportan de forma idéntica en todas las plataformas.** Las diferencias de plataforma solo afectan al contenedor nativo (barra de navegación, teclado, gestos de borde), no a los componentes del design system.
+3. **La navegación inferior usa `AqBottomNavigation` en todas las plataformas.** En iOS, el componente nativo `UITabBarController` se usa como contenedor nativo, pero el contenido y el estilo son los mismos que en Android.
+4. **La flecha de retroceso usa `AqAppBar` con `onBack` en todas las plataformas.** En iOS, además del gesto de borde nativo, la app muestra una flecha de retroceso en la barra superior para consistencia.
+
