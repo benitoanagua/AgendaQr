@@ -37,6 +37,8 @@ import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.accentFor
 import com.agendaqr.destinations.domain.OperationType
+import com.agendaqr.destinations.domain.resolveContextIconKey
+import com.agendaqr.destinations.presentation.contextIconVector
 
 /**
  * S06 — Contexto. `onBack` cierra la superficie según el punto de entrada.
@@ -80,8 +82,8 @@ fun ContextsScreen(
     }
     if (showCreateDialog) {
         ContextCreationDialog(
-            onConfirmCreate = { name, note ->
-                onAction(ContextAction.Create(name, note))
+            onConfirmCreate = { name, note, iconKey ->
+                onAction(ContextAction.Create(name, note, iconKey))
                 showCreateDialog = false
             },
             onDismiss = { showCreateDialog = false },
@@ -154,7 +156,7 @@ private fun ContextList(
                             onClick = { onAction(ContextAction.Open(context.id)) },
                             leading = {
                                 AqIcon(
-                                    imageVector = com.agendaqr.core.ui.components.AqIcons.Context,
+                                    imageVector = contextIconVector(resolveContextIconKey(context.iconKey)),
                                     contentDescription = null,
                                     size = com.agendaqr.core.ui.theme.AqMetrics.IconSizeCompact,
                                     tint = AqColor.TextSecondary,

@@ -66,7 +66,7 @@ internal fun OperationEditorScreen(
     viewModel: OperationsViewModel,
     existing: Operation?,
     appHosts: AppHosts? = null,
-    onCreateContext: (name: String, note: String?) -> Unit = { _, _ -> },
+    onCreateCtx: (name: String, note: String?, iconKey: String?) -> Unit = { _, _, _ -> },
     justCreatedContextId: String? = null,
 ) {
     val editorKey = existing?.id ?: "new"
@@ -271,7 +271,7 @@ internal fun OperationEditorScreen(
             onSelect = { id -> contextSelection = contextSelection.select(id) },
             onRemove = { contextSelection = contextSelection.removeContext() },
             onCancel = { contextSelection = contextSelection.cancelPicker() },
-            onCreateContext = onCreateContext,
+            onCreateCtx = onCreateCtx,
             justCreatedContextId = justCreatedContextId,
         )
     }

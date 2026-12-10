@@ -40,7 +40,7 @@ class ContextPickerDialogTest {
                     onSelect = { selection = selection.select(it) },
                     onRemove = { selection = selection.removeContext() },
                     onCancel = { selection = selection.cancelPicker() },
-                    onCreateContext = { _, _ -> },
+                    onCreateCtx = { _, _, _ -> },
                 )
             }
         }
@@ -64,7 +64,7 @@ class ContextPickerDialogTest {
                     onSelect = { selection = selection.select(it) },
                     onRemove = { selection = selection.removeContext() },
                     onCancel = { selection = selection.cancelPicker() },
-                    onCreateContext = { _, _ -> },
+                    onCreateCtx = { _, _, _ -> },
                 )
             }
         }

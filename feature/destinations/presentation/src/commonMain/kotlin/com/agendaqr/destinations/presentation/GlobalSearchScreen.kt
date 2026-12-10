@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import com.agendaqr.core.ui.components.AqAlert
 import com.agendaqr.core.ui.components.AqChipOption
 import com.agendaqr.core.ui.components.AqChipRow
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqEmptyPlaceholder
 import com.agendaqr.core.ui.components.AqIcon
 import com.agendaqr.core.ui.components.AqIcons
@@ -51,13 +52,22 @@ fun GlobalSearchScreen(
         }
     }
     AqScreen(
-        title = AppStrings.Buscar,
+        title = "",
         navDestinations = navChrome?.destinations.orEmpty(),
         navSelectedId = navChrome?.selectedId,
         onNavSelect = { navChrome?.onSelect?.invoke(it) },
         statusContent = appHosts?.status,
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
+        // §S04: header editorial con título y conteo de resultados.
+        AqEditorialHeader(
+            title = AppStrings.Buscar,
+            badge = if (state.query.isNotBlank()) {
+                "${state.results.size} ${AppStrings.Resultados}"
+            } else null,
+            overflowActions = emptyList(),
+            overflowLabel = "",
+        )
         AqSearchInput(
             label = AppStrings.BuscarEnAgendaQr,
             value = state.query,

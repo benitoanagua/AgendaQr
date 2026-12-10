@@ -169,7 +169,7 @@ class ScreensA11yCoverageTest {
                     onSelect = { },
                     onRemove = { },
                     onCancel = { },
-                    onCreateContext = { _, _ -> },
+                    onCreateCtx = { _, _, _ -> },
                 )
             }
         }

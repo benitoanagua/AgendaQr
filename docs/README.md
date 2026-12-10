@@ -79,6 +79,7 @@
 | [`07-decisiones/ADR-0065-chip-48dp-touch-target.md`](07-decisiones/ADR-0065-chip-48dp-touch-target.md) | ADR: Área táctil de 48 dp en `AqChip` |
 | [`07-decisiones/ADR-0066-layout-responsivo.md`](07-decisiones/ADR-0066-layout-responsivo.md) | ADR: Layout responsive con clases de ventana |
 | [`07-decisiones/ADR-0067-movimiento-roles.md`](07-decisiones/ADR-0067-movimiento-roles.md) | ADR: Roles de movimiento: entrada y salida |
+| [`07-decisiones/ADR-0068-operaciones-superficie-editorial.md`](07-decisiones/ADR-0068-operaciones-superficie-editorial.md) | ADR: Operaciones como superficie raíz editorial con agrupación por fecha |
 
 ## Cómo se mantiene
 

@@ -2,6 +2,7 @@ package com.agendaqr.destinations.domain
 
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
@@ -37,6 +38,12 @@ data class MonthlyGroup(
 private val monthNames = listOf(
     "enero", "febrero", "marzo", "abril", "mayo", "junio",
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+)
+
+/** Nombres de mes abreviados en español (dominio, sin depender de la UI). */
+private val monthAbbreviations = listOf(
+    "ene", "feb", "mar", "abr", "may", "jun",
+    "jul", "ago", "sep", "oct", "nov", "dic",
 )
 
 /** Signo direccional por tipo de operación. */
@@ -154,4 +161,13 @@ fun groupOperationsByMonthAndDay(
             days = days,
         )
     }
+}
+
+/** Etiqueta de mes abreviada para badge de header ("dic 2026"). */
+fun monthAbbreviatedLabel(
+    millis: Long,
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+): String {
+    val date = Instant.fromEpochMilliseconds(millis).toLocalDateTime(timeZone).date
+    return monthAbbreviations[date.month.ordinal] + " " + date.year
 }

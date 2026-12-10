@@ -47,6 +47,7 @@ import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqWeight
 import com.agendaqr.core.ui.theme.LocalAqColorScheme
 import com.agendaqr.core.ui.theme.LocalAqFontFamily
+import com.agendaqr.core.ui.theme.LocalAqMonoFontFamily
 
 /**
  * Header editorial de pantalla (patrón de composición del sistema de diseño).
@@ -114,7 +115,7 @@ fun AqEditorialHeader(
                     Text(
                         text = badgeText,
                         style = com.agendaqr.core.ui.theme.AqTextStyles.Caption.copy(
-                            fontFamily = family,
+                            fontFamily = LocalAqMonoFontFamily.current,
                             color = scheme.textSecondary,
                         ),
                         modifier = Modifier.padding(bottom = AqSpacing.Sm),

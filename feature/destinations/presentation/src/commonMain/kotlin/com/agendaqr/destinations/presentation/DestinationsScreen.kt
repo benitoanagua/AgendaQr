@@ -81,7 +81,7 @@ fun DestinationsScreen(
     /** Hub "¿Qué quieres añadir?": registrar actividad (S07). */
     onRegisterOperation: () -> Unit = {},
     /** Hub "¿Qué quieres añadir?": crear contexto (diálogo existente). */
-    onCreateContext: (name: String, note: String?) -> Unit = { _, _ -> },
+    onCreateCtx: (name: String, note: String?, iconKey: String?) -> Unit = { _, _, _ -> },
 ) {
     var showCreateContext by remember { mutableStateOf(false) }
     var destinationToDelete by remember { mutableStateOf<Destination?>(null) }
@@ -384,9 +384,9 @@ fun DestinationsScreen(
 
     if (showCreateContext) {
         ContextCreationDialog(
-            onConfirmCreate = { name, note ->
+            onConfirmCreate = { name, note, iconKey ->
                 showCreateContext = false
-                onCreateContext(name, note)
+                onCreateCtx(name, note, iconKey)
             },
             onDismiss = { showCreateContext = false },
         )
