@@ -54,6 +54,14 @@ Duraciones y curvas (`AqMotion`):
 | toastDuration | 3000 ms |
 | easing | cubic-bezier(0.645, 0.045, 0.355, 1) = easeInOutCubic |
 | easingFastOutSlowIn | cubic-bezier(0.4, 0, 0.2, 1) (autoplay del carrusel) |
+| durationEntryMs | 200 ms (entrada de superficie) |
+| durationExitMs | 150 ms (salida de superficie) |
+| durationEntryShortMs | 150 ms (entrada de elemento pequeño) |
+| durationEntryLongMs | 250 ms (entrada de elemento grande) |
+| durationExitShortMs | 100 ms (salida de elemento pequeño) |
+| durationExitLongMs | 200 ms (salida de elemento grande) |
+| easingEntryIn | cubic-bezier(0.25, 0.1, 0.25, 1) (entrada) |
+| easingExitOut | cubic-bezier(0.4, 0, 1, 1) (salida) |
 
 "Reducir movimiento" elimina la transición (escala = 1, sin animación).
 
