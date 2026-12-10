@@ -1235,6 +1235,35 @@ enum class AqShadow(val light: List<AqShadowLayer>, val dark: List<AqShadowLayer
     ),
 }
 
+/** Clase de ventana segun el ancho disponible. */
+enum class AqWindowClass {
+    Compact,   // < 600 dp
+    Medium,    // 600-839 dp
+    Expanded,  // >= 840 dp
+}
+
+/** Clase de ventana efectiva (se resuelve en AqTheme desde el ancho disponible). */
+val LocalAqWindowClass = compositionLocalOf { AqWindowClass.Compact }
+
+/** Margen lateral de pantalla para clase compact (< 600 dp). */
+val WindowMarginCompact: Dp = AqSize.X2s
+/** Margen lateral de pantalla para clase medium (600-839 dp). */
+val WindowMarginMedium: Dp = AqSize.Xl
+/** Margen lateral de pantalla para clase expanded (>= 840 dp). */
+val WindowMarginExpanded: Dp = AqSize.Xl
+/** Ancho maximo de contenido para clase compact (< 600 dp). */
+val ContentMaxWidthCompact: Dp = 400.dp
+/** Ancho maximo de contenido para clase medium (600-839 dp). */
+val ContentMaxWidthMedium: Dp = 800.dp
+/** Ancho maximo de contenido para clase expanded (>= 840 dp). */
+val ContentMaxWidthExpanded: Dp = 1200.dp
+/** Numero de columnas para clase compact (< 600 dp). */
+val ColumnCountCompact: Int = 4
+/** Numero de columnas para clase medium (600-839 dp). */
+val ColumnCountMedium: Int = 8
+/** Numero de columnas para clase expanded (>= 840 dp). */
+val ColumnCountExpanded: Int = 12
+
 /**
  * Aplica las capas de [level] según el tema activo (claro/oscuro). El pintado
  * es por plataforma: Android reproduce los `BoxShadow` de la referencia con
