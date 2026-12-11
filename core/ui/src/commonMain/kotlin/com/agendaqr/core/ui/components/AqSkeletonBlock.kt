@@ -47,7 +47,7 @@ fun AqSkeletonBlock(
                     .fillMaxWidth(width)
                     .height(lineHeight)
                     .defaultMinSize(minHeight = AqMetrics.ControlMinSize)
-                    .background(AqColor.SurfaceContainerHigh, AqSquircles.SurfaceXs),
+                    .background(AqColor.SurfaceContainerHigh, AqSquircles.Small),
             )
         }
     }

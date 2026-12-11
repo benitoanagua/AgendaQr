@@ -131,7 +131,7 @@ fun AqModal(
                     // padding iba delante y actuaba como margen externo, así el
                     // contenido quedaba pegado al borde del panel.
                     // Moon v1 «Modal»: radio 12 y padding interno 8.
-                    .background(LocalAqColorScheme.current.background, AqSquircles.SurfaceMd)
+                    .background(LocalAqColorScheme.current.background, AqSquircles.Large)
                     .padding(AqSize.X4s)
                     .defaultMinSize(minHeight = AqMetrics.ControlMinSize),
                 verticalArrangement = Arrangement.spacedBy(AqSize.X3s),
@@ -201,7 +201,7 @@ fun AqDrawer(
 ) {
     if (!show) return
     // Esquinas interiores redondeadas (Moon v1 Drawer r12, squircle).
-    val drawerShape = AqSquircles.SurfaceEndMd
+    val drawerShape = AqSquircles.EndLarge
     Box(
         modifier = modifier
             .fillMaxSize()

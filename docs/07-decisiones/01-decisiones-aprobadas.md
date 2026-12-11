@@ -88,4 +88,4 @@ La especificación UX/UI vigente define las composiciones autorizadas. Cualquier
 
 ## D-18 — Design System spec-first como sistema visual único
 
-El Design System spec-first es la autoridad de tokens, componentes, anatomía, geometría, estados, movimiento, iconografía y accesibilidad visual. La implementación es un puerto Kotlin/Compose en `core/ui`; Inter es la única sustitución por licencia. Las fuentes activas son `docs/05-design-system/README.md`, `00-contrato-normativo-diseno.md`, `03-tokens.md` y `04-componentes.md`. No se mantienen especificaciones visuales paralelas.
+El Design System spec-first es la autoridad de tokens, componentes, anatomía, geometría, estados, movimiento, iconografía y accesibilidad visual. La implementación es un puerto Kotlin/Compose en `core/ui`; Inter es la única sustitución por licencia. Las fuentes activas son `docs/05-design-system/README.md`, `TOKENS.md` y `COMPONENTS.md`. No se mantienen especificaciones visuales paralelas.

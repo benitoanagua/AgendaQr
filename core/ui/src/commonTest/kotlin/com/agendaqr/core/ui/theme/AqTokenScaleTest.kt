@@ -30,7 +30,6 @@ class AqTokenScaleTest {
 
     @Test
     fun product_layout_tokens_are_pinned() {
-        assertEquals(16.dp, AqLayout.ScreenMargin)
         assertEquals(16.dp, AqLayout.BetweenOrganisms)
         assertEquals(8.dp, AqLayout.InGroup)
         assertEquals(12.dp, AqLayout.CellPadding)
@@ -41,13 +40,12 @@ class AqTokenScaleTest {
 
     @Test
     fun radius_scale_is_pinned() {
-        assertEquals(2.dp, AqRadius.ExtraSmall)
-        assertEquals(4.dp, AqRadius.Small)
-        assertEquals(8.dp, AqRadius.Medium)
-        assertEquals(12.dp, AqRadius.Large)
-        assertEquals(16.dp, AqRadius.ExtraLarge)
-        assertEquals(8.dp, AqRadius.GridIcon)
-        assertEquals(9999.dp, AqRadius.Round)
+        assertEquals(2.dp, AqCorner.ExtraSmall)
+        assertEquals(4.dp, AqCorner.Small)
+        assertEquals(8.dp, AqCorner.Medium)
+        assertEquals(12.dp, AqCorner.Large)
+        assertEquals(16.dp, AqCorner.ExtraLarge)
+        assertEquals(9999.dp, AqCorner.Round)
     }
 
     @Test

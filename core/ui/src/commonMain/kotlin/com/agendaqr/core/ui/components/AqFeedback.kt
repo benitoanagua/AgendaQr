@@ -102,7 +102,7 @@ fun AqMediaFrame(
     content: @Composable () -> Unit,
 ) {
     Box(
-        modifier = modifier.background(AqColor.Surface, AqSquircles.SurfaceMd),
+        modifier = modifier.background(AqColor.Surface, AqSquircles.Large),
         contentAlignment = Alignment.Center,
     ) {
         content()

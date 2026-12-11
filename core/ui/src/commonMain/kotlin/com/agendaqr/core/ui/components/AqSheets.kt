@@ -96,7 +96,7 @@ fun AqBottomSheet(
                     // Moon `MoonBottomSheet`: `ShapeDecoration` con
                     // `surfaceLg` superior — sin sombra ni elevación.
                     // Moon v1 «Bottom sheet»: `surfaceMd` superior (r12).
-                    .background(AqColor.Background, AqSquircles.SurfaceTopMd)
+                    .background(AqColor.Background, AqSquircles.TopLarge)
                     .semantics { title?.let { paneTitle = it } }
                     .testTag("aq-bottom-sheet-pane")
                     .verticalScroll(rememberScrollState())

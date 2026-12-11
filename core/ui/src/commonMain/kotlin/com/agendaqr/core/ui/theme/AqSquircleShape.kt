@@ -243,25 +243,21 @@ private fun Path.addSharpCorner(
 
 /** Formas squircle nombradas según la escala de [AqCorner]. */
 object AqSquircles {
-    val InteractiveXs: Shape = AqSquircleShape(AqCorner.InteractiveXs)
-    val InteractiveSm: Shape = AqSquircleShape(AqCorner.InteractiveSm)
-    val InteractiveMd: Shape = AqSquircleShape(AqCorner.InteractiveMd)
-    val SurfaceXs: Shape = AqSquircleShape(AqCorner.SurfaceXs)
-    val SurfaceSm: Shape = AqSquircleShape(AqCorner.SurfaceSm)
-    val SurfaceMd: Shape = AqSquircleShape(AqCorner.SurfaceMd)
-    val SurfaceLg: Shape = AqSquircleShape(AqCorner.SurfaceLg)
-    /** `surfaceLg` solo en las esquinas superiores (bottom sheet del spec:
+    val Small: Shape = AqSquircleShape(AqCorner.Small)
+    val Medium: Shape = AqSquircleShape(AqCorner.Medium)
+    val Large: Shape = AqSquircleShape(AqCorner.Large)
+    val ExtraLarge: Shape = AqSquircleShape(AqCorner.ExtraLarge)
+    /** Solo esquinas superiores (bottom sheet del spec:
      *  `bottom_sheet_theme.dart` `borderRadius.surfaceLg` aplicado con
      *  `MoonSquircleBorderRadius.only(topLeft, topRight)`). */
-    val SurfaceTopLg: Shape = AqSquircleShape(AqCorner.SurfaceLg, topCornersOnly = true)
-    /** Bottom sheet Moon v1: radio superior 12 (`surfaceMd`, antes 16). */
-    val SurfaceTopMd: Shape = AqSquircleShape(AqCorner.SurfaceMd, topCornersOnly = true)
-    /** Drawer lateral del spec v1: esquinas derechas `surfaceMd` (12),
-     *  inicio escuadro contra el borde de pantalla. */
-    val SurfaceEndMd: Shape = AqSquircleShape(AqCorner.SurfaceMd, endCornersOnly = true)
-    /** Círculo/ovalo completo: radio `AqRadius.ExtraLarge` (16dp) se clampa
+    val TopExtraLarge: Shape = AqSquircleShape(AqCorner.ExtraLarge, topCornersOnly = true)
+    /** Bottom sheet: radio superior 12, antes 16. */
+    val TopLarge: Shape = AqSquircleShape(AqCorner.Large, topCornersOnly = true)
+    /** Drawer lateral: esquinas derechas 12, inicio escuadro contra el borde. */
+    val EndLarge: Shape = AqSquircleShape(AqCorner.Large, endCornersOnly = true)
+    /** Círculo/ovalo completo: radio `AqCorner.ExtraLarge` (16dp) se clampa
      *  al máximo del componente, produciendo una forma redonda en controles
      *  pequeños (botón de radio, insignia, punto) sin degenerar la
      *  geometría squircle. */
-    val Circle: Shape = AqSquircleShape(AqRadius.ExtraLarge)
+    val Circle: Shape = AqSquircleShape(AqCorner.ExtraLarge)
 }

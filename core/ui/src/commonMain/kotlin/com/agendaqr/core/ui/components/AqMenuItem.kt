@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqLayout
+import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqMotion
 import com.agendaqr.core.ui.theme.AqSize
@@ -91,7 +92,7 @@ fun AqMenuItem(
         ),
         label = "aqMenuItemHover",
     )
-    val shape = AqSquircles.InteractiveSm
+    val shape = AqSquircles.Medium
     // Moon `menu_item.dart` no impone target mínimo: la fila mide
     // `max(minHeight md=40, contenido + padding x3s)`. La superficie
     // interactiva es la propia fila.
@@ -166,7 +167,7 @@ fun AqMenuItem(
                         modifier = Modifier
                             .weight(1f, fill = true)
                             .padding(
-                                end = if (trailing != null) AqLayout.MenuItemGap else AqLayout.Zero,
+                                end = if (trailing != null) AqLayout.MenuItemGap else AqSpacing.None,
                             ),
                         verticalArrangement = Arrangement.spacedBy(AqSize.X5s),
                     ) {

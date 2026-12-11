@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Dp
 import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqSquircles
 import com.agendaqr.core.ui.theme.AqLayout
+import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqType
 
@@ -62,9 +63,9 @@ fun AqTable(
         AqTableRowSize.X2l -> AqSize.X2l
     }
     val rowShape = when (rowSize) {
-        AqTableRowSize.Xs, AqTableRowSize.Sm -> AqSquircles.InteractiveXs
-        AqTableRowSize.Md, AqTableRowSize.Lg -> AqSquircles.InteractiveSm
-        else -> AqSquircles.InteractiveMd
+        AqTableRowSize.Xs, AqTableRowSize.Sm -> AqSquircles.Small
+        AqTableRowSize.Md, AqTableRowSize.Lg -> AqSquircles.Medium
+        else -> AqSquircles.Large
     }
     val cellPadding = if (rowSize == AqTableRowSize.Xs) {
         AqLayout.TableCellPaddingHorizontalXs
@@ -114,9 +115,9 @@ fun AqTable(
                 align = { it.align },
                 containerColor = AqColor.SurfaceContainerLow,
                 gapPadding = androidx.compose.foundation.layout.PaddingValues(
-                    top = if (index == 0) AqLayout.Zero else rowGap / 2,
+                    top = if (index == 0) AqSpacing.None else rowGap / 2,
                     bottom = if (index == rows.lastIndex) {
-                        AqLayout.Zero
+                        AqSpacing.None
                     } else {
                         rowGap / 2
                     },

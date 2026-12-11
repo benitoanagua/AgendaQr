@@ -61,7 +61,7 @@ object SpecActuals {
             }
             Actual(
                 height = i(height),
-                radius = i(AqCorner.InteractiveSm),
+                radius = i(AqCorner.Medium),
                 padRight = i(padH),
                 padLeft = i(padH),
             )
@@ -69,7 +69,7 @@ object SpecActuals {
 
         "AqAlert" -> Actual(
             height = i(AqSize.Xl),
-            radius = i(AqCorner.InteractiveSm),
+            radius = i(AqCorner.Medium),
             padTop = i(AqSize.X2s),
             padRight = i(AqSize.X2s),
             padBottom = i(AqSize.X2s),
@@ -79,7 +79,7 @@ object SpecActuals {
 
         "AqAuthCode" -> Actual(
             height = i(AqSize.Xl),
-            radius = i(AqCorner.InteractiveSm),
+            radius = i(AqCorner.Medium),
             gap = i(AqSize.X4s),
         )
 
@@ -89,7 +89,7 @@ object SpecActuals {
         )
 
         "AqBottomSheet" -> Actual(
-            radius = i(AqCorner.SurfaceMd),
+            radius = i(AqCorner.Large),
         )
 
         "AqBreadcrumb" -> Actual(gap = i(AqLayout.BreadcrumbGap))
@@ -110,9 +110,9 @@ object SpecActuals {
                 else -> AqLayout.ButtonPaddingHorizontalXl
             }
             val radius = when (size) {
-                "xs" -> AqCorner.InteractiveXs
-                "xl" -> AqCorner.InteractiveMd
-                else -> AqCorner.InteractiveSm
+                "xs" -> AqCorner.Small
+                "xl" -> AqCorner.Large
+                else -> AqCorner.Medium
             }
             Actual(
                 height = i(height),
@@ -126,8 +126,8 @@ object SpecActuals {
 
         "AqChip" -> {
             val (height, padH, radius) = when (size) {
-                "sm" -> Triple(AqSize.Sm, AqSize.X3s, AqCorner.InteractiveXs)
-                else -> Triple(AqSize.Md, AqSize.X2s, AqCorner.InteractiveSm)
+                "sm" -> Triple(AqSize.Sm, AqSize.X3s, AqCorner.Small)
+                else -> Triple(AqSize.Md, AqSize.X2s, AqCorner.Medium)
             }
             Actual(
                 height = i(height),
@@ -149,7 +149,7 @@ object SpecActuals {
 
         "AqCombobox", "AqSelect", "AqSearchInput", "AqTextInput" -> {
             val height = sizeOf(size)
-            val radius = if (size == "sm") AqCorner.InteractiveXs else AqCorner.InteractiveSm
+            val radius = if (size == "sm") AqCorner.Small else AqCorner.Medium
             Actual(
                 height = i(height),
                 radius = i(radius),
@@ -163,11 +163,11 @@ object SpecActuals {
 
         "AqDrawer" -> Actual(
             width = i(AqLayout.DrawerWidth),
-            radius = i(AqCorner.SurfaceMd),
+            radius = i(AqCorner.Large),
         )
 
         "AqDropdown" -> Actual(
-            radius = i(AqCorner.InteractiveMd),
+            radius = i(AqCorner.Large),
             padTop = i(AqLayout.DropdownContentPadding),
             padRight = i(AqLayout.DropdownContentPadding),
             padBottom = i(AqLayout.DropdownContentPadding),
@@ -184,11 +184,11 @@ object SpecActuals {
 
         "AqMenuItem" -> Actual(
             height = i(AqSize.Md),
-            radius = i(AqCorner.InteractiveSm),
+            radius = i(AqCorner.Medium),
         )
 
         "AqModal" -> Actual(
-            radius = i(AqCorner.InteractiveMd),
+            radius = i(AqCorner.Large),
             padTop = i(AqSize.X4s),
             padRight = i(AqSize.X4s),
             padBottom = i(AqSize.X4s),
@@ -209,7 +209,7 @@ object SpecActuals {
                 else -> AqSize.X2s
             }
             val radiusDp = if (component == "AqPillTab") {
-                if (size == "sm") AqCorner.InteractiveXs else AqCorner.InteractiveSm
+                if (size == "sm") AqCorner.Small else AqCorner.Medium
             } else {
                 null
             }
@@ -222,7 +222,7 @@ object SpecActuals {
         }
 
         "AqPopover" -> Actual(
-            radius = i(AqCorner.InteractiveMd),
+            radius = i(AqCorner.Large),
             padTop = i(AqLayout.PopoverContentPadding),
             padRight = i(AqLayout.PopoverContentPadding),
             padBottom = i(AqLayout.PopoverContentPadding),
@@ -231,7 +231,7 @@ object SpecActuals {
 
         "AqProgressPin" -> Actual(
             width = i(AqLayout.ProgressPinWidth),
-            radius = i(AqCorner.InteractiveSm),
+            radius = i(AqCorner.Medium),
         )
 
         "AqProgressBar" -> Actual(height = i(AqSize.X4s))
@@ -244,7 +244,7 @@ object SpecActuals {
             val gap = if (size == "sm") AqSize.X5s else AqSize.X4s
             Actual(
                 height = i(height),
-                radius = i(AqCorner.InteractiveSm),
+                radius = i(AqCorner.Medium),
                 padTop = 0,
                 padRight = i(padH),
                 padBottom = 0,
@@ -255,7 +255,7 @@ object SpecActuals {
 
         "AqSidebar" -> Actual(
             width = i(AqLayout.SidebarWidthExpanded),
-            radius = i(AqCorner.SurfaceMd),
+            radius = i(AqCorner.Large),
             padTop = i(AqSize.X4s),
             padRight = i(AqSize.X4s),
             padBottom = i(AqSize.X4s),
@@ -278,7 +278,7 @@ object SpecActuals {
             val height = if (size == "x2s") AqSize.X2s else AqSize.Xs
             Actual(
                 height = i(height),
-                radius = i(AqCorner.InteractiveXs),
+                radius = i(AqCorner.Small),
                 padRight = i(AqSize.X4s),
                 padLeft = i(AqSize.X4s),
             )
@@ -286,16 +286,16 @@ object SpecActuals {
 
         "AqTextArea" -> Actual(
             height = i(AqLayout.TextAreaHeight),
-            radius = i(AqCorner.InteractiveSm),
+            radius = i(AqCorner.Medium),
             border = i(com.agendaqr.core.ui.theme.AqMetrics.Border),
         )
 
         "AqTextInputGroup" -> Actual(
-            radius = i(AqCorner.InteractiveSm),
+            radius = i(AqCorner.Medium),
         )
 
         "AqToast" -> Actual(
-            radius = i(AqCorner.SurfaceSm),
+            radius = i(AqCorner.Medium),
             padTop = i(AqSize.X2s),
             padRight = i(AqSize.X2s),
             padBottom = i(AqSize.X2s),
@@ -304,7 +304,7 @@ object SpecActuals {
         )
 
         "AqTooltip" -> Actual(
-            radius = i(AqCorner.InteractiveXs),
+            radius = i(AqCorner.Small),
             padTop = i(AqSize.X3s),
             padRight = i(AqSize.X3s),
             padBottom = i(AqSize.X3s),

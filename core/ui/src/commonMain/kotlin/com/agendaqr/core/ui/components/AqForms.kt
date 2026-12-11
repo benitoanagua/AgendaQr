@@ -513,7 +513,7 @@ private fun AqCheckboxGlyph(
             .alpha(if (enabled) 1f else AqStateAlpha.Disabled)
             .testTag("aq-checkbox-glyph"),
     ) {
-        val outline = AqSquircles.InteractiveXs.createOutline(size, layoutDirection, this)
+        val outline = AqSquircles.Small.createOutline(size, layoutDirection, this)
         val boxPath = (outline as? Outline.Generic)?.path
         if (boxPath == null) return@Canvas
         // Relleno activo: aparece durante la primera mitad de la transición.

@@ -48,10 +48,10 @@ internal fun aqShadowSigmaPx(blurPx: Float): Float = 0.57735f * blurPx + 0.5f
 internal fun aqShadowBleed(level: AqShadow, density: Density): Dp {
     val light = level.light.map { layer ->
         Dp(with(density) { layer.blur.toPx() + abs(layer.offsetY.toPx()) })
-    }.maxOrNull() ?: AqLayout.Zero
+    }.maxOrNull() ?: AqSpacing.None
     val dark = level.dark.map { layer ->
         Dp(with(density) { layer.blur.toPx() + abs(layer.offsetY.toPx()) })
-    }.maxOrNull() ?: AqLayout.Zero
+    }.maxOrNull() ?: AqSpacing.None
     return if (light > dark) light else dark
 }
 

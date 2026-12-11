@@ -27,7 +27,6 @@ import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqCorner
-import com.agendaqr.core.ui.theme.AqRadius
 import com.agendaqr.core.ui.theme.AqSquircles
 
 /**
@@ -177,9 +176,9 @@ private fun KeypadKey(
             .defaultMinSize(minHeight = AqMetrics.ControlMinSize + AqSpacing.Md)
             .background(
                 if (pressed) AqColor.SurfaceActive else AqColor.SurfaceContainerHighest,
-                AqSquircles.InteractiveSm,
+                AqSquircles.Medium,
             )
-            .border(AqMetrics.Border, AqColor.FunctionalBorder, AqSquircles.InteractiveSm)
+            .border(AqMetrics.Border, AqColor.FunctionalBorder, AqSquircles.Medium)
             .clickable(
                 role = Role.Button,
                 interactionSource = interactionSource,

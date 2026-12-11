@@ -10,7 +10,7 @@ Los iconos de producto procedían de la familia previa (Moon). Phosphor la susti
 ## Decisión
 
 1. **Phosphor es la única familia de iconos de producto** (`@phosphor-icons/core` v2.0.8, MIT). No se admiten la familia previa, Material Icons, emoji ni otra familia como fallback.
-2. **`AqIcons` es la API semántica estable.** Las pantallas no importan iconos de terceros; la correspondencia semántica y el peso se resuelven en `core/ui` (mapa en [`07-iconografia.md`](../05-design-system/07-iconografia.md)).
+2. **`AqIcons` es la API semántica estable.** Las pantallas no importan iconos de terceros; la correspondencia semántica y el peso se resuelven en `core/ui` (mapa en [`COMPONENTS.md`](../05-design-system/COMPONENTS.md)).
 3. **Peso por función y tamaño** (Bold/Regular/Light); no se infiere del nombre del icono ni se mezcla en un patrón sin regla explícita.
 4. **Sin wrapper Compose de terceros en runtime:** su versión de Kotlin/Compose es incompatible con el stack fijado. Se importan los SVG oficiales desde una fuente versionada y se convierten a `ImageVector` locales durante la actualización de iconos; la app no carga SVG ni usa red en runtime.
 5. **Importación reproducible:** cada glifo conserva nombre Phosphor, archivo original, peso, versión de origen y licencia; la conversión no modifica el path y el tinte se aplica desde `AqIcon`.

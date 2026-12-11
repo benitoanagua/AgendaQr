@@ -99,9 +99,9 @@ fun AqToast(
                 Box(
                     modifier = Modifier
                         .defaultMinSize(minHeight = AqMetrics.ControlMinSize)
-                        .aqShadow(AqShadow.Lg, AqSquircles.SurfaceSm)
-                        .background(toastBackground, AqSquircles.SurfaceSm)
-                        .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.SurfaceSm) else Modifier)
+                        .aqShadow(AqShadow.Lg, AqSquircles.Medium)
+                        .background(toastBackground, AqSquircles.Medium)
+                        .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.Medium) else Modifier)
                         .padding(AqSize.X2s),
                     contentAlignment = Alignment.Center,
                 ) {

@@ -61,10 +61,10 @@ fun AqLinearProgress(
 
     // Tabla Moon `linear_progress_sizes.dart`.
     val cornerRadius = when {
-        height <= AqSize.X5s -> AqCorner.SurfaceXs
-        height <= AqSize.X4s -> AqCorner.SurfaceSm
-        height <= AqSize.X3s -> AqCorner.SurfaceMd
-        else -> AqCorner.SurfaceLg
+        height <= AqSize.X5s -> AqCorner.Small
+        height <= AqSize.X4s -> AqCorner.Medium
+        height <= AqSize.X3s -> AqCorner.Large
+        else -> AqCorner.ExtraLarge
     }
     val thumbSize = if (height <= AqSize.X4s) AqSize.X3s else AqSize.X2s
     // `verticalGap` de `linear_progress_sizes.dart`: x6s/x5s → `sizes.x4s`,

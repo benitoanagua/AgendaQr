@@ -4,7 +4,7 @@
 
 Este documento se renderiza desde `build-logic/src/main/kotlin/ScreenContractGate.kt` con `./gradlew generateScreenContractDoc`. `verifyScreenContract` falla si el archivo versionado difiere del contrato, de modo que la fuente estructurada y su lectura humana no pueden divergir.
 
-La intención funcional y las reglas de producto viven en [`02-especificacion-ux-ui-v1.md`](02-especificacion-ux-ui-v1.md); los valores visuales, en [`00-contrato-normativo-diseno.md`](../05-design-system/00-contrato-normativo-diseno.md).
+La intención funcional y las reglas de producto viven en [`02-especificacion-ux-ui-v1.md`](02-especificacion-ux-ui-v1.md); los valores visuales, en [`COMPONENTS.md`](../05-design-system/COMPONENTS.md).
 
 ## Configuraciones de captura requeridas
 

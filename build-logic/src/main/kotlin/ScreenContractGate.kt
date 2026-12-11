@@ -971,7 +971,7 @@ fun renderScreenContractDoc(screens: List<ScreenContract>): String = buildString
     appendLine("La intención funcional y las reglas de producto viven en " +
         "[`02-especificacion-ux-ui-v1.md`](02-especificacion-ux-ui-v1.md); " +
         "los valores visuales, en " +
-        "[`00-contrato-normativo-diseno.md`](../05-design-system/00-contrato-normativo-diseno.md).")
+        "[`COMPONENTS.md`](../05-design-system/COMPONENTS.md).")
     appendLine()
     appendLine("## Configuraciones de captura requeridas")
     appendLine()

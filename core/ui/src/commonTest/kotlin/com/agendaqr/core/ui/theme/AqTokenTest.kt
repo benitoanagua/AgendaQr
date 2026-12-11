@@ -21,10 +21,10 @@ class AqTokenTest {
 
     @Test
     fun corners_and_strokes_follow_the_published_tokens() {
-        assertEquals(4.dp, AqCorner.InteractiveXs)
-        assertEquals(8.dp, AqCorner.InteractiveSm)
-        assertEquals(12.dp, AqCorner.InteractiveMd)
-        assertEquals(16.dp, AqCorner.SurfaceLg)
+        assertEquals(4.dp, AqCorner.Small)
+        assertEquals(8.dp, AqCorner.Medium)
+        assertEquals(12.dp, AqCorner.Large)
+        assertEquals(16.dp, AqCorner.ExtraLarge)
         assertEquals(1.dp, AqStroke.Default)
         assertEquals(1.5.dp, AqStroke.Active)
         assertEquals(0.9f, AqCorner.Smoothing)

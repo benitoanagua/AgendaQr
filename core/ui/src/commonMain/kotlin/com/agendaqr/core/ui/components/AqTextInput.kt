@@ -123,8 +123,8 @@ fun AqTextInput(
         else -> AqColor.FunctionalBorder
     }
     val shape: androidx.compose.ui.graphics.Shape = when (size) {
-        AqTextInputSize.Sm -> AqSquircles.InteractiveXs
-        else -> AqSquircles.InteractiveSm
+        AqTextInputSize.Sm -> AqSquircles.Small
+        else -> AqSquircles.Medium
     }
     val verticalPadding = when (size) {
         AqTextInputSize.Sm -> AqLayout.InputPaddingVerticalSm

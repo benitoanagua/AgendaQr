@@ -25,7 +25,7 @@ import com.agendaqr.core.ui.theme.LocalAqColorScheme
  * Uso típico:
  * ```
  * AqSurface(
- *     shape = AqSquircles.SurfaceMd,
+ *     shape = AqSquircles.Large,
  *     color = AqColor.Surface,
  *     border = AqMetrics.Border to AqColor.Border,
  *     modifier = Modifier.fillMaxWidth().height(AqMetrics.ControlMinSize),
@@ -39,7 +39,7 @@ import com.agendaqr.core.ui.theme.LocalAqColorScheme
  */
 @Composable
 fun AqSurface(
-    shape: androidx.compose.ui.graphics.Shape = AqSquircles.SurfaceMd,
+    shape: androidx.compose.ui.graphics.Shape = AqSquircles.Large,
     color: Color = AqColor.Surface,
     border: Pair<Dp, Color>? = null,
     modifier: Modifier = Modifier,
@@ -71,7 +71,7 @@ fun AqSurface(
  * [AqSurface] completo.
  */
 @Composable fun Modifier.aqSurface(
-    shape: androidx.compose.ui.graphics.Shape = AqSquircles.SurfaceMd,
+    shape: androidx.compose.ui.graphics.Shape = AqSquircles.Large,
     color: Color = AqColor.Surface,
     border: Pair<Dp, Color>? = null,
 ): Modifier = this.then(

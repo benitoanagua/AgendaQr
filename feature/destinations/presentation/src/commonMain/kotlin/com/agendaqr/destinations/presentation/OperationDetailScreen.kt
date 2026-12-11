@@ -98,7 +98,7 @@ internal fun OperationDetailScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .aqFlatCard(shape = AqSquircles.SurfaceLg),
+                .aqFlatCard(shape = AqSquircles.ExtraLarge),
             verticalArrangement = Arrangement.spacedBy(AqSpacing.Md),
         ) {
             Row(

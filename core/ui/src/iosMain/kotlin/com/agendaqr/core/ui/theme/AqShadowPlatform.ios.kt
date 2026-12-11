@@ -18,7 +18,7 @@ internal actual fun Modifier.aqShadowPlatform(
 ): Modifier {
     var result = this
     layers.forEach { layer ->
-        val color = AqPalette.popo.copy(alpha = layer.alpha)
+        val color = AqPalette.black.copy(alpha = layer.alpha)
         result = result.shadow(
             elevation = layer.blur,
             shape = shape,

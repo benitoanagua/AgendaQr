@@ -28,19 +28,18 @@ import org.jetbrains.compose.resources.Font
 import kotlin.math.pow
 
 /**
- * Capa de tokens del sistema visual. Los valores primitivos son una
- * transcripción de la fuente de referencia de tokens (claro/oscuro) para color y
- * `fuente de referencia`) para color y la fuente de referencia de geometría y
- * movimiento (`docs/05-design-system/04-componentes.md`).
+ * Capa de tokens del sistema visual: única fuente de verdad de los valores
+ * (no existe copia en JSON; ver `docs/05-design-system/TOKENS.md`).
  *
  * Reglas de esta capa:
  * - Es el ÚNICO archivo de producción autorizado a contener literales
  *   visuales (hex, dp, sp, pesos, radios, duraciones, alfas).
  * - Las primitivas son internas; los consumidores usan [AqColorScheme],
- *   [AqColor], [AqSpacing], [AqMetrics], [AqType], [AqMotion] y [AqShadow].
- * - Los valores marcados «derivado» no existen en la fuente de referencia: se calculan
- *   mezclando colores de la referencia para cumplir AA (D-02) o para estados que el spec
- *   resuelve con efectos de escala/pulso en lugar de color.
+ *   [AqColor], [AqSpacing], [AqSize], [AqLayout], [AqMetrics], [AqType],
+ *   [AqMotion] y [AqShadow].
+ * - Los valores marcados «derivado» se calculan mezclando colores de la
+ *   paleta para cumplir AA (D-02) o para estados que el spec resuelve con
+ *   efectos de escala/pulso en lugar de color.
  */
 internal object AqPalette {
     // Colores de la paleta de referencia. Valores idénticos en claro y oscuro.
@@ -465,8 +464,6 @@ object AqSpacing {
  * como "escala genérica de huecos".
  */
 object AqLayout {
-    /** Margen lateral de pantalla (16 dp; [AqSpacing.ScreenMargin]). */
-    val ScreenMargin: Dp = AqSpacing.ScreenMargin
     /** Hueco entre organismos/contenedores consecutivos de una pantalla (16 dp = [AqSpacing.Lg]). */
     val BetweenOrganisms: Dp = AqSpacing.Lg
     /** Hueco entre elementos dentro de un mismo grupo/celda (8 dp = [AqSize.X4s]). */
@@ -485,10 +482,6 @@ object AqLayout {
     val LabelToField: Dp = AqSize.X4s
     /** Relleno vertical del dock inferior (12 dp = [AqSize.X3s]). */
     val DockVertical: Dp = AqSize.X3s
-
-    /** Cero dp: permite inicializar operaciones de [Dp] sin literales
-     *  `[0].dp`, que el gate prohíbe fuera de la capa de tokens. */
-    val Zero: Dp = 0.dp
 
     /**
      * Relleno vertical interno de [AqTextInput] / [AqTextArea] por tamaño
@@ -602,7 +595,7 @@ object AqLayout {
      *  rectangular en los tres tamaños. */
     val SwitchCornerRadiusX2s: Dp = 4.dp
     val SwitchCornerRadiusXs: Dp = 6.dp
-    val SwitchCornerRadiusSm: Dp = AqCorner.InteractiveSm
+    val SwitchCornerRadiusSm: Dp = AqCorner.Medium
 
     /** Lado del glifo de [AqCheckbox] y [AqRadio] (Figma v1:
      *  casilla/botón de 24×24 = `sizes.xs`; `moon_design` 1.1.0 usaba 16). */
@@ -610,9 +603,6 @@ object AqLayout {
     /** Ancho del trazo del check/dash y del borde de la casilla (
      *  `checkbox_painter.dart` `_kStrokeWidth` = 1, `BorderSide` por defecto). */
     val CheckboxStrokeWidth: Dp = AqStroke.Default
-    /** Radio exterior del glifo de radio (caja 24 → radio 12,
-     *  círculo completo). */
-    val RadioOuterRadius: Dp = 12.dp
     /** Diámetro del punto interior del radio (caja 24 → punto 12,
      *  misma proporción 1:2 que el `radio.dart` de 16 con punto 8). */
     val RadioInnerRadius: Dp = 6.dp
@@ -640,18 +630,12 @@ object AqLayout {
      *  `segmented_control_theme.dart`: `gap = sizes.x4s`). */
     val SegmentedControlOuterGap: Dp = AqSize.X4s
 
-    /** Hueco interno de [AqChip] entre leading/label/trailing (
-     *  `chip_sizes.dart`: `gap = sizes.x4s` en sm y md). */
-    val ChipGap: Dp = AqSize.X4s
     /** Tamaño del icono de [AqChip] (`iconSizeValue = sizes.xs`). */
     val ChipIconSize: Dp = AqSize.Xs
 
     /** Hueco alrededor del separador de [AqBreadcrumb] (
      *  `breadcrumb_theme.dart`: `gap = sizes.x4s`). */
     val BreadcrumbGap: Dp = AqSize.X4s
-    /** Hueco interno de un ítem de [AqBreadcrumb] entre leading/label/
-     *  trailing (`itemGap = sizes.x6s`). */
-    val BreadcrumbItemGap: Dp = AqSize.X6s
 
     /** Ancho de [AqDrawer] (`drawer_theme.dart`: 448 dp). */
     val DrawerWidth: Dp = 448.dp
@@ -704,31 +688,19 @@ object AqLayout {
     val BottomSheetHandleWidth: Dp = 36.dp
     val BottomSheetHandleHeight: Dp = AqSize.X5s
 
-    /** Geometría de overlays anclados (`popover`/`dropdown`/`tooltip`):
-     *  distancia al objetivo `sizes.x4s`; padding de contenido popover
-     *  `sizes.x3s`, dropdown `sizes.x5s`; margen del dropdown `sizes.x4s`;
-     *  flecha del tooltip base `sizes.x2s`, largo y distancia
-     *  `sizes.x4s`; padding del tooltip `sizes.x3s`. */
-    val OverlayDistanceToTarget: Dp = AqSize.X4s
+    /** Geometría de overlays anclados (`popover`/`dropdown`):
+     *  padding de contenido popover y dropdown `sizes.x5s`. */
     val PopoverContentPadding: Dp = AqSize.X5s
     val DropdownContentPadding: Dp = AqSize.X5s
-    val DropdownMargin: Dp = AqSize.X4s
-    val TooltipArrowBaseWidth: Dp = AqSize.X2s
-    val TooltipArrowLength: Dp = AqSize.X4s
-    val TooltipArrowTipDistance: Dp = AqSize.X4s
-    val TooltipContentPadding: Dp = AqSize.X3s
 
     /** Hueco entre tarjetas de [AqCarousel] (
      *  `carousel_theme.dart`: `sizes.x2s`). */
     val CarouselGap: Dp = AqSize.X2s
 
     /** Geometría de [AqTable] por tamaño de fila (
-     *  `table_sizes.dart`): alturas xs..x2l, hueco `sizes.x5s`, icono de
-     *  orden `sizes.x2s`, hueco icono-orden `sizes.x5s`, relleno
-     *  horizontal xs `sizes.x4s` y sm..x2l `sizes.x3s`. */
+     *  `table_sizes.dart`): hueco `sizes.x5s`, relleno horizontal xs
+     *  `sizes.x4s` y sm..x2l `sizes.x3s`. */
     val TableRowGap: Dp = AqSize.X5s
-    val TableSortIconSize: Dp = AqSize.X2s
-    val TableSortIconGap: Dp = AqSize.X5s
     val TableCellPaddingHorizontalXs: Dp = AqSize.X4s
     val TableCellPaddingHorizontal: Dp = AqSize.X3s
 }
@@ -743,7 +715,6 @@ object AqMetrics {
     val ButtonCompactHeight = 40.dp
     val ButtonSmallHeight = 32.dp
     val ButtonExtraSmallHeight = 24.dp
-    val ButtonLargeHorizontalPadding = 20.dp
     val ButtonMediumIconSize = 20.dp
     val ChipCompactHeight = 32.dp
     val FieldCompactHeight = 40.dp
@@ -755,7 +726,6 @@ object AqMetrics {
     val NavPillWidth = 56.dp
     val NavPillHeight = 32.dp
     val NavRailWidth = 80.dp
-    val ContentMaxWidth = 720.dp
     val QrPreviewSize = 240.dp
     val QrReviewSize = 320.dp
     val IconSize = 24.dp
@@ -770,17 +740,12 @@ object AqMetrics {
     val TabIndicatorHeight = 4.dp
     val DialogListMaxHeight = 320.dp
     val DialogMinWidth = 311.dp
-    const val DialogMaxWidthFraction = 0.9f
     val EmptyStateGlyphSize = 96.dp
     val ResultGlyphSize = 64.dp
     /** Miniatura de comprobante en filas de lista (cuadrada). */
     val ReceiptThumbnailSize = 56.dp
-    val GridIconContainerSize = 48.dp
     val ScannerCornerLength = 24.dp
     val ContextBadgeSize = 40.dp
-    val FabClearance = ControlMinSize + AqSpacing.Lg
-    val ListRowEndMetaMinWidth = 320.dp
-    const val ListRowEndMetaStackFontScale = 2f
 }
 
 /**
@@ -799,31 +764,17 @@ object AqComposition {
      *  `avatar_sizes.dart`: `badgeSizeValue = avatarSize * sizes.x3s /
      *  sizes.x2l` = tamaño × 12/64). */
     const val AvatarBadgeSizeFraction = 0.1875f
-    /** Fracción del tamaño del avatar para el margen de la insignia (
-     *  `badgeMarginValue = avatarSize * sizes.x5s / sizes.x2l` = × 4/64). */
-    const val AvatarBadgeMarginFraction = 0.0625f
 }
 
 /** Formas de esquina (`CornerBasedShape`) para la capa de tema (MaterialTheme).
  *  Definidas aquí (capa de tokens) para que `AqTheme.kt` solo las référence.
  */
 object AqThemeShapes {
-    val ExtraSmall = RoundedCornerShape(AqRadius.ExtraSmall)
-    val Small = RoundedCornerShape(AqRadius.Small)
-    val Medium = RoundedCornerShape(AqRadius.Medium)
-    val Large = RoundedCornerShape(AqRadius.Large)
-    val ExtraLarge = RoundedCornerShape(AqRadius.ExtraLarge)
-}
-
-/** Escala de radios de producto (controles y contenedores usan [AqCorner]). */
-object AqRadius {
-    val ExtraSmall = 2.dp
-    val Small = 4.dp
-    val Medium = 8.dp
-    val Large = 12.dp
-    val ExtraLarge = 16.dp
-    val GridIcon = 8.dp
-    val Round = 9999.dp
+    val ExtraSmall = RoundedCornerShape(AqCorner.ExtraSmall)
+    val Small = RoundedCornerShape(AqCorner.Small)
+    val Medium = RoundedCornerShape(AqCorner.Medium)
+    val Large = RoundedCornerShape(AqCorner.Large)
+    val ExtraLarge = RoundedCornerShape(AqCorner.ExtraLarge)
 }
 
 /**
@@ -853,19 +804,17 @@ object AqStroke {
 }
 
 /**
- * Radios de esquina (bordes del spec, `tokens/borders.dart`). `Interactive*`
- * es para controles (botón, input, chip, tab); `Surface*` para contenedores
- * (tarjeta, hoja, diálogo). [Smoothing] es el suavizado squircle por defecto
+ * Única escala de radios de esquina del producto (controles y contenedores
+ * comparten estos valores). [Smoothing] es el suavizado squircle por defecto
  * (0,9: el valor 1,0 produce NaN en la implementación de origen).
  */
 object AqCorner {
-    val InteractiveXs = 4.dp
-    val InteractiveSm = 8.dp
-    val InteractiveMd = 12.dp
-    val SurfaceXs = 4.dp
-    val SurfaceSm = 8.dp
-    val SurfaceMd = 12.dp
-    val SurfaceLg = 16.dp
+    val ExtraSmall = 2.dp
+    val Small = 4.dp
+    val Medium = 8.dp
+    val Large = 12.dp
+    val ExtraLarge = 16.dp
+    val Round = 9999.dp
     const val Smoothing = 0.9f
 }
 
@@ -936,33 +885,16 @@ object AqType {
     /** `body.text10`/`heading.text10`: etiquetas de progreso y
      *  avatares xs. */
     val Body10: TextUnit = 10.sp
-    /** `body.text8`: texto de pista del switch tamaño xs. */
-    val Body8: TextUnit = 8.sp
-    /** `body.text6`: texto de pista del switch tamaño x2s. */
-    val Body6: TextUnit = 6.sp
     /** `body.text20`/`heading.text20`: iniciales del avatar x2l. */
     val Body20: TextUnit = 20.sp
     /** Rol mono para badges, encabezados de día y contadores. */
     val Mono: TextUnit = 14.sp
-    val LineHeightMono: TextUnit = 20.sp
     /** Rol mono para importes (alignamiento numérico). */
     val MonoAmount: TextUnit = 16.sp
-    val LineHeightMonoAmount: TextUnit = 22.sp
     val LineHeightLabel = LineHeightBodyMd
-    val LineHeightDialog = LineHeightBodyLg
     val LineHeightBody = LineHeightBodySm
-    val LineHeightBodySmall = LineHeightBodyXs
-    val LineHeightCaption = LineHeightBodyXs
-    val LineHeightSection = LineHeightHeadingSm
     val LineAmount: TextUnit = 40.sp
     val LineAmountSymbol = LineHeightHeadingMd
-    val LineHeightRowTitle = LineHeightBodyMd
-    val LineHeightHeadlineLarge = LineHeightHeading3Xl
-    val LineHeightHeadlineMedium = LineHeightHeading2Xl
-    val LineHeightHeadlineSmall: TextUnit = 32.sp
-    val LineHeightTitleLarge: TextUnit = 24.sp
-    val LineHeightTitleMedium = LineHeightHeadingMd
-    val LineHeightTitleSmall = LineHeightHeadingSm
     val LineHeightLabelSmall = LineHeightBodyXs
 
     /**
@@ -980,15 +912,6 @@ object AqType {
 /** Espaciado de letras: no se define tracking, todo es 0 sp. */
 object AqTracking {
     val Normal: TextUnit = 0.sp
-    val TitleMedium: TextUnit = Normal
-    val TitleSmall: TextUnit = Normal
-    val BodyLarge: TextUnit = Normal
-    val BodyMedium: TextUnit = Normal
-    val BodySmall: TextUnit = Normal
-    val LabelLarge: TextUnit = Normal
-    val LabelMedium: TextUnit = Normal
-    val LabelSmall: TextUnit = Normal
-    val ButtonLabel: TextUnit = Normal
 }
 
 /** Geometría completa de un rol tipográfico. */
@@ -1113,7 +1036,7 @@ object AqTextStyles {
     val ButtonLabel = TextStyle(
         fontSize = AqType.Label,
         fontWeight = AqWeight.SemiBold,
-        letterSpacing = AqTracking.ButtonLabel,
+        letterSpacing = AqTracking.Normal,
         lineHeight = AqType.LineHeightLabel,
     )
     val Body = BodySm
@@ -1137,24 +1060,10 @@ object AqTextStyles {
         fontWeight = AqWeight.Regular,
         lineHeight = AqType.LineHeightLabelSmall,
     )
-    val Support = BodyXs.copy(letterSpacing = AqTracking.LabelMedium)
+    val Support = BodyXs.copy(letterSpacing = AqTracking.Normal)
     val SectionHeader = BodySm
     /** Rol de producto: `heading-lg`, antes mezclado con `body-lg`. */
     val Title = HeadingLg
-    /** Rol mono para badges, encabezados de día y contadores. */
-    val Mono = TextStyle(
-        fontSize = AqType.Mono,
-        lineHeight = AqType.LineHeightMono,
-        fontWeight = AqWeight.Medium,
-        letterSpacing = AqTracking.Normal,
-    )
-    /** Rol mono para importes (alignamiento numérico). */
-    val MonoAmount = TextStyle(
-        fontSize = AqType.MonoAmount,
-        lineHeight = AqType.LineHeightMonoAmount,
-        fontWeight = AqWeight.SemiBold,
-        letterSpacing = AqTracking.Normal,
-    )
 }
 
 /** Duraciones y curvas; los roles de producto son X-04. */
@@ -1193,14 +1102,6 @@ object AqMotion {
     const val PredictiveBackShrink = 0.08f
     const val PredictiveBackFade = 0.5f
 
-    /** Roles de movimiento (tarea de movimiento): duraciones para entrada y salida de superficies. */
-    const val DurationEntryMs = 200
-    const val DurationExitMs = 150
-    const val DurationEntryShortMs = 150
-    const val DurationEntryLongMs = 250
-    const val DurationExitShortMs = 100
-    const val DurationExitLongMs = 200
-
     object Easings {
         val Standard: Easing = CubicBezierEasing(
             EasingControlX1,
@@ -1208,18 +1109,8 @@ object AqMotion {
             EasingControlX2,
             EasingControlY2,
         )
-        val In: Easing = CubicBezierEasing(0.42f, 0f, 1f, 1f)
-        val Out: Easing = CubicBezierEasing(0.19f, 0.91f, 0.38f, 1f)
-        val InOut: Easing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
-        val Linear: Easing = CubicBezierEasing(0f, 0f, 1f, 1f)
         /** Curva por defecto de transición de la capa UX (`Curves.easeInOutCubic`). */
         val InOutCubic: Easing = CubicBezierEasing(0.645f, 0.045f, 0.355f, 1f)
-        /** `Curves.fastOutSlowIn` de Flutter: transición del autoplay de [AqCarousel]. */
-        val FastOutSlowIn: Easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
-        /** Curva de entrada: desaceleración suave para entrada de superficie. */
-        val EntryIn: Easing = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
-        /** Curva de salida: aceleración suave para salida de superficie. */
-        val ExitOut: Easing = CubicBezierEasing(0.4f, 0f, 1f, 1f)
     }
 }
 
@@ -1304,12 +1195,6 @@ val ContentMaxWidthCompact: Dp = 400.dp
 val ContentMaxWidthMedium: Dp = 800.dp
 /** Ancho maximo de contenido para clase expanded (>= 840 dp). */
 val ContentMaxWidthExpanded: Dp = 1200.dp
-/** Numero de columnas para clase compact (< 600 dp). */
-val ColumnCountCompact: Int = 4
-/** Numero de columnas para clase medium (600-839 dp). */
-val ColumnCountMedium: Int = 8
-/** Numero de columnas para clase expanded (>= 840 dp). */
-val ColumnCountExpanded: Int = 12
 
 /**
  * Aplica las capas de [level] según el tema activo (claro/oscuro). El pintado

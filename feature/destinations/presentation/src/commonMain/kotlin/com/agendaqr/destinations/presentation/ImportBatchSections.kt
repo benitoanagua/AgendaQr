@@ -83,7 +83,7 @@ internal fun BatchResultContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .aqFlatCard(shape = AqSquircles.SurfaceLg),
+            .aqFlatCard(shape = AqSquircles.ExtraLarge),
         verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
     ) {
         if (batch.uniqueRecognized.isNotEmpty()) {

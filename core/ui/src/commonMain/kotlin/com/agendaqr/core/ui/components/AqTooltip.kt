@@ -132,10 +132,10 @@ private fun TooltipBubble(
         Box(modifier = Modifier.testTag("aq-tooltip")) {
             Box(
                 modifier = Modifier
-                    .aqShadow(AqShadow.Sm, AqSquircles.InteractiveXs)
-                    .background(AqColor.Background, AqSquircles.InteractiveXs)
+                    .aqShadow(AqShadow.Sm, AqSquircles.Small)
+                    .background(AqColor.Background, AqSquircles.Small)
                     // Moon v1 «Tooltip»: borde `beerus` de 1 px.
-                    .border(AqMetrics.Border, AqColor.Border, AqSquircles.InteractiveXs)
+                    .border(AqMetrics.Border, AqColor.Border, AqSquircles.Small)
                     .padding(AqSize.X3s)
                     .widthIn(max = maxWidth),
                 contentAlignment = Alignment.Center,

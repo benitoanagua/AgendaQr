@@ -266,7 +266,7 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
         "AqSurface", AqComponentCategory.Foundations,
         state("superficie", "Superficie") { _ ->
             AqSurface(
-                shape = AqSquircles.SurfaceMd,
+                shape = AqSquircles.Large,
                 color = AqColor.Surface,
                 border = AqMetrics.Border to AqColor.Border,
                 modifier = Modifier.fillMaxWidth().height(AqMetrics.ButtonLargeHeight),
@@ -1145,7 +1145,7 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
         "AqProgressPin", AqComponentCategory.Feedback,
         state("pin", "Pin") { _ ->
             AqProgressPin(progress = 0.65f, pinText = "65%") {
-                Box(modifier = Modifier.fillMaxWidth().height(AqSize.X4s).background(AqColor.Border, AqSquircles.SurfaceSm))
+                Box(modifier = Modifier.fillMaxWidth().height(AqSize.X4s).background(AqColor.Border, AqSquircles.Medium))
             }
         },
     ),
@@ -1226,7 +1226,7 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
         "AqScannerFrame", AqComponentCategory.Feedback,
         state("encuadre", "Encuadre") { _ ->
             AqScannerFrame {
-                Box(modifier = Modifier.size(AqMetrics.QrPreviewSize).background(AqColor.SurfaceContainerHighest, AqSquircles.SurfaceMd))
+                Box(modifier = Modifier.size(AqMetrics.QrPreviewSize).background(AqColor.SurfaceContainerHighest, AqSquircles.Large))
             }
         },
     ),

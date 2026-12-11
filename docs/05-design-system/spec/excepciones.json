@@ -43,12 +43,7 @@
     { "id": "E-60", "ambito": "cobertura", "componente": "AqTabBar", "motivo": "sin datos de geometria en la spec (pendiente de extraer ficha de componente)" },
     { "id": "E-61", "ambito": "cobertura", "componente": "AqPillTab", "motivo": "sin datos de geometria en la spec (pendiente de extraer ficha de componente)" },
     { "id": "E-62", "ambito": "cobertura", "componente": "AqBreadcrumb", "motivo": "sin datos de geometria en la spec (pendiente de extraer ficha de componente)" },
-    { "id": "E-63", "ambito": "cobertura", "componente": "AqKeypad", "motivo": "Componente de dominio QR/PIN; fuera de la spec de componentes." },
-    { "id": "E-64", "ambito": "cobertura", "componente": "AqQrPreview", "motivo": "Componente de dominio QR; fuera de la spec de componentes." },
-    { "id": "E-65", "ambito": "cobertura", "componente": "AqScannerFrame", "motivo": "Componente de dominio QR; fuera de la spec de componentes." },
-    { "id": "E-66", "ambito": "cobertura", "componente": "AqEvidenceTag", "motivo": "Componente de dominio; fuera de la spec de componentes." },
-    { "id": "E-67", "ambito": "cobertura", "componente": "AqSectionTitle", "motivo": "Componente de formulario; fuera de la spec de componentes." },
-    { "id": "E-58", "ambito": "cobertura", "componente": "AqEditorialHeader", "motivo": "Header editorial de pantalla; chrome de navegación/app bar; sin familia en la spec de componentes." },
+    { "id": "E-72", "ambito": "cobertura", "componente": "AqEditorialHeader", "motivo": "Header editorial de pantalla; chrome de navegación/app bar; sin familia en la spec de componentes." },
     { "id": "E-71", "ambito": "cobertura", "componente": "AqMediaFrame, AqThumbnailFrame", "motivo": "Marcos de media; fuera de la spec de componentes." }
   ]
 }

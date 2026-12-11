@@ -96,8 +96,8 @@ fun AqSelect(
         else -> AqColor.FunctionalBorder
     }
     val shape = when (size) {
-        AqTextInputSize.Sm -> AqSquircles.InteractiveXs
-        else -> AqSquircles.InteractiveSm
+        AqTextInputSize.Sm -> AqSquircles.Small
+        else -> AqSquircles.Medium
     }
     val verticalPadding = when (size) {
         AqTextInputSize.Sm -> AqLayout.InputPaddingVerticalSm
@@ -381,9 +381,9 @@ fun AqCombobox(
                             // no en el margen de sangrado del Popup.
                             .testTag("aq-combobox-popup")
                             .padding(AqLayout.DropdownContentPadding)
-                            .aqShadow(AqShadow.Sm, AqSquircles.InteractiveMd)
-                            .background(AqColor.Background, AqSquircles.InteractiveMd)
-                            .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.InteractiveMd) else Modifier)
+                            .aqShadow(AqShadow.Sm, AqSquircles.Large)
+                            .background(AqColor.Background, AqSquircles.Large)
+                            .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.Large) else Modifier)
                     ) {
                         Column(
                             modifier = Modifier

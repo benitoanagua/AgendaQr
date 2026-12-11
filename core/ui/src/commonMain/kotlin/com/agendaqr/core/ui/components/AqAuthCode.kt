@@ -55,7 +55,7 @@ fun AqAuthCode(
     errorMessage: String? = null,
 ) {
     require(length > 0) { "AqAuthCode.length debe ser mayor que 0" }
-    val shape = AqSquircles.InteractiveSm
+    val shape = AqSquircles.Medium
     val cursor = selectedIndex ?: value.length.coerceAtMost(length - 1)
     Column(
         modifier = modifier

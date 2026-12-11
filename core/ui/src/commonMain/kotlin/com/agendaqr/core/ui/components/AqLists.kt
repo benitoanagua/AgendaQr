@@ -67,7 +67,7 @@ fun AqCarousel(
     content: @Composable (AqCarouselItem) -> Unit,
 ) {
     require(items.isNotEmpty()) { "AqCarousel necesita al menos un ítem" }
-    require(itemExtent > AqLayout.Zero) { "AqCarousel.itemExtent debe ser positivo" }
+    require(itemExtent > AqSpacing.None) { "AqCarousel.itemExtent debe ser positivo" }
     val listState = rememberLazyListState()
     val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
 
@@ -94,12 +94,12 @@ fun AqCarousel(
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val centering = if (isCentered) {
             if (vertical) {
-                PaddingValues(vertical = (maxHeight - itemExtent).coerceAtLeast(AqLayout.Zero) / 2)
+                PaddingValues(vertical = (maxHeight - itemExtent).coerceAtLeast(AqSpacing.None) / 2)
             } else {
-                PaddingValues(horizontal = (maxWidth - itemExtent).coerceAtLeast(AqLayout.Zero) / 2)
+                PaddingValues(horizontal = (maxWidth - itemExtent).coerceAtLeast(AqSpacing.None) / 2)
             }
         } else {
-            PaddingValues(AqLayout.Zero)
+            PaddingValues(AqSpacing.None)
         }
         if (vertical) {
             LazyColumn(

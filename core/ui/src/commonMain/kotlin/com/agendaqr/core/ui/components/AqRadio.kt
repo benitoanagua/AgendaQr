@@ -114,7 +114,7 @@ fun AqRadio(
                 style = Stroke(width = AqStroke.Default.toPx()),
             )
             // Punto interior: radio 4 dp × position (0 = oculto).
-            if (dotSize > com.agendaqr.core.ui.theme.AqLayout.Zero) {
+            if (dotSize > com.agendaqr.core.ui.theme.AqSpacing.None) {
                 drawCircle(
                     color = glyphColor,
                     radius = dotSize.toPx() / 2f,

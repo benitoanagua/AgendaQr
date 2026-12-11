@@ -27,6 +27,7 @@ import androidx.compose.ui.text.AnnotatedString
 import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqLayout
+import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqStateAlpha
 import com.agendaqr.core.ui.theme.AqType
@@ -78,8 +79,8 @@ fun AqSidebar(
         modifier = modifier
             .width(width)
             .fillMaxHeight()
-            .clip(AqSquircles.SurfaceMd)
-            .background(AqColor.Surface, AqSquircles.SurfaceMd)
+            .clip(AqSquircles.Large)
+            .background(AqColor.Surface, AqSquircles.Large)
             .padding(padding),
         verticalArrangement = Arrangement.spacedBy(AqSize.X2s),
     ) {
@@ -106,7 +107,7 @@ private fun SidebarItemRow(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val shape = AqSquircles.InteractiveSm
+    val shape = AqSquircles.Medium
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -127,7 +128,7 @@ private fun SidebarItemRow(
             }
             .defaultMinSize(minHeight = AqSize.Md)
             .alpha(if (enabled) 1f else AqStateAlpha.Disabled)
-            .padding(horizontal = if (expanded) AqSize.X3s else AqLayout.Zero),
+            .padding(horizontal = if (expanded) AqSize.X3s else AqSpacing.None),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (expanded) {
             Arrangement.spacedBy(AqSize.X3s)

@@ -44,10 +44,10 @@ fun AqProgressBar(
         progress = progress.fraction,
         height = height,
         cornerRadius = when {
-            height <= AqSize.X5s -> AqCorner.SurfaceXs
-            height <= AqSize.X4s -> AqCorner.SurfaceSm
-            height <= AqSize.X3s -> AqCorner.SurfaceMd
-            else -> AqCorner.SurfaceLg
+            height <= AqSize.X5s -> AqCorner.Small
+            height <= AqSize.X4s -> AqCorner.Medium
+            height <= AqSize.X3s -> AqCorner.Large
+            else -> AqCorner.ExtraLarge
         },
         color = AqColor.EmphasisFill,
         trackColor = AqColor.Border,

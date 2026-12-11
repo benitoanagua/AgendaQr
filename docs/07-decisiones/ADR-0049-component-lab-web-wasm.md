@@ -22,4 +22,4 @@ El design system solo se inspeccionaba con `@Preview` y la galería de capturas 
 
 ## Consecuencias
 
-`verifyAgendaQrArchitecture` incluye `verifyComponentRegistry`. Ejecución y toolchain del lab: [`08-component-lab.md`](../05-design-system/08-component-lab.md).
+`verifyAgendaQrArchitecture` incluye `verifyComponentRegistry`. Ejecución y toolchain del lab: [`README.md`](../05-design-system/README.md).

@@ -73,9 +73,9 @@ fun AqPopover(
                         // no en el margen de sangrado del Popup.
                         .testTag("aq-popover-popup")
                         .padding(AqLayout.PopoverContentPadding)
-                        .aqShadow(AqShadow.Sm, AqSquircles.InteractiveMd)
-                        .background(AqColor.Background, AqSquircles.InteractiveMd)
-                        .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.InteractiveMd) else Modifier)
+                        .aqShadow(AqShadow.Sm, AqSquircles.Large)
+                        .background(AqColor.Background, AqSquircles.Large)
+                        .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.Large) else Modifier)
                 ) {
                     AqPopoverSurface(
                         maxWidth = maxWidth,

@@ -79,7 +79,7 @@ internal fun thumbnailScaledSize(width: Int, height: Int, maxPx: Int): Pair<Int,
 /**
  * Marco de miniatura compartido por Android, iOS, vistas de detalle y
  * previsualizaciones: superficie [AqColor.SurfaceContainerHighest], radio
- * [AqSquircles.SurfaceMd], contenido centrado. Los valores visuales son 100 %
+ * [AqSquircles.Large], contenido centrado. Los valores visuales son 100 %
  * tokens Moon; sin valores propios.
  */
 @Composable
@@ -89,7 +89,7 @@ fun AqThumbnailFrame(
     content: @Composable () -> Unit,
 ) {
     Box(
-        modifier = modifier.size(size).background(AqColor.SurfaceContainerHighest, AqSquircles.SurfaceMd),
+        modifier = modifier.size(size).background(AqColor.SurfaceContainerHighest, AqSquircles.Large),
         contentAlignment = Alignment.Center,
     ) {
         content()
@@ -135,7 +135,7 @@ fun AqThumbnailFallback(
 @Composable
 fun AqThumbnailSkeleton(modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.fillMaxSize().background(AqColor.Surface, AqSquircles.SurfaceMd),
+        modifier = modifier.fillMaxSize().background(AqColor.Surface, AqSquircles.Large),
     )
 }
 
@@ -164,7 +164,7 @@ fun AqThumbnail(
                         bitmap = bitmap,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize().clip(AqSquircles.SurfaceMd),
+                        modifier = Modifier.fillMaxSize().clip(AqSquircles.Large),
                     )
                 }
             }

@@ -110,10 +110,10 @@ enum class AqAvatarSize(
     val textSize: TextUnit,
     val shape: Shape,
 ) {
-    Xs(AqSize.Xs, AqMetrics.IconSize, AqType.Body10, AqSquircles.InteractiveXs),
-    Sm(AqSize.Sm, AqMetrics.IconSize, AqType.BodyXs, AqSquircles.InteractiveSm),
-    Md(AqSize.Md, AqMetrics.IconSize, AqType.BodySm, AqSquircles.InteractiveSm),
-    Lg(AqSize.Lg, AqMetrics.IconSize, AqType.BodyMd, AqSquircles.InteractiveSm),
-    Xl(AqSize.Xl, AqMetrics.IconSize, AqType.BodyMd, AqSquircles.InteractiveMd),
-    X2l(AqSize.X2l, AqMetrics.IconSize, AqType.Body20, AqSquircles.InteractiveMd),
+    Xs(AqSize.Xs, AqMetrics.IconSize, AqType.Body10, AqSquircles.Small),
+    Sm(AqSize.Sm, AqMetrics.IconSize, AqType.BodyXs, AqSquircles.Medium),
+    Md(AqSize.Md, AqMetrics.IconSize, AqType.BodySm, AqSquircles.Medium),
+    Lg(AqSize.Lg, AqMetrics.IconSize, AqType.BodyMd, AqSquircles.Medium),
+    Xl(AqSize.Xl, AqMetrics.IconSize, AqType.BodyMd, AqSquircles.Large),
+    X2l(AqSize.X2l, AqMetrics.IconSize, AqType.Body20, AqSquircles.Large),
 }

@@ -106,7 +106,7 @@ fun AqTextArea(
         focused -> AqColor.Focus
         else -> AqColor.FunctionalBorder
     }
-    val shape = AqSquircles.InteractiveSm
+    val shape = AqSquircles.Medium
     // `textPadding` de Moon: EdgeInsets.all(x2s).
     val contentPadding = AqSize.X2s
     val idleHint = placeholder ?: label

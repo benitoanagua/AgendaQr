@@ -26,20 +26,11 @@
 
 | Documento | Autoridad |
 |---|---|
-| [`05-design-system/README.md`](05-design-system/README.md) | Entrada única: principios, precedencia, gobernanza y validación |
-| [`05-design-system/00-contrato-normativo-diseno.md`](05-design-system/00-contrato-normativo-diseno.md) | Contrato normativo: reglas obligatorias, gobernanza y excepciones del gate |
-| [`05-design-system/01-principios.md`](05-design-system/01-principios.md) | Identidad, principios y anti-patrones (no es Material) |
-| [`05-design-system/02-fundamentos.md`](05-design-system/02-fundamentos.md) | Color, tipografía, forma/squircle, elevación, movimiento, layout, estados, iconografía, adaptación a tamaños de ventana |
-| [`05-design-system/03-tokens.md`](05-design-system/03-tokens.md) | Tablas legibles de tokens; espeja spec/tokens.json |
-| [`05-design-system/04-componentes.md`](05-design-system/04-componentes.md) | Catálogo Aq*: inventario, medidas por tamaño, reglas de ancho/altura/área táctil |
-| [`05-design-system/05-patrones.md`](05-design-system/05-patrones.md) | Composiciones de producto (nav, búsqueda, empty state, swipe, refresh, formularios, acciones, selección, alertas) |
-| [`05-design-system/06-accesibilidad.md`](05-design-system/06-accesibilidad.md) | Contraste AA, foco, área táctil 48 dp, escala de fuente 200 %, reduced motion, semántica |
-| [`05-design-system/07-iconografia.md`](05-design-system/07-iconografia.md) | Mapa semántico de los conceptos AqIcons hacia Phosphor (ADR-0052) |
-| [`05-design-system/08-component-lab.md`](05-design-system/08-component-lab.md) | Component Lab web (wasmJs): ejecución y registro de componentes |
-| [`05-design-system/09-verificacion.md`](05-design-system/09-verificacion.md) | Qué gates/pruebas verifican la spec y cómo se ejecutan |
+| [`05-design-system/README.md`](05-design-system/README.md) | Entrada única: principios, fuentes de verdad, accesibilidad, verificación, gobernanza |
+| [`05-design-system/TOKENS.md`](05-design-system/TOKENS.md) | Tokens: categorías, roles semánticos y reglas (la autoridad de valores es `AqTokens.kt`) |
+| [`05-design-system/COMPONENTS.md`](05-design-system/COMPONENTS.md) | Catálogo Aq*: inventario, fichas, patrones, iconografía y excepciones del gate |
 | [`05-design-system/10-licencias-terceros.md`](05-design-system/10-licencias-terceros.md) | Licencias, atribución y distribución de recursos |
-| [`05-design-system/11-layout-responsive.md`](05-design-system/11-layout-responsive.md) | Contratos de layout y adaptación por plataforma (clases de ventana, márgenes, ancho máximo de contenido) |
-| [`05-design-system/12-gobernanza.md`](05-design-system/12-gobernanza.md) | Ciclo de vida de componentes, versionado semver de la spec, gobernanza de excepciones y flujo de cambio |
+| [`05-design-system/REFACTOR-AUDIT.md`](05-design-system/REFACTOR-AUDIT.md) | Auditoría y línea base de la simplificación del design system (2026-12-11) |
 
 ## Decisiones
 

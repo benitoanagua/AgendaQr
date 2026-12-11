@@ -78,9 +78,9 @@ fun AqDropdown(
                         // no en el margen de sangrado del Popup.
                         .testTag("aq-dropdown-popup")
                         .padding(AqLayout.DropdownContentPadding)
-                        .aqShadow(AqShadow.Sm, AqSquircles.InteractiveMd)
-                        .background(AqColor.Background, AqSquircles.InteractiveMd)
-                        .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.InteractiveMd) else Modifier)
+                        .aqShadow(AqShadow.Sm, AqSquircles.Large)
+                        .background(AqColor.Background, AqSquircles.Large)
+                        .then(if (isDark) Modifier.border(AqMetrics.Border, AqColor.Border, AqSquircles.Large) else Modifier)
                 ) {
                     AqDropdownSurface(
                         maxWidth = maxWidth,

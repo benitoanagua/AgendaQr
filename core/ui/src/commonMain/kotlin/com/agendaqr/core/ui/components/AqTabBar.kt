@@ -144,7 +144,7 @@ fun AqPillTab(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(AqColor.Surface, AqSquircles.InteractiveMd)
+            .background(AqColor.Surface, AqSquircles.Large)
             .padding(AqLayout.SegmentedControlPadding)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(AqLayout.TabBarGap),
@@ -203,7 +203,7 @@ private fun AqTabContent(
         ),
         label = "aqPillTabBg${tab.label}",
     )
-    val shape = if (size == AqTabSize.Sm) AqSquircles.InteractiveXs else AqSquircles.InteractiveSm
+    val shape = if (size == AqTabSize.Sm) AqSquircles.Small else AqSquircles.Medium
     Box(
         modifier = modifier
             // Moon `tab_bar.dart`: el alto de la barra es el del tamaño
@@ -274,7 +274,7 @@ private fun AqTabContent(
                                 // a darkPiccoloText en oscuro y dejaba el
                                 // contador blanco sobre lavanda (bajo contraste).
                                 if (selected && enabled) AqColor.EmphasisFill else AqColor.SurfaceContainerHighest,
-                                AqSquircles.SurfaceSm,
+                                AqSquircles.Medium,
                             )
                             .padding(horizontal = AqSize.X5s),
                         contentAlignment = Alignment.Center,
@@ -356,7 +356,7 @@ fun AqBottomNavigation(
                     modifier = Modifier
                         .then(if (destinations.size <= 5) Modifier.weight(1f) else Modifier.width(AqMetrics.NavItemWidth))
                         .heightIn(min = AqMetrics.ControlMinSize)
-                        .clip(AqSquircles.InteractiveSm)
+                        .clip(AqSquircles.Medium)
                         .semantics(mergeDescendants = true) {
                             this.selected = selected
                             text = AnnotatedString(destination.label)
@@ -374,7 +374,7 @@ fun AqBottomNavigation(
                         modifier = Modifier
                             .width(AqMetrics.NavPillWidth)
                             .height(AqMetrics.NavPillHeight)
-                            .clip(AqSquircles.InteractiveMd)
+                            .clip(AqSquircles.Large)
                             .background(if (selected) AqColor.BrandElevated else AqColor.Transparent),
                         contentAlignment = Alignment.Center,
                     ) {

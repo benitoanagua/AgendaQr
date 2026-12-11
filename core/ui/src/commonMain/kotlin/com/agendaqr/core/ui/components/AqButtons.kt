@@ -83,35 +83,35 @@ enum class AqButtonSize(
         horizontalPadding = AqLayout.ButtonPaddingHorizontalXs,
         iconSize = AqMetrics.IconSizeCompact,
         iconTextGap = AqLayout.ButtonGapXs,
-        cornerRadius = AqCorner.InteractiveXs,
+        cornerRadius = AqCorner.Small,
     ),
     Small(
         visualHeight = AqLayout.ButtonHeightSm,
         horizontalPadding = AqLayout.ButtonPaddingHorizontalSm,
         iconSize = AqMetrics.ButtonMediumIconSize,
         iconTextGap = AqLayout.ButtonGapSm,
-        cornerRadius = AqCorner.InteractiveSm,
+        cornerRadius = AqCorner.Medium,
     ),
     Medium(
         visualHeight = AqLayout.ButtonHeightMd,
         horizontalPadding = AqLayout.ButtonPaddingHorizontalMd,
         iconSize = AqMetrics.ButtonMediumIconSize,
         iconTextGap = AqLayout.ButtonGapMd,
-        cornerRadius = AqCorner.InteractiveSm,
+        cornerRadius = AqCorner.Medium,
     ),
     Large(
         visualHeight = AqLayout.ButtonHeightLg,
         horizontalPadding = AqLayout.ButtonPaddingHorizontalLg,
         iconSize = AqMetrics.IconSize,
         iconTextGap = AqLayout.ButtonGapLg,
-        cornerRadius = AqCorner.InteractiveSm,
+        cornerRadius = AqCorner.Medium,
     ),
     ExtraLarge(
         visualHeight = AqLayout.ButtonHeightXl,
         horizontalPadding = AqLayout.ButtonPaddingHorizontalXl,
         iconSize = AqMetrics.IconSize,
         iconTextGap = AqLayout.ButtonGapXl,
-        cornerRadius = AqCorner.InteractiveMd,
+        cornerRadius = AqCorner.Large,
     ),
 }
 
@@ -439,7 +439,7 @@ fun AqSegmentedControl(
             // `height = size.height` y el padding `x5s` va dentro; los
             // segmentos ocupan `height - 2×padding` y son el objetivo táctil.
             .height(size.height)
-            .background(AqColor.Surface, AqSquircles.InteractiveMd)
+            .background(AqColor.Surface, AqSquircles.Large)
             .selectableGroup()
             .padding(AqLayout.SegmentedControlPadding)
             .alpha(if (enabled) 1f else AqStateAlpha.Disabled),
@@ -487,8 +487,8 @@ fun AqSegmentedControl(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(segmentHeight)
-                        .clip(AqSquircles.InteractiveSm)
-                        .background(segmentColor, AqSquircles.InteractiveSm),
+                        .clip(AqSquircles.Medium)
+                        .background(segmentColor, AqSquircles.Medium),
                     contentAlignment = Alignment.Center,
                 ) {
                 Row(
@@ -516,7 +516,7 @@ fun AqSegmentedControl(
                             modifier = Modifier
                                 .background(
                                     AqColor.SurfaceContainerHigh,
-                                    AqSquircles.InteractiveXs,
+                                    AqSquircles.Small,
                                 )
                                 .defaultMinSize(minWidth = AqSize.X2s)
                                 .padding(horizontal = AqSpacing.Sm, vertical = AqSpacing.Xs),

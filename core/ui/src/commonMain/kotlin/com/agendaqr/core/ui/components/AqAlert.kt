@@ -92,7 +92,7 @@ fun AqAlert(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = AqSize.Xl)
-            .background(containerColor ?: colors.container, AqSquircles.InteractiveSm)
+            .background(containerColor ?: colors.container, AqSquircles.Medium)
             // La semántica va antes del padding para que el nodo liveRegion
             // (y sus bounds) cubra el banner completo, no solo el contenido.
             .semantics {

@@ -104,7 +104,7 @@ enum class AqTagSize(
         AqLayout.TagGapX2s,
         AqLayout.TagIconSizeX2s,
         AqType.Body9,
-        AqSquircles.InteractiveXs,
+        AqSquircles.Small,
     ),
     Xs(
         AqLayout.TagHeightXs,
@@ -112,7 +112,7 @@ enum class AqTagSize(
         AqLayout.TagGapXs,
         AqLayout.TagIconSizeXs,
         AqType.BodyXs,
-        AqSquircles.InteractiveXs,
+        AqSquircles.Small,
     ),
     Sm(
         AqLayout.TagHeightSm,
@@ -120,6 +120,6 @@ enum class AqTagSize(
         AqLayout.TagGapSm,
         AqLayout.TagIconSizeSm,
         AqType.BodyXs,
-        AqSquircles.InteractiveSm,
+        AqSquircles.Medium,
     ),
 }

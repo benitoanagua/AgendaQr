@@ -25,7 +25,7 @@ import com.agendaqr.core.ui.theme.AqSquircles
  */
 @Composable
 fun Modifier.aqFlatCard(
-    shape: Shape = AqSquircles.SurfaceLg,
+    shape: Shape = AqSquircles.ExtraLarge,
     padding: PaddingValues = PaddingValues(AqSpacing.Lg),
 ): Modifier = this
     .background(AqColor.Surface, shape)

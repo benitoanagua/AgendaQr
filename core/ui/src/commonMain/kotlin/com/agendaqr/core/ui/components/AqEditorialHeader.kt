@@ -127,7 +127,7 @@ fun AqEditorialHeader(
                 Box {
                     Surface(
                         onClick = { menuExpanded = true },
-                        shape = com.agendaqr.core.ui.theme.AqSquircles.InteractiveSm,
+                        shape = com.agendaqr.core.ui.theme.AqSquircles.Medium,
                         color = scheme.surface,
                         modifier = Modifier
                             .size(com.agendaqr.core.ui.theme.AqMetrics.ContextBadgeSize)

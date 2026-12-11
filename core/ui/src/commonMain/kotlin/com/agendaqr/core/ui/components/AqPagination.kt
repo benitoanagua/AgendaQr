@@ -88,7 +88,7 @@ private fun PaginationPageButton(
     onClick: () -> Unit,
     contentDescription: String,
 ) {
-    val shape = AqSquircles.InteractiveXs
+    val shape = AqSquircles.Small
     Box(
         modifier = Modifier
             .size(AqLayout.PaginationItemSize)
@@ -131,7 +131,7 @@ private fun PaginationNavButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val shape = AqSquircles.InteractiveXs
+    val shape = AqSquircles.Small
     Box(
         modifier = Modifier
             .size(AqLayout.PaginationItemSize)

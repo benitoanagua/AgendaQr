@@ -12,7 +12,7 @@ respaldo y sincronización ([ADR-0016](docs/07-decisiones/ADR-0016-identidad-loc
 
 1. **Agenda QR** define producto, dominio, requisitos, alcance y reglas de negocio.
 2. **UX/UI V1** (`docs/04-ux/02-especificacion-ux-ui-v1.md`) conserva el contrato funcional: intención, flujos, navegación conceptual, copy y recuperación.
-3. **Design System spec-first (`Aq*`)** es la autoridad visual y de componentes. La especificación vigente está en [`docs/05-design-system/README.md`](docs/05-design-system/README.md); contrato, tokens y catálogo son sus fuentes normativas.
+3. **Design System spec-first (`Aq*`)** es la autoridad visual y de componentes. La especificación vigente está en [`docs/05-design-system/README.md`](docs/05-design-system/README.md); `TOKENS.md` y `COMPONENTS.md` son sus fuentes normativas.
 4. **WaraWerse** es referencia técnica exclusivamente para Kotlin Multiplatform, Compose, modularización, build y testing.
 
 Si hay conflicto, producto y UX/UI V1 gobiernan el comportamiento; el Design System spec-first gobierna toda la apariencia, anatomía, geometría, estados, movimiento, iconografía y accesibilidad visual. La plataforma aporta únicamente mecanismos nativos que el spec no implementa, siempre compuestos y estilizados con tokens del spec. No existe una segunda autoridad visual.

@@ -49,7 +49,7 @@ ejecución real con Xcode.
    iconografía y feedback a partir de la spec y los tokens del Design
    System. Android e iOS definen las convenciones de navegación y
    comportamiento. El contrato normativo es
-   `docs/05-design-system/00-contrato-normativo-diseno.md`;
+   `docs/05-design-system/README.md`, `TOKENS.md` y `COMPONENTS.md`;
    [ADR-0063](07-decisiones/ADR-0063-diseno-sistema-spec-first.md) es la
    decisión vigente.
 3. **WaraWerse — referencia técnica.** Solo para Kotlin Multiplatform, Compose,

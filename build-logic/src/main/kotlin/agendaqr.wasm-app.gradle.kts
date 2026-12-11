@@ -14,7 +14,7 @@ plugins {
 // plugin Kotlin/Wasm (descarga Node/Yarn/Binaryen). En entornos con
 // firewall que bloqueen nodejs.org / github.com/yarnpkg / github.com se
 // pueden fijar overrides SIN tocar el repo, en `~/.gradle/gradle.properties`
-// o como variables de entorno (ver docs/05-design-system/15-component-lab.md):
+// o como variables de entorno (ver docs/05-design-system/README.md):
 //
 //   agendaqr.wasm.nodeDownload=false     AGENDQR_WASM_NODE_DOWNLOAD=false
 //   agendaqr.wasm.yarn=/ruta/al/yarn     AGENDQR_WASM_YARN=/ruta/al/yarn

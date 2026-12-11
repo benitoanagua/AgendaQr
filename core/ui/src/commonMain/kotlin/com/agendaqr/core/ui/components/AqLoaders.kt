@@ -77,10 +77,10 @@ fun AqLinearLoader(
     contentDescription: String? = null,
 ) {
     val radius = when {
-        loaderHeight <= AqSize.X5s -> AqCorner.SurfaceXs
-        loaderHeight <= AqSize.X4s -> AqCorner.SurfaceSm
-        loaderHeight <= AqSize.X3s -> AqCorner.SurfaceMd
-        else -> AqCorner.SurfaceLg
+        loaderHeight <= AqSize.X5s -> AqCorner.Small
+        loaderHeight <= AqSize.X4s -> AqCorner.Medium
+        loaderHeight <= AqSize.X3s -> AqCorner.Large
+        else -> AqCorner.ExtraLarge
     }
     Box(
         modifier = Modifier

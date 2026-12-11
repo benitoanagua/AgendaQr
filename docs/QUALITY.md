@@ -287,7 +287,7 @@ BULK_ERROR
 - I18 Todo estado no terminal tiene salida recuperable o cancelable.
 
 Invariantes del sistema visual y accesibilidad (contrato normativo,
-`docs/05-design-system/00-contrato-normativo-diseno.md`):
+`docs/05-design-system/COMPONENTS.md`):
 
 - I19 Contraste de acentos: cada par acento/texto cumple ≥ 4.5:1 en texto normal
   (`AqAccentTest`).
@@ -308,7 +308,7 @@ evalúa en configuración).
 
 | Puerta | Comando | Qué verifica |
 |---|---|---|
-| Arquitectura + design system + no-scripts | `./gradlew verifyAgendaQrArchitecture` | `verifyDocs`, `verifyNoScripts`, `verifyDesignSystemCompliance`, `verifyDesignSystemFixtures`, `verifyControlMinSize`, `verifyLayoutGeometry`, `verifyArchitectureBoundaries`, `verifyScreenContract`, `verifyScreenContractFixtures`, `verifyUxTransitionContracts`, `verifyNoLegacyAnywhere`, `verifyNoPreviousDesignSystem`, `verifySpecConformance`, `verifySpecConformanceFixtures`, `verifySpecConformanceCoverage`, `verifySpecConformanceCoverageFixtures`, `verifyTokensInSync`, `verifyComponentRegistry`, `verifyComponentRegistryFixtures`, `verifySharedComponentConfiguration`, `verifySharedComponentConfigurationFixtures`, `verifyProductIconCatalog` |
+| Arquitectura + design system + no-scripts | `./gradlew verifyAgendaQrArchitecture` | `verifyDocs`, `verifyNoScripts`, `verifyDesignSystemCompliance`, `verifyDesignSystemFixtures`, `verifyControlMinSize`, `verifyLayoutGeometry`, `verifyArchitectureBoundaries`, `verifyScreenContract`, `verifyScreenContractFixtures`, `verifyUxTransitionContracts`, `verifyNoLegacyAnywhere`, `verifyNoPreviousDesignSystem`, `verifySpecConformance`, `verifySpecConformanceFixtures`, `verifySpecConformanceCoverage`, `verifySpecConformanceCoverageFixtures`, ``verifyComponentRegistry`, `verifyComponentRegistryFixtures`, `verifySharedComponentConfiguration`, `verifySharedComponentConfigurationFixtures`, `verifyProductIconCatalog` |
 | Área táctil mínima | `verifyControlMinSize` | `AqMetrics.ControlMinSize == 48.dp` |
 | Geometría de layout | `verifyLayoutGeometry` | Suite `AqLayoutGeometryTest` (360 dp, claro/oscuro, fuente 100 %/150 %) + `AqControlGeometryTest` (botón full-width = ancho padre, botón/input md = 40 dp visuales y hit target ≥48 dp) + fixtures de `AqQuickAction` sin ancho fijo y `AqTabBar` sin `weight` dentro de `horizontalScroll` |
 | Contrato de diseño | `verifyDesignSystemCompliance` + `verifyDesignSystemFixtures` | literales visuales fuera de tokens, imports prohibidos, copy, bordes, interacción cruda, tabla de excepciones |

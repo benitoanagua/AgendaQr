@@ -470,7 +470,7 @@
       }
     },
     "AqRadio": {
-      "origen": "AqTokens.kt AqLayout (RadioOuterRadius = 12 → caja 24 dp = Xs)",
+      "origen": "AqTokens.kt AqLayout (caja 24 dp = AqSize.Xs, radio exterior 12 dp, punto interior 6 dp)",
       "tamaños": {
         "xs": {
           "alto": 24,

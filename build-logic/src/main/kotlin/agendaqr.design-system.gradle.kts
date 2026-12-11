@@ -1,6 +1,5 @@
 import java.io.File
 import groovy.json.JsonSlurper
-import com.agendaqr.buildlogic.GenerateAqTokensTask
 
 /**
  * Gate del sistema de diseño. Las reglas por línea operan sobre el código
@@ -49,7 +48,7 @@ fun isUiLiteralAllowed(text: String): Boolean =
 
 /**
  * REGISTRO DE EXCEPCIONES del gate. El contrato normativo
- * (docs/05-design-system/00-contrato-normativo-diseno.md) declara la
+ * (docs/05-design-system/COMPONENTS.md) declara la
  * tabla de excepciones E-xx; esta tarea compara AMBOS conjuntos y falla si
  * no coinciden. Las excepciones registradas son la única vía: ningún archivo de
  * producción dibuja bordes con `.border(`/`BorderStroke(` (la indicación
@@ -298,11 +297,10 @@ fun kotlinDesignViolations(path: String, lines: List<String>): List<String> = bu
         if (hasBorderCall && borderAllowedFiles.none { path.endsWith(it) }) {
             add("$location: .border(/BorderStroke( outside the canonical focus file (register an exception or remove the border): $line")
         }
-        // PatrÃ³n prohibido: AqQuickAction con ancho fijo
-        // (AqMetrics.GridIconContainerSize = 48 dp). La celda debe aceptar el
-        // ancho del padre (el llamador pasa weight(1f)); sÃ­ntoma S1.
-        if (line.contains(".width(AqMetrics.GridIconContainerSize)")) {
-            add("$location: AqQuickAction con ancho fijo prohibido; quitar .width(AqMetrics.GridIconContainerSize): $line")
+        // Patrón prohibido: AqQuickAction con ancho fijo. La celda debe aceptar
+        // el ancho del padre (el llamador pasa weight(1f)); síntoma S1.
+        if (line.contains("AqQuickAction(") && Regex("\\.width\\(").containsMatchIn(line)) {
+            add("$location: AqQuickAction con ancho fijo prohibido; usar weight(1f) en lugar de .width(...): $line")
         }
         // material3/material prohibido en feature/, shared/src,
         // androidApp/src e iosApp/src (solo core:ui puede adaptarlos).
@@ -468,9 +466,9 @@ fun duplicateAqDeclarations(): List<String> =
 /** Verifica que el catálogo Moon esté completo y que cada símbolo Aq* que
  * declara esté realmente exportado desde core/ui. */
 fun catalogCompletenessViolations(): List<String> {
-    val catalogFile = file("docs/05-design-system/04-componentes.md")
+    val catalogFile = file("docs/05-design-system/COMPONENTS.md")
     if (!catalogFile.exists()) {
-        return listOf("catalogo: no se encuentra docs/05-design-system/04-componentes.md")
+        return listOf("catalogo: no se encuentra docs/05-design-system/COMPONENTS.md")
     }
     val content = catalogFile.readText()
     val exported = exportedAqSymbols().keys.toSet()
@@ -569,7 +567,7 @@ tasks.register("verifySpecConformance") {
     doLast {
         val violations = checkViolations().toMutableList()
         violations += exceptionUsageViolations(exceptionRegistry, productionKotlinPairs())
-        val catalog = file("docs/05-design-system/04-componentes.md")
+        val catalog = file("docs/05-design-system/COMPONENTS.md")
         if (catalog.isFile) {
             // ADR-0053: la galería y el Lab renderizan AqComponentRegistry;
             // las invocaciones Aq* de los estados viven en el registro.
@@ -833,7 +831,7 @@ tasks.register("verifyDesignSystemCompliance") {
         }
         // La lista de excepciones del gate DEBE coincidir con la tabla del
         // contrato: sin entrada en AMBAS partes, no existe excepción válida.
-        val contractFile = file("docs/05-design-system/00-contrato-normativo-diseno.md")
+        val contractFile = file("docs/05-design-system/COMPONENTS.md")
         if (contractFile.exists()) {
             // Solo la sección «Registro de excepciones del gate»: otras
             // tablas del contrato (p. ej. cobertura de fidelidad E-24…)
@@ -1003,7 +1001,7 @@ tasks.register("verifyDesignSystemFixtures") {
         // verifyLayoutGeometry: AqQuickAction con ancho fijo (S1) debe ser
         // rechazado; el uso correcto con weight(1f) debe pasar.
         val quickActionFixedWidth =
-            "AqQuickAction(label = \"ctx-1\", icon = icon, onClick = {}, modifier = Modifier.width(AqMetrics.GridIconContainerSize))"
+            "AqQuickAction(label = \"ctx-1\", icon = icon, onClick = {}, modifier = Modifier.width(AqSize.X2s))"
         require(kotlinDesignViolations(featurePath, listOf(quickActionFixedWidth)).isNotEmpty()) {
             "AqQuickAction con width fija debe fallar verifyLayoutGeometry"
         }
@@ -1023,7 +1021,7 @@ tasks.register("verifyDesignSystemFixtures") {
         require(kotlinDesignViolations(componentShapePath, listOf(shapeInFeature)).isNotEmpty()) {
             "components/ RoundedCornerShape must fail"
         }
-        val tokenShapeFixture = "val AqShapeMedium = RoundedCornerShape(size = AqRadius.Medium)"
+        val tokenShapeFixture = "val AqShapeMedium = RoundedCornerShape(size = AqCorner.Medium)"
         val tokenShapePath = "core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqTokens.kt"
         require(kotlinDesignViolations(tokenShapePath, listOf(tokenShapeFixture)).isEmpty()) {
             "token layer must allow the shape set"
@@ -1785,24 +1783,6 @@ fun componentRegistryViolations(
     return violations
 }
 
-/** Filas de la tabla «Excepciones de cobertura de conformidad» del
- * contrato normativo: componente `Aq*` → id E-nn. */
-fun fidelityCoverageExceptions(contractSection: String): Map<String, String> {
-    val out = linkedMapOf<String, String>()
-    contractSection.lines().forEach { line ->
-        val cells = line.split("|").map { it.trim() }
-        if (cells.size < 4) return@forEach
-        val id = Regex("""E-\d+""").find(cells.getOrNull(1) ?: "")?.value
-            ?: return@forEach
-        cells[2].let { compCell ->
-            Regex("""`(Aq[A-Za-z0-9_]+)`""").findAll(compCell).forEach { m ->
-                out[m.groupValues[1]] = id
-            }
-        }
-    }
-    return out
-}
-
 /** Excepciones de cobertura leídas desde el JSON único
  * `spec/excepciones.json`. Devuelve
  * componente `Aq*` → id de excepción, solo para entradas con
@@ -2106,58 +2086,6 @@ tasks.register<SpecFixtureGenerator>("generateSpecFixtures") {
     outputDir.set(project(":core:ui").layout.buildDirectory.dir("generated/spec/kotlin"))
 }
 
-tasks.register<GenerateAqTokensTask>("generateAqTokens") {
-    group = "verification"
-    description = "Genera las constantes de color y dimension de AqGeneratedTokens desde spec/tokens.json."
-    specJson.set(file("docs/05-design-system/spec/tokens.json"))
-    outputFile.set(project(":core:ui").layout.buildDirectory.file("generated/aqTokens/kotlin/AqGeneratedTokens.kt"))
-}
-
-/**
- * Verifica que spec/tokens.json siga siendo la fuente de verdad de los valores
- * de color y dimensión de AqTokens.kt: cada valor de la spec debe aparecer
- * como literal en AqTokens.kt (la implementación nunca redefine la spec).
- */
-tasks.register("verifyTokensInSync") {
-    group = "verification"
-    description = "Verifica que spec/tokens.json y AqTokens.kt esten sincronizados (misma fuente de verdad)."
-    doLast {
-        val specFile = file("docs/05-design-system/spec/tokens.json")
-        require(specFile.isFile) { "verifyTokensInSync: falta spec/tokens.json" }
-        val tokens = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqTokens.kt")
-        require(tokens.isFile) { "verifyTokensInSync: falta AqTokens.kt" }
-        val root = JsonSlurper().parse(specFile) as Map<String, Any>
-        val ref = root["ref"] as? Map<String, Any> ?: emptyMap()
-        val content = tokens.readText()
-        val violations = mutableListOf<String>()
-        // Cada valor de color hex de la spec debe aparecer en AqTokens.kt.
-        ref.keys.filter { it.startsWith("colores") }.sorted().forEach { key ->
-            (ref[key] as? Map<String, Any> ?: emptyMap()).forEach { name, raw ->
-                val m = raw as? Map<String, Any> ?: return@forEach
-                val rawValue = m["\$value"] as? String ?: return@forEach
-                val kotlinValue = "0x${rawValue.removePrefix("#")}"
-                if (!content.contains(kotlinValue) && !content.contains(rawValue)) {
-                    violations += "token: '${key}.${name}' valor $rawValue no esta en AqTokens.kt"
-                }
-            }
-        }
-        // Cada tamaño dp de la spec debe aparecer en AqTokens.kt.
-        (ref["tamanos"] as? Map<String, Any> ?: emptyMap()).forEach { name, raw ->
-            val m = raw as? Map<String, Any> ?: return@forEach
-            val value = m["\$value"] as? String ?: return@forEach
-            val dp = value.removeSuffix("dp")
-            if (!content.contains("${dp}.dp") && !content.contains(dp)) {
-                violations += "token: tamanos.${name} valor $value no esta en AqTokens.kt"
-            }
-        }
-        require(violations.isEmpty()) {
-            "verifyTokensInSync: spec/tokens.json y AqTokens.kt divergen (${violations.size}):\n" +
-                violations.take(30).joinToString("\n") { "  $it" }
-        }
-        logger.lifecycle("verifyTokensInSync: PASS (spec/tokens.json es fuente de verdad de AqTokens.kt)")
-    }
-}
-
 tasks.register("verifyAgendaQrArchitecture") {
     group = "verification"
     dependsOn(
@@ -2182,7 +2110,6 @@ tasks.register("verifyAgendaQrArchitecture") {
         "verifySharedComponentConfiguration",
         "verifySharedComponentConfigurationFixtures",
         "verifyProductIconCatalog",
-        "verifyTokensInSync",
         "verifyCatalogCoversExports",
     )
     description = "Runs the complete Agenda QR architecture and design-system gates."
@@ -2190,7 +2117,7 @@ tasks.register("verifyAgendaQrArchitecture") {
 
 tasks.register("verifyCatalogCoversExports") {
     group = "verification"
-    description = "Verifica que todo Aq* público en core/ui/components tenga fila en el catálogo (04-componentes.md) y que no haya excepciones zombie ni entradas huérfanas."
+    description = "Verifica que todo Aq* público en core/ui/components tenga fila en el catálogo (COMPONENTS.md) y que no haya excepciones zombie ni entradas huérfanas."
     doLast {
         val componentsDir = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components")
         require(componentsDir.isDirectory) { "catálogo: no existe $componentsDir" }
@@ -2208,8 +2135,8 @@ tasks.register("verifyCatalogCoversExports") {
                 }
             }
 
-        // 2. Componentes en el catálogo (04-componentes.md)
-        val catalogFile = file("docs/05-design-system/04-componentes.md")
+        // 2. Componentes en el catálogo (COMPONENTS.md)
+        val catalogFile = file("docs/05-design-system/COMPONENTS.md")
         require(catalogFile.isFile) { "catálogo: no existe $catalogFile" }
         val catalogContent = catalogFile.readText()
         val catalogIds = linkedMapOf<String, String>()
@@ -2255,7 +2182,7 @@ tasks.register("verifyCatalogCoversExports") {
         // Cada Aq* público debe estar en el catálogo o tener excepción
         publicComponents.keys.forEach { name ->
             if (name !in catalogIds && name !in exceptions) {
-                violations += "catálogo: '$name' es público en core/ui/components pero no tiene fila en 04-componentes.md ni excepción en spec/excepciones.json"
+                violations += "catálogo: '$name' es público en core/ui/components pero no tiene fila en COMPONENTS.md ni excepción en spec/excepciones.json"
             }
         }
 
@@ -2269,7 +2196,7 @@ tasks.register("verifyCatalogCoversExports") {
         // Cada entrada del catálogo debe tener componente público en producción (sin entradas huérfanas)
         catalogIds.keys.forEach { name ->
             if (name !in publicComponents.keys) {
-                violations += "catálogo: '$name' tiene fila en 04-componentes.md pero no hay componente público en core/ui/components"
+                violations += "catálogo: '$name' tiene fila en COMPONENTS.md pero no hay componente público en core/ui/components"
             }
         }
 
