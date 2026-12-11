@@ -1,6 +1,7 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.runtime.Composable
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqIcons
 import com.agendaqr.core.ui.components.AqQrPreview
 import com.agendaqr.core.ui.components.AqScreen
@@ -23,10 +24,16 @@ fun QrFullscreenPattern(
 ) {
     QrDisplayScreenEffectsHost()
     AqScreen(
-        title = AppStrings.PantallaCompleta,
+        title = "",
         onBack = onBack,
         backLabel = AppStrings.Volver,
     ) {
+        // §S05: header editorial con título del destino y acciones del QR.
+        AqEditorialHeader(
+            title = AppStrings.PantallaCompleta,
+            overflowActions = emptyList(),
+            overflowLabel = "",
+        )
         com.agendaqr.core.ui.components.AqQrPreview(
             encodedQr = encodedQr,
             size = AqMetrics.QrReviewSize,

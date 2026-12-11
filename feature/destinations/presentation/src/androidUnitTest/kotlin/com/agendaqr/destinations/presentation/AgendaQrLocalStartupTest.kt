@@ -49,8 +49,8 @@ class AgendaQrLocalStartupTest {
         compose.waitForIdle()
 
         // Pantalla de acceso LOCAL (PIN), no credenciales remotas.
-        compose.onNodeWithText(AppStrings.ConfiguraTuPin, useUnmergedTree = true).assertExists()
-        compose.onNodeWithText(AppStrings.Continuar, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(AppStrings.ConfiguraTuPin).assertExists()
+        compose.onNodeWithText(AppStrings.Continuar).assertExists()
         compose.onNodeWithText(AppStrings.IniciarSesion, useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithText(AppStrings.Correo, useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithText(AppStrings.Contrasena, useUnmergedTree = true).assertDoesNotExist()
@@ -62,7 +62,7 @@ class AgendaQrLocalStartupTest {
         compose.waitForIdle()
 
         // Pantalla de acceso LOCAL (PIN), no credenciales remotas.
-        compose.onNodeWithText(AppStrings.ConfiguraTuPin, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(AppStrings.ConfiguraTuPin).assertExists()
         compose.onNodeWithText(AppStrings.IniciarSesion, useUnmergedTree = true).assertDoesNotExist()
 
         // El perfil local se crea en el almacenamiento propio de la app

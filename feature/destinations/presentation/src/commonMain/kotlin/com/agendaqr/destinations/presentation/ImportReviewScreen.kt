@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.agendaqr.core.ui.components.AqAlert
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.core.ui.components.AqButtonVariant
 import com.agendaqr.core.ui.components.AqEmptyPlaceholder
@@ -34,7 +35,7 @@ fun ImportReviewScreen(
     onRetryError: () -> Unit = {},
 ) {
     AqScreen(
-        title = AppStrings.RevisarImportacion,
+        title = "",
         onBack = onBack,
         backLabel = AppStrings.Volver,
         statusContent = null,
@@ -52,6 +53,12 @@ fun ImportReviewScreen(
         },
         scrollable = true,
     ) {
+        // §S09: header editorial con título del lote de importación.
+        AqEditorialHeader(
+            title = AppStrings.RevisarImportacion,
+            overflowActions = emptyList(),
+            overflowLabel = "",
+        )
         if (error != null) {
             AqAlert(
                 tone = AqTone.Danger,

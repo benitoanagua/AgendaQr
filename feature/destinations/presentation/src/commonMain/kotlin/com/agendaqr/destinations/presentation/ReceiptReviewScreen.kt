@@ -14,6 +14,7 @@ import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.core.ui.components.AqButtonSize
 import com.agendaqr.core.ui.components.AqButtonVariant
 import com.agendaqr.core.ui.components.AqDockAction
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqSectionTitle
 import com.agendaqr.core.ui.components.AqScreen
 import com.agendaqr.core.ui.components.AqText
@@ -48,7 +49,7 @@ internal fun ReceiptReviewScreen(
     val toastHost = appHosts?.toastHost
 
     AqScreen(
-        title = AppStrings.receiptReceivedTitle,
+        title = "",
         onBack = onBack,
         backLabel = AppStrings.Volver,
         statusContent = appHosts?.status,
@@ -65,6 +66,12 @@ internal fun ReceiptReviewScreen(
         },
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
+        // §S10: header editorial con título y acciones del comprobante.
+        AqEditorialHeader(
+            title = AppStrings.receiptReceivedTitle,
+            overflowActions = emptyList(),
+            overflowLabel = "",
+        )
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(AqSpacing.Md),
