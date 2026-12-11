@@ -35,7 +35,6 @@ import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.destinations.domain.Comprobante
 import com.agendaqr.destinations.domain.ReceiptMatchKind
-import com.agendaqr.destinations.data.SyncResource
 
 /**
  * S07 — Bandeja de comprobantes sin asociar (`OperationRoute.Unassociated`).
@@ -52,7 +51,6 @@ internal fun UnassociatedScreen(
     state: OperationsUiState,
     viewModel: OperationsViewModel,
     appHosts: AppHosts? = null,
-    syncLookup: ElementSyncLookup = ElementSyncLookup.Empty,
 ) {
     var selectedReceipt by remember { mutableStateOf<Comprobante?>(null) }
     // G3: modo selección por lote en la bandeja.
@@ -179,7 +177,6 @@ internal fun UnassociatedScreen(
                                             tint = AqColor.TextTertiary,
                                         )
                                     }
-                                    ElementSyncBadge(syncLookup.status(SyncResource.COMPROBANTE, receipt.id))
                                 }
                             },
                             titleMaxLines = 2,

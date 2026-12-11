@@ -15,8 +15,6 @@ robolectric = "4.14.1"
 # build/ cuando se pide explícitamente con -Pagendaqr.capture=true.
 roborazzi = "1.26.0"
 coreKtx = "1.16.0"
-supabase = "3.2.4"
-ktor = "3.3.0"
 datetime = "0.7.1"
 # Biometría Android (BiometricPrompt; requiere FragmentActivity). Apache 2.0.
 biometric = "1.1.0"

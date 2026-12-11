@@ -103,38 +103,6 @@ class DestinationsScreenA11yTest {
     }
 
     @Test
-    fun sync_state_is_expressed_as_text_not_only_color() {
-        // §11: los estados se expresan también mediante texto. La fila del
-        // QR muestra "Pendiente" (badge con texto) cuando su mutación está
-        // en la cola, no solo un cambio de color.
-        compose.setContent {
-            AqTheme {
-                DestinationsScreen(
-                    state = DestinationsUiState(
-                        destinations = listOf(sample),
-                        isLoading = false,
-                    ),
-                    onAction = {},
-                    syncLookup = ElementSyncLookup(
-                        listOf(
-                            com.agendaqr.destinations.data.PendingSyncMutation(
-                                id = "m-1",
-                                resource = com.agendaqr.destinations.data.SyncResource.DESTINATION,
-                                mutation = com.agendaqr.destinations.data.SyncMutationType.UPSERT,
-                                entityId = "d-1",
-                                enqueuedAt = 1,
-                                state = com.agendaqr.destinations.data.SyncMutationState.PENDING,
-                            ),
-                        ),
-                    ),
-                )
-            }
-        }
-        compose.waitForIdle()
-        compose.onNodeWithContentDescription("Pendiente").assertExists()
-    }
-
-    @Test
     fun favorites_filter_state_is_text_and_semantics_not_color() {
         // U-01: el filtro Favoritos es un segmento; la etiqueta NO cambia
         // ("Favoritos" siempre) y el estado se expresa con semántica

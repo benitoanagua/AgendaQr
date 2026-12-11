@@ -38,61 +38,6 @@ class AccessibilityStatesFormsTest {
     @get:Rule
     val compose = createComposeRule()
 
-    // --- 2.1 AuthScreen: valida al enviar; botones habilitados; 1 spinner ---
-
-    @Test
-    fun auth_shows_validation_errors_on_submit_and_keeps_buttons_enabled() {
-        var email = ""
-        var signIn = 0
-        compose.setContent {
-            AqTheme {
-                AuthScreen(
-                    state = AuthUiState(email = "", password = "", isSubmitting = false),
-                    onEmailChanged = { email = it },
-                    onPasswordChanged = { },
-                    onSignIn = { signIn++ },
-                    onSignUp = { },
-                )
-            }
-        }
-        compose.waitForIdle()
-        // Antes: el botón nacía deshabilitado (formValid) y el error nunca
-        // se veía. Ahora: habilitado, y al enviar muestra los dos errores.
-        compose.onNodeWithText(AppStrings.IniciarSesion).performClick()
-        compose.waitForIdle()
-        compose.onNodeWithText(AppStrings.IngresaUnCorreoValido).assertExists()
-        compose.onNodeWithText(AppStrings.Minimo6Caracteres).assertExists()
-        assert(signIn == 0) { "No debe iniciar sesión con datos inválidos" }
-    }
-
-    @Test
-    fun auth_signs_in_with_valid_data_and_announces_busy_only_on_primary() {
-        var signIn = 0
-        compose.setContent {
-            AqTheme {
-                AuthScreen(
-                    state = AuthUiState(
-                        email = "e2e@example.com",
-                        password = "secreto",
-                        isSubmitting = true,
-                    ),
-                    onEmailChanged = { },
-                    onPasswordChanged = { },
-                    onSignIn = { signIn++ },
-                    onSignUp = { },
-                )
-            }
-        }
-        compose.waitForIdle()
-        // Un SOLO indicador de ocupado por pantalla: el primario anuncia
-        // "Iniciando sesión…" (stateDescription); el secundario queda
-        // deshabilitado sin spinner propio.
-        compose.onNodeWithText(AppStrings.IniciarSesion)
-            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.StateDescription))
-        compose.onNodeWithText(AppStrings.CrearCuenta)
-            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
-    }
-
     // --- 2.4 AqModal destructivo: botón de peligro + foco en Cancelar ---
 
     @Test

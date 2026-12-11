@@ -10,7 +10,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -26,12 +25,7 @@ import com.agendaqr.core.ui.components.aqSurfaceExit
 import com.agendaqr.core.ui.components.AqIcons
 import com.agendaqr.core.ui.motion.LocalReducedMotion
 import com.agendaqr.core.ui.theme.AqMotion
-import com.agendaqr.destinations.data.createAuthRepository
 import com.agendaqr.destinations.domain.AgendaSearchResultType
-import com.agendaqr.destinations.domain.ObserveAuthStateUseCase
-import com.agendaqr.destinations.domain.SignInUseCase
-import com.agendaqr.destinations.domain.SignOutUseCase
-import com.agendaqr.destinations.domain.SignUpUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -51,6 +45,10 @@ import kotlinx.coroutines.launch
  *   en la raíz, el sistema decide (ADR-0006).
  * - Transición entre superficies: estándar corta del spec; con movimiento
  *   reducido el cambio es inmediato.
+ *
+ * Modo offline: sin sincronización, sin cuenta remota, sin Supabase.
+ * Todas las superficies leen y escriben exclusivamente en repositorios
+ * locales.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -71,16 +69,10 @@ internal fun AuthenticatedAppRoot(
     val top = stack.lastOrNull() ?: AppRoute.Home
     val scope = rememberCoroutineScope()
 
-    // Estado de sincronización por elemento (§5): la cola deduplica por
-    // (resource, entityId); el observer emite la instantánea cada 2 s.
-    val syncQueue by graph.queueObserver.observeQueue().collectAsStateWithLifecycle(initialValue = emptyList())
-    val syncLookup = remember(syncQueue) { ElementSyncLookup(syncQueue) }
-    val retrySync: () -> Unit = { scope.launch { graph.syncProcessor.drain() } }
-
     // Retorno Búsqueda → Detalle QR: al abrir un QR desde resultados se
     // marca el id; el Back desde ese detalle restaura la consulta.
-    var searchReturnDestinationId by rememberSaveable { mutableStateOf<String?>(null) }
-    var searchAutoFocus by rememberSaveable { mutableStateOf(true) }
+    var searchReturnDestinationId by remember { mutableStateOf<String?>(null) }
+    var searchAutoFocus by remember { mutableStateOf(true) }
 
     val navChrome = remember(top) {
         AqNavChromeState(
@@ -106,7 +98,7 @@ internal fun AuthenticatedAppRoot(
             AppRoute.Operations -> operationState.route != OperationRoute.List
             AppRoute.Contexts -> contextState.route != ContextRoute.List
             AppRoute.ImportBatch -> importBatchState is ImportBatchUiState.Review
-            AppRoute.Search, AppRoute.Account -> false
+            AppRoute.Search -> false
         }
     }
 
@@ -135,7 +127,7 @@ internal fun AuthenticatedAppRoot(
                     AppRoute.Operations -> graph.operationsViewModel.onAction(OperationAction.Back)
                     AppRoute.Contexts -> graph.contextsViewModel.onAction(ContextAction.Back)
                     AppRoute.ImportBatch -> importBatchHolder.onAction(ImportBatchAction.Back)
-                    AppRoute.Search, AppRoute.Account -> Unit
+                    AppRoute.Search -> Unit
                 }
                 SystemBackAction.PopSurface -> nav.pop()
                 SystemBackAction.SystemExit -> Unit
@@ -173,7 +165,6 @@ internal fun AuthenticatedAppRoot(
                     },
             ) {
                 when (route) {
-                    AppRoute.Account -> AccountSurface(onBack = { nav.pop() })
                     AppRoute.ImportBatch -> ImportBatchScreen(
                         state = importBatchState,
                         existing = existingPreview,
@@ -241,8 +232,6 @@ internal fun AuthenticatedAppRoot(
                         viewModel = graph.operationsViewModel,
                         navChrome = navChrome,
                         appHosts = appHosts,
-                        syncLookup = syncLookup,
-                        onRetrySync = retrySync,
                         destinationsViewModel = graph.destinationsViewModel,
                         contextState = contextState,
                         onCreateCtx = { name: String, note: String?, iconKey: String? ->
@@ -257,8 +246,6 @@ internal fun AuthenticatedAppRoot(
                         nav = nav,
                         navChrome = navChrome,
                         appHosts = appHosts,
-                        syncLookup = syncLookup,
-                        onRetrySync = retrySync,
                         operations = operationState.operations,
                         onSearchOpened = {
                             searchReturnDestinationId = null
@@ -273,40 +260,12 @@ internal fun AuthenticatedAppRoot(
 }
 
 /**
- * Cuenta y respaldo (ADR-0016): acceso remoto OPCIONAL con correo y
- * contraseña. El [AuthViewModel] y el [AuthRepository] se crean de forma
- * perezosa — solo cuando la superficie se compone; si el usuario nunca
- * entra, no se instancia nada remoto.
- */
-@Composable
-private fun AccountSurface(onBack: () -> Unit) {
-    val repository = remember { createAuthRepository() }
-    val viewModel = remember(repository) {
-        AuthViewModel(
-            ObserveAuthStateUseCase(repository),
-            SignInUseCase(repository),
-            SignUpUseCase(repository),
-            SignOutUseCase(repository),
-        )
-    }
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    AuthScreen(
-        state = state,
-        onEmailChanged = viewModel::setEmail,
-        onPasswordChanged = viewModel::setPassword,
-        onSignIn = viewModel::submitSignIn,
-        onSignUp = viewModel::submitSignUp,
-        title = AppStrings.CuentaYRespaldo,
-        onBack = onBack,
-        onClearError = viewModel::clearError,
-    )
-}
-
-/**
  * S07 — Operaciones: host de las rutas internas
  * ([OperationRoute.List]/[New]/[Edit]/[Detail]/[Unassociated]) sobre el
  * mismo [OperationsViewModel]. Es la única composición de estas
  * pantallas: Lab y producción ven exactamente lo mismo.
+ *
+ * Modo offline: sin sincronización, sin cola de mutaciones.
  */
 @Composable
 private fun OperationsSurface(
@@ -314,8 +273,6 @@ private fun OperationsSurface(
     viewModel: OperationsViewModel,
     navChrome: AqNavChromeState?,
     appHosts: AppHosts?,
-    syncLookup: ElementSyncLookup,
-    onRetrySync: () -> Unit,
     destinationsViewModel: DestinationsViewModel,
     contextState: ContextsUiState,
     onCreateCtx: (name: String, note: String?, iconKey: String?) -> Unit,
@@ -326,7 +283,6 @@ private fun OperationsSurface(
             viewModel = viewModel,
             navChrome = navChrome,
             appHosts = appHosts,
-            syncLookup = syncLookup,
         )
         OperationRoute.New -> OperationEditorScreen(
             state = state,
@@ -348,15 +304,12 @@ private fun OperationsSurface(
             state = state,
             viewModel = viewModel,
             appHosts = appHosts,
-            syncLookup = syncLookup,
-            onRetrySync = onRetrySync,
             destinationsViewModel = destinationsViewModel,
         )
         OperationRoute.Unassociated -> UnassociatedScreen(
             state = state,
             viewModel = viewModel,
             appHosts = appHosts,
-            syncLookup = syncLookup,
         )
         OperationRoute.ReceiptReview -> ReceiptReviewScreen(
             state = state,

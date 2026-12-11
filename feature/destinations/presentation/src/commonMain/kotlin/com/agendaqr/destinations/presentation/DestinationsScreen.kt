@@ -14,7 +14,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.agendaqr.destinations.data.SyncResource
 import com.agendaqr.core.ui.components.AqAlert
 import com.agendaqr.core.ui.components.AqAppBarAction
 import com.agendaqr.core.ui.components.AqButton
@@ -75,7 +74,6 @@ fun DestinationsScreen(
     onOpenContexts: () -> Unit = {},
     onLock: () -> Unit = {},
     onOpenAccount: () -> Unit = {},
-    syncLookup: ElementSyncLookup = ElementSyncLookup.Empty,
     /** Acción rápida / FAB: traer un QR (S02, cámara y galería). */
     onScanQr: () -> Unit = { onAction(DestinationAction.Edit(null)) },
     /** Hub "¿Qué quieres añadir?": registrar actividad (S07). */
@@ -343,7 +341,6 @@ fun DestinationsScreen(
                             DestinationRow(
                                 destination,
                                 onAction,
-                                syncLookup,
                                 showDivider = index < paged.lastIndex,
                                 onRequestDelete = { destinationToDelete = it },
                                 selected = selectedIds.contains(destination.id),

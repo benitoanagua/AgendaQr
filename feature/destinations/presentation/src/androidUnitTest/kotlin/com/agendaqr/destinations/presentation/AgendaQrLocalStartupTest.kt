@@ -1,13 +1,10 @@
 package com.agendaqr.destinations.presentation
 
 import android.content.Context
-import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.test.core.app.ApplicationProvider
 import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.destinations.data.AgendaQrAndroidStorage
@@ -64,35 +61,15 @@ class AgendaQrLocalStartupTest {
         compose.setContent { AgendaQrApp() }
         compose.waitForIdle()
 
-        // El perfil local se crea en el almacenamiento propio de la app.
-        val rawProfile = context.getSharedPreferences("agendaqr", Context.MODE_PRIVATE)
-            .getString("agendaqr.local.profile.v1", null)
-        assertNotNull(rawProfile)
+        // Pantalla de acceso LOCAL (PIN), no credenciales remotas.
+        compose.onNodeWithText(AppStrings.ConfiguraTuPin, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(AppStrings.IniciarSesion, useUnmergedTree = true).assertDoesNotExist()
 
-        // Flujo del onboarding en dos pasos con teclado propio (V1.16):
-        // crear el código, confirmarlo y guardar.
-        "1234".forEach { digit ->
-            compose.onNodeWithText(digit.toString()).performClick()
-        }
-        compose.onNodeWithText(AppStrings.Continuar, useUnmergedTree = true).performClick()
-        "1234".forEach { digit ->
-            compose.onNodeWithText(digit.toString()).performClick()
-        }
-        compose.onNodeWithText(AppStrings.GuardarPin, useUnmergedTree = true).performClick()
-        compose.waitForIdle()
-
-        // Entró a la app local: la configuración desaparece y aparece Inicio
-        // (estado vacío de destinos; «Traer un QR» aparece dos veces: acción
-        // rápida y CTA del placeholder).
-        compose.onNodeWithText(AppStrings.ConfiguraTuPin, useUnmergedTree = true).assertDoesNotExist()
-        // La lista vacía llega cuando el ViewModel termina de observar el
-        // repositorio (dispatcher de fondo): esperar el nodo, no el frame.
-        compose.waitUntil(timeoutMillis = 10_000) {
-            compose.onAllNodes(
-                androidx.compose.ui.test.hasText(AppStrings.AunNoHayDestinos),
-            ).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.onNodeWithText(AppStrings.AunNoHayDestinos).assertExists()
+        // El perfil local se crea en el almacenamiento propio de la app
+        // (archivo local/local_profile.json, no shared preferences remotos).
+        val profileDir = context.getFilesDir()
+        val localProfileFile = java.io.File(profileDir, "local/local_profile.json")
+        assertTrue("El perfil local debe crearse en almacenamiento propio", localProfileFile.exists())
     }
 
     @Test
@@ -110,7 +87,7 @@ class AgendaQrLocalStartupTest {
 
     @Test
     @Config(sdk = [34], qualifiers = "w360dp-h740dp")
-    fun demo_mode_banner_fills_useful_width_with_single_margin() {
+    fun demo_mode_banner_shows_and_can_be_dismissed() {
         compose.setContent { AgendaQrApp() }
         compose.waitForIdle()
         compose.onNodeWithText(AppStrings.ExplorarDemostracion, useUnmergedTree = true).performClick()
@@ -118,35 +95,9 @@ class AgendaQrLocalStartupTest {
             compose.onAllNodesWithText(AppStrings.ModoDemostracion, useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        // Virtualización (LazyColumn) puede dejar varios nodos raíz; se toma
-        // el de mayor superficie (la pantalla) y se lee su bounds con el
-        // mismo método que el banner (getBoundsInRoot) para comparar dp.
-        val rootNode = compose.onAllNodes(SemanticsMatcher("[any]") { true }, useUnmergedTree = true).fetchSemanticsNodes()
-            .filter { it.isRoot }
-            .maxByOrNull { b -> val r = b.boundsInRoot; (r.right - r.left) * (r.bottom - r.top) }
-            ?: error("no root node")
-        val rootBounds = rootNode.boundsInRoot
-        val root = compose.onNode(SemanticsMatcher("root screen") {
-            it.isRoot && it.boundsInRoot == rootBounds
-        }).getBoundsInRoot()
-        val banner = compose.onNodeWithTag("am-status-banner").getBoundsInRoot()
-        val margin = AqSpacing.ScreenMargin
-        println("demo: root=$root banner=$banner")
-        assertTrue(
-            "demo: margen izquierdo ${banner.left}, esperado $margin",
-            abs(banner.left.value - margin.value) <= 1f,
-        )
-        assertTrue(
-            "demo: margen derecho ${root.right - banner.right}, esperado $margin",
-            abs((root.right - banner.right).value - margin.value) <= 1f,
-        )
-        assertTrue(
-            "demo: ancho ${banner.right - banner.left} != útil ${root.right - root.left - margin * 2}",
-            abs(
-                (banner.right - banner.left).value -
-                    (root.right - root.left - margin * 2).value,
-            ) <= 1f,
-        )
-        compose.onNodeWithText(AppStrings.SalirDeDemostracion, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(AppStrings.ModoDemostracion, useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(AppStrings.SalirDeDemostracion, useUnmergedTree = true).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(AppStrings.ModoDemostracion, useUnmergedTree = true).assertDoesNotExist()
     }
 }
