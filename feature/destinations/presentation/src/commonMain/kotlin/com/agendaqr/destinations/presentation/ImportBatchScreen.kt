@@ -35,6 +35,7 @@ import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.core.ui.components.AqButtonSize
 import com.agendaqr.core.ui.components.AqButtonVariant
 import com.agendaqr.core.ui.components.AqChip
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqEmptyPlaceholder
 import com.agendaqr.core.ui.components.AqHairline
 import com.agendaqr.core.ui.components.AqIcon
@@ -111,7 +112,7 @@ fun ImportBatchScreen(
         { onAction(ImportBatchAction.Back) }
     }
     AqScreen(
-        title = AppStrings.ResultadoDeImportacion,
+        title = "",
         onBack = onBack,
         backLabel = if (state is ImportBatchUiState.Review) AppStrings.VolverAResultado else AppStrings.Volver,
         statusContent = appHosts?.status,
@@ -135,6 +136,12 @@ fun ImportBatchScreen(
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
         scrollable = true,
     ) {
+        // §S09: header editorial con título del lote de importación.
+        AqEditorialHeader(
+            title = AppStrings.ResultadoDeImportacion,
+            overflowActions = emptyList(),
+            overflowLabel = "",
+        )
         when (state) {
             ImportBatchUiState.Idle -> {
                 AqText(AppStrings.TraeVariosElementosAAgenda, color = AqColor.TextSecondary)
