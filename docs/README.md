@@ -81,6 +81,7 @@
 | [`07-decisiones/ADR-0067-movimiento-roles.md`](07-decisiones/ADR-0067-movimiento-roles.md) | ADR: Roles de movimiento: entrada y salida |
 | [`07-decisiones/ADR-0068-operaciones-superficie-editorial.md`](07-decisiones/ADR-0068-operaciones-superficie-editorial.md) | ADR: Operaciones como superficie raíz editorial con agrupación por fecha |
 | [`07-decisiones/ADR-0069-purga-supabase-modo-offline.md`](07-decisiones/ADR-0069-purga-supabase-modo-offline.md) | ADR: Purga de Supabase, sincronización y cuenta; modo offline |
+| [`07-decisiones/ADR-0070-superficie-unificada-aqsurface.md`](07-decisiones/ADR-0070-superficie-unificada-aqsurface.md) | ADR: Superficie unificada AqSurface para evitar halos en esquinas squircle |
 
 ## Cómo se mantiene
 

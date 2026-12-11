@@ -123,9 +123,7 @@ fun AqTextArea(
                     if (borderless) {
                         Modifier
                     } else {
-                        Modifier
-                            .background(AqColor.Background, shape)
-                            .border(AqMetrics.Border, borderColor, shape)
+                        Modifier.aqSurface(shape = shape, color = AqColor.Background, border = AqMetrics.Border to borderColor)
                     },
                 )
                 .testTag("aq-field-touch-target")

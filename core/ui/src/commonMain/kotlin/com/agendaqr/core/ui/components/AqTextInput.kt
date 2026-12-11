@@ -194,9 +194,7 @@ fun AqTextInput(
                     if (borderless) {
                         Modifier
                     } else {
-                        Modifier
-                            .background(AqColor.Background, shape)
-                            .border(AqMetrics.Border, borderColor, shape)
+                        Modifier.aqSurface(shape = shape, color = AqColor.Background, border = AqMetrics.Border to borderColor)
                     },
                 )
                 .testTag(visualTestTag),

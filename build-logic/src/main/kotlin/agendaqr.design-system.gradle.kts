@@ -59,15 +59,11 @@ val exceptionRegistry: Map<String, List<String>> = mapOf(
     "E-01" to listOf("border:AqButtons.kt"),
     // Bordes de teclas del teclado PIN (contraste en tema oscuro).
     "E-08" to listOf("border:AqPinEntry.kt"),
-    // Borde de los campos de entrada (AqTextInput / AqTextArea).
-    "E-12" to listOf("border:AqTextInput.kt"),
-    "E-13" to listOf("border:AqTextArea.kt"),
+    // Borde de los campos de entrada (AqTextInput / AqTextArea) - usan AqSurface en lugar de .border() directo.
     // Borde de los campos del código de autenticación (AqAuthCode).
     "E-15" to listOf("border:AqAuthCode.kt"),
     // Borde de la tarjeta del acordeón.
     "E-16" to listOf("border:AqAccordion.kt"),
-    // Borde de chips seleccionados/filtro.
-    "E-17" to listOf("border:AqChip.kt"),
     // Borde del contenedor de grupo de campos.
     "E-18" to listOf("border:AqTextInputGroup.kt"),
     // Borde del clavo de progreso; su sombra se dibuja
@@ -91,6 +87,8 @@ val exceptionRegistry: Map<String, List<String>> = mapOf(
     // Borde de contorno de 1 dp de la pista del switch (pista OFF:
     // functionalBorder; pista ON oscuro: EmphasisBorder) — T2 / ADR-0064.
     "E-36" to listOf("border:AqSwitch.kt"),
+    // Superficie unificada AqSurface: dibuja fondo y borde dentro del mismo
+    // recorte squircle para evitar halos en esquinas.
     // `Modifier.shadow` se centraliza en la capa de tokens; solo los
     // archivos registrados pueden invocarlo (o elevarse vía `aqShadow`).
     // E-06 (elevación de botones) se retiró: los botones son planos y
@@ -189,6 +187,9 @@ val borderAllowedFiles: Set<String> =
         exceptionRegistry.values.forEach { rules ->
             rules.forEach { rule -> if (rule.startsWith("border:")) add(rule.removePrefix("border:")) }
         }
+        // AqSurface.kt usa .border() internamente para dibujar fondo y borde
+        // dentro del mismo recorte squircle (ADR-0070).
+        add("AqSurface.kt")
     }
 
 /** Archivos con `shadow(`/`.shadow(` permitidos (excepciones E-05/E-06). */

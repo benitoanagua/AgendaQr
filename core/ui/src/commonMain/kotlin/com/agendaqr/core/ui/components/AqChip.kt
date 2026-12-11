@@ -133,14 +133,7 @@ fun AqChip(
                 .height(size.height)
                 .defaultMinSize(minWidth = size.height)
                 .alpha(if (enabled) 1f else AqStateAlpha.Disabled)
-                .background(container, size.shape)
-                .then(
-                    if (showBorder) {
-                        Modifier.border(AqStroke.Default, accent, size.shape)
-                    } else {
-                        Modifier
-                    },
-                )
+                .aqSurface(shape = size.shape, color = container, border = if (showBorder) AqStroke.Default to accent else null)
                 // Moon `correctedPadding`: el padding horizontal solo aplica
                 // en el borde externo cuando no hay slot leading/trailing.
                 .padding(
