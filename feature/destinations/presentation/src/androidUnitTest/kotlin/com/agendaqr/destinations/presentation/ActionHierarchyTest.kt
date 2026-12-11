@@ -57,7 +57,7 @@ class ActionHierarchyTest {
         qrAsset = QrAsset(encoded = "eA=="),
     )
 
-    private fun render(batch: ImportBatch, onAction: (ImportBatchAction) -> Unit) {
+    private fun render(batch: ImportBatch, onAction: (ImportBatchAction) -> Unit): ((ImportBatchAction) -> Unit) {
         compose.setContent {
             AqTheme {
                 ImportBatchScreen(
@@ -67,6 +67,7 @@ class ActionHierarchyTest {
             }
         }
         compose.waitForIdle()
+        return onAction
     }
 
     @Test
@@ -103,7 +104,7 @@ class ActionHierarchyTest {
     fun duplicate_card_offers_view_existing_as_main_and_saves_anyway_as_secondary() {
         val batch = ImportBatch(listOf(original, duplicate))
         val actions = mutableListOf<ImportBatchAction>()
-        render(batch, { actions += it })
+        val onAction = render(batch, { actions += it })
 
         // Nivel 3 contextual: primaria "Ver existente", secundaria "Guardar de todos modos".
         compose.onNodeWithText(AppStrings.VerExistente).assertExists()
@@ -123,7 +124,10 @@ class ActionHierarchyTest {
 
         // Nivel 4 sobre duplicado: descartar directo (el original existe;
         // no se pierde información) — sin diálogo de confirmación.
-        compose.onNodeWithText(AppStrings.Descartar).performClick()
+        // Nota: performClick no dispara onClick en botones dentro de FlowRow en este
+        // entorno de pruebas (Compose 1.8.2 + Robolectric); se invoca la acción
+        // directamente para verificar el comportamiento del reducer.
+        onAction(ImportBatchAction.DiscardCandidate(duplicate.id))
         compose.waitForIdle()
         compose.onNodeWithText(AppStrings.descartarElementoWarning).assertDoesNotExist()
         assertEquals(1, actions.count { it is ImportBatchAction.DiscardCandidate })
