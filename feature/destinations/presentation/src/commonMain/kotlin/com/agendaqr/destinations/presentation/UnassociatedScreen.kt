@@ -18,6 +18,7 @@ import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.core.ui.components.AqButtonSize
 import com.agendaqr.core.ui.components.AqButtonVariant
 import com.agendaqr.core.ui.components.AqCheckbox
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.ComprobanteThumbnail
 import com.agendaqr.core.ui.components.AqEmptyPlaceholder
 import com.agendaqr.core.ui.components.AqHairline
@@ -101,6 +102,12 @@ internal fun UnassociatedScreen(
         statusContent = appHosts?.status,
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
+        // §S07: header editorial con título y acciones de importación.
+        AqEditorialHeader(
+            title = AppStrings.ComprobantesSinAsociar,
+            overflowActions = emptyList(),
+            overflowLabel = "",
+        )
         if (state.unassociated.isEmpty()) {
             AqEmptyPlaceholder(
                 icon = AqIcons.Inbox,

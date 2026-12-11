@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqScreen
 import com.agendaqr.core.ui.components.AqText
 import com.agendaqr.core.ui.theme.AqColor
@@ -28,10 +29,16 @@ fun AddDestinationScreen(
     onBack: () -> Unit,
 ) {
     AqScreen(
-        title = AppStrings.AnadirDestino,
+        title = "",
         onBack = onBack,
         backLabel = AppStrings.Volver,
     ) {
+        // §S02: header editorial con título y acciones de importación.
+        AqEditorialHeader(
+            title = AppStrings.AnadirDestino,
+            overflowActions = emptyList(),
+            overflowLabel = "",
+        )
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),

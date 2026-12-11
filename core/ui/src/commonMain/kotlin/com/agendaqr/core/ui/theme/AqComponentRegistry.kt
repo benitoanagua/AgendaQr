@@ -102,6 +102,7 @@ import com.agendaqr.core.ui.components.AqSkeletonLine
 import com.agendaqr.core.ui.components.AqSuccessCheck
 import com.agendaqr.core.ui.components.AqSidebar
 import com.agendaqr.core.ui.components.AqSidebarItem
+import com.agendaqr.core.ui.components.AqSurface
 import com.agendaqr.core.ui.components.AqSwipeAction
 import com.agendaqr.core.ui.components.AqSwipeActions
 import com.agendaqr.core.ui.components.AqSwitch
@@ -259,6 +260,23 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
             AqSectionTitle(text = "Sección", trailing = {
                 AqText(text = "Ver todo", size = AqType.BodySm, color = AqColor.EmphasisText)
             })
+        },
+    ),
+    entry(
+        "AqSurface", AqComponentCategory.Foundations,
+        state("superficie", "Superficie") { _ ->
+            AqSurface(
+                shape = AqSquircles.SurfaceMd,
+                color = AqColor.Surface,
+                border = AqMetrics.Border to AqColor.Border,
+                modifier = Modifier.fillMaxWidth().height(AqMetrics.ButtonLargeHeight),
+            ) {
+                AqText(
+                    text = "Superficie con borde",
+                    size = AqType.Body,
+                    color = AqColor.TextPrimary,
+                )
+            }
         },
     ),
 

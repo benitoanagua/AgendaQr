@@ -167,7 +167,33 @@ La geometría (`AqSize`, `AqCorner`, `AqStroke`, `AqStateAlpha`, `AqMotion`, `Aq
 
 **Área táctil mínima:** 48 dp (`AqMetrics.ControlMinSize`, D-02).
 
-## 5. Iconos de producto
+## 5. Superficie unificada (`AqSurface`)
+
+`AqSurface` es el componente primitivo para dibujar fondo y borde dentro del mismo recorte squircle, evitando halos, costuras y artefactos en esquinas. En lugar de aplicar `Modifier.background()` y `Modifier.border()` por separado (lo que puede generar un borde pintado fuera del recorte del fondo en esquinas squircle), `AqSurface` pinta fondo y borde como una sola operación de dibujo.
+
+| Parámetro | Valor por defecto | Notas |
+|---|---|---|
+| `shape` | `AqSquircles.SurfaceMd` | forma squircle del spec |
+| `color` | `AqColor.Surface` | fondo de superficie |
+| `border` | `null` | par `(grosor: Dp, color: Color)` opcional |
+| `modifier` | `Modifier` | modificador adicional |
+| `content` | `{}` | contenido opcional dentro de la superficie |
+
+También está disponible como modificador `Modifier.aqSurface(shape, color, border)` para uso inline sin contenedor `Box`.
+
+**Ejemplo:**
+```kotlin
+AqSurface(
+    shape = AqSquircles.InteractiveSm,
+    color = AqColor.Surface,
+    border = AqMetrics.Border to AqColor.Border,
+    modifier = Modifier.fillMaxWidth().height(48.dp),
+) {
+    // contenido
+}
+```
+
+## 6. Iconos de producto
 
 Phosphor `@phosphor-icons/core` v2.0.8 (MIT; ADR-0052) es la única familia de iconos de producto. Los 37 conceptos semánticos de `AqIcons` se mapean a SVG oficiales convertidos a `ImageVector` KMP locales en `core/ui/.../icons/PhosphorProduct*IconVectors.kt`.
 

@@ -20,6 +20,7 @@ import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.core.ui.components.AqButtonSize
 import com.agendaqr.core.ui.components.AqButtonVariant
 import com.agendaqr.core.ui.components.AqDockAction
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqModal
 import com.agendaqr.core.ui.components.AqScreen
 import com.agendaqr.core.ui.components.AqSegmentedControl
@@ -130,7 +131,7 @@ internal fun OperationEditorScreen(
 
     val toastHost = appHosts?.toastHost
     AqScreen(
-        title = if (existing == null) AppStrings.RegistrarOperacion else AppStrings.EditarOperacion,
+        title = "",
         onBack = { viewModel.onAction(OperationAction.Back) },
         backLabel = AppStrings.Volver,
         statusContent = appHosts?.status,
@@ -169,6 +170,12 @@ internal fun OperationEditorScreen(
         },
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
+        // §S07: header editorial con título y acciones de edición.
+        AqEditorialHeader(
+            title = if (existing == null) AppStrings.RegistrarOperacion else AppStrings.EditarOperacion,
+            overflowActions = emptyList(),
+            overflowLabel = "",
+        )
         state.error?.let { err ->
             val (bannerAction, bannerDismiss) = err.bannerActions(
                 onRetry = { viewModel.onAction(OperationAction.RetryFailed) },
