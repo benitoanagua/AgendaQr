@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import com.agendaqr.core.ui.components.AqAlert
 import com.agendaqr.core.ui.components.AqDockAction
+import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqIcon
 import com.agendaqr.core.ui.components.AqIcons
 import com.agendaqr.core.ui.components.AqMenuItem
@@ -75,7 +76,7 @@ fun DestinationEditorScreen(
         note.length > FieldLimits.Nota
     val toastHost = appHosts?.toastHost
     AqScreen(
-        title = if (isNew) AppStrings.CrearDestino else AppStrings.EditarDestino,
+        title = "",
         onBack = if (isSaving) null else onBack,
         backLabel = AppStrings.Volver,
         statusContent = appHosts?.status,
@@ -130,6 +131,12 @@ fun DestinationEditorScreen(
         },
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
+        // §S07: header editorial con título y acciones de importación.
+        AqEditorialHeader(
+            title = if (isNew) AppStrings.CrearDestino else AppStrings.EditarDestino,
+            overflowActions = emptyList(),
+            overflowLabel = "",
+        )
         error?.let { err ->
             val (bannerAction, bannerDismiss) = err.bannerActions(
                 onRetry = onRetryError,
