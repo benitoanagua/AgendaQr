@@ -202,9 +202,9 @@ Todos los componentes deben:
 
 ## 9. Referencias
 
-- [ADR-0063](ADR-0063-diseno-sistema-spec-first.md): Design System spec-first
-- [ADR-0066](ADR-0066-layout-responsivo.md): Layout responsive con clases de ventana
-- [ADR-0068](ADR-0068-operaciones-superficie-editorial.md): Operaciones como superficie editorial
+- [ADR-0063](../07-decisiones/ADR-0063-diseno-sistema-spec-first.md): Design System spec-first
+- [ADR-0066](../07-decisiones/ADR-0066-layout-responsivo.md): Layout responsive con clases de ventana
+- [ADR-0068](../07-decisiones/ADR-0068-operaciones-superficie-editorial.md): Operaciones como superficie editorial
 - [04-componentes.md](04-componentes.md): Catálogo de componentes
 - [06-accesibilidad.md](06-accesibilidad.md): Accesibilidad
 - `spec/tokens.json`: Tokens de diseño máquina-legibles

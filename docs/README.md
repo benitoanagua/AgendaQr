@@ -38,6 +38,7 @@
 | [`05-design-system/08-component-lab.md`](05-design-system/08-component-lab.md) | Component Lab web (wasmJs): ejecución y registro de componentes |
 | [`05-design-system/09-verificacion.md`](05-design-system/09-verificacion.md) | Qué gates/pruebas verifican la spec y cómo se ejecutan |
 | [`05-design-system/10-licencias-terceros.md`](05-design-system/10-licencias-terceros.md) | Licencias, atribución y distribución de recursos |
+| [`05-design-system/11-layout-responsive.md`](05-design-system/11-layout-responsive.md) | Contratos de layout y adaptación por plataforma (clases de ventana, márgenes, ancho máximo de contenido) |
 | [`05-design-system/12-gobernanza.md`](05-design-system/12-gobernanza.md) | Ciclo de vida de componentes, versionado semver de la spec, gobernanza de excepciones y flujo de cambio |
 
 ## Decisiones
