@@ -27,8 +27,6 @@ internal fun HomeSurface(
     nav: AppBackStack,
     navChrome: AqNavChromeState? = null,
     appHosts: AppHosts? = null,
-    syncLookup: ElementSyncLookup,
-    onRetrySync: () -> Unit,
     operations: List<Operation> = emptyList(),
     onCreateCtx: (name: String, note: String?, iconKey: String?) -> Unit = { _, _, _ -> },
     onSearchOpened: () -> Unit = {},
@@ -59,10 +57,6 @@ internal fun HomeSurface(
                 onOpenSearch = { onSearchOpened(); nav.push(AppRoute.Search) },
                 onOpenContexts = { nav.push(AppRoute.Contexts) },
                 onLock = onLock,
-                // Cuenta y respaldo (ADR-0016): superficie remota
-                // opcional, alcanzada por push sobre el stack raíz.
-                onOpenAccount = { nav.push(AppRoute.Account) },
-                syncLookup = syncLookup,
                 // Acción rápida / FAB: traer un QR → S02,
                 // con cámara y galería dentro del flujo real.
                 onScanQr = { graph.destinationsViewModel.onAction(DestinationAction.Edit(null)) },

@@ -6,8 +6,10 @@ import java.io.File
 private object AndroidComprobanteFileStore : ComprobanteFileStore {
     private fun directory(): File {
         val profileId = LocalProfileScope.requireId()
-        return File(File(AgendaQrAndroidStorage.requireFilesDir(), "comprobantes"), profileId)
-            .apply { mkdirs() }
+        return File(
+            File(AgendaQrAndroidStorage.requireFilesDir().filesDir, "comprobantes"),
+            profileId,
+        ).apply { mkdirs() }
     }
 
     override suspend fun save(id: String, bytes: ByteArray, extension: String): String {

@@ -26,7 +26,6 @@ import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqType
-import com.agendaqr.destinations.data.SyncResource
 import com.agendaqr.destinations.domain.*
 
 @Composable
@@ -35,7 +34,6 @@ internal fun ComprobanteViewerDialog(
     receipt: Comprobante,
     viewModel: OperationsViewModel,
     appHosts: AppHosts? = null,
-    syncLookup: ElementSyncLookup = ElementSyncLookup.Empty,
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var deleteDoneEvent by remember { mutableStateOf<Any?>(null) }
@@ -72,7 +70,6 @@ internal fun ComprobanteViewerDialog(
             Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
                 AqText(formatDate(receipt.createdAt), size = AqType.Label, color = AqColor.TextSecondary)
                 AqText(AppStrings.Origen + receiptProvenanceLabel(receipt.provenance), size = AqType.Label, color = AqColor.TextSecondary)
-                ElementSyncBadge(syncLookup.status(SyncResource.COMPROBANTE, receipt.id))
                 when {
                     state.isLoadingComprobante -> {
                         Column(

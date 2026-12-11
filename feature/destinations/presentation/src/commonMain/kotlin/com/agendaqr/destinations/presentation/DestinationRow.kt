@@ -14,7 +14,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.agendaqr.destinations.data.SyncResource
 import com.agendaqr.core.ui.components.AqAlert
 import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.core.ui.components.AqButtonSize
@@ -88,7 +87,6 @@ internal fun FavoriteDestinationCard(
 fun DestinationRow(
     destination: Destination,
     onAction: (DestinationAction) -> Unit,
-    syncLookup: ElementSyncLookup = ElementSyncLookup.Empty,
     showDivider: Boolean = false,
     onRequestDelete: ((Destination) -> Unit)? = null,
     /** G3: fila seleccionada (modo selección por lote). */
@@ -139,9 +137,6 @@ fun DestinationRow(
                     horizontalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ElementSyncBadge(
-                        syncLookup.status(SyncResource.DESTINATION, destination.id),
-                    )
                     AqFavoriteToggle(
                         favorite = destination.favorite,
                         // Nombre único por fila: el contrato del árbol de

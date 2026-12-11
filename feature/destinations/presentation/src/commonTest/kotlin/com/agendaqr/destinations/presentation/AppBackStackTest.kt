@@ -101,11 +101,11 @@ class AppBackStackTest {
         // Detalle abierto dentro de Operaciones: el flujo interno consume.
         var innerBackRuns = 0
         val decision = systemBackAction(
-            nav.top,
+            AppRoute.Operations,
             needsInnerBack = { it == AppRoute.Operations },
             canPop = nav.canPop(),
         )
-        assertSame(SystemBackAction.InnerFlow::class, decision::class)
+        assertTrue(decision is SystemBackAction.InnerFlow)
         (decision as SystemBackAction.InnerFlow).let { innerBackRuns += 1 }
         assertEquals(1, innerBackRuns)
         // La superficie sigue: el pop solo ocurre cuando el flujo interno

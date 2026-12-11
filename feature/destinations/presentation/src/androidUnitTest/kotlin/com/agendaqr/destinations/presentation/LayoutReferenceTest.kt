@@ -969,28 +969,6 @@ open class LayoutReferenceTest {
         )
     }
 
-    // Cuenta y respaldo: estado ocupado del formulario (la superficie
-    // opcional que conserva el login remoto fuera del arranque).
-    @Test fun login_submitting_light() = verifyLayout("login-submitting-light", dark = false) {
-        AuthScreen(
-            state = AuthUiState(email = "persona@example.com", password = "secreta123", isSubmitting = true),
-            onEmailChanged = {},
-            onPasswordChanged = {},
-            onSignIn = {},
-            onSignUp = {},
-        )
-    }
-
-    @Test fun login_submitting_dark() = verifyLayout("login-submitting-dark", dark = true) {
-        AuthScreen(
-            state = AuthUiState(email = "persona@example.com", password = "secreta123", isSubmitting = true),
-            onEmailChanged = {},
-            onPasswordChanged = {},
-            onSignIn = {},
-            onSignUp = {},
-        )
-    }
-
     // S09 con varios QR: conteo plural y guardado múltiple.
     @Test fun s09_review_multi_light() = verifyLayout("s09-review-multi-light", dark = false) {
         ImportReviewScreen(

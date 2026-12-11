@@ -3,33 +3,25 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
-import com.agendaqr.destinations.data.LocalComprobanteRepository
-import com.agendaqr.destinations.data.LocalContextRepository
-import com.agendaqr.destinations.data.LocalDestinationRepository
-import com.agendaqr.destinations.data.LocalOperationRepository
-import com.agendaqr.destinations.data.LocalSyncQueue
-import com.agendaqr.destinations.data.SyncMutationEnqueuer
-import com.agendaqr.destinations.data.SyncMutationProcessor
-import com.agendaqr.destinations.data.SyncQueueObserver
-import com.agendaqr.destinations.data.SyncRecoveryCoordinator
+import com.agendaqr.destinations.domain.ComprobanteFileStore
+import com.agendaqr.destinations.domain.LocalProfileStore
+import com.agendaqr.destinations.domain.LocalProtectionStore
 import com.agendaqr.destinations.data.createComprobanteFileStore
-import com.agendaqr.destinations.data.createDeletedOperationHistoryRepository
 import com.agendaqr.destinations.data.createImportPayloadStore
-import com.agendaqr.destinations.data.createRemoteComprobanteRepository
-import com.agendaqr.destinations.data.createRemoteContextRepository
-import com.agendaqr.destinations.data.createRemoteDestinationRepository
-import com.agendaqr.destinations.data.createRemoteOperationRepository
-import com.agendaqr.destinations.data.createSyncedComprobanteRepository
-import com.agendaqr.destinations.data.createSyncedContextRepository
-import com.agendaqr.destinations.data.createSyncedDestinationRepository
-import com.agendaqr.destinations.data.createSyncedOperationRepository
-import com.agendaqr.destinations.data.isRemoteConfigured
-import com.agendaqr.destinations.data.platformNetworkMonitor
-import com.agendaqr.destinations.data.profileScopedKey
+import com.agendaqr.destinations.data.createLocalComprobanteRepository
+import com.agendaqr.destinations.data.createLocalContextRepository
+import com.agendaqr.destinations.data.createLocalDeletedOperationHistoryRepository
+import com.agendaqr.destinations.data.createLocalDestinationRepository
+import com.agendaqr.destinations.data.createLocalOperationRepository
+import com.agendaqr.destinations.data.platformLocalProfileStore
+import com.agendaqr.destinations.data.platformLocalProtectionStore
+import kotlinx.coroutines.cancel
 import com.agendaqr.destinations.domain.AssociateComprobanteToOperationUseCase
+import com.agendaqr.destinations.domain.ComprobanteRepository
 import com.agendaqr.destinations.domain.DeleteComprobanteUseCase
 import com.agendaqr.destinations.domain.DeleteDestinationUseCase
 import com.agendaqr.destinations.domain.DeleteOperationWithHistoryUseCase
+import com.agendaqr.destinations.domain.DestinationRepository
 import com.agendaqr.destinations.domain.FindDuplicateComprobantesUseCase
 import com.agendaqr.destinations.domain.GetComprobanteUseCase
 import com.agendaqr.destinations.domain.GetContextUseCase
@@ -42,6 +34,7 @@ import com.agendaqr.destinations.domain.ObserveDestinationsUseCase
 import com.agendaqr.destinations.domain.ObserveOperationComprobantesUseCase
 import com.agendaqr.destinations.domain.ObserveOperationsUseCase
 import com.agendaqr.destinations.domain.ObserveUnassociatedComprobantesUseCase
+import com.agendaqr.destinations.domain.OperationRepository
 import com.agendaqr.destinations.domain.SaveComprobanteUseCase
 import com.agendaqr.destinations.domain.SaveDestinationUseCase
 import com.agendaqr.destinations.domain.SaveImportBatchUseCase
@@ -52,47 +45,38 @@ import com.agendaqr.destinations.domain.ToggleFavoriteUseCase
 import com.agendaqr.destinations.domain.UnassociateComprobanteUseCase
 import com.agendaqr.destinations.domain.UpdateDestinationUseCase
 import com.agendaqr.destinations.domain.UpdateOperationUseCase
-import com.agendaqr.destinations.domain.isDemoProfile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 
 /**
- * Grafo de dependencias de una sesión autenticada .
+ * Grafo de dependencias de una sesión (modo offline).
  *
- * Construye y retiene TODO lo que depende del usuario: scope de sync, cola
- * durable, repositorios locales crudos compartidos, wrappers de escritura
- * que encolan, procesador, recovery y los ViewModels de los cuatro flujos.
+ * Construye y retiene TODO lo que depende del usuario: repositorios
+ * locales, ViewModels de los cuatro flujos. Sin sincronización, sin
+ * Supabase, sin cuenta remota.
  *
- * Reglas preservadas (no renegociables):
- * - aislamiento por usuario: cada clave de almacenamiento es user-scoped
+ * Reglas:
+ * - aislamiento por perfil: cada clave de almacenamiento es profile-scoped
  *   y el grafo se reconstruye al cambiar `profileId`;
- * - modelo local-first: la UI escribe vía los wrappers Sync (encolan) y el
- *   procesador opera sobre los locales crudos compartidos;
- * - el scope se cancela solo al salir de composición esta sesión; el
- *   coordinator se detiene por separado con `recovery.stop()` para que
- *   "Reintentar ahora" y los `syncScope.launch` sigan funcionando.
+ * - modelo local-first: la UI escribe directamente en los repositorios
+ *   locales;
+ * - el scope se cancela al salir de composición de esta sesión.
  */
 @Suppress("LongParameterList", "TooManyFunctions")
 class AuthenticatedSessionGraph(
     val sessionScope: CoroutineScope,
-    val syncProcessor: SyncMutationProcessor,
-    val queueObserver: SyncQueueObserver,
-    val destinationRepository: com.agendaqr.destinations.domain.DestinationRepository,
-    val comprobanteRepository: com.agendaqr.destinations.domain.ComprobanteRepository,
-    val comprobanteFiles: com.agendaqr.destinations.domain.ComprobanteFileStore,
+    val destinationRepository: DestinationRepository,
+    val operationRepository: OperationRepository,
+    val contextRepository: com.agendaqr.destinations.domain.ContextRepository,
+    val comprobanteRepository: ComprobanteRepository,
+    val comprobanteFiles: ComprobanteFileStore,
     val importPayloadStore: ImportPayloadStore,
     val saveImportBatch: SaveImportBatchUseCase,
     val destinationsViewModel: DestinationsViewModel,
     val operationsViewModel: OperationsViewModel,
     val contextsViewModel: ContextsViewModel,
     val globalSearchViewModel: GlobalSearchViewModel,
-    /**
-     * ¿Hay backend remoto configurado? En modo local (`false`) la UI de
-     * sincronización se oculta: no hay cuenta ni destino al que sincronizar.
-     */
-    val remoteConfigured: Boolean = true,
 )
 
 /**
@@ -102,71 +86,37 @@ class AuthenticatedSessionGraph(
  */
 @Composable
 fun rememberAuthenticatedSessionGraph(profileId: String): AuthenticatedSessionGraph {
-    // UN scope cancelable ligado a la sesión: sync y ViewModels
-    // comparten ciclo de vida; el cierre de sesión cancela TODO.
     val sessionScope = remember(profileId) { CoroutineScope(SupervisorJob() + Dispatchers.Default) }
     DisposableEffect(sessionScope) {
         onDispose { sessionScope.coroutineContext.cancel() }
     }
-    val syncQueue = remember(profileId) { LocalSyncQueue() }
-    val syncEnqueuer = remember(syncQueue) { SyncMutationEnqueuer(syncQueue) }
-    // Estado local crudo compartido: los wrappers Sync son la vía de escritura
-    // de UI (encolan), y el procesador opera sobre estos mismos locales sin
-    // re-encolar al aplicar snapshots ganadores del servidor.
-    val contextLocal = remember(profileId) {
-        LocalContextRepository(storageKey = profileScopedKey("agendaqr.contexts.v1"))
+
+    val profileStore: LocalProfileStore = platformLocalProfileStore()
+    val protectionStore: LocalProtectionStore = platformLocalProtectionStore()
+    val fileStore: ComprobanteFileStore = remember(profileId) { createComprobanteFileStore() }
+    val importPayloadStore = remember(profileId) { com.agendaqr.destinations.data.createImportPayloadStore() }
+
+    val destinationRepository = remember(profileId, profileStore) {
+        createLocalDestinationRepository(profileStore)
     }
-    val destinationLocal = remember(profileId) {
-        LocalDestinationRepository(storageKey = profileScopedKey("agendaqr.destinations.v1"))
+    val operationRepository = remember(profileId, profileStore) {
+        createLocalOperationRepository(profileStore)
     }
-    val operationLocal = remember(profileId) {
-        LocalOperationRepository(storageKey = profileScopedKey("agendaqr.operations.v1"))
+    val contextRepository = remember(profileId, profileStore) {
+        createLocalContextRepository(profileStore)
     }
-    val comprobanteLocal = remember(profileId) {
-        LocalComprobanteRepository(storageKey = profileScopedKey("agendaqr.comprobantes.v1"))
+    val comprobanteRepository = remember(profileId, protectionStore, fileStore) {
+        createLocalComprobanteRepository(protectionStore, fileStore)
     }
-    val contextRepository = remember(syncQueue) { createSyncedContextRepository(syncQueue, contextLocal) }
-    val destinationRepository = remember(syncEnqueuer) { createSyncedDestinationRepository(syncEnqueuer, destinationLocal) }
-    val operationRepository = remember(syncEnqueuer) { createSyncedOperationRepository(syncEnqueuer, operationLocal) }
-    val fileStore = remember(profileId) { createComprobanteFileStore() }
-    val importPayloadStore = remember(profileId) { createImportPayloadStore() }
-    val comprobanteRepository = remember(syncEnqueuer, fileStore) {
-        createSyncedComprobanteRepository(fileStore, syncEnqueuer, comprobanteLocal)
-    }
-    val syncProcessor = remember(syncQueue, contextLocal, destinationLocal, operationLocal, comprobanteLocal, fileStore) {
-        SyncMutationProcessor(
-            queue = syncQueue,
-            contexts = contextLocal,
-            destinations = destinationLocal,
-            operations = operationLocal,
-            comprobantes = comprobanteLocal,
-            remoteContexts = createRemoteContextRepository(),
-            remoteDestinations = createRemoteDestinationRepository(),
-            remoteOperations = createRemoteOperationRepository(),
-            remoteComprobantes = createRemoteComprobanteRepository(),
-            fileStore = fileStore,
-        )
-    }
-    val networkMonitor = remember { platformNetworkMonitor() }
-    // Sin configuración remota NO se arranca el ciclo de sincronización: la
-    // ausencia de Supabase es un estado soportado (modo local) y no debe
-    // producir reintentos indefinidos contra un backend inexistente. La cola
-    // local sigue acumulando mutaciones pendientes para cuando se conecte.
-    // El perfil de demostración tampoco sincroniza nunca: sus datos son
-    // ficticios y no deben salir del dispositivo.
-    val remoteConfigured = remember(profileId) { isRemoteConfigured() && !isDemoProfile(profileId) }
-    val recovery = remember(syncProcessor, sessionScope, networkMonitor) {
-        SyncRecoveryCoordinator(syncProcessor, sessionScope, networkMonitor = networkMonitor)
-    }
-    DisposableEffect(recovery, remoteConfigured) {
-        if (remoteConfigured) recovery.start()
-        onDispose { recovery.stop() }
-    }
-    val queueObserver = remember(syncQueue) { SyncQueueObserver(syncQueue) }
+
     val saveImportBatch = remember(destinationRepository, comprobanteRepository, fileStore, importPayloadStore) {
         SaveImportBatchUseCase(destinationRepository, comprobanteRepository, fileStore, importPayloadStore)
     }
-    val historyRepository = remember(profileId) { createDeletedOperationHistoryRepository() }
+
+    val historyRepository = remember(profileId) {
+        com.agendaqr.destinations.data.createLocalDeletedOperationHistoryRepository()
+    }
+
     val destinationsViewModel = remember(destinationRepository, sessionScope) {
         DestinationsViewModel(
             observe = ObserveDestinationsUseCase(destinationRepository),
@@ -178,6 +128,7 @@ fun rememberAuthenticatedSessionGraph(profileId: String): AuthenticatedSessionGr
             scope = sessionScope,
         )
     }
+
     val operationsViewModel = remember(operationRepository, comprobanteRepository, fileStore, historyRepository, sessionScope) {
         OperationsViewModel(
             observeOperations = ObserveOperationsUseCase(operationRepository),
@@ -199,6 +150,7 @@ fun rememberAuthenticatedSessionGraph(profileId: String): AuthenticatedSessionGr
             scope = sessionScope,
         )
     }
+
     val contextsViewModel = remember(contextRepository, destinationRepository, operationRepository, comprobanteRepository, sessionScope) {
         ContextsViewModel(
             observe = ObserveContextsUseCase(contextRepository),
@@ -209,11 +161,11 @@ fun rememberAuthenticatedSessionGraph(profileId: String): AuthenticatedSessionGr
                 comprobanteRepository,
             ),
             get = GetContextUseCase(contextRepository),
-            // U3/ADR-0003: creación de contextos (opción C).
             save = com.agendaqr.destinations.domain.SaveContextUseCase(contextRepository),
             scope = sessionScope,
         )
     }
+
     val globalSearchViewModel = remember(contextRepository, destinationRepository, operationRepository, comprobanteRepository, sessionScope) {
         GlobalSearchViewModel(
             search = SearchAgendaQrUseCase(
@@ -225,18 +177,26 @@ fun rememberAuthenticatedSessionGraph(profileId: String): AuthenticatedSessionGr
             scope = sessionScope,
         )
     }
+
     return remember(
-        sessionScope, syncProcessor, queueObserver,
-        destinationRepository, comprobanteRepository, fileStore,
-        importPayloadStore, saveImportBatch,
-        destinationsViewModel, operationsViewModel, contextsViewModel, globalSearchViewModel,
-        remoteConfigured,
+        sessionScope,
+        destinationRepository,
+        operationRepository,
+        contextRepository,
+        comprobanteRepository,
+        fileStore,
+        importPayloadStore,
+        saveImportBatch,
+        destinationsViewModel,
+        operationsViewModel,
+        contextsViewModel,
+        globalSearchViewModel,
     ) {
         AuthenticatedSessionGraph(
             sessionScope = sessionScope,
-            syncProcessor = syncProcessor,
-            queueObserver = queueObserver,
             destinationRepository = destinationRepository,
+            operationRepository = operationRepository,
+            contextRepository = contextRepository,
             comprobanteRepository = comprobanteRepository,
             comprobanteFiles = fileStore,
             importPayloadStore = importPayloadStore,
@@ -245,7 +205,6 @@ fun rememberAuthenticatedSessionGraph(profileId: String): AuthenticatedSessionGr
             operationsViewModel = operationsViewModel,
             contextsViewModel = contextsViewModel,
             globalSearchViewModel = globalSearchViewModel,
-            remoteConfigured = remoteConfigured,
         )
     }
 }

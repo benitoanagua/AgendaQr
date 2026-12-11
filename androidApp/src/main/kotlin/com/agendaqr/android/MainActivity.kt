@@ -7,7 +7,6 @@ import androidx.fragment.app.FragmentActivity
 import com.agendaqr.destinations.data.AgendaQrAndroidStorage
 import com.agendaqr.destinations.data.BiometricContextHolder
 import com.agendaqr.destinations.data.BiometricPromptHost
-import com.agendaqr.destinations.data.initializeNetworkMonitor
 import com.agendaqr.shared.AgendaQrSharedApp
 import com.agendaqr.destinations.presentation.AgendaQrAndroidShareLauncher
 import com.agendaqr.destinations.presentation.AgendaQrAndroidImportLauncher
@@ -26,7 +25,6 @@ class MainActivity : FragmentActivity() {
         AgendaQrAndroidStorage.initialize(applicationContext)
         BiometricContextHolder.context = applicationContext
         BiometricPromptHost.activity = this
-        initializeNetworkMonitor(applicationContext)
         AgendaQrAndroidShareLauncher.initialize(this)
         AgendaQrAndroidImportLauncher.initialize(this)
         AgendaQrAndroidImportLauncher.handleShare(this, intent)

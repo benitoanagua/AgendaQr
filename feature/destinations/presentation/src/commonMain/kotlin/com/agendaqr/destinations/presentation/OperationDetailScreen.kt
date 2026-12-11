@@ -39,7 +39,6 @@ import com.agendaqr.core.ui.theme.AqSquircles
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqWeight
 import com.agendaqr.core.ui.theme.LocalAqMonoFontFamily
-import com.agendaqr.destinations.data.SyncResource
 import com.agendaqr.destinations.domain.*
 
 /**
@@ -55,8 +54,6 @@ internal fun OperationDetailScreen(
     state: OperationsUiState,
     viewModel: OperationsViewModel,
     appHosts: AppHosts? = null,
-    syncLookup: ElementSyncLookup = ElementSyncLookup.Empty,
-    onRetrySync: () -> Unit = {},
     destinationsViewModel: DestinationsViewModel? = null,
 ) {
     val operation = viewModel.selectedOperation()
@@ -162,22 +159,6 @@ internal fun OperationDetailScreen(
                     }
                 }
             }
-        }
-
-        val operationSyncStatus = syncLookup.status(SyncResource.OPERATION, operation.id)
-        ElementSyncBadge(operationSyncStatus)
-        if (operationSyncStatus == ElementSyncStatus.ErrorRecoverable) {
-            AqButton(
-                label = AppStrings.Reintentar,
-                onClick = onRetrySync,
-                variant = AqButtonVariant.Text,
-            )
-        }
-        if (operationSyncStatus == ElementSyncStatus.Dead) {
-            AqText(
-                text = AppStrings.TuInformacionEstaGuardadaEnElDispositivo,
-                color = AqColor.TextSecondary,
-            )
         }
 
         operation.destinationId?.let { destinationId ->

@@ -50,7 +50,6 @@ import com.agendaqr.core.ui.theme.AqSquircles
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqWeight
 import com.agendaqr.core.ui.theme.LocalAqMonoFontFamily
-import com.agendaqr.destinations.data.SyncResource
 import com.agendaqr.destinations.domain.*
 
 /**
@@ -63,7 +62,6 @@ internal fun OperationListScreen(
     viewModel: OperationsViewModel,
     navChrome: AqNavChromeState? = null,
     appHosts: AppHosts? = null,
-    syncLookup: ElementSyncLookup = ElementSyncLookup.Empty,
 ) {
     val operations = viewModel.visibleOperations()
     var visibleCount by remember(operations.size) { mutableStateOf(50) }

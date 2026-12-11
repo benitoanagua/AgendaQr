@@ -1,8 +1,5 @@
 package com.agendaqr.destinations.presentation
 
-import com.agendaqr.destinations.domain.AuthRepository
-import com.agendaqr.destinations.domain.AuthState
-import com.agendaqr.destinations.domain.AuthUser
 import com.agendaqr.destinations.domain.Comprobante
 import com.agendaqr.destinations.domain.ComprobanteRepository
 import com.agendaqr.destinations.domain.Context
@@ -17,11 +14,6 @@ import com.agendaqr.destinations.domain.OperationRepository
 import com.agendaqr.destinations.domain.OperationType
 import com.agendaqr.destinations.domain.SaveDestinationUseCase
 import com.agendaqr.destinations.domain.SaveOperationUseCase
-import com.agendaqr.destinations.domain.SignInUseCase
-import com.agendaqr.destinations.domain.SignOutUseCase
-import com.agendaqr.destinations.domain.SignUpResult
-import com.agendaqr.destinations.domain.SignUpUseCase
-import com.agendaqr.destinations.domain.ObserveAuthStateUseCase
 import com.agendaqr.destinations.domain.UpdateDestinationUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -228,33 +220,6 @@ class UserFacingErrorTest {
         assertNotNull(error)
         assertTrue(error.display().contains(AppStrings.ErrorSaveOperationWhat))
         assertEquals(AppStrings.ErrorReintentar, error.action.label)
-    }
-
-    @Test
-    fun auth_sign_in_failure_shows_actionable_error_with_retry_target() = runTest(dispatcher.scheduler) {
-        val repository = object : AuthRepository {
-            override val state: Flow<AuthState> = MutableStateFlow(AuthState.SignedOut)
-            override suspend fun signIn(email: String, password: String): AuthUser =
-                throw RestExceptionLike("Invalid login credentials")
-            override suspend fun signUp(email: String, password: String): SignUpResult =
-                throw RestExceptionLike()
-            override suspend fun signOut() {}
-        }
-        val viewModel = AuthViewModel(
-            observe = ObserveAuthStateUseCase(repository),
-            signIn = SignInUseCase(repository),
-            signUp = SignUpUseCase(repository),
-            signOutUseCase = SignOutUseCase(repository),
-        )
-        viewModel.submitSignIn()
-        advanceUntilIdle()
-
-        val error = viewModel.state.value.errorMessage
-        assertNotNull(error)
-        assertFalse(error.display().contains("Invalid login credentials"))
-        assertTrue(error.display().contains(AppStrings.ErrorSignInWhat))
-        assertEquals(AppStrings.ErrorCerrar, error.action.label)
-        assertEquals(ErrorFlow.SignIn, viewModel.state.value.errorFlow)
     }
 
     @Test

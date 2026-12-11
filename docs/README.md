@@ -80,6 +80,7 @@
 | [`07-decisiones/ADR-0066-layout-responsivo.md`](07-decisiones/ADR-0066-layout-responsivo.md) | ADR: Layout responsive con clases de ventana |
 | [`07-decisiones/ADR-0067-movimiento-roles.md`](07-decisiones/ADR-0067-movimiento-roles.md) | ADR: Roles de movimiento: entrada y salida |
 | [`07-decisiones/ADR-0068-operaciones-superficie-editorial.md`](07-decisiones/ADR-0068-operaciones-superficie-editorial.md) | ADR: Operaciones como superficie raíz editorial con agrupación por fecha |
+| [`07-decisiones/ADR-0069-purga-supabase-modo-offline.md`](07-decisiones/ADR-0069-purga-supabase-modo-offline.md) | ADR: Purga de Supabase, sincronización y cuenta; modo offline |
 
 ## Cómo se mantiene
 
