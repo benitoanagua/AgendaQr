@@ -23,6 +23,8 @@ archivo con literales visuales) y la de medidas por componente es
 - Gates: `./gradlew verifyAgendaQrArchitecture` (ver `docs/QUALITY.md`).
 - Galería: `./gradlew captureGallery -Pagendaqr.capture=true
   -PallowDebugSigningForRc=true`.
-- Component Lab (wasmJs): `./gradlew :core:ui-lab:wasmJsBrowserDevelopmentRun`
-  o `wasmJsBrowserDistribution`; registro en
-  `docs/05-design-system/08-component-lab.md` (ADR-0049).
+- Component Lab (wasmJs): showroom opcional de desarrollo; no es UI de producto,
+  no participa en navegación ni es dependencia de runtime. Se ejecuta con
+  `./gradlew :core:ui-lab:wasmJsBrowserDevelopmentRun` o
+  `wasmJsBrowserDistribution` (ADR-0049). Su catálogo solo alimenta el showroom
+  y la galería de componentes; no define contratos de pantallas.
