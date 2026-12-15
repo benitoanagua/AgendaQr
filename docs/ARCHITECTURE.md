@@ -1,9 +1,8 @@
 # Agenda QR — Arquitectura
 
-Describe la implementación real: módulos, arranque local-first, identidad local
-y protección con PIN, persistencia y namespaces, migración de datos heredados,
-repositorios locales y remotos, cola de sincronización, Supabase, hosts de
-plataforma y límites de seguridad.
+Describe los módulos, el alcance local-only, el perfil local, el acceso con PIN,
+los límites actuales de persistencia y los hosts de plataforma. El estado real
+prevalece sobre las intenciones históricas de ADRs anteriores.
 
 ## 1. Overview
 
@@ -112,332 +111,127 @@ Tareas Gradle equivalentes:
 | Gate de design system | `./gradlew verifyDesignSystemCompliance` + `:core:ui:testDebugUnitTest` (geometría y área táctil) |
 | Aceptación de Supabase | `DATABASE_URL=... ./gradlew :supabase:acceptance:test` |
 
-## 4. Arranque local-first
+## 4. Alcance local-only
 
-Agenda QR funciona local-first. La persistencia local y la cola durable son la
-base de la experiencia offline; la identidad del dispositivo es el **perfil
-local**, que se crea sin cuenta y sin red. El arranque no espera red, sesión ni
-token. Supabase aporta respaldo y sincronización cuando, y solo cuando, el
-usuario conecta una cuenta opcional
-([ADR-0016](07-decisiones/ADR-0016-identidad-local-sin-cuenta.md)).
+Por ADR-0069, Agenda QR no tiene cuenta remota, backend, respaldo en la nube ni
+sincronización. El producto debe arrancar y operar sin red ni credenciales de
+servicios externos. No existe cola de mutaciones ni job de aceptación Supabase.
 
-Sin conectividad, Agenda QR puede: consultar datos locales; crear y editar
-destinos; registrar PAGO/COBRO; guardar comprobantes; consultar historial; y
-encolar mutaciones pendientes.
+La aplicación se inicia desde `AgendaQrApp`:
 
-La conectividad es una condición para **sincronizar**, nunca para abrir la app
-ni para escribir localmente. La cola se drena hacia Supabase con backoff y
-reintentos **solo cuando hay una cuenta conectada y remoto configurado**; sin
-cuenta, las mutaciones siguen encoladas en el dispositivo y la indicación de
-sincronización se oculta para no sugerir un envío que no va a ocurrir.
+1. `createLocalProfileRepository()` obtiene o crea el perfil local.
+2. `LocalProfileScope.activate(profile.id)` establece el namespace activo.
+3. `createLocalProtectionRepository()` construye la protección por PIN.
+4. `AgendaQrLocalApp` construye el grafo de presentación local.
 
-## 5. Identidad local y seguridad de identidad
+No hay un estado de autenticación remota ni una condición de sesión para abrir la
+aplicación.
 
-La identidad local (perfil local) y la identidad remota (cuenta Supabase) son
-dos cosas distintas. La raíz de las claves de almacenamiento local es el
-**perfil local**, nunca el `user_id` de un servicio externo.
+## 5. Perfil local y namespace
 
-### Namespace por perfil local
+El dominio define `LocalProfile` y `LocalProfileRepository`. El perfil tiene un
+identificador propio y se conserva mediante `LocalProfileStore`. Las
+implementaciones de plataforma actuales son:
 
-Cada colección local se guarda bajo una clave que incluye el identificador del
-perfil local activo y el segmento distintivo `.local.`:
+- Android: archivos privados de la aplicación para perfil y credencial local.
+- iOS: `NSUserDefaults` para perfil y credencial local.
+
+`LocalProfileScope` mantiene el identificador activo. En ambos targets,
+`profileScopedKey(key)` produce claves con el formato:
 
 ```text
-<prefijo>.local.<profile_id>
+agendaqr.local.v1.<profile_id>.<key>
 ```
 
-- `agendaqr.destinations.v1.local.<profile_id>`
-- `agendaqr.contexts.v1.local.<profile_id>`
-- `agendaqr.operations.v1.local.<profile_id>`
-- `agendaqr.comprobantes.v1.local.<profile_id>`
-- `agendaqr.deleted_operations.v1.local.<profile_id>`
-- `agendaqr.sync.queue.v1.local.<profile_id>`
-
-La resolución la hace `profileScopedKey(prefijo)` sobre `LocalProfileScope`, que
-se activa una sola vez al arrancar, antes de construir cualquier repositorio.
-Esto evita que: un dispositivo muestre los datos de otro perfil; un
-identificador remoto arbitrario se confunda con identidad local; o las
-colecciones queden mezcladas en un espacio de nombres global.
-
-El segmento `.local.` también permite distinguir, en un mismo almacén, las claves
-heredadas (`<prefijo>.<user_id>`) de las actuales.
-
-### Archivos locales de comprobantes
-
-Los bytes de los comprobantes se guardan en un directorio por perfil local:
-
-```text
-<archivos de la app>/comprobantes/<profile_id>/<comprobante_id>.<extensión>
-```
-
-Dos perfiles no comparten nombres de archivo.
-
-### Cuenta remota opcional
-
-Los datos locales viven bajo el perfil local **con o sin cuenta**. Conectar una
-cuenta habilita el respaldo y la sincronización; no mueve los datos. El
-aislamiento del lado servidor sigue determinado por las políticas RLS de
-Supabase (`auth.uid()`), que no se debilitan con este cambio.
-
-### Migración de instalaciones existentes
-
-Las instalaciones anteriores guardaban sus colecciones bajo
-`<prefijo>.<user_id>`. El primer arranque detecta esos datos **escaneando las
-claves locales** (sin crear el cliente remoto, sin red y sin depender de que la
-sesión antigua siga viva) y los copia al namespace del perfil local.
-
-Reglas de la migración (`LegacyLocalDataMigration`):
-
-- idempotente: se puede ejecutar más de una vez;
-- no borra el origen: las claves heredadas se conservan hasta validar;
-- no pisa un destino que ya tenga datos;
-- se ejecuta antes de construir el grafo, porque los repositorios locales cargan
-  su estado en la construcción.
-
-Los BYTES de los comprobantes heredados (`<base>/comprobantes/<user_id>/`)
-también se migran (`LegacyComprobanteBytesMigration`), con las mismas reglas
-de seguridad más la tolerancia a fallos por archivo:
-
-- idempotente: un archivo que ya existe en el destino no se copia ni se
-  pisa (la versión del usuario bajo el perfil local gana);
-- no borra el origen: la ruta heredada se conserva intacta;
-- fallo parcial sin aborto: un archivo que falla no detiene los demás y se
-  recupera en el próximo arranque (reintento de la migración);
-- copia atómica-en-el-destino (temporal + rename) para no dejar medios
-  archivos ante una interrupción;
-- nunca escribe fuera de los dos directorios implicados.
-
-La lógica vive en común sobre el puerto `LegacyBytesFs` y está probada en
-`LegacyComprobanteBytesMigrationTest`; las plataformas solo aportan rutas y
-operaciones nativas (`java.io.File` / `NSFileManager`).
-
-### Política de bloqueo
-
-La app se bloquea al pasar a segundo plano (`Lifecycle.Event.ON_STOP`) y vuelve
-a pedir el PIN al reanudarse. Sin PIN configurado no hay nada que proteger y el
-primer arranque no se ve afectado.
-
-### Biometría local (atajo opcional, fail-closed)
-
-La biometría es un atajo de desbloqueo, nunca un mecanismo aparte de
-protección. El contrato vive en el dominio (`BiometricGate`,
-`BiometricAvailability`, `BiometricAuthResult`) y cada plataforma lo
-implementa en `data`:
-
-- **Android:** `androidx.biometric.BiometricPrompt` real, ligado a la
-  `FragmentActivity` del host (`MainActivity` extiende `FragmentActivity`;
-  `BiometricPromptHost` retiene la Activity en primer plano y se libera en
-  `onDestroy` solo si sigue siendo la misma instancia). Disponibilidad vía
-  `BiometricManager.canAuthenticate(BIOMETRIC_WEAK)`: clase 2+ (el atajo es
-  conveniencia; el PIN es la puerta fuerte y exigir clase 3 dejaría sin atajo
-  a dispositivos con biometría de clase 2). El prompt usa botón negativo
-  «Usar PIN», confirmación explícita y guardia de un solo prompt en vuelo;
-  la cancelación de la corrutina cancela el prompt.
-- **iOS:** `LocalAuthentication`/`LAContext` real (`canEvaluatePolicy` +
-  `evaluatePolicy`; `invalidate()` al cancelar). `biometryType` distingue
-  sin-hardware de no-inscrita.
-
-La UI ofrece el atajo en `LocalLockScreen` solo cuando la disponibilidad es
-`Available`; el PIN es siempre la vía principal y el fallback visible ante
-cualquier fallo, cancelación o ausencia de hardware. Solo
-`BiometricAuthResult.Success` desbloquea: el mapeo de códigos de error se
-verifica en JVM con la invariante «ningún error desbloquea»
-(`BiometricPromptErrorMappingTest`). El prompt sobre hardware real
-requiere dispositivo (ver STATE.md §2). La biometría no cifra datos ni
-sustituye al verificador PBKDF2 del PIN.
-
-### Modo de demostración aislado
-
-El modo de demostración permite explorar la app con datos ficticios
-deterministas (`DemoData`/`DemoSeeder`):
-
-- Perfil fijo `demo-profile-v1`: todas las colecciones viven bajo
-  `<prefijo>.local.demo-profile-v1` y nunca tocan el namespace del perfil
-  real del usuario.
-- Entrada explícita: botón «Explorar demostración» en onboarding/lock;
-  nunca se carga automáticamente.
-- Idempotente: `seedIfEmpty` no duplica al reentrar y no pisa datos
-  preexistentes del namespace demo.
-- Sin sincronización: el grafo de sesión fuerza `remoteConfigured = false`
-  para el perfil demo (sin recovery, sin UI de sync, sin cola hacia
-  Supabase) — los datos ficticios no salen del dispositivo.
-- Sin PIN/cuenta: salir de la demostración restaura el flujo de acceso real
-  (onboarding o lock) sin mezclar información.
-
-### Importante
-
-- **Los datos locales NO están cifrados en reposo con el PIN.** El PIN es una
-  puerta de acceso local, no una clave derivada de los datos; el verificador
-  guardado es PBKDF2-HMAC-SHA256 con sal aleatoria (ver `LocalProtectionStore`).
-- Desconectar la cuenta remota no borra datos locales: siguen bajo el perfil
-  local del dispositivo.
-- No se garantiza el borrado criptográfico de los archivos: eliminar un
-  comprobante quita la referencia local y el archivo, sin garantía criptográfica
-  de irreversibilidad.
-
-## 6. Supabase — fundación
-
-Supabase es el backend opcional. La integración se hace por capas y no sustituye
-a los repositorios locales.
-
-- PostgreSQL para datos de usuario.
-- Storage privado para archivos de comprobantes.
-- Auth como identidad de usuario remota (opcional).
-- RLS para que cada usuario solo pueda acceder a sus propios registros. La
-  migración activa RLS explícitamente en TODAS las tablas cubiertas, incluida
-  `storage.objects` (defense in depth). La prueba `rls_isolates_rows_between_two_users`
-  en `supabase/acceptance` verifica con DOS usuarios y un rol NO superusuario:
-  lecturas/escrituras cruzadas rechazadas, FK compuesto `(context_id, user_id)` y
-  storage por carpeta de usuario.
-- Cliente Kotlin Multiplatform encapsulado en `feature:destinations:data`.
-
-Dependencias: se usa `supabase-kt` 3.2.4 porque la base actual usa Kotlin
-2.2.20. El SDK expone módulos para PostgREST, Auth y Storage; el cliente
-multiplatforma requiere un engine Ktor por target.
-
-Seguridad: las tablas llevan `user_id` y RLS. Los comprobantes se almacenan en
-el bucket privado `comprobantes`, bajo una ruta que comienza por el UUID del
-usuario. El cliente móvil usa la publishable key; la autorización real depende de
-Auth + RLS. **Nunca se incorpora una clave `service_role` a la aplicación.**
-
-## 7. Repositorios remotos y espejo local-first
-
-### Destinos
-
-Los destinos usan una estrategia **local-first con espejo remoto**:
-
-- el almacenamiento local sigue siendo la fuente inmediata para la UI;
-- Supabase PostgreSQL conserva una copia por usuario;
-- RLS limita el acceso a filas cuyo `user_id` coincide con `auth.uid()`;
-- al crear el repositorio se intenta una sincronización remota → local;
-- las altas, ediciones y eliminaciones se escriben primero localmente y luego se
-  registran como mutación durable en la cola de sincronización;
-- un fallo de red no bloquea la operación local;
-- la próxima inicialización vuelve a intentar la descarga remota.
-
-Conflictos: V1 usa la regla «gana el registro con `updatedAt` más reciente» para
-la sincronización inicial; las mutaciones pendientes usan la cola durable. Una
-escritura local realizada sin conexión queda encolada hasta su espejo remoto.
-
-Mapeo actual: `Destination` contiene `QrAsset.encoded` (bytes de la imagen QR).
-El esquema Supabase fue diseñado con `qr_raw_content` y `qr_kind`; mientras el
-dominio no exponga esos campos, el adaptador remoto conserva `encoded` en
-`qr_raw_content` y usa `UNKNOWN` para `qr_kind`. Es una compatibilidad explícita
-del adaptador, no una reinterpretación del dominio.
-
-Fuera de esta fase: resolución avanzada de conflictos, realtime y migración
-destructiva del modelo QR.
-
-### Comprobantes
-
-Los comprobantes mantienen almacenamiento local para conservar el comportamiento
-offline y, con sesión autenticada, se espejan en PostgreSQL (metadata) y en
-Supabase Storage (archivo físico en el bucket privado `comprobantes`).
-
-La ruta remota es `<user_id>/<comprobante_id>.<extension>`; la ruta local sigue
-la misma convención por usuario. El acceso queda restringido por las policies de
-Storage y por RLS de la tabla. No se genera URL pública: para descargar se usa el
-acceso autenticado del bucket privado.
-
-Flujo: (1) el archivo se guarda localmente; (2) se guarda el metadata local;
-(3) se intenta subir el archivo a Storage; (4) se intenta guardar/actualizar el
-metadata remoto; (5) un fallo remoto no elimina el respaldo local; (6) al iniciar
-el repositorio, los comprobantes remotos se descargan y materializan en
-almacenamiento local. Los reintentos usan la cola durable de mutaciones
-pendientes.
-
-## 8. Sincronización local-first
-
-Agenda QR persiste primero en almacenamiento local y registra una mutación
-durable para sincronización remota.
-
-Estados:
-
-- **PENDING:** pendiente de ejecución.
-- **PROCESSING:** tomado por el procesador.
-- **FAILED:** falló con error transitorio y espera el próximo intento (backoff
-  exponencial acotado).
-- **DEAD_LETTER:** error permanente (auth/RLS/validación) o sin reintentos; el
-  drain no lo reclama — la recuperación requiere re-encolar (ADR-0004, propuesta).
-
-Resolución de conflictos: `SyncConflictResolver` aplica Last-Write-Wins con
-tolerancia de skew (1 s): gana el `updatedAt` mayor; en empate gana el servidor.
-Un DELETE compite con su instante de borrado: solo se propaga si es más nuevo que
-el remoto; si no, el registro remoto se aplica localmente (resurrección).
-`syncFromRemote` nunca pisa entidades con mutaciones pendientes: el drain decide.
-
-Recuperación: al iniciar la sesión, `SyncRecoveryCoordinator` ejecuta una
-sincronización inmediata y luego revisa la cola periódicamente. Un elemento que
-quedó en PROCESSING se recupera como PENDING antes de procesar.
-
-Principio: la red no debe bloquear la captura de operaciones, destinos o
-comprobantes. El dato local es la fuente inmediata para la UX; Supabase es la
-réplica remota. La conectividad real del sistema operativo se integra mediante un
-adaptador de plataforma; el coordinador funciona también sin depender de una API
-de red específica.
-
-## 9. Hosts de plataforma
-
-**Android.** El host se denomina `androidApp/`, no `app/`, para hacer explícita
-su responsabilidad y mantener simetría con `iosApp/`. `androidApp` contiene
-únicamente responsabilidades propias de Android: lifecycle, `Activity`, intents,
-permisos, camera/picker boundaries, Android Sharesheet, `FileProvider` e
-inicialización de dependencias Android.
-
-**iOS.** `iosApp` contiene el host SwiftUI/Xcode y los boundaries nativos de iOS.
-
-Regla: ningún host de plataforma define reglas de negocio de Agenda QR. Esas
-reglas permanecen en los módulos compartidos y en el dominio.
-
-## 10. Configuración de Supabase
-
-No guardar credenciales en Git. La integración Android acepta dos fuentes, en
-este orden:
-
-1. Gradle properties: `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY`.
-2. Variables de entorno con esos mismos nombres.
-
-Para desarrollo local se recomienda usar `~/.gradle/gradle.properties` del
-usuario, no el `gradle.properties` del repositorio:
-
-```properties
-SUPABASE_URL=https://<project-ref>.supabase.co
-SUPABASE_PUBLISHABLE_KEY=<publishable-key>
-```
-
-La clave debe ser la pública/publishable del proyecto. Nunca usar `service_role`
-en Android, iOS ni en el repositorio. iOS lee las mismas claves desde
-`Info.plist`. El workflow de Android lee `SUPABASE_URL` y
-`SUPABASE_PUBLISHABLE_KEY` desde GitHub Actions Secrets; los secretos no se
-imprimen ni se escriben en archivos del repositorio.
-
-Requisitos de Supabase para la validación end-to-end: Auth habilitado;
-PostgreSQL con las tablas de Agenda QR; RLS habilitado y políticas por
-`user_id`; Storage privado para comprobantes; y policies de Storage restringidas
-al usuario.
-
-La validación se divide en dos niveles: (1) CI sin credenciales reales —
-compilación y pruebas unitarias; (2) entorno configurado — autenticación real,
-RLS, PostgreSQL, Storage y sincronización offline/online.
-
-## 11. Límites de seguridad conocidos
-
-- **Datos en reposo:** no cifrados con el PIN. El PIN es una puerta de acceso
-  local (verificador PBKDF2-HMAC-SHA256 con sal aleatoria), no una clave
-  derivada de los datos. La biometría tampoco cifra: es un atajo de
-  desbloqueo sobre la misma puerta.
-- **Prompt biométrico:** implementado en ambas plataformas; el runtime sobre
-  hardware real (diálogo del sistema, éxito/fallo/cancelación) queda
-  registrado como NO VERIFICADO hasta validar en dispositivo con biometría
-  inscrita. El mapeo de errores y la invariante fail-closed sí están
-  verificados en JVM.
-- **Migración de archivos de comprobantes heredados:** implementada y probada
-  (bytes + colecciones); el origen heredado se conserva intacto.
-- **Cuenta remota:** el aislamiento remoto depende de RLS + Auth y no se
-  debilita con la identidad local. Desconectar la cuenta no borra datos locales.
-- **Modo de demostración:** aislado por namespace y sin sincronización; no
-  constituye un perfil de usuario y no debe usarse para datos reales.
-
-El estado de verificación por plataforma y las capacidades no implementadas se
-mantienen en [STATE.md](STATE.md); las puertas y la estrategia de prueba, en
-[QUALITY.md](QUALITY.md).
+La clave por perfil es la convención prevista para separar colecciones. Sin
+embargo, los repositorios de dominio conectados actualmente no la utilizan de
+forma efectiva; ver §7.
+
+## 6. Acceso local y seguridad
+
+`LocalProtectionRepository` gestiona el PIN: validación, verificación,
+comparación en tiempo constante, intentos fallidos y bloqueo progresivo. El
+contrato usa PBKDF2-HMAC-SHA256 con sal y 120 000 iteraciones.
+
+- Android usa `SecureRandom` y `PBEKeySpec`/JCA.
+- iOS tiene actualmente implementaciones provisionales que devuelven bytes
+  aleatorios en cero y un hash de ceros. No son criptográficamente válidas y
+  hacen que cualquier PIN derive el mismo resultado. No habilitar ni distribuir
+  el flujo de PIN en iOS hasta sustituirlas.
+
+El PIN es una puerta de acceso; no cifra los datos almacenados. La biometría
+tampoco está integrada en el grafo productivo: `AgendaQrApp` inyecta
+`StubBiometricGate`, que devuelve `Unavailable`. Los tests de la máquina de
+estados no demuestran integración con hardware.
+
+El modo demo usa el identificador fijo `demo-profile-v1` y debe permanecer
+separado del perfil real. Su comportamiento de persistencia depende de los
+repositorios locales, que actualmente son provisionales.
+
+## 7. Persistencia local: estado de implementación
+
+La composición de sesión está en
+`feature/destinations/presentation/.../AuthenticatedSessionGraph.kt`. Este
+grafo obtiene destinos, operaciones, contextos, comprobantes e historial a
+través de fábricas de `LocalRepositoriesImpl.kt`.
+
+**Bloqueo funcional actual:** las implementaciones conectadas son stubs:
+
+- `observe()` devuelve `flow { }`;
+- `get()` devuelve `null`;
+- `save()`, `update()` y `delete()` no hacen nada.
+
+Por tanto, no hay persistencia funcional de destinos, operaciones, contextos ni
+comprobantes en el grafo productivo. La existencia de interfaces de dominio,
+stores de perfil o pruebas con repositorios falsos no equivale a persistencia
+real. Estas implementaciones deben sustituirse por adaptadores locales
+persistentes y probarse antes de declarar terminado el modo local-only.
+
+También hay otros límites concretos:
+
+- `legacyLocalProfileIdOrNull()` devuelve siempre `null`; no hay una
+  migración activa de datos heredados al namespace local.
+- En iOS, `platformComprobanteFileStore()` y
+  `platformImportPayloadStore()` son no-op: no guardan ni recuperan bytes.
+- La integración de PIN en iOS utiliza un hasher y una fuente de aleatoriedad
+  provisionales, descritos en §6.
+
+No documentar migración, persistencia o protección multiplataforma como
+implementadas hasta que existan adaptadores reales y pruebas que ejerciten el
+almacenamiento de extremo a extremo.
+
+## 8. Hosts de plataforma
+
+**Android.** `androidApp/` contiene lifecycle, `Activity`, intents, permisos,
+cámara/picker, Sharesheet, `FileProvider` e inicialización de dependencias
+Android. La persistencia de ficheros Android vive en adaptadores de
+`feature/destinations/data`.
+
+**iOS.** `iosApp/` es el host SwiftUI/Xcode y los boundaries nativos de iOS.
+Que los targets Kotlin compilen no demuestra que PIN, comprobantes, importación
+o almacenamiento funcionen en runtime. Las implementaciones provisionales
+enumeradas en §§6–7 deben resolverse antes de considerar iOS listo.
+
+Regla: ningún host define reglas de negocio. Las reglas permanecen en dominio;
+los hosts solo proporcionan capacidades nativas.
+
+## 9. Límites de seguridad conocidos
+
+- Los datos no están cifrados en reposo con el PIN.
+- La implementación iOS actual del hasher y la aleatoriedad es insegura y no
+  debe usarse en producción.
+- Los repositorios locales no persisten datos; no prometer durabilidad.
+- No hay backend ni sincronización. La pérdida del dispositivo no tiene
+  recuperación remota.
+- El PIN no tiene canal de recuperación.
+- La biometría nativa no está conectada al flujo productivo.
+
+## 10. Decisiones vigentes
+
+- [ADR-0069](07-decisiones/ADR-0069-purga-supabase-modo-offline.md): alcance
+  local-only; elimina cuenta, backend y sincronización.
+- [ADR-0016](07-decisiones/ADR-0016-identidad-local-sin-cuenta.md): conserva las
+  decisiones de perfil local y PIN; sus secciones de cuenta/nube quedaron
+  supersedidas por ADR-0069.
+- [ADR-0063](07-decisiones/ADR-0063-diseno-sistema-spec-first.md): Design System
+  spec-first.
