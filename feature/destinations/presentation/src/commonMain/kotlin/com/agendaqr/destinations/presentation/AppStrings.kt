@@ -448,11 +448,6 @@ internal object AppStrings {
     val IntentosRestantes = "Intentos restantes: "
     /** Tecla de borrado del teclado del PIN (S00): nombre accesible. */
     val BorrarDigito = "Borrar dígito"
-    val CuentaYRespaldo = "Cuenta y respaldo"
-    val CuentaConectada = "Cuenta conectada"
-    val ConectarCuentaDescripcion = "Opcional: respalda y sincroniza tus datos."
-    val DesconectarCuenta = "Desconectar cuenta"
-    val DatosLocalesSeConservan = "Al desconectar, tus datos locales se conservan aquí."
     // ------------------------------------------------------------------
     // Biometría (atajo de desbloqueo; el PIN sigue siendo obligatorio
     // como alternativa y la biometría nunca cifra datos).
