@@ -58,10 +58,10 @@ camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version.r
 camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camerax" }
 camera-view = { group = "androidx.camera", name = "camera-view", version.ref = "camerax" }
 lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
-material3-window-size = { group = "org.jetbrains.compose.material3", name = "material3-window-size-class", version.ref = "compose" }
 # Capturas de referencia (ADR-0007): solo librerías, sin plugin Gradle —
 # la captura se activa desde el propio harness de tests.
 roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
-# DOM de Kotlin/Wasm para ComposeViewport en :core:ui-lab.
-kotlinx-browser = { group = "org.jetbrains.kotlinx", name = "kotlinx-browser", version = "0.5.0" }
+# Compose Fluent UI — única autoridad visual (v0.1.0 publicada en Maven Central).
+fluent = { group = "io.github.compose-fluent", name = "fluent", version = "v0.1.0" }
+fluentIconsExtended = { group = "io.github.compose-fluent", name = "fluent-icons-extended", version = "v0.1.0" }

@@ -1,11 +1,12 @@
 package com.agendaqr.destinations.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,47 +14,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.agendaqr.core.ui.components.AqAlert
-import com.agendaqr.core.ui.components.AqAppBarAction
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqEditorialHeader
-import com.agendaqr.core.ui.components.AqButtonVariant
-import com.agendaqr.core.ui.components.AqEmptyPlaceholder
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqNavChromeState
-import com.agendaqr.core.ui.components.AqNavDestination
-import com.agendaqr.core.ui.components.AqPillTab
-import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqSectionTitle
-import com.agendaqr.core.ui.components.AqSkeletonBlock
-import com.agendaqr.core.ui.components.AqTab
-import com.agendaqr.core.ui.components.AqIcon
-import com.agendaqr.core.ui.components.AqTag
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.components.AqToastHost
-import com.agendaqr.core.ui.components.AqTone
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqSpacing
-import com.agendaqr.core.ui.theme.AqType
-import com.agendaqr.core.ui.theme.accentFor
+import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.OperationType
 import com.agendaqr.destinations.domain.resolveContextIconKey
-import com.agendaqr.destinations.presentation.contextIconVector
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.CheckBox
+import io.github.composefluent.component.FluentDialog
+import io.github.composefluent.component.Icon
+import io.github.composefluent.component.InfoBar
+import io.github.composefluent.component.ProgressRing
+import io.github.composefluent.component.SegmentedControl
+import io.github.composefluent.component.SegmentedButton
+import io.github.composefluent.component.Text
+import io.github.composefluent.icons.regular.QrCode
+import io.github.composefluent.icons.regular.SearchSquare
+import io.github.composefluent.icons.regular.Star
 
-/**
- * S06 — Contexto. `onBack` cierra la superficie según el punto de entrada.
- *
- * Construido exclusivamente con componentes del spec: [AqScreen] (scaffold con
- * navegación raíz dedicada), [AqMenuItem] (filas), [AqEmptyPlaceholder] (vacío),
- * [AqToastHost] (toasts), [AqAlert] (banners), [AqTag] (etiquetas).
- * Sin símbolos legacy ni wrappers `Aq*`.
- */
 @Composable
 fun ContextsScreen(
     state: ContextsUiState,
     onAction: (ContextAction) -> Unit,
     onBack: () -> Unit,
-    navChrome: AqNavChromeState? = null,
     appHosts: AppHosts? = null,
     onOpenDestination: (String) -> Unit = {},
     onOpenOperation: (String) -> Unit = {},
@@ -66,8 +48,6 @@ fun ContextsScreen(
             state = state,
             onAction = onAction,
             onBack = onBack,
-            navChrome = navChrome,
-            appHosts = appHosts,
             onCreateContext = { showCreateDialog = true },
         )
         is ContextRoute.Detail -> ContextDetail(
@@ -98,75 +78,53 @@ private fun ContextList(
     state: ContextsUiState,
     onAction: (ContextAction) -> Unit,
     onBack: () -> Unit,
-    navChrome: AqNavChromeState?,
-    appHosts: AppHosts? = null,
     onCreateContext: () -> Unit = {},
 ) {
-    // V1.4 (§12): Contextos es destino raíz — barra superior con título y
-    // navegación inferior; sin flecha atrás.
-    val toastHost = appHosts?.toastHost
-    val navDestinations = navChrome?.destinations.orEmpty()
-    val navSelectedId = navChrome?.selectedId
-    AqScreen(
-        title = "",
-        onBack = null,
-        navDestinations = navDestinations,
-        navSelectedId = navSelectedId,
-        onNavSelect = { name -> navChrome?.onSelect?.invoke(name); Unit },
-        toastHost = toastHost?.let { host -> { AqToastHost(host) } },
-    ) {
-        // §S06: header editorial con título y conteo de contextos.
-        AqEditorialHeader(
-            title = AppStrings.Contextos,
-            badge = "${state.contexts.size} ${AppStrings.Grupos}",
-            overflowActions = emptyList(),
-            overflowLabel = "",
-        )
-
+    Column(modifier = Modifier.fillMaxWidth()) {
         state.error?.let { err ->
-            val (bannerAction, bannerDismiss) = err.bannerActions(
-                onRetry = { onAction(ContextAction.RetryFailed) },
-                onClear = { onAction(ContextAction.ClearError) },
-            )
-            AqAlert(
-                tone = AqTone.Danger,
-                message = err.dataStatus,
-                dismissLabel = bannerDismiss?.label ?: AppStrings.Cerrar,
-                onDismiss = bannerDismiss?.onClick ?: { },
+            InfoBar(
+                title = { Text(text = err.dataStatus) },
+                message = { Text(text = "") },
+                closeAction = { onAction(ContextAction.ClearError) },
             )
         }
         when {
-            state.isLoading -> AqSkeletonBlock(lines = 3)
-            state.contexts.isEmpty() -> AqEmptyPlaceholder(
-                icon = com.agendaqr.core.ui.components.AqIcons.Context,
-                title = AppStrings.SinContextos,
-                subtitle = AppStrings.LosContextosAgrupanTusQr,
-                actionLabel = AppStrings.CrearContexto,
-                onAction = onCreateContext,
-                modifier = Modifier.weight(1f),
-                fillViewport = true,
-            )
-            else -> {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    state.contexts.forEachIndexed { index, context ->
-                        AqMenuItem(
-                            title = context.name,
-                            subtitle = context.note?.takeIf { it.isNotBlank() },
-                            dense = true,
-                            onClick = { onAction(ContextAction.Open(context.id)) },
-                            leading = {
-                                AqIcon(
-                                    imageVector = contextIconVector(resolveContextIconKey(context.iconKey)),
-                                    contentDescription = null,
-                                    size = com.agendaqr.core.ui.theme.AqMetrics.IconSizeCompact,
-                                    tint = AqColor.TextSecondary,
-                                )
-                            },
-                            showDivider = index < state.contexts.lastIndex,
-                        )
+            state.isLoading -> ProgressRing(modifier = Modifier.size(24.dp))
+            state.contexts.isEmpty() -> {
+                Column(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Icon(imageVector = SearchSquare, contentDescription = null)
+                    Text(text = AppStrings.SinContextos)
+                    Button(onClick = onCreateContext) {
+                        Text(text = AppStrings.CrearContexto)
                     }
                 }
             }
+            else -> {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    state.contexts.forEachIndexed { index, context ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(imageVector = SearchSquare, contentDescription = null)
+                            Text(
+                                text = context.name,
+                                modifier = Modifier.weight(1f),
+                            )
+                            context.note?.takeIf { it.isNotBlank() }?.let {
+                                Text(text = it)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Button(onClick = onCreateContext) {
+            Text(text = AppStrings.CrearContexto)
         }
     }
 }
@@ -182,152 +140,150 @@ private fun ContextDetail(
     onOpenOperations: () -> Unit,
 ) {
     val contents = state.contents
-    val toastHost = appHosts?.toastHost
-    AqScreen(
-        title = contents?.context?.name ?: AppStrings.Contextos,
-        onBack = { onAction(ContextAction.Back) },
-        backLabel = AppStrings.Volver,
-        toastHost = toastHost?.let { host -> { AqToastHost(host) } },
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         state.error?.let { err ->
-            val (bannerAction, bannerDismiss) = err.bannerActions(
-                onRetry = { onAction(ContextAction.RetryFailed) },
-                onClear = { onAction(ContextAction.ClearError) },
-            )
-            AqAlert(
-                tone = AqTone.Danger,
-                message = err.dataStatus,
-                dismissLabel = bannerDismiss?.label ?: AppStrings.Cerrar,
-                onDismiss = bannerDismiss?.onClick ?: { },
+            InfoBar(
+                title = { Text(text = err.dataStatus) },
+                message = { Text(text = "") },
+                closeAction = { onAction(ContextAction.ClearError) },
             )
         }
         contents?.let { data ->
-            val contextAccent = accentFor(data.context.id).background
+            val contextAccent = FluentTheme.colors.fillAccent.default
             data.context.note?.takeIf { it.isNotBlank() }?.let {
-                AqText(it, size = AqType.Label, color = AqColor.TextSecondary)
+                Text(text = it)
             }
             var pivotSection by remember { mutableStateOf(0) }
-            AqPillTab(
-                tabs = listOf(
-                    AqTab(AppStrings.Qr, count = data.destinations.size),
-                    AqTab(AppStrings.Operaciones, count = data.operations.size),
-                    AqTab(AppStrings.Comprobantes, count = data.comprobantes.size),
-                ),
-                selectedIndex = pivotSection,
-                onSelect = { section: Int -> pivotSection = section },
+            SegmentedControl(
+                modifier = Modifier.fillMaxWidth(),
+                content = {
+                    SegmentedButton(
+                        checked = pivotSection == 0,
+                        onCheckedChanged = { pivotSection = 0 },
+                        text = { Text(text = AppStrings.Qr) },
+                    )
+                    SegmentedButton(
+                        checked = pivotSection == 1,
+                        onCheckedChanged = { pivotSection = 1 },
+                        text = { Text(text = AppStrings.Operaciones) },
+                    )
+                    SegmentedButton(
+                        checked = pivotSection == 2,
+                        onCheckedChanged = { pivotSection = 2 },
+                        text = { Text(text = AppStrings.Comprobantes) },
+                    )
+                },
             )
-            Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 when (pivotSection) {
                     0 -> {
                         if (data.destinations.isEmpty()) {
-                            AqEmptyPlaceholder(
-                                icon = com.agendaqr.core.ui.components.AqIcons.QrCode,
-                                title = AppStrings.AunNoHayDestinos,
-                                subtitle = AppStrings.emptyDestinationsHint,
-                            )
+                            Column(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Icon(imageVector = QrCode, contentDescription = null)
+                                Text(text = AppStrings.AunNoHayDestinos)
+                            }
                         } else {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 data.destinations.forEachIndexed { index, destination ->
-                                    AqMenuItem(
-                                        title = destination.name.ifBlank { AppStrings.QrSinNombre },
-                                        dense = true,
-                                        onClick = { onOpenDestination(destination.id) },
-                                        showDivider = index < data.destinations.lastIndex,
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = destination.name.ifBlank { AppStrings.QrSinNombre },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                     1 -> {
                         if (data.operations.isEmpty()) {
-                            AqEmptyPlaceholder(
-                                icon = com.agendaqr.core.ui.components.AqIcons.Register,
-                                title = AppStrings.AunNoHayOperaciones,
-                                subtitle = AppStrings.registerFirstPaymentHint,
-                            )
+                            Column(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Icon(imageVector = SearchSquare, contentDescription = null)
+                                Text(text = AppStrings.AunNoHayOperaciones)
+                            }
                         } else {
                             val shownOperations = data.operations.take(RECENT_ACTIVITIES_SHOWN)
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 shownOperations.forEachIndexed { index, operation ->
-                                    AqMenuItem(
-                                        title = listOfNotNull(
-                                            when (operation.type) {
-                                                OperationType.PAGO -> AppStrings.Pago
-                                                OperationType.COBRO -> AppStrings.Cobro
-                                            },
-                                            operation.amount,
-                                            operation.currency,
-                                            operation.personOrEntity,
-                                        ).joinToString(" · "),
-                                        dense = true,
-                                        trailing = {
-                                            AqText(
-                                                text = formatDate(operation.occurredAt),
-                                                size = AqType.Label,
-                                                color = AqColor.TextSecondary,
-                                            )
-                                        },
-                                        onClick = { onOpenOperation(operation.id) },
-                                        showDivider = index < shownOperations.lastIndex,
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = listOfNotNull(
+                                                when (operation.type) {
+                                                    OperationType.PAGO -> AppStrings.Pago
+                                                    OperationType.COBRO -> AppStrings.Cobro
+                                                },
+                                                operation.amount,
+                                                operation.currency,
+                                                operation.personOrEntity,
+                                            ).joinToString(" · "),
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Text(text = formatDate(operation.occurredAt))
+                                    }
                                 }
                             }
                             if (data.operations.size > RECENT_ACTIVITIES_SHOWN) {
-                                AqButton(
-                                    label = AppStrings.VerMas,
-                                    onClick = onOpenOperations,
-                                    variant = com.agendaqr.core.ui.components.AqButtonVariant.Text,
-                                )
+                                Button(onClick = onOpenOperations) {
+                                    Text(text = AppStrings.VerMas)
+                                }
                             }
                         }
                     }
                     else -> {
                         if (data.comprobantes.isEmpty()) {
-                            AqEmptyPlaceholder(
-                                icon = com.agendaqr.core.ui.components.AqIcons.Attachment,
-                                title = AppStrings.AunNoHayComprobantes,
-                                subtitle = AppStrings.comprobantesEnContextoHint,
-                            )
+                            Column(
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Icon(imageVector = SearchSquare, contentDescription = null)
+                                Text(text = AppStrings.AunNoHayComprobantes)
+                            }
                         } else {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 data.comprobantes.forEachIndexed { index, receipt ->
-                                    AqMenuItem(
-                                        title = AppStrings.Comprobante2 + receiptProvenanceLabel(receipt.provenance),
-                                        subtitle = receipt.file.takeIf { it.isNotBlank() },
-                                        dense = true,
-                                        onClick = { onOpenComprobante(receipt.id) },
-                                        showDivider = index < data.comprobantes.lastIndex,
-                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = AppStrings.Comprobante2 + receiptProvenanceLabel(receipt.provenance),
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        } ?: AqSkeletonBlock(lines = 4)
+        } ?: ProgressRing(modifier = Modifier.size(24.dp))
     }
 }
 
-/** Fila de metadato (etiqueta + valor) construida con piezas del spec. */
 @Composable
 private fun AqMetaLine(label: String, value: String, leadingIcon: (() -> Unit)? = null) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         leadingIcon?.invoke()
-        AqText(
-            text = label,
-            size = AqType.Body,
-            color = com.agendaqr.core.ui.theme.AqColor.TextSecondary,
-            modifier = Modifier,
-        )
-        AqText(
-            text = value,
-            size = AqType.Body,
-            color = com.agendaqr.core.ui.theme.AqColor.TextPrimary,
-            modifier = Modifier.weight(1f, fill = false),
-        )
+        Text(text = label)
+        Text(text = value, modifier = Modifier.weight(1f, fill = false))
     }
 }

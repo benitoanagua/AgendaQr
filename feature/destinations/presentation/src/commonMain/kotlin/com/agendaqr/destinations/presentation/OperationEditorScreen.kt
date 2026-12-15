@@ -1,9 +1,13 @@
 package com.agendaqr.destinations.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,29 +17,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.agendaqr.core.ui.components.AqAccordion
-import com.agendaqr.core.ui.components.AqAlert
-import com.agendaqr.core.ui.components.AqAmountInput
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqButtonSize
-import com.agendaqr.core.ui.components.AqButtonVariant
-import com.agendaqr.core.ui.components.AqDockAction
-import com.agendaqr.core.ui.components.AqEditorialHeader
-import com.agendaqr.core.ui.components.AqModal
-import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqSegmentedControl
-import com.agendaqr.core.ui.components.AqSegmentedOption
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.components.AqTextArea
-import com.agendaqr.core.ui.components.AqTextInput
-import com.agendaqr.core.ui.components.AqToastHost
-import com.agendaqr.core.ui.components.AqTone
-import com.agendaqr.core.ui.components.rememberAqFormFocus
-import com.agendaqr.core.ui.theme.AqLayout
-import com.agendaqr.core.ui.theme.AqSize
-import com.agendaqr.core.ui.theme.AqSpacing
+import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.*
-
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.FluentDialog
+import io.github.composefluent.component.Icon
+import io.github.composefluent.component.InfoBar
+import io.github.composefluent.component.Text
+import io.github.composefluent.component.TextField
+import io.github.composefluent.icons.regular.Expense
+import io.github.composefluent.icons.regular.Income
+import io.github.composefluent.icons.regular.Wallet
 
 @Composable
 internal fun OperationTypeSelector(
@@ -43,21 +36,22 @@ internal fun OperationTypeSelector(
     onSelect: (OperationType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AqSegmentedControl(
-        options = listOf(
-            AqSegmentedOption(
-                label = AppStrings.Pago,
-                icon = com.agendaqr.core.ui.components.AqIcons.Expense,
-            ),
-            AqSegmentedOption(
-                label = AppStrings.Cobro,
-                icon = com.agendaqr.core.ui.components.AqIcons.Income,
-                activeTone = AqTone.Success,
-            ),
-        ),
-        selectedIndex = if (type == OperationType.PAGO) 0 else 1,
-        onSelect = { onSelect(if (it == 0) OperationType.PAGO else OperationType.COBRO) },
+    io.github.composefluent.component.SegmentedControl(
         modifier = modifier,
+        content = {
+            io.github.composefluent.component.SegmentedButton(
+                checked = type == OperationType.PAGO,
+                onCheckedChanged = { onSelect(OperationType.PAGO) },
+                icon = { Icon(imageVector = Expense, contentDescription = null) },
+                text = { Text(text = AppStrings.Pago) },
+            )
+            io.github.composefluent.component.SegmentedButton(
+                checked = type == OperationType.COBRO,
+                onCheckedChanged = { onSelect(OperationType.COBRO) },
+                icon = { Icon(imageVector = Income, contentDescription = null) },
+                text = { Text(text = AppStrings.Cobro) },
+            )
+        },
     )
 }
 
@@ -74,7 +68,6 @@ internal fun OperationEditorScreen(
     var type by rememberSaveable(editorKey) { mutableStateOf(existing?.type ?: OperationType.PAGO) }
     var amount by rememberSaveable(editorKey) { mutableStateOf(existing?.amount.orEmpty()) }
     var amountEdited by rememberSaveable(editorKey) { mutableStateOf(false) }
-    val formFocus = rememberAqFormFocus("amount")
     val initialCurrency = existing?.currency.orEmpty()
         .ifBlank { mostRecentCurrency(state.operations) }
     var currency by rememberSaveable(editorKey) { mutableStateOf(initialCurrency) }
@@ -94,7 +87,7 @@ internal fun OperationEditorScreen(
     var contextSelection by rememberSaveable(editorKey, stateSaver = ContextSelectionSaver) {
         mutableStateOf(ContextSelection(contextId = existing?.contextId))
     }
-    androidx.compose.runtime.LaunchedEffect(justCreatedContextId) {
+    LaunchedEffect(justCreatedContextId) {
         justCreatedContextId?.let { id -> contextSelection = contextSelection.select(id) }
     }
     var showSensitiveConfirm by remember { mutableStateOf(false) }
@@ -129,85 +122,40 @@ internal fun OperationEditorScreen(
         contextId = contextSelection.contextId,
     )
 
-    val toastHost = appHosts?.toastHost
-    AqScreen(
-        title = "",
-        onBack = { viewModel.onAction(OperationAction.Back) },
-        backLabel = AppStrings.Volver,
-        scrollable = true,
-        contentSpacing = AqLayout.BetweenOrganisms,
-        bottomAction = {
-            AqDockAction(
-                label = if (saving) AppStrings.Guardando else if (existing == null) AppStrings.Guardar else AppStrings.GuardarCambios,
-                onClick = {
-                    if (isValidAmount(amount) && amount.length <= FieldLimits.Importe
-                        && person.length <= FieldLimits.PersonaOEntidad
-                        && concept.length <= FieldLimits.Concepto
-                        && note.length <= FieldLimits.Nota) {
-                        amountEdited = false
-                        val at = occurredAtMillis
-                        val candidate = buildCandidate(at)
-                        if (existing == null) {
-                            viewModel.onAction(
-                                OperationAction.SaveNew(
-                                    type, at, canonizeAmount(amount), currency, person, null, concept, note, contextSelection.contextId, candidate.id,
-                                ),
-                            )
-                        } else if (candidate.hasSensitiveChangesComparedTo(existing) && state.operationComprobantes.isNotEmpty()) {
-                            showSensitiveConfirm = true
-                        } else {
-                            viewModel.onAction(OperationAction.Update(candidate))
-                        }
-                    } else {
-                        amountEdited = true
-                        formFocus.focusFirstError(setOf("amount"))
-                    }
-                },
-                enabled = !saving,
-                isLoading = saving,
-            )
-        },
-        toastHost = toastHost?.let { host -> { AqToastHost(host) } },
-    ) {
-        // §S07: header editorial con título y acciones de edición.
-        AqEditorialHeader(
-            title = if (existing == null) AppStrings.RegistrarOperacion else AppStrings.EditarOperacion,
-            overflowActions = emptyList(),
-            overflowLabel = "",
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = if (existing == null) AppStrings.RegistrarOperacion else AppStrings.EditarOperacion,
+            style = FluentTheme.typography.title,
         )
+
         state.error?.let { err ->
-            val (bannerAction, bannerDismiss) = err.bannerActions(
-                onRetry = { viewModel.onAction(OperationAction.RetryFailed) },
-                onClear = { viewModel.onAction(OperationAction.ClearError) },
-            )
-            AqAlert(
-                tone = AqTone.Danger,
-                message = err.display(),
-                confirmLabel = bannerAction?.label,
-                onConfirm = bannerAction?.onClick,
-                dismissLabel = bannerDismiss?.label ?: AppStrings.Cerrar,
-                onDismiss = bannerDismiss?.onClick ?: { },
+            InfoBar(
+                title = { Text(text = err.display()) },
+                message = { Text(text = "") },
+                closeAction = { viewModel.onAction(OperationAction.ClearError) },
             )
         }
-        AqAmountInput(
-            label = AppStrings.LabelMonto,
+
+        io.github.composefluent.component.TextField(
             value = amount,
             onValueChange = { amount = it; amountEdited = true },
-            currencySymbol = currency,
-            isError = amountInvalid,
-            errorMessage = if (amountInvalid) AppStrings.ImporteInvalido else null,
+            modifier = Modifier.fillMaxWidth(),
         )
+
         OperationTypeSelector(type = type, onSelect = { type = it })
+
         OperationCurrencySelector(
             currency = currency,
             customOpen = currencyCustomOpen,
             onCurrencyChange = { currency = it },
             onCustomOpenChange = { currencyCustomOpen = it },
         )
+
         OperationDateTimeSection(
             occurredAtMillis = occurredAtMillis,
             onChange = { occurredAtMillis = it },
         )
+
         OperationDetailsSection(
             person = person,
             onPersonChange = { person = it },
@@ -216,57 +164,84 @@ internal fun OperationEditorScreen(
             contextSelection = contextSelection,
             onOpenContextPicker = { contextSelection = contextSelection.openPicker() },
         )
-        AqAccordion(
-            title = AppStrings.MasDetalles,
-            expanded = showDetails,
-            onToggle = { showDetails = !showDetails },
-            content = {
-                Column(
+
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                .background(FluentTheme.colors.background.solid.base),
+            contentAlignment = Alignment.TopStart,
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                io.github.composefluent.component.TextField(
+                    value = concept,
+                    onValueChange = { concept = it },
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(AqLayout.InGroup),
-                ) {
-                    AqTextInput(
-                        label = AppStrings.LabelConcepto,
-                        value = concept,
-                        onValueChange = { concept = it },
-                        maxLength = FieldLimits.Concepto,
-                        optionalLabel = AppStrings.Opcional,
-                        leadingIcon = com.agendaqr.core.ui.components.AqIcons.NoteEdit,
-                    )
-                    AqTextArea(
-                        label = AppStrings.Nota,
-                        value = note,
-                        onValueChange = { note = it },
-                        maxLength = FieldLimits.Nota,
-                        optionalLabel = AppStrings.Opcional,
-                        // El área de texto toma `height` explícita;
-                        // con el default de 40 dp el relleno de 16 dp deja
-                        // ~7 dp para el texto.
-                        height = AqSize.X2l,
-                    )
+                )
+                io.github.composefluent.component.TextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
+                )
+            }
+        }
+
+        if (existing != null) {
+            Button(
+                onClick = { showDeleteConfirm = true },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = AppStrings.EliminarOperacion)
+            }
+        }
+
+        Button(
+            onClick = {
+                if (isValidAmount(amount) && amount.length <= FieldLimits.Importe
+                    && person.length <= FieldLimits.PersonaOEntidad
+                    && concept.length <= FieldLimits.Concepto
+                    && note.length <= FieldLimits.Nota) {
+                    amountEdited = false
+                    val at = occurredAtMillis
+                    val candidate = buildCandidate(at)
+                    if (existing == null) {
+                        viewModel.onAction(
+                            OperationAction.SaveNew(
+                                type, at, canonizeAmount(amount), currency, person, null, concept, note, contextSelection.contextId, candidate.id,
+                            ),
+                        )
+                    } else if (candidate.hasSensitiveChangesComparedTo(existing) && state.operationComprobantes.isNotEmpty()) {
+                        showSensitiveConfirm = true
+                    } else {
+                        viewModel.onAction(OperationAction.Update(candidate))
+                    }
+                } else {
+                    amountEdited = true
                 }
             },
-        )
-        if (existing != null) {
-            AqButton(
-                label = AppStrings.EliminarOperacion,
-                onClick = { showDeleteConfirm = true },
-                variant = AqButtonVariant.Danger,
-                size = AqButtonSize.Medium,
-                fullWidth = true,
-            )
+            disabled = saving,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = if (saving) AppStrings.Guardando else if (existing == null) AppStrings.Guardar else AppStrings.GuardarCambios)
         }
     }
 
     if (state.discardPrompt) {
-        AqModal(
-            title = AppStrings.DescartarCambios,
-            dismissLabel = AppStrings.SeguirEditando,
-            confirmLabel = AppStrings.Descartar,
-            destructive = true,
-            onConfirm = { viewModel.onAction(OperationAction.DiscardEditor) },
-            onDismissRequest = { viewModel.onAction(OperationAction.DismissDiscardPrompt) },
-            content = { },
+        FluentDialog(
+            visible = true,
+            content = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(text = AppStrings.DescartarCambios)
+                    Button(
+                        onClick = { viewModel.onAction(OperationAction.DiscardEditor) },
+                    ) {
+                        Text(text = AppStrings.Descartar)
+                    }
+                    Button(
+                        onClick = { viewModel.onAction(OperationAction.DismissDiscardPrompt) },
+                    ) {
+                        Text(text = AppStrings.SeguirEditando)
+                    }
+                }
+            },
         )
     }
 
@@ -283,36 +258,55 @@ internal fun OperationEditorScreen(
     }
 
     if (showDeleteConfirm && existing != null) {
-        AqModal(
-            title = AppStrings.EliminarOperacion,
-            dismissLabel = AppStrings.Cancelar,
-            confirmLabel = AppStrings.Eliminar,
-            destructive = true,
-            onConfirm = {
-                showDeleteConfirm = false
-                viewModel.onAction(OperationAction.Delete(existing.id))
+        FluentDialog(
+            visible = true,
+            content = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(text = AppStrings.EliminarOperacion)
+                    Button(
+                        onClick = {
+                            showDeleteConfirm = false
+                            viewModel.onAction(OperationAction.Delete(existing.id))
+                        },
+                    ) {
+                        Text(text = AppStrings.Eliminar)
+                    }
+                    Button(
+                        onClick = { showDeleteConfirm = false },
+                    ) {
+                        Text(text = AppStrings.Cancelar)
+                    }
+                }
             },
-            onDismissRequest = { showDeleteConfirm = false },
-            content = { },
         )
     }
 
     if (showSensitiveConfirm) {
-        AqModal(
-            title = AppStrings.changeOperationWithReceipts,
-            dismissLabel = AppStrings.Cancelar,
-            confirmLabel = AppStrings.GuardarCambio,
-            onConfirm = {
-                showSensitiveConfirm = false
-                viewModel.onAction(
-                    OperationAction.Update(
-                        buildCandidate(occurredAtMillis),
-                        confirmedSensitiveChange = true,
-                    ),
-                )
+        FluentDialog(
+            visible = true,
+            content = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(text = AppStrings.changeOperationWithReceipts)
+                    Button(
+                        onClick = {
+                            showSensitiveConfirm = false
+                            viewModel.onAction(
+                                OperationAction.Update(
+                                    buildCandidate(occurredAtMillis),
+                                    confirmedSensitiveChange = true,
+                                ),
+                            )
+                        },
+                    ) {
+                        Text(text = AppStrings.GuardarCambio)
+                    }
+                    Button(
+                        onClick = { showSensitiveConfirm = false },
+                    ) {
+                        Text(text = AppStrings.Cancelar)
+                    }
+                }
             },
-            onDismissRequest = { showSensitiveConfirm = false },
-            content = { },
         )
     }
 }

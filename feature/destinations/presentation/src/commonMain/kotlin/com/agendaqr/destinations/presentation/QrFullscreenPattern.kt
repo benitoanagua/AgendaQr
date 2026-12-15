@@ -1,21 +1,21 @@
 package com.agendaqr.destinations.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import com.agendaqr.core.ui.components.AqEditorialHeader
-import com.agendaqr.core.ui.components.AqIcons
-import com.agendaqr.core.ui.components.AqQrPreview
-import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.theme.AqMetrics
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.Icon
+import io.github.composefluent.component.Text
+import io.github.composefluent.icons.regular.QrCode
 import com.agendaqr.destinations.presentation.QrDisplayScreenEffectsHost
 
-/**
- * S05 — Pantalla completa del código QR de un destino. Muestra el nombre del
- * destino, el glifo QR y una acción de regreso.
- *
- * Activa brillo al máximo y mantiene la pantalla encendida mientras se muestra
- * el QR; restaura ambos valores al salir (Back, rotación, bloqueo).
- */
 @Composable
 fun QrFullscreenPattern(
     encodedQr: String,
@@ -23,26 +23,24 @@ fun QrFullscreenPattern(
     onBack: () -> Unit,
 ) {
     QrDisplayScreenEffectsHost()
-    AqScreen(
-        title = "",
-        onBack = onBack,
-        backLabel = AppStrings.Volver,
-    ) {
-        // §S05: header editorial con título del destino y acciones del QR.
-        AqEditorialHeader(
-            title = AppStrings.PantallaCompleta,
-            overflowActions = emptyList(),
-            overflowLabel = "",
-        )
-        com.agendaqr.core.ui.components.AqQrPreview(
-            encodedQr = encodedQr,
-            size = AqMetrics.QrReviewSize,
-        )
-        com.agendaqr.core.ui.components.AqText(
-            text = destinationName.ifBlank { AppStrings.SinNombre },
-        )
-        com.agendaqr.core.ui.components.AqText(
-            text = AppStrings.Qr,
-        )
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(text = AppStrings.PantallaCompleta, style = FluentTheme.typography.title)
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                .background(FluentTheme.colors.background.solid.base),
+            contentAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+        ) {
+            Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                Icon(
+                    imageVector = QrCode,
+                    contentDescription = null,
+                )
+                Text(text = destinationName.ifBlank { AppStrings.SinNombre })
+                Text(text = AppStrings.Qr)
+            }
+        }
+        Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+            Text(text = AppStrings.Volver)
+        }
     }
 }

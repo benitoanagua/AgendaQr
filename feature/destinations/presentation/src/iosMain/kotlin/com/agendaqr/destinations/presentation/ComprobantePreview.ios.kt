@@ -10,11 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.UIKitView
-import com.agendaqr.core.ui.components.AqMediaFrame
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqMetrics
-import com.agendaqr.core.ui.theme.AqType
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Card
+import io.github.composefluent.component.Text
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.addressOf
@@ -46,56 +44,45 @@ actual fun ComprobantePreview(bytes: ByteArray, mimeType: String?, modifier: Mod
             }
         }.getOrNull()
     }
-    AqMediaFrame(
-        modifier = modifier.fillMaxWidth().heightIn(
-            min = AqMetrics.QrPreviewSize,
-            max = AqMetrics.DialogListMaxHeight,
-        ),
-    ) {
-        when {
-            isPdf && media is PDFDocument -> UIKitView(
-                factory = {
-                    PDFView().apply {
-                        autoScales = true
-                        displayMode = kPDFDisplaySinglePageContinuous
-                        displayDirection = kPDFDisplayDirectionVertical
-                        this.document = media
+    Card(
+        modifier = modifier.fillMaxWidth().heightIn(min = 240.dp, max = 320.dp),
+        content = {
+            when {
+                isPdf && media is PDFDocument -> UIKitView(
+                    factory = {
+                        PDFView().apply {
+                            autoScales = true
+                            displayMode = kPDFDisplaySinglePageContinuous
+                            displayDirection = kPDFDisplayDirectionVertical
+                            this.document = media
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize().semantics {
+                        contentDescription = AppStrings.Comprobante
+                    },
+                    update = { view -> if (view.document !== media) view.document = media },
+                )
+                !isPdf && media is UIImage -> UIKitView(
+                    factory = {
+                        UIImageView().apply {
+                            image = media
+                            contentMode = UIViewContentMode.UIViewContentModeScaleAspectFit
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize().semantics {
+                        contentDescription = AppStrings.Comprobante
+                    },
+                    update = { view -> if (view.image !== media) view.image = media },
+                )
+                isPdf -> {
+                    Text(text = AppStrings.PdfAdjuntoSinVistaPrevia, style = FluentTheme.typography.caption)
+                }
+                else -> {
+                    Box(Modifier.fillMaxSize()) {
+                        Text(text = AppStrings.VistaPreviaNoDisponible, style = FluentTheme.typography.caption)
                     }
-                },
-                modifier = Modifier.fillMaxSize().semantics {
-                    contentDescription = AppStrings.Comprobante
-                },
-                update = { view -> if (view.document !== media) view.document = media },
-            )
-            !isPdf && media is UIImage -> UIKitView(
-                factory = {
-                    UIImageView().apply {
-                        image = media
-                        contentMode = UIViewContentMode.UIViewContentModeScaleAspectFit
-                    }
-                },
-                modifier = Modifier.fillMaxSize().semantics {
-                    contentDescription = AppStrings.Comprobante
-                },
-                update = { view -> if (view.image !== media) view.image = media },
-            )
-            isPdf -> PdfFallback()
-            else -> {
-                Box(Modifier.fillMaxSize()) {
-                    AqText(AppStrings.VistaPreviaNoDisponible, size = AqType.Label, color = AqColor.TextSecondary)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun PdfFallback() {
-    Box(Modifier.fillMaxSize()) {
-        AqText(
-            AppStrings.PdfAdjuntoSinVistaPrevia,
-            size = AqType.Label,
-            color = AqColor.TextSecondary,
-        )
-    }
+        },
+    )
 }

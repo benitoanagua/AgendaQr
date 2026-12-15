@@ -1,17 +1,32 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
-import com.agendaqr.core.ui.components.AqNavChromeState
-import com.agendaqr.core.ui.components.aqReducedSurfaceEnter
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.agendaqr.destinations.domain.Operation
 import com.agendaqr.destinations.domain.ToggleFavoriteUseCase
-import com.agendaqr.core.ui.components.aqReducedSurfaceExit
-import com.agendaqr.core.ui.components.aqSurfaceEnter
-import com.agendaqr.core.ui.components.aqSurfaceExit
-import com.agendaqr.core.ui.motion.LocalReducedMotion
-
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.Card
+import io.github.composefluent.component.ProgressRing
+import io.github.composefluent.component.SegmentedControl
+import io.github.composefluent.component.SegmentedButton
+import io.github.composefluent.component.Text
 
 /**
  * S01 — Inicio y el flujo de destinos completo (S02/S09). Las rutas internas
@@ -25,25 +40,20 @@ internal fun HomeSurface(
     graph: AuthenticatedSessionGraph,
     onLock: () -> Unit,
     nav: AppBackStack,
-    navChrome: AqNavChromeState? = null,
     appHosts: AppHosts? = null,
     operations: List<Operation> = emptyList(),
     onCreateCtx: (name: String, note: String?, iconKey: String?) -> Unit = { _, _, _ -> },
-    onSearchOpened: () -> Unit = {},
     /** Back desde el detalle del QR (S05: puede restaurar la Búsqueda). */
     onDetailBack: () -> Unit = { graph.destinationsViewModel.onAction(DestinationAction.Back) },
 ) {
-    val reducedMotion = LocalReducedMotion.current
     AnimatedContent(
         targetState = state.route,
         transitionSpec = {
             val reverse = destinationNavigationIsBack(initialState, targetState)
-            if (reducedMotion) {
-                // ReducedMotion (§11): sin desplazamiento; la pantalla cambia
-                // en el sitio y la comprensión no depende de la animación.
-                aqReducedSurfaceEnter() togetherWith aqReducedSurfaceExit()
+            if (reverse) {
+                fadeOut(animationSpec = tween(150))
             } else {
-                aqSurfaceEnter(reverse = reverse) togetherWith aqSurfaceExit(reverse = reverse)
+                fadeIn(animationSpec = tween(150))
             }
         },
         label = AppStrings.DestinationRouteTransition,
@@ -52,9 +62,8 @@ internal fun HomeSurface(
             DestinationRoute.List -> DestinationsScreen(
                 state,
                 graph.destinationsViewModel::onAction,
-                navChrome = navChrome,
                 appHosts = appHosts,
-                onOpenSearch = { onSearchOpened(); nav.push(AppRoute.Search) },
+                onOpenSearch = { graph.destinationsViewModel.onAction(DestinationAction.Search(state.query)) },
                 onOpenContexts = { nav.push(AppRoute.Contexts) },
                 onLock = onLock,
                 // Acción rápida / FAB: traer un QR → S02,

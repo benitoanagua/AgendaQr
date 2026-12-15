@@ -1,3 +1,3 @@
 plugins {
-    id("agendaqr.design-system")
+    id("agendaqr.architecture")
 }

@@ -3,30 +3,19 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.agendaqr.core.ui.components.AqAlert
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqButtonVariant
-import com.agendaqr.core.ui.components.AqCircularLoader
-import com.agendaqr.core.ui.components.AqEditorialHeader
-import com.agendaqr.core.ui.components.AqEmptyPlaceholder
-import com.agendaqr.core.ui.components.AqIcon
-import com.agendaqr.core.ui.components.AqIcons
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqModal
-import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.components.AqToastHost
-import com.agendaqr.core.ui.components.AqTone
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqMetrics
-import com.agendaqr.core.ui.theme.AqSpacing
-import com.agendaqr.core.ui.theme.AqType
+import androidx.compose.ui.unit.dp
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.FluentDialog
+import io.github.composefluent.component.ProgressRing
+import io.github.composefluent.component.Text
 import com.agendaqr.destinations.domain.*
 
 @Composable
@@ -38,67 +27,59 @@ internal fun ComprobanteViewerDialog(
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var deleteDoneEvent by remember { mutableStateOf<Any?>(null) }
-    val toastHost = appHosts?.toastHost
-    androidx.compose.runtime.LaunchedEffect(deleteDoneEvent) {
-        if (deleteDoneEvent != null) {
-            toastHost?.show(AppStrings.Eliminado)
-        }
-    }
+
     if (showDeleteConfirm) {
-        AqModal(
-            title = AppStrings.EliminarComprobante,
-            dismissLabel = AppStrings.Cancelar,
-            confirmLabel = AppStrings.Eliminar,
-            destructive = true,
-            onConfirm = {
-                showDeleteConfirm = false
-                deleteDoneEvent = Any()
-                viewModel.onAction(OperationAction.DeleteComprobante(receipt.id))
+        FluentDialog(
+            visible = true,
+            content = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(text = AppStrings.EliminarComprobante)
+                    Button(
+                        onClick = {
+                            showDeleteConfirm = false
+                            deleteDoneEvent = Any()
+                            viewModel.onAction(OperationAction.DeleteComprobante(receipt.id))
+                        },
+                    ) {
+                        Text(text = AppStrings.Eliminar)
+                    }
+                    Button(onClick = { showDeleteConfirm = false }) {
+                        Text(text = AppStrings.Cancelar)
+                    }
+                }
             },
-            onDismissRequest = { showDeleteConfirm = false },
-            content = { },
         )
         return
     }
     val bytes = state.openedComprobanteBytes
-    AqModal(
-        title = AppStrings.Comprobante,
-        dismissLabel = AppStrings.Cerrar,
-        confirmLabel = AppStrings.Cerrar,
-        onConfirm = { viewModel.onAction(OperationAction.CloseComprobante) },
-        onDismissRequest = { viewModel.onAction(OperationAction.CloseComprobante) },
+
+    FluentDialog(
+        visible = true,
         content = {
-            Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
-                AqText(formatDate(receipt.createdAt), size = AqType.Label, color = AqColor.TextSecondary)
-                AqText(AppStrings.Origen + receiptProvenanceLabel(receipt.provenance), size = AqType.Label, color = AqColor.TextSecondary)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(text = formatDate(receipt.createdAt), style = FluentTheme.typography.caption)
+                Text(text = AppStrings.Origen + receiptProvenanceLabel(receipt.provenance), style = FluentTheme.typography.caption)
                 when {
                     state.isLoadingComprobante -> {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            CqCircularLoaderPlaceholder()
+                            ProgressRing(modifier = Modifier.size(24.dp))
                         }
                     }
                     bytes != null -> {
                         ComprobantePreview(bytes, receipt.mimeType)
-                        AqButton(
-                            label = AppStrings.Compartir,
+                        Button(
                             onClick = { shareComprobante(bytes, receipt.extension.orEmpty(), receipt.mimeType) },
-                            variant = AqButtonVariant.Text,
-                        )
+                            modifier = Modifier,
+                        ) {
+                            Text(text = AppStrings.Compartir)
+                        }
                     }
                 }
             }
         },
-    )
-}
-
-@Composable
-private fun CqCircularLoaderPlaceholder() {
-    com.agendaqr.core.ui.components.AqCircularLoader(
-        loaderSize = com.agendaqr.core.ui.theme.AqSize.Md,
-        contentDescription = null,
     )
 }

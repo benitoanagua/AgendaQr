@@ -43,14 +43,12 @@ ejecución real con Xcode.
 1. **Agenda QR — autoridad de producto.** Única fuente para producto,
    requisitos, dominio, alcance, decisiones y reglas de negocio. Cubre también
    el comportamiento funcional UX (contrato UX/UI V1 congelado).
-2. **Design System spec-first (Aq\*) reimplementado en Kotlin.** Define
-   paleta, superficies, texto, estados, radios, densidad, controles,
-   iconografía y feedback a partir de la spec y los tokens del Design
-   System. Android e iOS definen las convenciones de navegación y
-   comportamiento. El contrato normativo es
-   `docs/05-design-system/README.md`, `TOKENS.md` y `COMPONENTS.md`;
-   [ADR-0063](07-decisiones/ADR-0063-diseno-sistema-spec-first.md) es la
-   decisión vigente.
+2. **Compose Fluent UI — única autoridad visual.** Define paleta, superficies,
+   texto, estados, radios, densidad, controles, iconografía y feedback a partir
+   de la biblioteca oficial publicada en Maven Central
+   (`io.github.compose-fluent:fluent:v0.1.0`). `FluentTheme` es el tema raíz de
+   la aplicación. No existe AqTheme, no existe MaterialTheme como sistema visual
+   alternativo, no existe capa de wrappers genéricos.
 3. **WaraWerse — referencia técnica.** Solo para Kotlin Multiplatform, Compose,
    modularización, Gradle/build logic y prácticas de testing. No introduce
    lógica de negocio.
@@ -65,10 +63,10 @@ Matriz por área:
 | Alcance y límites | Agenda QR | obligatorio |
 | Decisiones | Agenda QR | obligatorio |
 | UX funcional | Agenda QR | obligatorio |
-| UI/UX visual | Contrato normativo AgendaQr | obligatorio |
-| Tokens | Contrato normativo AgendaQr | obligatorio |
-| Componentes y patrones | Contrato normativo AgendaQr | obligatorio |
-| Accesibilidad y motion | Contrato normativo AgendaQr | obligatorio |
+| UI/UX visual | Compose Fluent UI | obligatorio |
+| Tokens | Compose Fluent UI | obligatorio |
+| Componentes y patrones | Compose Fluent UI | obligatorio |
+| Accesibilidad y motion | Compose Fluent UI | obligatorio |
 | Navegación y comportamiento | Android / iOS | obligatorio |
 | Kotlin/KMP | WaraWerse | referencia técnica |
 | Compose | WaraWerse | referencia técnica |
@@ -108,7 +106,7 @@ Tareas Gradle equivalentes:
 
 | Verificación | Tarea Gradle |
 |---|---|
-| Gate de design system | `./gradlew verifyDesignSystemCompliance` + `:core:ui:testDebugUnitTest` (geometría y área táctil) |
+| Gate de arquitectura | `./gradlew verifyAgendaQrArchitecture` |
 
 ## 4. Alcance local-only
 

@@ -2,22 +2,16 @@ package com.agendaqr.destinations.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import com.agendaqr.core.ui.components.AqButton
 import com.agendaqr.destinations.domain.ImportBatch
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.Text
 import kotlinx.coroutines.flow.collect
 
-/**
- * Botón que abre el selector de imágenes del lote (S12 Idle): selector
- * múltiple del sistema (Photo Picker en Android, ver ImportQr.android.kt).
- */
 @Composable
-actual fun ImportBatchPickerButton(
-    label: String,
-) {
-    AqButton(
-        label = label,
-        onClick = { AgendaQrAndroidImportLauncher.gallery() },
-    )
+actual fun ImportBatchPickerButton(label: String) {
+    Button(onClick = { AgendaQrAndroidImportLauncher.gallery() }) {
+        Text(text = label)
+    }
 }
 
 @Composable

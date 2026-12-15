@@ -14,6 +14,7 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -38,38 +40,22 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.agendaqr.core.ui.components.AqAlert
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqIcon
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqScannerFrame
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.components.AqToast
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqSpacing
-import com.agendaqr.core.ui.theme.AqType
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.Icon
+import io.github.composefluent.component.InfoBar
+import io.github.composefluent.component.Text
+import io.github.composefluent.icons.regular.Camera
 import com.agendaqr.destinations.domain.QrAsset
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.Executors
 
-/**
- * S03 Cámara con detección automática.
- *
- * Contrato (S03 congelado): "Intención: capturar un QR físico. La
- * detección debe ser automática cuando sea posible. No se muestran
- * métricas técnicas del scanner." Reemplaza `TakePicturePreview`
- * (cámara del sistema) por captura propia con CameraX y análisis ZXing
- * continuo. Al detectar un QR se emite una única vez y el flujo continúa
- * a S09 exactamente como Galería (misma canal de resultados).
- *
- * El lenguaje visual es el del scanner del sistema (marco con esquinas de acento,
- * hint textual, sin métricas), sobre la vista previa real de la cámara.
- */
 @Composable
 internal fun CameraQrCaptureOverlay(
     onQr: (QrAsset) -> Unit,
@@ -80,13 +66,7 @@ internal fun CameraQrCaptureOverlay(
     val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
     val scanSession = remember { QrScanSession() }
     var detected by remember { mutableStateOf(false) }
-    // feedback de lectura exitosa — token por EVENTO
-    // (una lectura = un anuncio; sin repetición en recomposiciones).
     var detectionToken by remember { mutableStateOf<Any?>(null) }
-    AqToast(
-        show = detectionToken != null,
-        message = AppStrings.CodigoQrDetectado,
-    )
 
     DisposableEffect(Unit) {
         onDispose { analysisExecutor.shutdown() }
@@ -99,7 +79,7 @@ internal fun CameraQrCaptureOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(AqColor.Background),
+                .background(FluentTheme.colors.background.solid.base),
         ) {
             if (!detected) {
                 Box(modifier = Modifier.fillMaxSize()) {
@@ -118,36 +98,32 @@ internal fun CameraQrCaptureOverlay(
                             if (emitted != null) {
                                 val asset = assetFromFrame(proxy, emitted)
                                 detected = true
-                                // Háptica + anuncio accesible de éxito.
                                 detectionToken = Any()
                                 onQr(asset)
                             }
-                            // El wrapper siempre cierra el frame.
                             proxy
                         },
                     )
-                    // Lenguaje visual del scanner del sistema sobre la vista
-                    // previa: encuadre de marca del design system
-                    // (AqScannerFrame, esquinas dibujadas en canvas) y hint textual;
-                    // sin métricas técnicas del scanner (S03).
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(AqSpacing.Xxl),
+                            .padding(32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
-                        AqScannerFrame()
-                        // El hint SE VUELVE el estado: "Código QR detectado"
-                        // con liveRegion (§5/§11: el estado también se lee,
-                        // nunca solo se ve).
-                        AqText(
-                            if (detected) AppStrings.CodigoQrDetectado else AppStrings.EncuadreElCodigoQr,
-                            size = AqType.Label,
-                            color = AqColor.TextSecondary,
+                        Box(
+                            modifier = Modifier.size(200.dp).background(FluentTheme.colors.control.default),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(imageVector = Camera, contentDescription = null)
+                        }
+                        Text(
+                            text = if (detected) AppStrings.CodigoQrDetectado else AppStrings.EncuadreElCodigoQr,
+                            style = FluentTheme.typography.caption,
+                            color = FluentTheme.colors.text.text.secondary,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
-                                .padding(top = AqSpacing.Lg)
+                                .padding(top = 16.dp)
                                 .semantics { if (detected) liveRegion = LiveRegionMode.Polite },
                         )
                     }
@@ -156,10 +132,15 @@ internal fun CameraQrCaptureOverlay(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .padding(AqSpacing.Lg),
+                        .padding(16.dp),
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    AqButton(label = AppStrings.Volver, onClick = onDismiss)
+                    Button(
+                        onClick = onDismiss,
+                        modifier = Modifier,
+                    ) {
+                        Text(text = AppStrings.Volver)
+                    }
                 }
             }
         }
@@ -204,8 +185,6 @@ private fun CameraPreviewWithAnalysis(
                 analysis,
             )
         } catch (_: Exception) {
-            // Sin cámara disponible: el usuario vuelve y usa Galería
-            // (la entrada principal del contrato).
         }
     }
 
@@ -215,13 +194,7 @@ private fun CameraPreviewWithAnalysis(
     )
 }
 
-/**
- * Convierte el frame detectado en el asset que espera el flujo de
- * importación (S09): imagen PNG del QR capturado, igual que Galería.
- */
 internal fun assetFromFrame(proxy: ImageProxy, content: String): QrAsset {
-    // Preview en grises desde el Y ya sin stride: legible para S09 y sin
-    // el ensamblado NV21 manual (que sufría el mismo stride en U/V).
     val bitmap = runCatching { proxy.toGrayscaleBitmap() }.getOrNull()
     return if (bitmap != null) {
         val rotated = rotateBitmap(bitmap, proxy.imageInfo.rotationDegrees)
@@ -238,7 +211,6 @@ internal fun assetFromFrame(proxy: ImageProxy, content: String): QrAsset {
     }
 }
 
-/** Bitmap en grises del plano Y (stride corregido por [planeY]). */
 private fun ImageProxy.toGrayscaleBitmap(): Bitmap {
     val y = planeY(this)
     val argb = IntArray(width * height) { i ->
@@ -256,11 +228,6 @@ private fun rotateBitmap(bitmap: Bitmap, degrees: Int): Bitmap {
     return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
 }
 
-/**
- * Entrada S03 con manejo de permiso contextual: concedido abre la
- * captura; denegado muestra el error recuperable de el error recuperable al leer la imagen con REINTENTAR
- * (volver a pedirlo) o volver a Galería (la entrada principal).
- */
 @Composable
 internal fun CameraQrEntry(
     onOpen: () -> Unit,
@@ -268,8 +235,6 @@ internal fun CameraQrEntry(
     showDivider: Boolean = false,
 ) {
     val context = LocalContext.current
-    // el estado de "ya se pidió" y el error del permiso
-    // sobreviven a la recreación de la pantalla (rotación).
     var permissionError by rememberSaveable { mutableStateOf<UserFacingError?>(null) }
     var requestedBefore by rememberSaveable { mutableStateOf(false) }
     var permanentlyDenied by rememberSaveable { mutableStateOf(false) }
@@ -292,8 +257,6 @@ internal fun CameraQrEntry(
                 onOpen()
             }
             CameraPermissionAction.OpenSettings -> {
-                // "No volver a preguntar": relanzar el launcher no muestra
-                // NADA; la única recuperación real es Ajustes.
                 permanentlyDenied = true
                 permissionError = userFacingError(
                     SecurityException("camera permission denied"),
@@ -309,7 +272,7 @@ internal fun CameraQrEntry(
             }
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         permissionError?.let { error ->
             val actionLabel = if (permanentlyDenied) AppStrings.AbrirAjustes else error.action.label
             val onAction = {
@@ -318,7 +281,6 @@ internal fun CameraQrEntry(
                         android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         android.net.Uri.fromParts("package", context.packageName, null),
                     )
-                    // Flujo externo: los ajustes sacan la app.
                     ExternalFlowGates.tracker.markLaunch()
                     runCatching { context.startActivity(intent) }
                     Unit
@@ -326,11 +288,10 @@ internal fun CameraQrEntry(
                     permissionLauncher.launch(Manifest.permission.CAMERA)
                 }
             }
-            AqAlert(
-                tone = com.agendaqr.core.ui.components.AqTone.Danger,
-                message = error.what + "\n" + error.dataStatus,
-                dismissLabel = actionLabel,
-                onDismiss = onAction,
+            InfoBar(
+                title = { Text(text = error.what + "\n" + error.dataStatus) },
+                message = { Text(text = "") },
+                closeAction = onAction,
             )
         }
         val requestCamera = {
@@ -341,43 +302,32 @@ internal fun CameraQrEntry(
             if (granted) onOpen() else permissionLauncher.launch(Manifest.permission.CAMERA)
         }
         if (cellPresentation) {
-            AqMenuItem(
-                title = AppStrings.Camara,
-                subtitle = AppStrings.PermisoCamaraContexto,
-                dense = true,
-                onClick = requestCamera,
-                leading = {
-                    AqIcon(
-                        imageVector = com.agendaqr.core.ui.components.AqIcons.Camera,
-                        contentDescription = null,
-                        tint = com.agendaqr.core.ui.theme.AqColor.TextSecondary,
-                    )
-                },
-                showDivider = showDivider,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(imageVector = Camera, contentDescription = null)
+                Column {
+                    Text(text = AppStrings.Camara)
+                    Text(text = AppStrings.PermisoCamaraContexto, style = FluentTheme.typography.caption)
+                }
+            }
         } else {
-            AqText(
+            Text(
                 AppStrings.PermisoCamaraContexto,
-                size = AqType.Caption,
-                color = AqColor.TextSecondary,
+                style = FluentTheme.typography.caption,
+                color = FluentTheme.colors.text.text.secondary,
             )
-            AqButton(
-                label = AppStrings.Camara,
-                icon = com.agendaqr.core.ui.components.AqIcons.Camera,
+            Button(
                 onClick = requestCamera,
-                variant = com.agendaqr.core.ui.components.AqButtonVariant.Outline,
-            )
+                modifier = Modifier,
+            ) {
+                Text(text = AppStrings.Camara)
+            }
         }
     }
 }
 
-/**
- * Copia el plano de luminancia del frame (sin extensiones de CameraX) y
- * quita el padding de fin de fila cuando el sensor entrega
- * `rowStride > width`: copiar el buffer crudo cizalla la imagen y en
- * físicos eso rompió TODA la decodificación ([QrFrameAnalyzer.stripStride]).
- * Con `rowStride == width` (típico en emulador) el buffer pasa igual.
- */
 private fun planeY(proxy: ImageProxy): ByteArray {
     val plane = proxy.planes[0]
     val buffer = plane.buffer

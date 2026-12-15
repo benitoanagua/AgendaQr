@@ -10,21 +10,22 @@
 - Antes de commitear, revisar `git config user.name` y `git config user.email`
   (local y global) y confirmar que corresponden a la identidad humana.
 
-## Design System (`Aq*`)
+## Design System (Compose Fluent UI)
 
-El Design System es spec-first (ADR-0063): la autoridad de valores visuales es
-`core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqTokens.kt` (único
-archivo con literales visuales) y la de medidas por componente es
-`docs/05-design-system/spec/componentes.json`. La normativa vive en
-`docs/05-design-system/` (`README.md`, `TOKENS.md`, `COMPONENTS.md`).
-`core/ui` es la implementación de referencia de la spec; no hay runtime Flutter.
+Compose Fluent UI (`io.github.compose-fluent:fluent:v0.1.0`) es la única
+autoridad visual de Agenda QR. No existe un Design System propio, no existe
+AqTheme, no existe MaterialTheme como sistema visual alternativo, no existe
+capa de wrappers genéricos, no existe Component Lab ni galería propia.
 
-- Normas: `docs/05-design-system/` (README, TOKENS, COMPONENTS).
+- Dependencia: declarada en `gradle/libs.versions.toml` (`fluent`,
+  `fluent-icons-extended`), publicada en Maven Central.
+- Tema raíz: `FluentTheme` envuelve toda la aplicación (ver
+  `AgendaQrApp` en `feature/destinations/presentation`).
+- Componentes: se usan directamente desde los paquetes oficiales de Fluent
+  (`io.github.composefluent.component.*`). No se crean wrappers ni
+  abstracciones paralelas.
+- Iconografía: los iconos de Fluent (`io.github.composefluent.icons.*`).
 - Gates: `./gradlew verifyAgendaQrArchitecture` (ver `docs/QUALITY.md`).
-- Galería: `./gradlew captureGallery -Pagendaqr.capture=true
-  -PallowDebugSigningForRc=true`.
-- Component Lab (wasmJs): showroom opcional de desarrollo; no es UI de producto,
-  no participa en navegación ni es dependencia de runtime. Se ejecuta con
-  `./gradlew :core:ui-lab:wasmJsBrowserDevelopmentRun` o
-  `wasmJsBrowserDistribution` (ADR-0049). Su catálogo solo alimenta el showroom
-  y la galería de componentes; no define contratos de pantallas.
+- No existe Component Lab ni `:core:ui-lab`.
+- No existe documentación de Design System anterior (`docs/05-design-system`
+  fue eliminado).

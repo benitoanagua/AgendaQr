@@ -2,6 +2,7 @@ package com.agendaqr.destinations.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -10,33 +11,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqButtonSize
-import com.agendaqr.core.ui.components.AqButtonVariant
-import com.agendaqr.core.ui.components.AqDockAction
-import com.agendaqr.core.ui.components.AqEditorialHeader
-import com.agendaqr.core.ui.components.AqSectionTitle
-import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqText
+import androidx.compose.ui.unit.dp
+import com.agendaqr.destinations.domain.Operation
+import com.agendaqr.destinations.domain.OperationsUiState
+import com.agendaqr.destinations.domain.OperationsViewModel
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.Text
 
-import com.agendaqr.core.ui.components.AqToastHost
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqSize
-import com.agendaqr.core.ui.theme.AqSpacing
-import com.agendaqr.core.ui.theme.AqType
-import com.agendaqr.core.ui.theme.AqWeight
-
-/**
- * S10 — Revisión de comprobante recibido.
- *
- * Muestra una vista previa del comprobante entrante, identifica posibles
- * duplicados y ofrece dos resultados legítimos: asociar a una actividad
- * existente o guardar sin asociar. Cancelar abandona la intención sin
- * guardar nada.
- *
- * Nunca asocia automáticamente candidatos ambiguos.
- */
-@Composable
 internal fun ReceiptReviewScreen(
     state: OperationsUiState,
     viewModel: OperationsViewModel,
@@ -46,117 +28,32 @@ internal fun ReceiptReviewScreen(
     val incoming = state.pendingIncoming ?: return
     val duplicates = state.pendingDuplicates
 
-    val toastHost = appHosts?.toastHost
-
-    AqScreen(
-        title = "",
-        onBack = onBack,
-        backLabel = AppStrings.Volver,
-        bottomAction = {
-            AqDockAction(
-                label = AppStrings.GuardarSinAsociar,
-                onClick = {
-                    viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false))
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isSavingReceipt,
-                isLoading = state.isSavingReceipt,
-            )
-        },
-        toastHost = toastHost?.let { host -> { AqToastHost(host) } },
-    ) {
-        // §S10: header editorial con título y acciones del comprobante.
-        AqEditorialHeader(
-            title = AppStrings.receiptReceivedTitle,
-            overflowActions = emptyList(),
-            overflowLabel = "",
-        )
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(AqSpacing.Md),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // Vista previa del archivo recibido.
-            ComprobantePreviewHost(
-                bytes = incoming.bytes,
-                mimeType = incoming.mimeType,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            // Nombre y tipo de archivo.
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(AqSize.Xs),
-            ) {
-                AqText(
-                    text = incoming.mimeType?.takeIf { it.isNotBlank() } ?: AppStrings.TipoComprobante,
-                    size = AqType.Body,
-                    color = AqColor.TextPrimary,
-                    fontWeight = AqWeight.SemiBold,
-                )
-            }
-
-            // Duplicados detectados.
-            if (duplicates.isNotEmpty()) {
-                AqSectionTitle(text = AppStrings.PosiblesDuplicados)
-                duplicates.forEach { duplicate ->
-                    AqText(
-                        text = duplicate.file.substringAfterLast('/'),
-                        size = AqType.BodySm,
-                        color = AqColor.TextSecondary,
-                    )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(text = AppStrings.receiptReceivedTitle, style = FluentTheme.typography.title)
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            ComprobantePreviewHost(bytes = incoming.bytes, mimeType = incoming.mimeType, modifier = Modifier.fillMaxWidth())
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(text = incoming.mimeType?.takeIf { it.isNotBlank() } ?: AppStrings.TipoComprobante, style = FluentTheme.typography.bodyStrong)
+                if (duplicates.isNotEmpty()) {
+                    Text(text = AppStrings.PosiblesDuplicados, style = FluentTheme.typography.title)
+                    duplicates.forEach { duplicate ->
+                        Text(text = duplicate.file.substringAfterLast('/'))
+                    }
+                    Button(onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = true)) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(text = AppStrings.GuardarDeTodosModos)
+                    }
                 }
-                AqButton(
-                    label = AppStrings.GuardarDeTodosModos,
-                    onClick = {
-                        viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = true))
-                    },
-                    variant = AqButtonVariant.Outline,
-                    size = AqButtonSize.Medium,
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = !state.isSavingReceipt,
-                    isLoading = state.isSavingReceipt,
-                )
+                Text(text = AppStrings.associateToExistingOperation, style = FluentTheme.typography.title)
+                Button(onClick = { viewModel.onAction(OperationAction.CreateOperationFromIncoming) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(text = AppStrings.createOperationFromThis)
+                }
+                Button(onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false)) }, modifier = Modifier.fillMaxWidth(), disabled = !duplicates.isEmpty()) {
+                    Text(text = AppStrings.Guardar)
+                }
+                Button(onClick = { viewModel.onAction(OperationAction.ClearIncoming) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(text = AppStrings.Cancelar)
+                }
             }
-
-            // Asociación a actividad existente.
-            AqSectionTitle(text = AppStrings.associateToExistingOperation)
-
-            AqButton(
-                label = AppStrings.createOperationFromThis,
-                onClick = {
-                    viewModel.onAction(OperationAction.CreateOperationFromIncoming)
-                },
-                variant = AqButtonVariant.Outline,
-                size = AqButtonSize.Medium,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isSavingReceipt,
-                isLoading = state.isSavingReceipt,
-            )
-
-            // Guardar sin asociar (resultado legítimo, secundario).
-            AqButton(
-                label = AppStrings.Guardar,
-                onClick = {
-                    viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false))
-                },
-                variant = AqButtonVariant.Text,
-                size = AqButtonSize.Medium,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isSavingReceipt && duplicates.isEmpty(),
-                isLoading = state.isSavingReceipt,
-            )
-
-            // Cancelar: abandona la intención sin guardar.
-            AqButton(
-                label = AppStrings.Cancelar,
-                onClick = {
-                    viewModel.onAction(OperationAction.ClearIncoming)
-                },
-                variant = AqButtonVariant.Text,
-                size = AqButtonSize.Medium,
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
 }

@@ -233,25 +233,17 @@ internal fun operationAmountText(operation: Operation): String? {
 
 /** Icono direccional de la actividad (decorativo; el texto comunica). */
 internal fun operationTypeIcon(type: OperationType): androidx.compose.ui.graphics.vector.ImageVector =
-    if (type == OperationType.PAGO) {
-        com.agendaqr.core.ui.components.AqIcons.Expense
-    } else {
-        com.agendaqr.core.ui.components.AqIcons.Income
-    }
+    io.github.composefluent.icons.regular.ChartMultiple
 
 /** Tono semántico del tipo (pago = salida, danger; cobro = entrada, success). */
-internal fun operationTypeTone(type: OperationType): com.agendaqr.core.ui.components.AqTone =
-    if (type == OperationType.PAGO) {
-        com.agendaqr.core.ui.components.AqTone.Danger
-    } else {
-        com.agendaqr.core.ui.components.AqTone.Success
-    }
+internal fun operationTypeTone(type: OperationType): String =
+    if (type == OperationType.PAGO) "danger" else "success"
 
 /** Tono de la etiqueta tonal de procedencia del comprobante. */
-internal fun provenanceTone(provenance: ReceiptProvenance?): com.agendaqr.core.ui.components.AqTone =
+internal fun provenanceTone(provenance: ReceiptProvenance?): String =
     when (provenance) {
-        ReceiptProvenance.ENVIADO -> com.agendaqr.core.ui.components.AqTone.Info
-        ReceiptProvenance.RECIBIDO -> com.agendaqr.core.ui.components.AqTone.Success
-        ReceiptProvenance.DESCONOCIDO, null -> com.agendaqr.core.ui.components.AqTone.Neutral
+        ReceiptProvenance.ENVIADO -> "info"
+        ReceiptProvenance.RECIBIDO -> "success"
+        ReceiptProvenance.DESCONOCIDO, null -> "neutral"
     }
 

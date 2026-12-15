@@ -3,7 +3,6 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.agendaqr.core.ui.components.AqToastHostState
 
 /**
  * S01 — Contenedor de la app autenticada local (grafo de sesión +
@@ -26,8 +25,7 @@ fun AgendaQrLocalApp(
     // ADR-0006: el stack se restaura tras rotación/recreación; sin Saver la
     // superficie abierta volaría a Inicio.
     val nav = rememberSaveable(saver = AppBackStackSaver) { AppBackStack() }
-    val toastHost = remember { AqToastHostState() }
-    val appHosts = AppHosts(toastHost = toastHost)
+    val appHosts = AppHosts(toastHost = null)
     AuthenticatedAppRoot(
         graph = graph,
         appHosts = appHosts,

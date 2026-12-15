@@ -1,9 +1,15 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -11,44 +17,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.PredictiveBackHandler
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.agendaqr.core.ui.components.AqNavChromeState
-import com.agendaqr.core.ui.components.AqNavDestination
-import com.agendaqr.core.ui.components.aqReducedSurfaceEnter
-import com.agendaqr.core.ui.components.aqReducedSurfaceExit
-import com.agendaqr.core.ui.components.aqSurfaceEnter
-import com.agendaqr.core.ui.components.aqSurfaceExit
-import com.agendaqr.core.ui.components.AqIcons
-import com.agendaqr.core.ui.motion.LocalReducedMotion
-import com.agendaqr.core.ui.theme.AqMotion
 import com.agendaqr.destinations.domain.AgendaSearchResultType
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.Text
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-/**
- * Raíz autenticada: host de superficies [AppRoute] sobre [AppBackStack].
- *
- * Cada [AppRoute] es una superficie completa; los flujos internos
- * (Detalle/Editor de destinos, rutas de Contextos y Operaciones) viven en
- * el ViewModel de su flujo. Este host es la única autoridad de qué
- * superficie está visible: el Component Lab, la galería y producción
- * consumen las mismas pantallas a través de aquí.
- *
- * - Navegación raíz: [AqNavChromeState] con los 4 destinos (Inicio,
- *   Buscar, Operaciones, Contextos) compartido por todas las superficies.
- * - Back del sistema: primero el flujo interno de la superficie visible
- *   ([systemBackAction]); si no tiene adónde volver, pop de superficie;
- *   en la raíz, el sistema decide (ADR-0006).
- * - Transición entre superficies: estándar corta del spec; con movimiento
- *   reducido el cambio es inmediato.
- *
- * Alcance local-only (ADR-0069): sin cuenta remota ni backend. Todas las
- * superficies leen y escriben exclusivamente en repositorios locales.
- */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal fun AuthenticatedAppRoot(
@@ -68,28 +50,15 @@ internal fun AuthenticatedAppRoot(
     val top = stack.lastOrNull() ?: AppRoute.Home
     val scope = rememberCoroutineScope()
 
-    // Retorno Búsqueda → Detalle QR: al abrir un QR desde resultados se
-    // marca el id; el Back desde ese detalle restaura la consulta.
     var searchReturnDestinationId by remember { mutableStateOf<String?>(null) }
     var searchAutoFocus by remember { mutableStateOf(true) }
 
-    val navChrome = remember(top) {
-        AqNavChromeState(
-            destinations = listOf(
-                AqNavDestination(appRouteNameOf(AppRoute.Home), AppStrings.Inicio, AqIcons.Home),
-                AqNavDestination(appRouteNameOf(AppRoute.Search), AppStrings.Buscar, AqIcons.Search),
-                AqNavDestination(appRouteNameOf(AppRoute.Operations), AppStrings.Operaciones, AqIcons.Register),
-                AqNavDestination(appRouteNameOf(AppRoute.Contexts), AppStrings.Contextos, AqIcons.Context),
-            ),
-            selectedId = appRouteNameOf(top),
-            onSelect = { name ->
-                val destination = appRouteForName(name) ?: return@AqNavChromeState
-                searchAutoFocus = false
-                nav.popToRoot()
-                if (destination != AppRoute.Home) nav.push(destination)
-            },
-        )
-    }
+    val navDestinations = listOf(
+        NavDestinationItem(AppRoute.Home, AppStrings.Inicio),
+        NavDestinationItem(AppRoute.Search, AppStrings.Buscar),
+        NavDestinationItem(AppRoute.Operations, AppStrings.Operaciones),
+        NavDestinationItem(AppRoute.Contexts, AppStrings.Contextos),
+    )
 
     val needsInnerBack: (AppRoute) -> Boolean = { route ->
         when (route) {
@@ -115,7 +84,7 @@ internal fun AuthenticatedAppRoot(
 
     var backProgress by remember { mutableFloatStateOf(0f) }
     PredictiveBackHandler(
-        enabled = needsInnerBack(top) || nav.canPop(),
+        disabled = !(needsInnerBack(top) || nav.canPop()),
     ) { progress ->
         try {
             progress.collect { event -> backProgress = event.progress }
@@ -136,29 +105,21 @@ internal fun AuthenticatedAppRoot(
         }
     }
 
-    val reducedMotion = LocalReducedMotion.current
-
     Box(Modifier.fillMaxSize()) {
         AnimatedContent(
             targetState = top,
             transitionSpec = {
-                val from = stack.indexOf(initialState)
-                val to = stack.indexOf(targetState)
-                val reverse = to in 0..from
-                if (reducedMotion) {
-                    aqReducedSurfaceEnter() togetherWith aqReducedSurfaceExit()
-                } else {
-                    aqSurfaceEnter(reverse = reverse) togetherWith aqSurfaceExit(reverse = reverse)
-                }
+                androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(150)) +
+                    androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150))
             },
             label = AppStrings.SurfaceRouteTransition,
         ) { route ->
-            val predictiveScale = 1f - (backProgress * AqMotion.PredictiveBackShrink)
+            val predictiveScale = 1f - (backProgress * 0.08f)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = 1f - (backProgress * AqMotion.PredictiveBackFade)
+                        alpha = 1f - (backProgress * 0.5f)
                         scaleX = predictiveScale
                         scaleY = predictiveScale
                     },
@@ -172,7 +133,6 @@ internal fun AuthenticatedAppRoot(
                     )
                     AppRoute.Search -> GlobalSearchScreen(
                         state = globalSearchState,
-                        navChrome = navChrome,
                         appHosts = appHosts,
                         onAction = graph.globalSearchViewModel::onAction,
                         autoFocus = searchAutoFocus,
@@ -206,7 +166,6 @@ internal fun AuthenticatedAppRoot(
                     )
                     AppRoute.Contexts -> ContextsScreen(
                         state = contextState,
-                        navChrome = navChrome,
                         appHosts = appHosts,
                         onAction = graph.contextsViewModel::onAction,
                         onBack = { nav.pop() },
@@ -229,7 +188,6 @@ internal fun AuthenticatedAppRoot(
                     AppRoute.Operations -> OperationsSurface(
                         state = operationState,
                         viewModel = graph.operationsViewModel,
-                        navChrome = navChrome,
                         appHosts = appHosts,
                         destinationsViewModel = graph.destinationsViewModel,
                         contextState = contextState,
@@ -243,34 +201,61 @@ internal fun AuthenticatedAppRoot(
                         graph = graph,
                         onLock = onLock,
                         nav = nav,
-                        navChrome = navChrome,
                         appHosts = appHosts,
                         operations = operationState.operations,
-                        onSearchOpened = {
-                            searchReturnDestinationId = null
-                            searchAutoFocus = true
-                        },
                         onDetailBack = ::backFromDestinationDetail,
                     )
                 }
+                BottomNav(
+                    destinations = navDestinations,
+                    selectedId = appRouteNameOf(top),
+                    onSelect = { name ->
+                        val destination = appRouteForName(name) ?: return@BottomNav
+                        searchAutoFocus = false
+                        nav.popToRoot()
+                        if (destination != AppRoute.Home) nav.push(destination)
+                    },
+                )
             }
         }
     }
 }
 
-/**
- * S07 — Operaciones: host de las rutas internas
- * ([OperationRoute.List]/[New]/[Edit]/[Detail]/[Unassociated]) sobre el
- * mismo [OperationsViewModel]. Es la única composición de estas
- * pantallas: Lab y producción ven exactamente lo mismo.
- *
- * Alcance local-only: sin cola de mutaciones ni estado remoto.
- */
+private data class NavDestinationItem(val route: AppRoute, val label: String)
+
+@Composable
+private fun BottomNav(
+    destinations: List<NavDestinationItem>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        destinations.forEach { item ->
+            val selected = appRouteNameOf(item.route) == selectedId
+            Button(
+                onClick = { onSelect(appRouteNameOf(item.route)) },
+                modifier = Modifier.weight(1f),
+                contentArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+            ) {
+                Text(
+                    text = item.label,
+                    color = if (selected) FluentTheme.colors.text.onAccent.primary else FluentTheme.colors.text.text.secondary,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun OperationsSurface(
     state: OperationsUiState,
     viewModel: OperationsViewModel,
-    navChrome: AqNavChromeState?,
     appHosts: AppHosts?,
     destinationsViewModel: DestinationsViewModel,
     contextState: ContextsUiState,
@@ -280,7 +265,6 @@ private fun OperationsSurface(
         OperationRoute.List -> OperationListScreen(
             state = state,
             viewModel = viewModel,
-            navChrome = navChrome,
             appHosts = appHosts,
         )
         OperationRoute.New -> OperationEditorScreen(

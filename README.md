@@ -12,10 +12,18 @@ sincronización (ADR-0069). La persistencia local está en revisión; consulta
 
 1. **Agenda QR** define producto, dominio, requisitos, alcance y reglas de negocio.
 2. **UX/UI V1** (`docs/04-ux/02-especificacion-ux-ui-v1.md`) conserva el contrato funcional: intención, flujos, navegación conceptual, copy y recuperación.
-3. **Design System spec-first (`Aq*`)** es la autoridad visual y de componentes. La especificación vigente está en [`docs/05-design-system/README.md`](docs/05-design-system/README.md); `TOKENS.md` y `COMPONENTS.md` son sus fuentes normativas.
-4. **WaraWerse** es referencia técnica exclusivamente para Kotlin Multiplatform, Compose, modularización, build y testing.
+3. **Compose Fluent UI** (`io.github.compose-fluent:fluent:v0.1.0`) es la
+   autoridad visual y de componentes: tema (FluentTheme), paletas de colores,
+   tipografía, formas, componentes (botones, campos, diálogos, navegación,
+   tarjetas, indicadores) e iconografía.
+4. **WaraWerse** es referencia técnica exclusivamente para Kotlin Multiplatform,
+   Compose, modularización, build y testing.
 
-Si hay conflicto, producto y UX/UI V1 gobiernan el comportamiento; el Design System spec-first gobierna toda la apariencia, anatomía, geometría, estados, movimiento, iconografía y accesibilidad visual. La plataforma aporta únicamente mecanismos nativos que el spec no implementa, siempre compuestos y estilizados con tokens del spec. No existe una segunda autoridad visual.
+Si hay conflicto, producto y UX/UI V1 gobiernan el comportamiento; Compose
+Fluent UI gobierna toda la apariencia, anatomía, geometría, estados, movimiento,
+iconografía y accesibilidad visual. La plataforma aporta únicamente mecanismos
+nativos que el spec no implementa, siempre compuestos y estilizados con Fluent.
+No existe una segunda autoridad visual.
 
 ## 2. Alcance y límites
 
@@ -39,11 +47,9 @@ considera validado hasta ejecutarlo con Xcode/simulador/dispositivo.
     ├── androidApp/                 # host Android
     ├── iosApp/                     # host iOS
     ├── shared/                     # KMP compartido
-    ├── core/                       # capacidades transversales (incl. core/ui, tema,
-    │                               #   core/ui-lab: Component Lab wasmJs, ADR-0049)
     ├── feature/
     │   └── destinations/           # dominio, data y presentación
-    ├── build-logic/                # convention plugins y gates
+    ├── build-logic/                # gates de arquitectura y convention plugins
     ├── gradle/                     # version catalog / wrapper
     └── docs/                       # documentación normativa y de implementación
 
@@ -71,7 +77,6 @@ release se evalúa en configuración):
 ./gradlew verifyAgendaQrArchitecture -PallowDebugSigningForRc=true
 ./gradlew :androidApp:assembleDebug -PallowDebugSigningForRc=true
 ./gradlew :androidApp:testDebugUnitTest -PallowDebugSigningForRc=true
-./gradlew :core:ui-lab:wasmJsBrowserDevelopmentRun -PallowDebugSigningForRc=true
 ```
 
 La lista completa de puertas, pruebas y validación por plataforma está en
@@ -81,5 +86,4 @@ validación de plataforma: Android e iOS se verifican por separado.
 ## 7. Documentación
 
 La documentación comienza en [`docs/README.md`](docs/README.md). Estado actual de
-implementación y límites: [`docs/STATE.md`](docs/STATE.md). El sistema visual vigente y sus fuentes normativas están en
-[`docs/05-design-system/README.md`](docs/05-design-system/README.md).
+implementación y límites: [`docs/STATE.md`](docs/STATE.md).

@@ -3,7 +3,10 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,18 +16,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqButtonVariant
-import com.agendaqr.core.ui.components.AqSectionTitle
-import com.agendaqr.core.ui.components.AqIcon
-import com.agendaqr.core.ui.components.AqIcons
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqModal
-import com.agendaqr.core.ui.components.AqTextInput
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqSpacing
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Context
 import com.agendaqr.destinations.domain.FieldLimits
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.CheckBox
+import io.github.composefluent.component.Icon
+import io.github.composefluent.component.Text
+import io.github.composefluent.component.TextField
+import io.github.composefluent.icons.regular.Search
 
 internal data class ContextSelection(
     val contextId: String? = null,
@@ -66,66 +68,53 @@ internal fun ContextPickerDialog(
     onCreateCtx: (name: String, note: String?, iconKey: String?) -> Unit,
     justCreatedContextId: String? = null,
 ) {
-    val toastHost: com.agendaqr.core.ui.components.AqToastHostState? = null
     var name by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var showCreateFields by remember { mutableStateOf(false) }
-    AqModal(
-        title = AppStrings.SeleccionarContexto,
-        dismissLabel = AppStrings.Cancelar,
-        onDismissRequest = onCancel,
-        content = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
-            ) {
-                if (contexts.isNotEmpty()) {
-                    AqSectionTitle(text = AppStrings.ContextosExistentes)
-                    contexts.forEach { ctx ->
-                        AqMenuItem(
-                            title = ctx.name,
-                            subtitle = ctx.note.orEmpty(),
-                            selected = selection.contextId == ctx.id,
-                            onClick = { onSelect(ctx.id) },
-                            leading = {
-                                AqIcon(
-                                    imageVector = AqIcons.Context,
-                                    contentDescription = null,
-                                    size = com.agendaqr.core.ui.theme.AqMetrics.IconSizeCompact,
-                                    tint = AqColor.TextSecondary,
-                                )
-                            },
-                        )
+
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(text = AppStrings.SeleccionarContexto)
+        if (contexts.isNotEmpty()) {
+            Text(text = AppStrings.ContextosExistentes)
+            contexts.forEach { ctx ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Icon(imageVector = Search, contentDescription = null)
+                    Text(text = ctx.name, modifier = Modifier.weight(1f))
+                    if (selection.contextId == ctx.id) {
+                        io.github.composefluent.component.CheckBox(checked = true, label = "", onCheckStateChange = {})
                     }
                 }
-                if (selection.canRemove) {
-                    AqButton(
-                        label = AppStrings.QuitarContexto,
-                        onClick = { onRemove() },
-                        variant = AqButtonVariant.Text,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                AqSectionTitle(text = AppStrings.CrearContexto)
-                AqTextInput(
-                    label = AppStrings.LabelNombre,
-                    value = name,
-                    onValueChange = { name = it },
-                )
-                AqTextInput(
-                    label = AppStrings.LabelNota,
-                    value = note,
-                    onValueChange = { note = it },
-                )
-                AqButton(
-                    label = AppStrings.Crear,
-                    onClick = {
-                        onCreateCtx(name, note, null)
-                    },
-                    variant = AqButtonVariant.Primary,
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
-        },
-    )
+        }
+        if (selection.canRemove) {
+            Button(onClick = { onRemove() }, modifier = Modifier.fillMaxWidth()) {
+                Text(text = AppStrings.QuitarContexto)
+            }
+        }
+        Text(text = AppStrings.CrearContexto)
+        TextField(
+            label = AppStrings.LabelNombre,
+            value = name,
+            onValueChange = { name = it },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextField(
+            label = AppStrings.LabelNota,
+            value = note,
+            onValueChange = { note = it },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Button(
+            onClick = { onCreateCtx(name, note, null) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(text = AppStrings.Crear)
+        }
+        Button(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+            Text(text = AppStrings.Cancelar)
+        }
+    }
 }

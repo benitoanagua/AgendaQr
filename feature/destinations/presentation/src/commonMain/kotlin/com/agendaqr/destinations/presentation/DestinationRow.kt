@@ -1,196 +1,111 @@
 package com.agendaqr.destinations.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.agendaqr.core.ui.components.AqAlert
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqButtonSize
-import com.agendaqr.core.ui.components.AqButtonVariant
-import com.agendaqr.core.ui.components.AqCheckbox
-import com.agendaqr.core.ui.components.AqEmptyPlaceholder
-import com.agendaqr.core.ui.components.AqFavoriteToggle
-import com.agendaqr.core.ui.components.AqHairline
-import com.agendaqr.core.ui.components.AqIcon
-import com.agendaqr.core.ui.components.AqIcons
-import com.agendaqr.core.ui.components.AqLoadMore
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqModal
-import com.agendaqr.core.ui.components.AqNavChromeState
-import com.agendaqr.core.ui.components.AqPullToRefresh
-import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqSectionTitle
-import com.agendaqr.core.ui.components.AqSegmentedControl
-import com.agendaqr.core.ui.components.AqSegmentedOption
-import com.agendaqr.core.ui.components.AqSelectionToolbar
-import com.agendaqr.core.ui.components.AqSkeletonBlock
-import com.agendaqr.core.ui.components.AqSwipeAction
-import com.agendaqr.core.ui.components.AqSwipeActions
-import com.agendaqr.core.ui.components.AqTag
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.components.AqToastHost
-import com.agendaqr.core.ui.components.AqTone
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqLayout
-import com.agendaqr.core.ui.theme.AqMetrics
-import com.agendaqr.core.ui.theme.AqSpacing
-import com.agendaqr.core.ui.theme.AqType
-import com.agendaqr.core.ui.theme.AqWeight
+import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Destination
-import com.agendaqr.core.ui.components.AqQuickAction
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.CheckBox
+import io.github.composefluent.component.Icon
+import io.github.composefluent.component.Text
+import io.github.composefluent.icons.regular.QrCode
+import io.github.composefluent.icons.regular.Star
+import io.github.composefluent.icons.regular.Trash
 
-/**
- * Mini-tarjeta del carrusel de favoritos: tile de identidad, nombre,
- * metadato y categoría real.
- */
 @Composable
 internal fun FavoriteDestinationCard(
     destination: Destination,
     onClick: () -> Unit,
 ) {
-    // La superficie presionable vive en el DS (feature/ sin clickable
-    // crudo): [AqMenuItem] con miniatura QR y nombre.
-    AqMenuItem(
-        title = destination.name.ifBlank { AppStrings.SinNombre },
-        leading = {
-            AqIcon(
-                imageVector = com.agendaqr.core.ui.components.AqIcons.QrCode,
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+            .background(FluentTheme.colors.background.solid.base),
+        contentAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = QrCode,
                 contentDescription = null,
-                size = com.agendaqr.core.ui.theme.AqMetrics.IconSizeCompact,
             )
-        },
-        trailing = {
+            Text(
+                text = destination.name.ifBlank { AppStrings.SinNombre },
+                modifier = Modifier.weight(1f),
+            )
             destination.category?.let {
-                AqTag(text = it)
+                Button(
+                    onClick = {},
+                    modifier = Modifier,
+                ) {
+                    Text(text = it)
+                }
             }
-        },
-        onClick = onClick,
-    )
+        }
+    }
 }
 
-/**
- * Fila del destino: miniatura QR a la izquierda, título con identidad y
- * favorito a la derecha.
- */
 @Composable
 fun DestinationRow(
     destination: Destination,
     onAction: (DestinationAction) -> Unit,
     showDivider: Boolean = false,
     onRequestDelete: ((Destination) -> Unit)? = null,
-    /** G3: fila seleccionada (modo selección por lote). */
     selected: Boolean = false,
-    /** G3: alterna la selección en vez de navegar (solo en modo selección). */
     onToggle: (() -> Unit)? = null,
-    /** G3: pulsación larga para entrar al modo selección (solo fuera de selección). */
     onLongClick: (() -> Unit)? = null,
-    /** G3: etiqueta accesible de la pulsación larga (copia del llamador). */
     onLongClickLabel: String? = null,
-    /** G3: las acciones de deslizamiento se deshabilitan en modo selección. */
     swipeEnabled: Boolean = true,
 ) {
-    // Fila del destino: ícono QR a la izquierda, título con identidad y
-    // favorito a la derecha.
     val rowContent = @Composable {
-        AqMenuItem(
-            title = destination.name.ifBlank { AppStrings.SinNombre },
-            subtitle = destinationSubtitle(destination),
-            showDivider = showDivider,
-            dense = true,
-            // D1: fuera de modo selección el tap abre el detalle; en modo
-            // selección el tap alterna la selección (onToggle no nulo).
-            onClick = {
-                if (onToggle != null) onToggle() else onAction(DestinationAction.Open(destination.id))
-            },
-            // D1: pulsación larga entra al modo selección con etiqueta
-            // accesible (como UnassociatedScreen / OperationListContent).
-            onLongClick = onLongClick,
-            onLongClickLabel = onLongClickLabel,
-            leading = {
-                if (selected) {
-                    AqCheckbox(
-                        label = "",
-                        checked = selected,
-                        onCheckedChange = { onToggle?.invoke() },
-                    )
-                } else {
-                    AqIcon(
-                        imageVector = com.agendaqr.core.ui.components.AqIcons.QrCode,
-                        contentDescription = null,
-                        size = com.agendaqr.core.ui.theme.AqMetrics.IconSizeCompact,
-                    )
-                }
-            },
-            trailing = {
-                Row(
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (selected) {
+                CheckBox(
+                    checked = selected,
+                    label = "",
+                    disabled = onToggle == null,
+                    onCheckStateChange = { onToggle?.invoke() },
+                )
+            } else {
+                Icon(
+                    imageVector = QrCode,
+                    contentDescription = null,
+                )
+            }
+            Text(
+                text = destination.name.ifBlank { AppStrings.SinNombre },
+                modifier = Modifier.weight(1f),
+            )
+            Row(
+                modifier = Modifier,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(
+                    onClick = { onAction(DestinationAction.ToggleFavorite(destination)) },
                     modifier = Modifier,
-                    horizontalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    AqFavoriteToggle(
-                        favorite = destination.favorite,
-                        // Nombre único por fila: el contrato del árbol de
-                        // accesibilidad prohíbe destinos repetidos.
-                        contentDescription = (
-                            if (destination.favorite) {
-                                AppStrings.QuitarFavorito
-                            } else {
-                                AppStrings.MarcarFavorito
-                            }
-                            ) + ": " + destination.name.ifBlank { AppStrings.SinNombre },
-                        onCheckedChange = { onAction(DestinationAction.ToggleFavorite(destination)) },
+                    Text(
+                        text = if (destination.favorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito,
                     )
                 }
-            },
-        )
-    }
-
-    if (onRequestDelete != null) {
-        val swipeActions = listOf(
-            AqSwipeAction(
-                label = if (destination.favorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito,
-                icon = com.agendaqr.core.ui.components.AqIcons.Favorite,
-                backgroundColor = AqColor.EmphasisFill,
-                contentColor = AqColor.InverseOnSurface,
-                onAction = { onAction(DestinationAction.ToggleFavorite(destination)) },
-            ),
-            AqSwipeAction(
-                label = AppStrings.Eliminar,
-                icon = com.agendaqr.core.ui.components.AqIcons.Trash,
-                backgroundColor = AqColor.DangerFill,
-                contentColor = AqColor.InverseOnSurface,
-                onAction = { onRequestDelete(destination) },
-            ),
-        )
-        AqSwipeActions(actions = swipeActions, enabled = swipeEnabled) {
-            rowContent()
+            }
         }
-    } else {
-        rowContent()
     }
-}
 
-/**
- * Subtítulo de la fila del destino.
- */
-internal fun destinationSubtitle(destination: Destination): String? {
-    val generic = destination.name.isBlank() ||
-        destination.name.startsWith(AppStrings.QrImportado)
-    return when {
-        generic && destination.name.isBlank() ->
-            AppStrings.AnadidoEl + formatDate(destination.createdAt)
-        generic -> AppStrings.ImportadoEl + formatDate(destination.createdAt)
-        else -> destination.note ?: destination.category
-    }
+    rowContent()
 }

@@ -1,30 +1,20 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.agendaqr.core.ui.components.AqAlert
-import com.agendaqr.core.ui.components.AqEditorialHeader
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqButtonVariant
-import com.agendaqr.core.ui.components.AqEmptyPlaceholder
-import com.agendaqr.core.ui.components.AqIcons
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqQrPreview
-import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqSectionTitle
-import com.agendaqr.core.ui.components.AqTone
-import com.agendaqr.core.ui.theme.AqSize
-import com.agendaqr.core.ui.theme.AqSpacing
+import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.QrAsset
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.Icon
+import io.github.composefluent.component.Text
+import io.github.composefluent.icons.regular.QrCode
+import io.github.composefluent.icons.regular.Search
 
-/** S09/S12 — revisar lote de QR. Sin errores muestra los assets y la acción
- *  "Guardar"; con error muestra "Reintentar" (guarda de nuevo) y "Cerrar".
- *  Cada fila usa la anatomía del spec de lista: miniatura QR ([AqQrPreview]),
- *  título = contenido decodificado (evidencia de lo entendido, truncado a
- *  una línea) y divisor entre filas. El payload largo nunca se expone
- *  completo: el texto decodificado se elide con «…». */
 @Composable
 fun ImportReviewScreen(
     assets: List<QrAsset>,
@@ -34,66 +24,52 @@ fun ImportReviewScreen(
     onClearError: () -> Unit = {},
     onRetryError: () -> Unit = {},
 ) {
-    AqScreen(
-        title = "",
-        onBack = onBack,
-        backLabel = AppStrings.Volver,
-        bottomAction = if (error == null && assets.isNotEmpty()) {
-            {
-                AqButton(
-                    label = AppStrings.Guardar,
-                    onClick = onSaveAll,
-                    variant = AqButtonVariant.Primary,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        } else {
-            null
-        },
-        scrollable = true,
-    ) {
-        // §S09: header editorial con título del lote de importación.
-        AqEditorialHeader(
-            title = AppStrings.RevisarImportacion,
-            overflowActions = emptyList(),
-            overflowLabel = "",
-        )
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(text = AppStrings.RevisarImportacion, style = FluentTheme.typography.title)
         if (error != null) {
-            AqAlert(
-                tone = AqTone.Danger,
-                message = error.display(),
-                confirmLabel = AppStrings.ErrorReintentar,
-                onConfirm = onSaveAll,
-                dismissLabel = AppStrings.Cerrar,
-                onDismiss = onClearError,
+            io.github.composefluent.component.InfoBar(
+                title = { Text(text = error.display()) },
+                message = { Text(text = "") },
+                closeAction = onClearError,
             )
         } else if (assets.isEmpty()) {
-            AqEmptyPlaceholder(
-                icon = AqIcons.Search,
-                title = AppStrings.SinElementosParaRevisar,
-                subtitle = AppStrings.emptyDestinationsHint,
-            )
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                verticalArrangement = androidx.compose.ui.Alignment.Center,
+            ) {
+                Icon(imageVector = Search, contentDescription = null)
+                Text(text = AppStrings.SinElementosParaRevisar)
+            }
         } else {
-            AqSectionTitle(
-                text = AppStrings.ElementosARevisar + " (" + assets.size + ")",
-            )
-            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(AqSpacing.Sm)) {
+            Text(text = AppStrings.ElementosARevisar + " (" + assets.size + ")")
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
                 assets.forEachIndexed { index, asset ->
-                    AqMenuItem(
-                        title = asset.content?.takeIf { it.isNotBlank() }
-                            ?: AppStrings.QrSinNombre,
-                        subtitle = null,
-                        dense = true,
-                        leading = {
-                            AqQrPreview(
-                                encodedQr = asset.encoded,
-                                size = AqSize.Md,
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                            .background(FluentTheme.colors.background.solid.base),
+                        contentAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        ) {
+                            Icon(imageVector = QrCode, contentDescription = null)
+                            Text(
+                                text = asset.content?.takeIf { it.isNotBlank() } ?: AppStrings.QrSinNombre,
+                                modifier = Modifier.weight(1f),
                             )
-                        },
-                        titleMaxLines = 1,
-                        showDivider = index < assets.lastIndex,
-                    )
+                        }
+                    }
                 }
+            }
+        }
+        if (error == null && assets.isNotEmpty()) {
+            Button(
+                onClick = onSaveAll,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(text = AppStrings.Guardar)
             }
         }
     }

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
@@ -24,11 +25,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import com.agendaqr.core.ui.components.AqMediaFrame
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqMetrics
-import com.agendaqr.core.ui.theme.AqType
+import androidx.compose.ui.unit.dp
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -82,7 +81,7 @@ private suspend fun openPdf(bytes: ByteArray, context: android.content.Context):
             descriptor = openedDescriptor
             val openedRenderer = PdfRenderer(openedDescriptor)
             renderer = openedRenderer
-            require(openedRenderer.pageCount > 0) { "El PDF no contiene páginas" }
+            require(openedRenderer.pageCount > 0) { "El PDF no contiene p\u00e1ginas" }
             PdfDocumentHandle(file, openedDescriptor, openedRenderer)
         } catch (error: Throwable) {
             runCatching { renderer?.close() }
@@ -107,7 +106,11 @@ actual fun ComprobantePreview(bytes: ByteArray, mimeType: String?, modifier: Mod
     val bitmap = remember(bytes) {
         runCatching { android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull()
     }
-    AqMediaFrame(modifier = modifier.fillMaxWidth().heightIn(min = AqMetrics.QrPreviewSize)) {
+    Box(
+        modifier = modifier.fillMaxWidth().heightIn(min = 240.dp)
+            .background(FluentTheme.colors.background.solid.base),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
         if (bitmap != null) {
             Image(
                 bitmap = bitmap,
@@ -116,9 +119,7 @@ actual fun ComprobantePreview(bytes: ByteArray, mimeType: String?, modifier: Mod
                 contentScale = ContentScale.Fit,
             )
         } else {
-            Box(Modifier.fillMaxSize()) {
-                AqText(AppStrings.VistaPreviaNoDisponible, size = AqType.Label, color = AqColor.TextSecondary)
-            }
+            Text(text = AppStrings.VistaPreviaNoDisponible, style = FluentTheme.typography.caption)
         }
     }
 }
@@ -138,11 +139,10 @@ private fun PdfComprobantePreview(bytes: ByteArray, modifier: Modifier) {
         onDispose { document?.close() }
     }
     val handle = document
-    AqMediaFrame(
-        modifier = modifier.fillMaxWidth().heightIn(
-            min = AqMetrics.QrPreviewSize,
-            max = AqMetrics.DialogListMaxHeight,
-        ),
+    Box(
+        modifier = modifier.fillMaxWidth().heightIn(min = 240.dp, max = 320.dp)
+            .background(FluentTheme.colors.background.solid.base),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         when {
             handle != null -> {
@@ -156,8 +156,8 @@ private fun PdfComprobantePreview(bytes: ByteArray, modifier: Modifier) {
                     }
                 }
             }
-            failed -> AqText(AppStrings.PdfAdjuntoSinVistaPrevia, size = AqType.Label, color = AqColor.TextSecondary)
-            else -> AqText(AppStrings.AbriendoComprobante, size = AqType.Label, color = AqColor.TextSecondary)
+            failed -> Text(text = AppStrings.PdfAdjuntoSinVistaPrevia, style = FluentTheme.typography.caption)
+            else -> Text(text = AppStrings.AbriendoComprobante, style = FluentTheme.typography.caption)
         }
     }
 }

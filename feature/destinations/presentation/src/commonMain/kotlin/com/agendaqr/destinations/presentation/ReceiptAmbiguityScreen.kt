@@ -2,7 +2,10 @@ package com.agendaqr.destinations.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -10,32 +13,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqButtonSize
-import com.agendaqr.core.ui.components.AqButtonVariant
-import com.agendaqr.core.ui.components.AqDockAction
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqSectionTitle
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.components.AqToastHost
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqSize
-import com.agendaqr.core.ui.theme.AqSpacing
-import com.agendaqr.core.ui.theme.AqType
-import com.agendaqr.core.ui.theme.AqWeight
+import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Operation
+import com.agendaqr.destinations.domain.OperationsUiState
+import com.agendaqr.destinations.domain.OperationsViewModel
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.CheckBox
+import io.github.composefluent.component.Text
 
-/**
- * S11 — Resolución de ambigüedad.
- *
- * Muestra los candidatos de operación sugeridos para un comprobante entrante.
- * El usuario debe seleccionar uno antes de continuar; la selección no modifica
- * los datos hasta que se confirma con "Continuar".
- *
- * Nunca asocia automáticamente candidatos ambiguos.
- */
-@Composable
 internal fun ReceiptAmbiguityScreen(
     state: OperationsUiState,
     viewModel: OperationsViewModel,
@@ -52,97 +38,39 @@ internal fun ReceiptAmbiguityScreen(
 
     val canContinue = selectedOperationId != null
 
-    val toastHost = appHosts?.toastHost
-
-    AqScreen(
-        title = AppStrings.ACualCorresponde,
-        onBack = onBack,
-        backLabel = AppStrings.Volver,
-        bottomAction = {
-            AqDockAction(
-                label = AppStrings.Continuar,
-                onClick = {
-                    selectedOperationId?.let { id ->
-                        viewModel.onAction(OperationAction.AssociateIncoming(id))
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(text = AppStrings.ACualCorresponde, style = FluentTheme.typography.title)
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            ComprobantePreviewHost(bytes = incoming.bytes, mimeType = incoming.mimeType, modifier = Modifier.fillMaxWidth())
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(text = incoming.mimeType?.takeIf { it.isNotBlank() } ?: AppStrings.TipoComprobante, style = FluentTheme.typography.bodyStrong)
+                Text(text = AppStrings.SeleccionarOperacion, style = FluentTheme.typography.title)
+                if (candidates.isEmpty()) {
+                    Text(text = AppStrings.noOperationsAvailable)
+                } else {
+                    candidates.forEach { op ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            io.github.composefluent.component.CheckBox(
+                                checked = selectedOperationId == op.id,
+                                label = op.personOrEntity ?: op.concept ?: AppStrings.TipoActividad,
+                                onCheckStateChange = { selectedOperationId = if (it) op.id else null },
+                            )
+                        }
                     }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                enabled = canContinue && !state.isSavingOperation,
-                isLoading = state.isSavingOperation,
-            )
-        },
-        toastHost = toastHost?.let { host -> { AqToastHost(host) } },
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(AqSpacing.Md),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // Vista previa del comprobante entrante.
-            ComprobantePreviewHost(
-                bytes = incoming.bytes,
-                mimeType = incoming.mimeType,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            // Nombre del archivo.
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(AqSize.Xs),
-            ) {
-                AqText(
-                    text = incoming.mimeType?.takeIf { it.isNotBlank() } ?: AppStrings.TipoComprobante,
-                    size = AqType.Body,
-                    color = AqColor.TextPrimary,
-                    fontWeight = AqWeight.SemiBold,
-                )
-            }
-
-            // Candidatos para seleccionar.
-            AqSectionTitle(text = AppStrings.SeleccionarOperacion)
-            if (candidates.isEmpty()) {
-                AqText(
-                    text = AppStrings.noOperationsAvailable,
-                    size = AqType.BodySm,
-                    color = AqColor.TextSecondary,
-                )
-            } else {
-                candidates.forEach { op ->
-                    AqMenuItem(
-                        title = op.personOrEntity
-                            ?: op.concept
-                            ?: AppStrings.TipoActividad,
-                        subtitle = formatDate(op.occurredAt),
-                        dense = true,
-                        selected = selectedOperationId == op.id,
-                        onClick = { selectedOperationId = op.id },
-                    )
+                }
+                Button(onClick = { selectedOperationId?.let { id -> viewModel.onAction(OperationAction.AssociateIncoming(id)) } }, disabled = !canContinue, modifier = Modifier.fillMaxWidth()) {
+                    Text(text = AppStrings.Continuar)
+                }
+                Button(onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false)) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(text = AppStrings.GuardarSinAsociar)
+                }
+                Button(onClick = { viewModel.onAction(OperationAction.ClearIncoming) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(text = AppStrings.Cancelar)
                 }
             }
-
-            // Guardar sin asociar (resultado legítimo).
-            AqButton(
-                label = AppStrings.GuardarSinAsociar,
-                onClick = {
-                    viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false))
-                },
-                variant = AqButtonVariant.Text,
-                size = AqButtonSize.Medium,
-                modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isSavingOperation,
-                isLoading = state.isSavingOperation,
-            )
-
-            // Cancelar: abandona la intención sin guardar.
-            AqButton(
-                label = AppStrings.Cancelar,
-                onClick = {
-                    viewModel.onAction(OperationAction.ClearIncoming)
-                },
-                variant = AqButtonVariant.Text,
-                size = AqButtonSize.Medium,
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
 }

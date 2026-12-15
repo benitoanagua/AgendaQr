@@ -2,10 +2,11 @@ package com.agendaqr.destinations.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,98 +16,65 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.agendaqr.core.ui.components.AqAccordion
-import com.agendaqr.core.ui.components.AqAlert
-import com.agendaqr.core.ui.components.AqAmountInput
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqButtonSize
-import com.agendaqr.core.ui.components.AqButtonVariant
-import com.agendaqr.core.ui.components.AqCheckbox
-import com.agendaqr.core.ui.components.AqChip
-import com.agendaqr.core.ui.components.AqEmptyPlaceholder
-import com.agendaqr.core.ui.components.AqFieldState
-import com.agendaqr.core.ui.components.AqIcon
-import com.agendaqr.core.ui.components.AqIcons
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqModal
-import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqSectionTitle
-import com.agendaqr.core.ui.components.AqSegmentedControl
-import com.agendaqr.core.ui.components.AqSegmentedOption
-import com.agendaqr.core.ui.components.AqSwitch
-import com.agendaqr.core.ui.components.AqTag
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.components.AqTextArea
-import com.agendaqr.core.ui.components.AqTextInput
-import com.agendaqr.core.ui.components.AqToastHost
-import com.agendaqr.core.ui.components.AqTone
-import com.agendaqr.core.ui.components.rememberAqFormFocus
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqMetrics
-import com.agendaqr.core.ui.theme.AqSpacing
-import com.agendaqr.core.ui.theme.AqSquircles
-import com.agendaqr.core.ui.theme.AqType
-import com.agendaqr.core.ui.theme.AqWeight
+import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.*
-import kotlin.time.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.CheckBox
+import io.github.composefluent.component.Chip
+import io.github.composefluent.component.Icon
+import io.github.composefluent.component.Text
+import io.github.composefluent.component.TextField
+import io.github.composefluent.icons.regular.Store
+import io.github.composefluent.icons.regular.Wallet
 
-/** Selector de moneda (BOB / USD / otra). Extraído de OperationEditorScreen (A-11). */
-@Composable
 internal fun OperationCurrencySelector(
     currency: String,
     customOpen: Boolean,
     onCurrencyChange: (String) -> Unit,
     onCustomOpenChange: (Boolean) -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
-    ) {
-        AqText(
-            text = AppStrings.LabelMoneda,
-            size = AqType.Label,
-            color = AqColor.TextPrimary,
-        )
-        AqSegmentedControl(
-            options = listOf(
-                com.agendaqr.core.ui.components.AqSegmentedOption(AppStrings.MonedaBob),
-                com.agendaqr.core.ui.components.AqSegmentedOption(AppStrings.MonedaUsd),
-                com.agendaqr.core.ui.components.AqSegmentedOption(
-                    label = if (customOpen && currency.isNotBlank()) currency.trim().uppercase() else AppStrings.MonedaOtra,
-                ),
-            ),
-            selectedIndex = when {
-                currency == AppStrings.MonedaBob -> 0
-                currency == AppStrings.MonedaUsd -> 1
-                customOpen -> 2
-                else -> -1
-            },
-            onSelect = { index ->
-                when (index) {
-                    0 -> { onCurrencyChange(AppStrings.MonedaBob); onCustomOpenChange(false) }
-                    1 -> { onCurrencyChange(AppStrings.MonedaUsd); onCustomOpenChange(false) }
-                    2 -> {
-                        if (currency == AppStrings.MonedaBob || currency == AppStrings.MonedaUsd) { onCurrencyChange("") }
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(text = AppStrings.LabelMoneda, style = FluentTheme.typography.labelLarge)
+        io.github.composefluent.component.SegmentedControl(
+            modifier = Modifier.fillMaxWidth(),
+            content = {
+                io.github.composefluent.component.SegmentedButton(
+                    checked = currency == AppStrings.MonedaBob,
+                    onCheckedChanged = {
+                        onCurrencyChange(AppStrings.MonedaBob)
+                        onCustomOpenChange(false)
+                    },
+                    text = { Text(text = AppStrings.MonedaBob) },
+                )
+                io.github.composefluent.component.SegmentedButton(
+                    checked = currency == AppStrings.MonedaUsd,
+                    onCheckedChanged = {
+                        onCurrencyChange(AppStrings.MonedaUsd)
+                        onCustomOpenChange(false)
+                    },
+                    text = { Text(text = AppStrings.MonedaUsd) },
+                )
+                io.github.composefluent.component.SegmentedButton(
+                    checked = customOpen,
+                    onCheckedChanged = {
                         onCustomOpenChange(true)
-                    }
-                }
+                    },
+                    text = { Text(text = if (customOpen && currency.isNotBlank()) currency.trim().uppercase() else AppStrings.MonedaOtra) },
+                )
             },
         )
         if (customOpen) {
-            AqTextInput(
+            TextField(
                 label = AppStrings.CodigoMoneda,
                 value = currency,
                 onValueChange = onCurrencyChange,
-                leadingIcon = com.agendaqr.core.ui.components.AqIcons.Wallet,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
 }
 
-/** Persona/entidad, sugerencias recientes y contexto. */
-@Composable
 internal fun OperationDetailsSection(
     person: String,
     onPersonChange: (String) -> Unit,
@@ -115,52 +83,39 @@ internal fun OperationDetailsSection(
     contextSelection: ContextSelection,
     onOpenContextPicker: () -> Unit,
 ) {
-    AqSectionTitle(text = AppStrings.DetallesDeLaActividad)
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
-    ) {
-        AqTextInput(
+    Text(text = AppStrings.DetallesDeLaActividad, style = FluentTheme.typography.title)
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        io.github.composefluent.component.TextField(
             label = AppStrings.LabelPersonaOEntidad,
             value = person,
             onValueChange = onPersonChange,
-            maxLength = FieldLimits.PersonaOEntidad,
-            leadingIcon = com.agendaqr.core.ui.components.AqIcons.Store,
+            modifier = Modifier.fillMaxWidth(),
         )
         val counterparts = remember(operations) { recentCounterparts(operations) }
         if (counterparts.isNotEmpty()) {
-            // Chips de contraparte reciente: scroll horizontal para que
-            // ninguna etiqueta quede elidida a 360 dp (contrato de
-            // controles truncables).
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 counterparts.forEach { c ->
-                    AqChip(
-                        text = c,
+                    io.github.composefluent.component.Chip(
+                        label = c,
                         selected = person.trim() == c,
                         onClick = { onPersonChange(c) },
                     )
                 }
             }
         }
-        AqMenuItem(
-            title = contextSelection.contextId?.let { id ->
-                AppStrings.ParaContextoElegido + (contexts.firstOrNull { it.id == id }?.name ?: AppStrings.ContextoGenerico)
-            } ?: AppStrings.ParaElegirContexto,
-            subtitle = AppStrings.PuedesSinContexto,
-            dense = true,
-            onClick = onOpenContextPicker,
-            leading = {
-                AqIcon(
-                    imageVector = com.agendaqr.core.ui.components.AqIcons.QrCode,
-                    contentDescription = null,
-                    tint = AqColor.TextSecondary,
-                )
-            },
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(imageVector = io.github.composefluent.icons.regular.QrCode, contentDescription = null)
+            Text(
+                text = contextSelection.contextId?.let { id ->
+                    AppStrings.ParaContextoElegido + (contexts.firstOrNull { it.id == id }?.name ?: AppStrings.ContextoGenerico)
+                } ?: AppStrings.ParaElegirContexto,
+            )
+        }
     }
 }

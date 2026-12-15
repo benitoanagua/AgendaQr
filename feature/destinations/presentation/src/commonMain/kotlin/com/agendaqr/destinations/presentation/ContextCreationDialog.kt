@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -13,30 +14,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.agendaqr.core.ui.components.AqIcon
-import com.agendaqr.core.ui.components.AqIcons
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqModal
-import com.agendaqr.core.ui.components.AqSectionTitle
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.components.AqTextInput
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqMetrics
-import com.agendaqr.core.ui.theme.AqSpacing
+import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.resolveContextIconKey
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.Icon
+import io.github.composefluent.component.Text
+import io.github.composefluent.component.TextField
+import io.github.composefluent.icons.regular.SearchSquare
+import androidx.compose.ui.graphics.vector.ImageVector
 
 private val CONTEXT_ICON_KEYS = listOf("basket", "store", "wrench", "coffee", "folder")
 
-/** Icono asociado a cada clave de contexto. */
-internal fun contextIconVector(iconKey: String): androidx.compose.ui.graphics.vector.ImageVector = when (iconKey) {
-    "basket" -> AqIcons.Basket
-    "store" -> AqIcons.Store
-    "wrench" -> AqIcons.Edit
-    "coffee" -> AqIcons.Context
-    else -> AqIcons.Context
-}
+internal fun contextIconVector(iconKey: String): ImageVector = SearchSquare
 
-/** Etiqueta visible de cada clave de icono. */
 private fun contextIconLabel(iconKey: String): String = when (iconKey) {
     "basket" -> "Cesta"
     "store" -> "Tienda"
@@ -45,10 +36,6 @@ private fun contextIconLabel(iconKey: String): String = when (iconKey) {
     else -> "Carpeta"
 }
 
-/**
- * Diálogo de creación de contexto (S06/S08). Solicita nombre, nota opcional
- * e ícono de contexto, y confirma mediante [onConfirmCreate].
- */
 @Composable
 internal fun ContextCreationDialog(
     onConfirmCreate: (name: String, note: String?, iconKey: String?) -> Unit,
@@ -57,49 +44,43 @@ internal fun ContextCreationDialog(
     var name by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var selectedIconKey by remember { mutableStateOf("folder") }
-    AqModal(
-        title = AppStrings.CrearContexto,
-        dismissLabel = AppStrings.Cancelar,
-        confirmLabel = AppStrings.Crear,
-        onDismissRequest = onDismiss,
-        onConfirm = { onConfirmCreate(name, note.takeIf { it.isNotBlank() }, selectedIconKey.takeIf { it.isNotBlank() }) },
-    ) {
-        Column(
+
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        TextField(
+            value = name,
+            onValueChange = { name = it },
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm),
-        ) {
-            AqTextInput(
-                label = AppStrings.Nombre,
-                value = name,
-                onValueChange = { name = it },
-            )
-            AqTextInput(
-                label = AppStrings.Nota,
-                value = note,
-                onValueChange = { note = it },
-            )
-            AqSectionTitle(text = AppStrings.Icono)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
-            ) {
-                CONTEXT_ICON_KEYS.forEach { key ->
-                    val selected = selectedIconKey == key
-                    AqMenuItem(
-                        title = contextIconLabel(key),
-                        leading = {
-                            AqIcon(
-                                imageVector = contextIconVector(key),
-                                contentDescription = null,
-                                size = AqMetrics.IconSizeCompact,
-                                tint = if (selected) AqColor.BrandFill else AqColor.TextSecondary,
-                            )
-                        },
-                        onClick = { selectedIconKey = key },
-                        showDivider = false,
-                        selected = selected,
+        )
+        TextField(
+            value = note,
+            onValueChange = { note = it },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(text = AppStrings.Icono)
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            CONTEXT_ICON_KEYS.forEach { key ->
+                val selected = selectedIconKey == key
+                Button(
+                    onClick = { selectedIconKey = key },
+                    modifier = Modifier,
+                ) {
+                    Icon(
+                        imageVector = contextIconVector(key),
+                        contentDescription = null,
                     )
+                    Text(text = contextIconLabel(key))
                 }
+            }
+        }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Button(onClick = onDismiss) {
+                Text(text = AppStrings.Cancelar)
+            }
+            Button(
+                onClick = { onConfirmCreate(name, note.takeIf { it.isNotBlank() }, selectedIconKey.takeIf { it.isNotBlank() }) },
+                modifier = Modifier,
+            ) {
+                Text(text = AppStrings.Crear)
             }
         }
     }

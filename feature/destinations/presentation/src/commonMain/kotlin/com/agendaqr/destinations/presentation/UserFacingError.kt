@@ -1,7 +1,5 @@
 package com.agendaqr.destinations.presentation
 
-import com.agendaqr.core.ui.components.AqBannerAction
-
 /**
  * Error listo para mostrar  — spec congelada §10:
  * "Todo error debe responder: qué ocurrió, qué pasó con los datos y qué
@@ -25,20 +23,22 @@ data class UserFacingError(
 }
 
 /**
- * Acciones de banner derivadas del error, para usar con [AqAlert].
+ * Acciones de banner derivadas del error.
  *
  * - [ErrorAction.Retry]: dos acciones: reintentar ([onRetry]) y descartar
  *   ([onClear]) con [AppStrings.Descartar].
  * - Cualquier otra acción: una sola acción (la etiqueta de [ErrorAction],
  *   [onClear]) y sin descarte, para no duplicar comportamiento.
  */
+data class BannerAction(val label: String, val onClick: () -> Unit)
+
 fun UserFacingError.bannerActions(
     onRetry: () -> Unit,
     onClear: () -> Unit,
-): Pair<AqBannerAction?, AqBannerAction?> = when (action) {
-    ErrorAction.Retry -> AqBannerAction(action.label, onRetry) to
-        AqBannerAction(AppStrings.Descartar, onClear)
-    else -> AqBannerAction(action.label, onClear) to null
+): Pair<BannerAction?, BannerAction?> = when (action) {
+    ErrorAction.Retry -> BannerAction(action.label, onRetry) to
+        BannerAction(AppStrings.Descartar, onClear)
+    else -> BannerAction(action.label, onClear) to null
 }
 
 /** Acciones que un error recuperable puede ofrecer. */

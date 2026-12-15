@@ -3,6 +3,7 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,14 +14,10 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.agendaqr.core.ui.components.AqAlert
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.components.AqTone
-import com.agendaqr.core.ui.theme.AqSpacing
-import com.agendaqr.core.ui.theme.AqTheme
 import com.agendaqr.destinations.data.LocalProfileScope
 import com.agendaqr.destinations.data.createLocalProfileRepository
 import com.agendaqr.destinations.data.createLocalProtectionRepository
@@ -28,6 +25,8 @@ import com.agendaqr.destinations.data.platformBiometricGate
 import com.agendaqr.destinations.domain.BiometricAvailability
 import com.agendaqr.destinations.domain.BiometricAuthResult
 import com.agendaqr.destinations.domain.DEMO_PROFILE_ID
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Text
 import kotlinx.coroutines.launch
 
 /**
@@ -35,10 +34,12 @@ import kotlinx.coroutines.launch
  *
  * Gestiona el perfil local, la protección (PIN), el onboarding, el bloqueo
  * y el modo demostración. Sin dependencias de red ni backend (ADR-0069).
+ *
+ * FluentTheme es la única autoridad visual; no existe AqTheme ni MaterialTheme.
  */
 @Composable
 fun AgendaQrApp() {
-    AqTheme {
+    FluentTheme {
         val profile = remember {
             val repository = createLocalProfileRepository()
             val created = repository.getOrCreate()
@@ -102,32 +103,27 @@ fun AgendaQrApp() {
                     horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
                     verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                 ) {
-                    com.agendaqr.core.ui.components.AqCircularLoader(
-                        loaderSize = com.agendaqr.core.ui.theme.AqSize.Md,
-                        contentDescription = null,
+                    ProgressRing(modifier = Modifier.size(24.dp))
+                    Text(
+                        text = AppStrings.Cargando,
+                        color = io.github.composefluent.FluentTheme.colors.text.text.secondary,
                     )
-                    AqText(AppStrings.Cargando, color = com.agendaqr.core.ui.theme.AqColor.TextSecondary)
                 }
             }
             demoShowing -> {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(
-                                horizontal = AqSpacing.ScreenMargin,
-                                vertical = AqSpacing.Sm,
+                                horizontal = 16.dp,
+                                vertical = 4.dp,
                             ),
                     ) {
-                        AqAlert(
-                            tone = AqTone.Info,
-                            title = AppStrings.ModoDemostracion,
-                            message = AppStrings.DemostracionAislada,
-                            dismissLabel = AppStrings.SalirDeDemostracion,
-                            onDismiss = ::exitDemo,
-                            modifier = Modifier.testTag("am-status-banner"),
+                        InfoBar(
+                            title = { Text(text = AppStrings.ModoDemostracion) },
+                            message = { Text(text = AppStrings.DemostracionAislada) },
+                            closeAction = { exitDemo() },
                         )
                     }
                     AgendaQrLocalApp(
@@ -161,4 +157,31 @@ fun AgendaQrApp() {
             )
         }
     }
+}
+
+/** Indicador de carga circular (ProgressRing de Fluent). */
+@Composable
+private fun ProgressRing(modifier: Modifier = Modifier) {
+    io.github.composefluent.component.ProgressRing(
+        modifier = modifier,
+        size = 24.dp,
+        color = io.github.composefluent.FluentTheme.colors.fillAccent.default,
+    )
+}
+
+/** Banner informativo de Fluent (InfoBar) usado como sustituto de AqAlert. */
+@Composable
+internal fun InfoBar(
+    title: @Composable () -> Unit,
+    message: @Composable () -> Unit,
+    closeAction: () -> Unit,
+) {
+    io.github.composefluent.component.InfoBar(
+        title = title,
+        message = message,
+        closeAction = {
+            Text(text = "Cerrar")
+            closeAction()
+        },
+    )
 }
