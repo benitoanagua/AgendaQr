@@ -64,10 +64,8 @@ evalúa en configuración).
 | Layout | `LayoutReferenceTest` (presentación) | escenarios claro/oscuro a 360 dp y textos largos, verificados por aserciones de layout (ADR-0007); ya no se verifican raíces a anchos alternativos, en tablet ni con fuente al 200 % |
 | Arranque local-first y PIN | `:feature:destinations:presentation:testDebugUnitTest --tests "*AgendaQrLocalStartupTest"` | arranque real sin cuenta, perfil local, desbloqueo |
 | Máquina de estados del acceso local | `--tests "*LocalAccessGateTest"` | configurar → desbloquear → bloquear, saneado, intentos, bloqueo temporal |
-| Biometría (atajo fail-closed) + demo | `--tests "*LocalAccessBiometricTest" --tests "*DemoDataTest" --tests "*DemoSeederTest"` | éxito biométrico desbloquea, fallo conserva bloqueo + fallback PIN; dataset demo determinista, siembra idempotente y aislada |
-| Mapeo biométrico de plataforma + fail-closed | `--tests "*BiometricPromptErrorMappingTest"` (androidUnitTest de `:feature:destinations:data`) | códigos `BiometricPrompt` → contrato compartido; ningún código de error desbloquea; sin Activity host → `Unavailable` |
-| Migración de bytes heredados | `--tests "*LegacyComprobanteBytesMigrationTest"` | idempotencia, no-borrado del origen, fallo parcial sin aborto, reintento recupera, aislamiento por propietario |
-| Namespace por perfil + migración | `--tests "*LocalIdentityTest"` | claves por perfil, detección heredada por claves sin cliente remoto, migración idempotente |
+| Contrato de biometría (solo lógica de UI) + demo | `--tests "*LocalAccessBiometricTest" --tests "*DemoDataTest"` | prueba estados de éxito/fallo con dobles; no valida integración nativa ni hardware. `DemoDataTest` cubre el dataset demo |
+| Perfil local | `--tests "*LocalProfileRepositoryTest"` | creación idempotente y lectura del perfil; no prueba migración de datos heredados |
 | Contrato de QR | `--tests "*QrPreviewContractTest"` | fixture es QR real; bytes del dominio → imagen; payload no-imagen → error |
 | Contrato de no solapamiento | `:core:ui:testDebugUnitTest --tests "*AqScaffoldOverlapContractTest"` | el contenido termina por encima del dock/FAB |
 | Ensamblado Android | `:androidApp:assembleDebug` / `assembleRelease` | compilación del host |
