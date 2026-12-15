@@ -109,7 +109,7 @@ Tareas Gradle equivalentes:
 
 | Verificación | Tarea Gradle |
 |---|---|
-| Gate de design system | `./gradlew verifyDesignSystemCompliance` + `verifyControlMinSize` |
+| Gate de design system | `./gradlew verifyDesignSystemCompliance` + `:core:ui:testDebugUnitTest` (geometría y área táctil) |
 | Aceptación de Supabase | `DATABASE_URL=... ./gradlew :supabase:acceptance:test` |
 
 ## 4. Arranque local-first
