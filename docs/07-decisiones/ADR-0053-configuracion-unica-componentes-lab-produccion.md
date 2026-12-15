@@ -1,21 +1,21 @@
-# ADR-0053 — Configuración única de componentes para Lab, galería y producción
+# ADR-0053 — Componentes de producción y showroom desacoplados
 
 **Estado:** ACEPTADO
 **Relacionado:** ADR-0049, ADR-0052, ADR-0063.
 
 ## Contexto
 
-Lab y galería mantenían composiciones de muestra independientes, de modo que podían mostrar variantes, slots o estados distintos a los de producción y dar una falsa imagen de ella.
+La aplicación y el showroom necesitan inspeccionar la misma implementación visual, pero el catálogo de ejemplos no debe convertirse en una dependencia de producción ni en un contrato adicional para modificar pantallas.
 
 ## Decisión
 
-1. **`core/ui` es la única implementación.** No hay versiones de feature ni de Lab de ningún `Aq*`; todo valor visual sale de `AqTheme`, `AqTokens` y `LocalAqColorScheme`.
-2. **`AqComponentRegistry` es la única fuente de muestras, estados y variantes**, y cada estado compone el componente real (no un mock).
-3. **Lab y galería consumen el mismo registro.** El Lab añade navegación, selector de estado y log de eventos; la galería es su vista completa de solo lectura.
-4. **Producción aplica `AqTheme` y compone `Aq*`.** Las pantallas pasan únicamente estado, datos y slots que formen parte de la API pública; no redefinen estilos internos.
-5. **Las excepciones son globales, no por pantalla:** una variante nueva se añade al API y al registro, se revisa en ambos temas y targets, y la validan los gates.
-6. **Iconos:** `AqIcons` (Phosphor, ADR-0052) es la única vía; ni Lab ni producción importan glifos directamente.
+1. **`core/ui` es la implementación de producción.** Las pantallas consumen directamente los componentes `Aq*` y `AqTheme`.
+2. **El showroom es una herramienta aparte.** `:core:ui-lab` depende de `:core:ui` para exhibir componentes reales; producción no depende de `:core:ui-lab`.
+3. **`AqComponentRegistry` es un índice de muestras.** Sus categorías, estados y previews existen para la vitrina/galería. No define el catálogo normativo de APIs, las reglas de navegación ni la conformidad de pantallas.
+4. **Sin obligación de sincronización en producción.** Un componente puede utilizarse en una pantalla aunque todavía no tenga ejemplo en el showroom. Agregar o modificar una muestra no requiere cambios de producto.
+5. **La calidad de producción se valida donde corresponde:** comportamiento, accesibilidad, geometría, tokens y compatibilidad multiplataforma. La compilación del showroom se valida como herramienta independiente.
+6. **Iconografía:** `AqIcons` (Phosphor, ADR-0052) sigue siendo la API de iconos de producción; el showroom la utiliza al mostrar los componentes.
 
 ## Enforcement
 
-`verifyComponentRegistry`, `verifySharedComponentConfiguration` (Lab y galería usan `AqComponentRegistry` y `AqTheme`, sin previews paralelas) y `verifyProductIconCatalog`, todos dentro de `verifyAgendaQrArchitecture`.
+La verificación del showroom puede comprobar sus propias referencias y ejemplos, pero no debe exigir que producción importe el registro ni bloquear el uso de componentes `Aq*` que no estén exhibidos. `AqTheme` y los componentes reales siguen siendo compartidos porque son implementación de producto, no infraestructura del showroom.
