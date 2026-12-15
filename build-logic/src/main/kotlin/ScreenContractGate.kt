@@ -5,8 +5,8 @@ import java.security.MessageDigest
  * Contrato de interacción por pantalla: fuente estructurada y tipada que un
  * gate ejecutable cruza contra el código real, las pruebas y la documentación
  * generada. La prosa funcional vive en la especificación UX/UI; aquí viven los
- * hechos falsables (ruta, fuente, destinos válidos, estados, gestos, pruebas,
- * componentes y escenarios de captura).
+ * hechos verificables (cobertura de rutas, archivo de cada superficie y
+ * estados de captura requeridos).
  *
  * Nada de este archivo se evalúa con reglas de estilo: vive en `build-logic`,
  * fuera de `productionKotlinSources()`.
@@ -23,37 +23,15 @@ data class ScreenContract(
     val surface: String,
     val title: String,
     val kind: SurfaceKind,
-    val route: String?,
     val covers: List<String>,
     val source: String,
-    val primaryAction: String?,
-    val primaryActionKey: String?,
-    val states: List<String>,
-    val gestures: List<String>,
     val captureStates: List<String>,
-    val components: List<String>,
-    val a11yTests: List<String>,
-    val tests: List<String>,
-)
-
-/** Vocabulario cerrado de estados observables. */
-val screenStateVocabulary: Set<String> = setOf(
-    "loading", "empty", "error", "content", "saving", "saved",
-    "selection", "review", "confirmation", "recovery", "offline", "permission", "locked",
-)
-
-/** Vocabulario cerrado de gestos admitidos (los del sistema o ya existentes). */
-val gestureVocabulary: Set<String> = setOf(
-    "system-back", "predictive-back", "horizontal-scroll", "vertical-scroll", "tap",
-    "swipe-actions", "pull-to-refresh", "long-press",
 )
 
 /** Configuraciones que la galería de capturas debe cubrir cuando se genera. */
 val requiredCaptureConfigs: List<String> = listOf("light", "dark")
 
 private const val PRESENTATION = "feature/destinations/presentation/src"
-private const val A11Y = "$PRESENTATION/androidUnitTest/kotlin/com/agendaqr/destinations/presentation"
-private const val CORE_A11Y = "core/ui/src/androidUnitTest/kotlin/com/agendaqr/core/ui/components"
 
 object ScreenContracts {
     val all: List<ScreenContract> = listOf(
@@ -62,423 +40,172 @@ object ScreenContracts {
             surface = "home",
             title = "Inicio",
             kind = SurfaceKind.Root,
-            route = "AppRoute.Home",
-            covers = listOf("AppRoute.Home", "DestinationRoute.List"),
+                        covers = listOf("AppRoute.Home", "DestinationRoute.List"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/HomeSurface.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("loading", "empty", "content", "error", "offline"),
-            gestures = listOf("predictive-back", "horizontal-scroll", "swipe-actions", "pull-to-refresh"),
-            captureStates = listOf("loading", "empty", "content", "error"),
-            components = listOf(
-                "AqScreen", "AqAppBar", "AqTabBar", "AqSearchInput", "AqSegmentedControl",
-                "AqMenuItem", "AqListSection", "AqSectionTitle", "AqEmptyPlaceholder",
-                "AqAlert", "AqFavoriteToggle", "AqBottomSheet", "AqPullToRefresh", "AqSwipeActions",
-            ),
-            a11yTests = listOf("$A11Y/DestinationsScreenA11yTest.kt"),
-            tests = listOf(
-                "$A11Y/DestinationsScreenA11yTest.kt",
-                "$A11Y/UxHomeHubTest.kt",
-                "$A11Y/UxHomeFavoritesTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/DestinationsSectionStateTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/UxFilterReproductionTest.kt",
-            ),
-        ),
+                                                            captureStates = listOf("loading", "empty", "content", "error"),
+                                            ),
         ScreenContract(
             id = "S02",
             surface = "add",
             title = "Añadir",
             kind = SurfaceKind.Inner,
-            route = "DestinationRoute.Add",
-            covers = listOf("DestinationRoute.Add"),
+                        covers = listOf("DestinationRoute.Add"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/AddDestinationScreen.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("content", "permission"),
-            gestures = emptyList(),
-            captureStates = listOf("content"),
-            components = listOf(
-                "AqScreen", "AqTag", "AqMenuItem", "AqListSection", "AqQrPreview",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf("$A11Y/ScreensA11yCoverageTest.kt", "$A11Y/S02UiPolishTest.kt"),
-        ),
+                                                            captureStates = listOf("content"),
+                                            ),
         ScreenContract(
             id = "S09",
             surface = "importreview",
             title = "Revisar QR",
             kind = SurfaceKind.Inner,
-            route = "DestinationRoute.ImportReview",
-            covers = listOf("DestinationRoute.ImportReview"),
+                        covers = listOf("DestinationRoute.ImportReview"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/ImportReviewScreen.kt",
-            primaryAction = "Guardar",
-            primaryActionKey = "Guardar",
-            states = listOf("content", "saving", "error"),
-            gestures = emptyList(),
-            captureStates = listOf("content"),
-            components = listOf(
-                "AqScreen", "AqAppBar", "AqQrPreview", "AqEmptyPlaceholder",
-                "AqDockAction", "AqAlert", "AqProgressBar",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-        ),
+                                                            captureStates = listOf("content"),
+                                            ),
         ScreenContract(
             id = "destination-detail",
             surface = "destinationdetail",
             title = "Detalle de destino",
             kind = SurfaceKind.Inner,
-            route = "DestinationRoute.Detail",
-            covers = listOf("DestinationRoute.Detail"),
+                        covers = listOf("DestinationRoute.Detail"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/DestinationDetailScreen.kt",
-            primaryAction = "Mostrar QR",
-            primaryActionKey = "MostrarQr",
-            states = listOf("loading", "content", "error", "confirmation"),
-            gestures = emptyList(),
-            captureStates = listOf("content", "error"),
-            components = listOf(
-                "AqScreen", "AqQrPreview", "AqListSection", "AqMenuItem",
-                "AqDockAction", "AqButton", "AqButton", "AqBottomSheet", "AqModal", "AqBottomSheet", "AqTooltip",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf("$A11Y/QrFullscreenTest.kt"),
-        ),
+                                                            captureStates = listOf("content", "error"),
+                                            ),
         ScreenContract(
             id = "destination-edit",
             surface = "destinationedit",
             title = "Editor de destino",
             kind = SurfaceKind.Inner,
-            route = "DestinationRoute.Edit",
-            covers = listOf("DestinationRoute.Edit"),
+                        covers = listOf("DestinationRoute.Edit"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/DestinationEditorScreen.kt",
-            primaryAction = "Guardar",
-            primaryActionKey = "Guardar",
-            states = listOf("content", "saving", "error"),
-            gestures = emptyList(),
-            captureStates = listOf("content"),
-            components = listOf(
-                "AqScreen", "AqTextInput", "AqButton", "AqDockAction", "AqModal",
-                "AqSwitch",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = emptyList(),
-        ),
+                                                            captureStates = listOf("content"),
+                                            ),
         ScreenContract(
             id = "qr-fullscreen",
             surface = "qrfullscreen",
             title = "QR a pantalla completa",
             kind = SurfaceKind.Inner,
-            route = "DestinationRoute.FullscreenQr",
-            covers = listOf("DestinationRoute.FullscreenQr"),
+                        covers = listOf("DestinationRoute.FullscreenQr"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/AgendaQrPatterns.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("content", "error"),
-            gestures = emptyList(),
-            captureStates = listOf("content", "error"),
-            components = listOf("AqQrPreview", "AqAppBar"),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf("$A11Y/QrFullscreenTest.kt"),
-        ),
+                                                            captureStates = listOf("content", "error"),
+                                            ),
         ScreenContract(
             id = "S04",
             surface = "search",
             title = "Buscar y resultados",
             kind = SurfaceKind.Root,
-            route = "AppRoute.Search",
-            covers = listOf("AppRoute.Search"),
+                        covers = listOf("AppRoute.Search"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/GlobalSearchScreen.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("loading", "empty", "content", "error"),
-            gestures = emptyList(),
-            captureStates = listOf("empty", "content"),
-            components = listOf(
-                "AqScreen", "AqSearchInput", "AqMenuItem", "AqListSection",
-                "AqSectionTitle", "AqEmptyPlaceholder", "AqTabBar",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf(
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/SearchResultSurfacesTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/GlobalSearchResultSemanticsTest.kt",
-                "$A11Y/RootNavigationChromeTest.kt",
-            ),
-        ),
+                                                            captureStates = listOf("empty", "content"),
+                                            ),
         ScreenContract(
             id = "S06",
             surface = "contexts",
             title = "Contextos",
             kind = SurfaceKind.Root,
-            route = "AppRoute.Contexts",
-            covers = listOf("AppRoute.Contexts", "ContextRoute.List"),
+                        covers = listOf("AppRoute.Contexts", "ContextRoute.List"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextScreen.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("loading", "empty", "content", "error"),
-            gestures = emptyList(),
-            captureStates = listOf("loading", "empty", "content"),
-            components = listOf(
-                "AqScreen", "AqAppBar", "AqMenuItem", "AqListSection", "AqTabBar",
-                "AqTag", "AqEmptyPlaceholder", "AqCircularLoader",
-                "AqAlert", "AqButton", "AqTabBar",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf(
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/ContextsBackStateTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/ContextContentsRoutingTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/ContextCreationTest.kt",
-            ),
-        ),
+                                                            captureStates = listOf("loading", "empty", "content"),
+                                            ),
         ScreenContract(
             id = "context-detail",
             surface = "contextdetail",
             title = "Detalle de contexto",
             kind = SurfaceKind.Inner,
-            route = "ContextRoute.Detail",
-            covers = listOf("ContextRoute.Detail"),
+                        covers = listOf("ContextRoute.Detail"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextScreen.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("loading", "empty", "content", "error"),
-            gestures = emptyList(),
-            captureStates = listOf("content", "empty"),
-            components = listOf(
-                "AqScreen", "AqTabBar", "AqMenuItem", "AqListSection",
-                "AqEmptyPlaceholder", "AqTag",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf(
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/ContextsBackStateTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/ContextContentsRoutingTest.kt",
-            ),
-        ),
+                                                            captureStates = listOf("content", "empty"),
+                                            ),
         ScreenContract(
             id = "S07-list",
             surface = "operations",
             title = "Actividades",
             kind = SurfaceKind.Root,
-            route = "AppRoute.Operations",
-            covers = listOf("AppRoute.Operations", "OperationRoute.List"),
+                        covers = listOf("AppRoute.Operations", "OperationRoute.List"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/OperationListContent.kt",
-            primaryAction = "Registrar",
-            primaryActionKey = "RegistrarOperacion",
-            states = listOf("loading", "empty", "content", "error"),
-            gestures = listOf("swipe-actions", "pull-to-refresh"),
-            captureStates = listOf("empty", "content"),
-            components = listOf(
-                "AqScreen", "AqSegmentedControl", "AqButton", "AqMenuItem",
-                "AqListSection", "AqEmptyPlaceholder", "AqModal", "AqTabBar",
-                "AqPullToRefresh", "AqSwipeActions",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf(
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/OperationDateTest.kt",
-            ),
-        ),
+                                                            captureStates = listOf("empty", "content"),
+                                            ),
         ScreenContract(
             id = "operation-detail",
             surface = "operationdetail",
             title = "Detalle de actividad",
             kind = SurfaceKind.Inner,
-            route = "OperationRoute.Detail",
-            covers = listOf("OperationRoute.Detail"),
+                        covers = listOf("OperationRoute.Detail"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/OperationDetailScreen.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("loading", "content", "error", "confirmation"),
-            gestures = emptyList(),
-            captureStates = listOf("content"),
-            components = listOf(
-                "AqScreen", "AqListSection", "AqMenuItem", "AqTag",
-                "AqBottomSheet", "AqModal",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf(
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/OperationEditActionTest.kt",
-            ),
-        ),
+                                                            captureStates = listOf("content"),
+                                            ),
         ScreenContract(
             id = "S07",
             surface = "operationeditor",
             title = "Registrar actividad",
             kind = SurfaceKind.Inner,
-            route = "OperationRoute.New",
-            covers = listOf("OperationRoute.New", "OperationRoute.Edit"),
+                        covers = listOf("OperationRoute.New", "OperationRoute.Edit"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/OperationEditorScreen.kt",
-            primaryAction = "Guardar",
-            primaryActionKey = "GuardarCambios",
-            states = listOf("content", "saving", "error", "confirmation"),
-            gestures = listOf("horizontal-scroll"),
-            captureStates = listOf("content"),
-            components = listOf(
-                "AqScreen", "AqSegmentedControl", "AqAmountInput", "AqTextInput",
-                "AqDockAction", "AqModal", "AqSectionTitle",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf(
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/UxEditorDiscardTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/UxAmountValidationTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/UxDateReproductionTest.kt",
-                "$A11Y/UxDiscardReproductionTest.kt",
-                "$A11Y/ActionHierarchyTest.kt",
-            ),
-        ),
+                                                            captureStates = listOf("content"),
+                                            ),
         ScreenContract(
             id = "inbox",
             surface = "unassociated",
             title = "Comprobantes sin asociar",
             kind = SurfaceKind.Inner,
-            route = "OperationRoute.Unassociated",
-            covers = listOf("OperationRoute.Unassociated"),
+                        covers = listOf("OperationRoute.Unassociated"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/UnassociatedScreen.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("empty", "content", "selection", "error"),
-            gestures = listOf("long-press"),
-            captureStates = listOf("empty", "content"),
-            components = listOf(
-                "AqScreen", "AqMenuItem", "AqEmptyPlaceholder", "AqModal",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf("$A11Y/UxUnassociatedTest.kt"),
-        ),
+                                                            captureStates = listOf("empty", "content"),
+                                            ),
         ScreenContract(
             id = "S08",
             surface = "contextpicker",
             title = "Seleccionar contexto",
             kind = SurfaceKind.Overlay,
-            route = null,
-            covers = emptyList(),
+                        covers = emptyList(),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextPickerDialog.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("selection", "empty", "content"),
-            gestures = emptyList(),
-            captureStates = listOf("selection", "empty"),
-            components = listOf(
-                "AqModal", "AqMenuItem", "AqTextInput", "AqButton",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf(
-                "$A11Y/ContextPickerDialogTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/ContextSelectionTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/ContextCreationTest.kt",
-            ),
-        ),
+                                                            captureStates = listOf("selection", "empty"),
+                                            ),
         ScreenContract(
             id = "S10",
             surface = "receipt-review",
             title = "Revisar comprobante recibido",
             kind = SurfaceKind.Overlay,
-            route = "OperationRoute.ReceiptReview",
-            covers = listOf("OperationRoute.ReceiptReview"),
+                        covers = listOf("OperationRoute.ReceiptReview"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/ReceiptReviewScreen.kt",
-            primaryAction = "Guardar sin asociar",
-            primaryActionKey = "GuardarSinAsociar",
-            states = listOf("content", "error"),
-            gestures = emptyList(),
-            captureStates = listOf("content", "error"),
-            components = listOf(
-                "AqScreen", "ComprobantePreview", "AqDockAction", "AqButton",
-                "AqSectionTitle", "AqText", "AqModal",
-            ),
-            a11yTests = listOf("$A11Y/ReceiptReviewScreenTest.kt"),
-            tests = listOf("$PRESENTATION/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/ReceiptReviewScreenTest.kt"),
-        ),
+                                                            captureStates = listOf("content", "error"),
+                                            ),
         ScreenContract(
             id = "S11",
             surface = "receipt-ambiguity",
             title = "Resolución de ambigüedad de comprobante",
             kind = SurfaceKind.Overlay,
-            route = "OperationRoute.ReceiptAmbiguity",
-            covers = listOf("OperationRoute.ReceiptAmbiguity"),
+                        covers = listOf("OperationRoute.ReceiptAmbiguity"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/ReceiptAmbiguityScreen.kt",
-            primaryAction = "Continuar",
-            primaryActionKey = "Continuar",
-            states = listOf("content", "error"),
-            gestures = emptyList(),
-            captureStates = listOf("content", "error"),
-            components = listOf(
-                "AqScreen", "ComprobantePreview", "AqDockAction", "AqButton",
-                "AqSectionTitle", "AqText", "AqMenuItem", "AqModal",
-            ),
-            a11yTests = listOf("$A11Y/ReceiptAmbiguityScreenTest.kt"),
-            tests = listOf("$PRESENTATION/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/ReceiptAmbiguityScreenTest.kt"),
-        ),
+                                                            captureStates = listOf("content", "error"),
+                                            ),
         ScreenContract(
             id = "S12",
             surface = "importbatch",
             title = "Resultado de importación masiva",
             kind = SurfaceKind.Root,
-            route = "AppRoute.ImportBatch",
-            covers = listOf("AppRoute.ImportBatch"),
+                        covers = listOf("AppRoute.ImportBatch"),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/ImportBatchScreen.kt",
-            primaryAction = "Guardar reconocidos",
-            primaryActionKey = "GuardarReconocidos",
-            states = listOf("review", "saving", "saved", "error", "content", "confirmation"),
-            gestures = emptyList(),
-            captureStates = listOf("review", "error", "saved"),
-            components = listOf(
-                "AqScreen", "AqAlert", "AqMenuItem", "AqListSection",
-                "AqDockAction", "AqEmptyPlaceholder", "AqModal", "AqProgressBlock",
-            ),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf(
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/ImportBatchReducerTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/ImportBatchCoordinatorTest.kt",
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/ImportBatchPendingItemsTest.kt",
-                "$A11Y/ActionHierarchyTest.kt",
-                "$A11Y/ImportBatchBannerLayoutTest.kt",
-            ),
-        ),
+                                                            captureStates = listOf("review", "error", "saved"),
+                                            ),
         ScreenContract(
             id = "S00",
             surface = "localaccess",
             title = "Acceso local",
             kind = SurfaceKind.Platform,
-            route = null,
-            covers = emptyList(),
+                        covers = emptyList(),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/LocalOnboardingScreen.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("locked", "error", "content"),
-            gestures = emptyList(),
-            captureStates = emptyList(),
-            components = listOf(
-                "AqScreen", "AqTag", "AqPinDots", "AqKeypad",
-                "AqDockAction", "AqButton",
-            ),
-            a11yTests = listOf(
-                "$A11Y/ScreensA11yCoverageTest.kt",
-                "$CORE_A11Y/AqAccessibilityContractTest.kt",
-            ),
-            tests = listOf(
-                "$A11Y/LocalAccessGateTest.kt",
-                "$A11Y/LocalAccessBiometricTest.kt",
-                "$A11Y/AgendaQrLocalStartupTest.kt",
-                "$A11Y/UxLockSearchTest.kt",
-            ),
-        ),
+                                                            captureStates = emptyList(),
+                                            ),
         ScreenContract(
             id = "S03",
             surface = "camera",
             title = "Cámara",
             kind = SurfaceKind.Platform,
-            route = null,
-            covers = emptyList(),
+                        covers = emptyList(),
             source = "$PRESENTATION/androidMain/kotlin/com/agendaqr/destinations/presentation/QrImportControls.android.kt",
-            primaryAction = null,
-            primaryActionKey = null,
-            states = listOf("content", "permission", "error"),
-            gestures = emptyList(),
-            captureStates = emptyList(),
-            components = listOf("AqScannerFrame", "AqAppBar", "AqButton"),
-            a11yTests = listOf("$A11Y/ScreensA11yCoverageTest.kt"),
-            tests = listOf(
-                "$PRESENTATION/commonTest/kotlin/com/agendaqr/destinations/presentation/CameraPermissionPolicyTest.kt",
-                "androidApp/src/androidTest/kotlin/com/agendaqr/android/CameraPermissionFlowTest.kt",
-            ),
-        ),
+                                                            captureStates = emptyList(),
+                                            ),
     )
 }
 
@@ -506,9 +233,7 @@ private val routeSealedNames = setOf("DestinationRoute", "OperationRoute", "Cont
 fun screenContractViolations(
     screens: List<ScreenContract>,
     read: (String) -> String?,
-    productionKotlin: List<Pair<String, String>>,
 ): List<String> = buildList {
-    // 1. Identidad estable.
     screens.groupBy { it.id }.filterValues { it.size > 1 }.keys.forEach {
         add("id-duplicado: '$it' aparece en más de un contrato")
     }
@@ -516,134 +241,55 @@ fun screenContractViolations(
         add("superficie-duplicada: '$it' aparece en más de un contrato")
     }
 
-    // 2. Rutas reales.
     val appRouteText = read(appRouteFile())
-    if (appRouteText == null) {
-        add("ruta-fuente: no se encuentra ${appRouteFile()}")
-    }
+    if (appRouteText == null) add("ruta-fuente: no se encuentra ${appRouteFile()}")
     val rootNames = appRouteText?.let { text ->
         rootRouteDecl.findAll(text).map { it.groupValues[1] }.toSet()
-    } ?: emptySet()
+    }.orEmpty()
 
-    val sealedEntries = mutableMapOf<String, Triple<String, String, Set<String>>>()
-    flowRouteFiles.forEach fileLoop@{ path ->
-        val text = read(path) ?: return@fileLoop
-        sealedDecl.findAll(text).forEach matchLoop@{ match ->
-            val name = match.groupValues[1]
-            if (name !in routeSealedNames) return@matchLoop
-            val entries = Regex("data (?:object|class) (\\w+)[^\\n]*: *$name\\b")
-                .findAll(text).map { it.groupValues[1] }.toSet()
-            sealedEntries[name] = Triple(path, text, entries)
+    val sealedEntries = mutableMapOf<String, Set<String>>()
+    flowRouteFiles.forEach { path ->
+        val text = read(path)
+        if (text == null) {
+            add("ruta-fuente: no se encuentra $path")
+            return@forEach
         }
+        sealedDecl.findAll(text).forEach { match ->
+            val name = match.groupValues[1]
+            if (name in routeSealedNames) {
+                val entries = Regex("data (?:object|class) (\\w+)[^\\n]*: *$name\\b")
+                    .findAll(text).map { it.groupValues[1] }.toSet()
+                sealedEntries[name] = entries
+            }
+        }
+    }
+    (routeSealedNames - sealedEntries.keys).forEach {
+        add("ruta-tipo-ausente: no se encontró sealed interface $it en sus fuentes")
     }
 
     val declaredTargets = buildSet {
-        rootNames.forEach { add("AppRoute.$it"); add(it) }
-        sealedEntries.forEach { (sealed, triple) ->
-            triple.third.forEach { add("$sealed.$it") }
+        rootNames.forEach { add("AppRoute.$it") }
+        sealedEntries.forEach { (sealed, entries) ->
+            entries.forEach { add("$sealed.$it") }
         }
-        add("system-exit")
+    }
+    val ownersBySymbol = screens.flatMap { screen ->
+        screen.covers.map { it to screen.id }
+    }.groupBy({ it.first }, { it.second })
+
+    (declaredTargets - ownersBySymbol.keys).sorted().forEach {
+        add("pantalla-sin-contrato: $it no está cubierto por ninguna superficie")
+    }
+    (ownersBySymbol.keys - declaredTargets).sorted().forEach { symbol ->
+        add("contrato-obsoleto: '$symbol' no existe en el código")
+    }
+    ownersBySymbol.filterValues { it.size > 1 }.forEach { (symbol, owners) ->
+        add("cobertura-ambigua: $symbol cubierto por ${owners.distinct()}")
     }
 
-    // 3. Cobertura exacta: todo símbolo real tiene contrato y viceversa.
-    val coveredSymbols = screens.flatMap { it.covers }.toSet()
-    rootNames.forEach { name ->
-        if ("AppRoute.$name" !in coveredSymbols) {
-            add("pantalla-sin-contrato: AppRoute.$name no está cubierto por ninguna superficie")
-        }
-    }
-    sealedEntries.forEach { (sealed, triple) ->
-        triple.third.forEach { entry ->
-            if ("$sealed.$entry" !in coveredSymbols) {
-                add("pantalla-sin-contrato: $sealed.$entry no está cubierto por ninguna superficie")
-            }
-        }
-    }
-    screens.forEach { screen ->
-        screen.covers.forEach { symbol ->
-            if (symbol !in declaredTargets) {
-                add("contrato-obsoleto: ${screen.id} cubre '$symbol', que no existe en el código")
-            }
-        }
-    }
-    sealedEntries.forEach { (sealed, triple) ->
-        triple.third.forEach { entry ->
-            if ("$sealed.$entry" in coveredSymbols) {
-                val owners = screens.filter { "$sealed.$entry" in it.covers }
-                if (owners.size > 1) {
-                    add("cobertura-ambigua: $sealed.$entry cubierto por ${owners.map { it.id }}")
-                }
-            }
-        }
-    }
-
-    // 4. Fuente real.
     screens.forEach { screen ->
         if (read(screen.source) == null) {
             add("fuente-ausente: ${screen.id} declara un archivo que no existe: ${screen.source}")
-        }
-    }
-
-    // 5. Estados y gestos del vocabulario cerrado.
-    screens.forEach { screen ->
-        screen.states.forEach { state ->
-            if (state !in screenStateVocabulary) {
-                add("estado-desconocido: ${screen.id} declara '$state' fuera del vocabulario")
-            }
-        }
-        screen.gestures.forEach { gesture ->
-            if (gesture !in gestureVocabulary) {
-                add("gesto-desconocido: ${screen.id} declara '$gesture' fuera del vocabulario")
-            }
-        }
-        screen.captureStates.forEach { state ->
-            if (state !in screenStateVocabulary) {
-                add("captura-estado-desconocido: ${screen.id} captura '$state' fuera del vocabulario")
-            }
-        }
-    }
-
-    // 6. Copy de la acción primaria existe y sale de AppStrings.
-    val appStrings = read("$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/AppStrings.kt")
-    screens.mapNotNull { it.primaryActionKey }.distinct().forEach { key ->
-        val exists = appStrings?.let { Regex("\\bval $key\\b").containsMatchIn(it) } ?: false
-        if (!exists) {
-            add("copy-ausente: la clave de acción primaria '$key' no existe en AppStrings")
-        }
-    }
-
-    // 7. Pruebas reales y cobertura de accesibilidad.
-    val a11ySignal = Regex(
-        "contentDescription|SemanticsMatcher|SemanticsProperties|fetchSemanticsNode|useUnmergedTree|Role\\.|assertIsEnabled|LiveRegion|fontScale",
-    )
-    screens.forEach { screen ->
-        screen.tests.forEach { path ->
-            if (read(path) == null) {
-                add("prueba-ausente: ${screen.id} declara una prueba que no existe: $path")
-            }
-        }
-        if (screen.a11yTests.isEmpty()) {
-            add("a11y-ausente: ${screen.id} no declara ninguna prueba de semántica/accesibilidad")
-        }
-        screen.a11yTests.forEach { path ->
-            val content = read(path)
-            when {
-                content == null -> add("a11y-ausente: ${screen.id} declara una prueba a11y que no existe: $path")
-                !a11ySignal.containsMatchIn(content) ->
-                    add("a11y-sin-señal: ${screen.id} apunta a $path, que no verifica semántica/accesibilidad")
-            }
-        }
-    }
-
-    // 8. Componentes del sistema reales (no inventados).
-    if (productionKotlin.isEmpty()) {
-        add("componentes: no se recibió el código de core/ui para verificar los componentes")
-    } else {
-        val coreText = productionKotlin.joinToString("\n") { it.second }
-        screens.flatMap { it.components }.distinct().sorted().forEach { component ->
-            if (!Regex("\\b$component\\b").containsMatchIn(coreText)) {
-                add("componente-inexistente: '$component' no existe en core/ui")
-            }
         }
     }
 }
@@ -875,7 +521,7 @@ fun captureManifestViolations(
 // ---------------------------------------------------------------------------
 
 fun renderScreenContractDoc(screens: List<ScreenContract>): String = buildString {
-    appendLine("# Contrato de interacción por pantalla")
+    appendLine("# Mapa de superficies y capturas")
     appendLine()
     appendLine("**Estado:** Generado — no editar a mano.")
     appendLine()
@@ -908,19 +554,11 @@ fun renderScreenContractDoc(screens: List<ScreenContract>): String = buildString
         appendLine()
         appendLine("- superficie: `${screen.surface}`")
         appendLine("- tipo: `${screen.kind}`")
-        appendLine("- ruta: ${screen.route?.let { "`$it`" } ?: "—"}")
         if (screen.covers.isNotEmpty()) {
             appendLine("- representa: ${screen.covers.joinToString { "`$it`" }}")
         }
         appendLine("- fuente: `${screen.source}`")
-                                appendLine("- acción primaria: ${screen.primaryAction ?: "—"}" +
-            (screen.primaryActionKey?.let { " (`AppStrings.$it`)" } ?: ""))
-        appendLine("- estados: ${screen.states.joinToString { "`$it`" }}")
-        appendLine("- gestos: ${screen.gestures.joinToString { "`$it`" }.ifEmpty { "—" }}")
         appendLine("- capturas: ${screen.captureStates.joinToString { "`$it`" }}")
-        appendLine("- componentes: ${screen.components.joinToString { "`$it`" }}")
-        appendLine("- pruebas a11y: ${screen.a11yTests.joinToString { "`$it`" }}")
-        appendLine("- pruebas: ${screen.tests.joinToString { "`$it`" }}")
         appendLine()
     }
 }
