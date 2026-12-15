@@ -2,7 +2,7 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * Contrato de interacción por pantalla: fuente estructurada y tipada que un
+ * Mapa de superficies: fuente estructurada y tipada que un
  * gate ejecutable cruza contra las rutas y fuentes reales, y los escenarios de
  * captura. La prosa funcional vive en la especificación UX/UI; aquí viven los
  * hechos verificables (cobertura de rutas, archivo de cada superficie y
