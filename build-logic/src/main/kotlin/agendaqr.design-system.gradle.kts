@@ -1320,10 +1320,10 @@ fun collectCaptureArtifacts(): Pair<List<CaptureArtifact>, List<String>> {
                         malformed += "$rel (no cumple el esquema de nombre o no es un PNG legible)"
                     else -> artifacts += CaptureArtifact(
                         relPath = rel,
-                        name = name,
-                        widthPx = dimensions.first,
-                        heightPx = dimensions.second,
-                        sha256 = sha256(bytes),
+            name = name,
+            widthPx = dimensions.first,
+            heightPx = dimensions.second,
+            sha256 = sha256(bytes),
                     )
                 }
             }
@@ -1471,15 +1471,14 @@ tasks.register("verifyScreenContractFixtures") {
             source: String,
             tests: List<String>,
             a11y: List<String>,
-            destinations: List<String> = listOf("system-exit"),
             components: List<String> = listOf("AqPrimaryButton"),
             states: List<String> = listOf("content"),
             captureStates: List<String> = listOf("content"),
             gestures: List<String> = emptyList(),
         ) = ScreenContract(
             id = id, surface = surface, title = surface, kind = kind, route = route, covers = covers,
-            source = source, entryPoints = listOf("entry"), exits = listOf("system-exit"),
-            destinations = destinations, primaryAction = null, primaryActionKey = null,
+            source = source,
+            primaryAction = null, primaryActionKey = null,
             states = states, gestures = gestures, captureStates = captureStates,
             components = components, a11yTests = a11y, tests = tests,
         )
@@ -1488,7 +1487,6 @@ tasks.register("verifyScreenContractFixtures") {
                 "S01", "home", SurfaceKind.Root, "AppRoute.Home",
                 listOf("AppRoute.Home", "DestinationRoute.List"), "src/Home.kt",
                 listOf("tests/HomeTest.kt"), listOf("a11y/HomeA11yTest.kt"),
-                destinations = listOf("DestinationRoute.Add", "system-exit"),
             ),
             screen(
                 "S02", "add", SurfaceKind.Inner, "DestinationRoute.Add",
