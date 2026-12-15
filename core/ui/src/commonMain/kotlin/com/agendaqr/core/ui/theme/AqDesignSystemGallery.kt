@@ -11,11 +11,8 @@ import com.agendaqr.core.ui.components.AqText
 import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /**
- * Galería y Component Lab comparten AqComponentRegistry.
- *
- * No se mantienen previews paralelas: los ejemplos de estados/variantes
- * viven en el registro común, usan los componentes Aq* reales y heredan
- * AqTheme. Producción compone esos mismos componentes con el mismo tema.
+ * Galería visual de showroom. Exhibe componentes Aq* reales y sus ejemplos;
+ * no es una pantalla de producto ni una dependencia de producción.
  */
 @Composable
 fun AqDesignSystemGallery(darkTheme: Boolean) {
@@ -31,7 +28,7 @@ fun AqDesignSystemGallery(darkTheme: Boolean) {
                 color = AqColor.TextPrimary,
             )
             AqText(
-                text = "Lab y producción · tema ${if (darkTheme) "oscuro" else "claro"}",
+                text = "Showroom · tema ${if (darkTheme) "oscuro" else "claro"}",
                 color = AqColor.TextSecondary,
                 size = AqType.BodySm,
             )
