@@ -73,7 +73,7 @@ Intención: encontrar o iniciar algo. Buscar domina visualmente; las creaciones 
 
 Composición:
 
-    [navbar "Inicio" centrada, overflow "…" → Action-sheet ("Cuenta y respaldo", "Bloquear")]
+    [navbar "Inicio" centrada, overflow "…" → Action-sheet ("Bloquear")]
     [Search como disparador hacia S04]
     [rejilla existente: Traer un QR / Registrar actividad / Crear contexto]
     [Segmented: Todos · Favoritos, con conteo real]
@@ -91,7 +91,7 @@ Composición:
   en las superficies raíz; cambiar de destino conserva la raíz del back
   stack (Back desde otro destino vuelve a Inicio; desde Inicio sale de
   la app).
-- El menú "…" de la barra superior de Inicio ofrece "Cuenta y respaldo" (nube opcional) y "Bloquear".
+- El menú "…" de la barra superior de Inicio ofrece "Bloquear".
 
 ### Detalle de destino
 Intención: mostrar el QR. La única acción primaria es "Mostrar QR" (pantalla completa); Compartir es secundaria; Registrar actividad, Editar y Eliminar viven en "…". La tarjeta del QR también abre la pantalla completa. La pantalla completa muestra el QR al máximo con el nombre debajo, brillo al máximo y pantalla encendida (restaurados al salir). El contenido decodificado no aparece en las listas; en el Detalle va en bloque expandible, seleccionable y copiable.
@@ -185,9 +185,6 @@ mensajes y las transiciones funcionales existentes.
 ### Actividades y detalle
 La lista mantiene los filtros y la búsqueda existentes; se compone como Cell-group con título, descripción y nota de importe/fecha. Si la superficie ya ofrece una acción flotante, conserva esa función. El detalle presenta el importe con cifras tabulares y sus metadatos en Cell-group, con Tag textual para el estado. No se modifica el modelo de operaciones ni su significado.
 
-### Cuenta y respaldo
-La nube sigue siendo opcional y nunca es puerta de entrada al perfil local. El estado de cuenta/respaldo se presenta en Cell-group; AuthScreen conserva su acción primaria plana y los errores ofrecen explicación y recuperación mediante Notice-bar o Message.
-
 ## 5. Estados transversales
 
 Estos son estados, no destinos de navegación:
@@ -197,16 +194,15 @@ Estos son estados, no destinos de navegación:
     GUARDANDO
     GUARDADO
     PENDIENTE
-    SINCRONIZANDO
-    SINCRONIZADO
     ERROR RECUPERABLE
     DUPLICADO
     ASOCIADO
     SIN ASOCIAR
 
-Contrato local-first:
+Contrato local-only (ADR-0069): todo guardado termina en almacenamiento local;
+no existe estado de sincronización remota.
 
-    GUARDADO → PENDIENTE → SINCRONIZANDO → SINCRONIZADO
+    GUARDANDO → GUARDADO
 
 ## 6. Importación
 
