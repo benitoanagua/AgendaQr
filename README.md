@@ -4,9 +4,8 @@ Agenda QR es una agenda de destinos QR y respaldo de operaciones:
 
 **guardar → organizar → buscar → mostrar → reutilizar/compartir**
 
-Funciona **local-first**: los datos viven en el dispositivo bajo un perfil local
-que se crea sin cuenta y sin red. Conectar una cuenta es opcional y solo habilita
-respaldo y sincronización ([ADR-0016](docs/07-decisiones/ADR-0016-identidad-local-sin-cuenta.md)).
+Funciona **local-only**: los datos se gestionan en el dispositivo bajo un perfil
+local. No hay cuenta remota, respaldo en la nube ni sincronización (ADR-0069).
 
 ## 1. Fuentes de verdad
 
