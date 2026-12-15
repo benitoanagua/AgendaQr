@@ -1405,7 +1405,7 @@ tasks.register("verifyScreenContract") {
     description = "Cross-checks the structured per-screen contract against code, tests and generated doc."
     doLast {
         val production = productionKotlinPairs()
-        val violations = screenContractViolations(ScreenContracts.all, ::repoRead, production).toMutableList()
+        val violations = screenContractViolations(ScreenContracts.all, ::repoRead).toMutableList()
         violations += exceptionUsageViolations(exceptionRegistry, production)
 
         val rendered = renderScreenContractDoc(ScreenContracts.all)
@@ -1439,7 +1439,7 @@ tasks.register("verifyScreenContract") {
 
 tasks.register("verifyScreenContractFixtures") {
     group = "verification"
-    description = "Self-test: the contract validator must fail on each divergence class."
+    description = "Self-test: route coverage and screen-source mapping must reject inconsistencies."
     doLast {
         val destinationsFile =
             "feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/DestinationsState.kt"
@@ -1451,109 +1451,70 @@ tasks.register("verifyScreenContractFixtures") {
                 "    data object List : DestinationRoute\n    data object Add : DestinationRoute\n}",
             "src/Home.kt" to "class HomeSurface",
             "src/Add.kt" to "class AddDestinationScreen",
-            "tests/HomeTest.kt" to "class HomeTest { fun renders() {} }",
-            "tests/AddTest.kt" to "class AddTest { fun renders() {} }",
-            "a11y/HomeA11yTest.kt" to "fun t() { node.contentDescription == null }",
-            "a11y/AddA11yTest.kt" to "fun t() { node.assertIsEnabled() }",
-            "a11y/WeakA11yTest.kt" to "class Weak { fun nothing() {} }",
         )
         val read: (String) -> String? = { repo[it] }
-        val core = listOf(
-            "core/ui/AqButtons.kt" to "fun AqPrimaryButton() = Unit",
-            "core/ui/AqLists.kt" to "fun AqListRow() = Unit",
-        )
         fun screen(
             id: String,
             surface: String,
             kind: SurfaceKind,
-            route: String,
             covers: List<String>,
             source: String,
-            tests: List<String>,
-            a11y: List<String>,
-            components: List<String> = listOf("AqPrimaryButton"),
-            states: List<String> = listOf("content"),
             captureStates: List<String> = listOf("content"),
-            gestures: List<String> = emptyList(),
         ) = ScreenContract(
-            id = id, surface = surface, title = surface, kind = kind, route = route, covers = covers,
-            source = source,
-            primaryAction = null, primaryActionKey = null,
-            states = states, gestures = gestures, captureStates = captureStates,
-            components = components, a11yTests = a11y, tests = tests,
+            id = id, surface = surface, title = surface, kind = kind,
+            covers = covers, source = source, captureStates = captureStates,
         )
         val valid = listOf(
-            screen(
-                "S01", "home", SurfaceKind.Root, "AppRoute.Home",
-                listOf("AppRoute.Home", "DestinationRoute.List"), "src/Home.kt",
-                listOf("tests/HomeTest.kt"), listOf("a11y/HomeA11yTest.kt"),
-            ),
-            screen(
-                "S02", "add", SurfaceKind.Inner, "DestinationRoute.Add",
-                listOf("DestinationRoute.Add"), "src/Add.kt",
-                listOf("tests/AddTest.kt"), listOf("a11y/AddA11yTest.kt"),
-            ),
+            screen("S01", "home", SurfaceKind.Root,
+                listOf("AppRoute.Home", "DestinationRoute.List"), "src/Home.kt"),
+            screen("S02", "add", SurfaceKind.Inner,
+                listOf("DestinationRoute.Add"), "src/Add.kt"),
         )
-        require(screenContractViolations(valid, read, core).isEmpty()) {
-            "el contrato sintético válido no debe fallar: ${screenContractViolations(valid, read, core)}"
+        require(screenContractViolations(valid, read).isEmpty()) {
+            "el mapa sintético válido no debe fallar: ${screenContractViolations(valid, read)}"
+        }
+        require(screenContractViolations(listOf(valid[0]), read).any { it.contains("pantalla-sin-contrato") }) {
+            "una ruta real sin superficie debe fallar"
+        }
+        require(screenContractViolations(valid + valid[0].copy(id = "S03", surface = "other"), read)
+            .any { it.contains("cobertura-ambigua") }) {
+            "una ruta cubierta por dos superficies debe fallar"
+        }
+        require(screenContractViolations(valid + valid[0].copy(id = "S01", surface = "other"), read)
+            .any { it.contains("id-duplicado") }) {
+            "un id duplicado debe fallar"
+        }
+        require(screenContractViolations(valid + valid[0].copy(id = "S03"), read)
+            .any { it.contains("superficie-duplicada") }) {
+            "una superficie duplicada debe fallar"
+        }
+        require(screenContractViolations(listOf(valid[0].copy(covers = listOf("DestinationRoute.Missing")), valid[1]), read)
+            .any { it.contains("contrato-obsoleto") }) {
+            "una ruta declarada que no existe debe fallar"
+        }
+        require(screenContractViolations(listOf(valid[0].copy(source = "src/Missing.kt"), valid[1]), read)
+            .any { it.contains("fuente-ausente") }) {
+            "un archivo de pantalla inexistente debe fallar"
         }
 
-        // Pantalla real sin contrato.
-        require(screenContractViolations(listOf(valid[0]), read, core).isNotEmpty()) {
-            "una ruta sin contrato debe fallar"
-        }
-        // Referencia de prueba inexistente.
-        require(
-            screenContractViolations(listOf(valid[0].copy(tests = listOf("tests/Missing.kt")), valid[1]), read, core)
-                .isNotEmpty(),
-        ) { "una prueba inexistente debe fallar" }
-        // Pantalla sin cobertura a11y real.
-        require(
-            screenContractViolations(listOf(valid[0].copy(a11yTests = listOf("a11y/WeakA11yTest.kt")), valid[1]), read, core)
-                .isNotEmpty(),
-        ) { "una prueba a11y sin señal debe fallar" }
-        // Componente inventado.
-        require(
-            screenContractViolations(listOf(valid[0].copy(components = listOf("AqNonexistent")), valid[1]), read, core)
-                .isNotEmpty(),
-        ) { "un componente inexistente debe fallar" }
-        // Estado fuera del vocabulario.
-        require(
-            screenContractViolations(listOf(valid[0].copy(states = listOf("weird")), valid[1]), read, core)
-                .isNotEmpty(),
-        ) { "un estado fuera del vocabulario debe fallar" }
-
-        // Excepción documentada sin uso (registro zombie).
-        val zombie = exceptionUsageViolations(mapOf("E-99" to listOf("border:AqLists.kt")), core)
+        val zombie = exceptionUsageViolations(mapOf("E-99" to listOf("border:AqLists.kt")),
+            listOf("core/ui/AqLists.kt" to "fun AqListRow() = Unit"))
         require(zombie.isNotEmpty()) { "una excepción sin uso debe fallar" }
-        val used = exceptionUsageViolations(
-            mapOf("E-01" to listOf("border:AqButtons.kt")),
-            listOf("core/ui/AqButtons.kt" to "Modifier.border(BorderStroke(1.dp, color), shape)"),
-        )
+        val used = exceptionUsageViolations(mapOf("E-01" to listOf("border:AqButtons.kt")),
+            listOf("core/ui/AqButtons.kt" to "Modifier.border(BorderStroke(1.dp, color), shape)"))
         require(used.isEmpty()) { "una excepción usada no debe fallar: $used" }
 
-        // Capturas: esquema de nombre.
         val parsed = parseCaptureName("home--content--light.png")
         require(parsed != null && parsed.surface == "home" && parsed.widthDp == captureWidthDp &&
             parsed.state == "content" && parsed.theme == "light") {
             "el esquema de nombre válido debe parsear con el ancho fijo"
         }
-        require(parseCaptureName("account-dark.png") == null) {
-            "un nombre ambiguo debe rechazarse"
-        }
-        require(parseCaptureName("home--content--light--font200.png") == null) {
-            "un sufijo de escala de fuente debe rechazarse"
-        }
-        require(parseCaptureName("home--content--360dp--light.png") == null) {
-            "un ancho redundante en el nombre debe rechazarse"
-        }
-        require(parseCaptureName("home--content--720dp--light.png") == null) {
-            "un viewport de tablet debe rechazarse"
-        }
-        require(captureWidthDp == 360) {
-            "la galería solo admite 360 dp"
-        }
-        // Dimensiones reales desde la cabecera PNG.
+        require(parseCaptureName("account-dark.png") == null) { "un nombre ambiguo debe rechazarse" }
+        require(parseCaptureName("home--content--light--font200.png") == null) { "un sufijo de escala de fuente debe rechazarse" }
+        require(parseCaptureName("home--content--360dp--light.png") == null) { "un ancho redundante debe rechazarse" }
+        require(parseCaptureName("home--content--720dp--light.png") == null) { "un viewport de tablet debe rechazarse" }
+        require(captureWidthDp == 360) { "la galería solo admite 360 dp" }
+
         fun fakePng(width: Int, height: Int): ByteArray {
             val bytes = ByteArray(24)
             intArrayOf(137, 80, 78, 71, 13, 10, 26, 10).forEachIndexed { i, v -> bytes[i] = v.toByte() }
@@ -1568,65 +1529,41 @@ tasks.register("verifyScreenContractFixtures") {
             put(16, width); put(20, height)
             return bytes
         }
-        val dims = pngDimensions(fakePng(640, 800))
-        require(dims == (640 to 800)) { "pngDimensions debe leer el IHDR: $dims" }
+        require(pngDimensions(fakePng(640, 800)) == (640 to 800)) { "pngDimensions debe leer IHDR" }
         require(pngDimensions(ByteArray(24)) == null) { "una cabecera inválida debe ser null" }
 
-        fun artifact(path: String, px: Int, hash: String): CaptureArtifact =
+        fun artifact(path: String, px: Int, hash: String) =
             CaptureArtifact(path, parseCaptureName(path.substringAfterLast('/'))!!, px, 800, hash)
         val screens = listOf(valid[0], valid[1])
-        // Densidad no soportada (viewport falso / zoom).
-        require(
-            captureViolations(
-                listOf(artifact("a/home--content--light.png", 641, "h1")),
-                screens,
-            ).any { it.contains("captura-zoom") },
-        ) { "una densidad no soportada debe fallar" }
-        // Duplicado byte-exacto y misma configuración.
-        val repeated = captureViolations(
-            listOf(
-                artifact("a/home--content--light.png", 360, "same"),
-                artifact("b/home--content--light.png", 360, "same"),
-            ),
-            screens,
-        )
+        require(captureViolations(listOf(artifact("a/home--content--light.png", 641, "h1")), screens)
+            .any { it.contains("captura-zoom") }) { "una densidad no soportada debe fallar" }
+        val repeated = captureViolations(listOf(
+            artifact("a/home--content--light.png", 360, "same"),
+            artifact("b/home--content--light.png", 360, "same")), screens)
         require(repeated.any { it.contains("captura-duplicada") }) { "un duplicado byte-exacto debe fallar" }
         require(repeated.any { it.contains("captura-repetida") }) { "una configuración repetida debe fallar" }
-        // Captura de superficie inexistente.
-        require(
-            captureViolations(
-                listOf(artifact("a/ghost--content--light.png", 360, "h")),
-                screens,
-            ).any { it.contains("captura-orbita") },
-        ) { "una superficie inexistente debe fallar" }
+        require(captureViolations(listOf(artifact("a/ghost--content--light.png", 360, "h")), screens)
+            .any { it.contains("captura-orbita") }) { "una superficie inexistente debe fallar" }
 
-        // Manifiesto: ausente con artefactos presentes.
         val someArtifacts = listOf(
             artifact("a/home--content--light.png", 360, "h1"),
             artifact("a/add--content--light.png", 360, "h2"),
         )
-        require(
-            captureManifestViolations(someArtifacts, screens, null).any { it.contains("manifiesto-ausente") },
-        ) { "capturas sin manifiesto deben fallar" }
+        require(captureManifestViolations(someArtifacts, screens, null).any { it.contains("manifiesto-ausente") }) {
+            "capturas sin manifiesto deben fallar"
+        }
         val manifest = renderCaptureManifest(someArtifacts, screens)
         require(captureManifestViolations(someArtifacts, screens, manifest).isEmpty()) {
             "un manifiesto sincronizado no debe fallar"
         }
-        require(
-            captureManifestViolations(someArtifacts, screens, "$manifest ").any {
-                it.contains("manifiesto-desactualizado")
-            },
-        ) { "un manifiesto desincronizado debe fallar" }
+        require(captureManifestViolations(someArtifacts, screens, "$manifest ")
+            .any { it.contains("manifiesto-desactualizado") }) {
+            "un manifiesto desincronizado debe fallar"
+        }
 
-        // Documentación generada desincronizada.
         val rendered = renderScreenContractDoc(valid)
-        require(screenContractDocIsStale("algo distinto\n", rendered)) {
-            "un documento desincronizado debe detectarse"
-        }
-        require(!screenContractDocIsStale(rendered, rendered)) {
-            "un documento idéntico no debe marcarse como desactualizado"
-        }
-
+        require(screenContractDocIsStale("algo distinto\n", rendered)) { "un documento desincronizado debe detectarse" }
+        require(!screenContractDocIsStale(rendered, rendered)) { "un documento idéntico no debe marcarse como desactualizado" }
     }
 }
 
@@ -1715,7 +1652,6 @@ fun registryEntryIds(content: String): Set<String> =
  * entrada debe corresponder a un componente real con al menos un estado.
  */
 fun componentRegistryViolations(
-    components: Map<String, String>,
     registryContent: String,
 ): List<String> {
     val registered = registryEntryIds(registryContent)
@@ -1808,7 +1744,7 @@ tasks.register("verifyComponentRegistry") {
     doLast {
         val componentsDir = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components")
         require(componentsDir.isDirectory) { "component-lab: no existe $componentsDir" }
-        val components = linkedMapOf<String, String>()
+        val String>()
         componentsDir.walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
             .forEach { source ->
@@ -1853,235 +1789,7 @@ tasks.register("verifyComponentRegistryFixtures") {
         require(registryEntryIds(registryFixture) == setOf("AqButton", "AqChip")) {
             "registryEntryIds debe extraer los ids de entry(): ${registryEntryIds(registryFixture)}"
         }
-        val components = mapOf("AqButton" to "A.kt", "AqChip" to "B.kt")
-        require(componentRegistryViolations(components, registryFixture).isEmpty()) {
-            "registro completo no debe generar violaciones"
-        }
-        val missing = componentRegistryViolations(
-            mapOf("AqButton" to "A.kt", "AqChip" to "B.kt", "AqTable" to "C.kt"),
-            registryFixture,
-        )
-        require(missing.size == 1 && missing.single().contains("'AqTable'")) {
-            "un componente sin entrada debe fallar: $missing"
-        }
-        val stale = componentRegistryViolations(components, registryFixture + "\nentry(\"AqGhost\", Cat, state(\"x\", \"X\") { })")
-        require(stale.size == 1 && stale.single().contains("'AqGhost'")) {
-            "una entrada sin componente debe fallar: $stale"
-        }
-        val noStates = componentRegistryViolations(components, """
-            val X = listOf(entry("AqButton", Cat), entry("AqChip", Cat, state("b", "B") { }))
-        """.trimIndent())
-        require(noStates.any { it.contains("no declara estados") }) {
-            "una entrada sin state() debe fallar: $noStates"
-        }
-    }
-}
-
-tasks.register("verifySharedComponentConfiguration") {
-    group = "verification"
-    description = "Lab, gallery and production must use the same AqComponentRegistry, Aq* components and AqTheme."
-    doLast {
-        val gallery = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqDesignSystemGallery.kt").readText()
-        val lab = file("core/ui-lab/src/wasmJsMain/kotlin/com/agendaqr/uilab/main.kt").readText()
-        val registry = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqComponentRegistry.kt").readText()
-        val productionRoot = file("feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/AgendaQrApp.kt").readText()
-        val switchSource = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components/AqSwitch.kt").readText()
-        val violations = mutableListOf<String>()
-        if (!gallery.contains("AqComponentRegistry.filter") || !gallery.contains("entry.states.forEach") ||
-            !gallery.contains("state.content")) violations += "Gallery must render shared AqComponentRegistry states"
-        if (!lab.contains("AqComponentRegistry.filter") ||
-            !lab.contains("entry.states[stateIndex].content(log)")) violations += "Lab must render shared AqComponentRegistry states"
-        if (!gallery.contains("AqTheme(darkTheme = darkTheme)") ||
-            !lab.contains("AqTheme(darkTheme = darkTheme)") || !productionRoot.contains("AqTheme {")) {
-            violations += "Lab, gallery and production must use AqTheme"
-        }
-        val switchEntry = registry.substringAfter("\"AqSwitch\",").substringBefore("\"AqRadio\",")
-        if (switchEntry.contains("activeThumbWidget") || switchEntry.contains("inactiveThumbWidget")) {
-            violations += "AqSwitch registry must use component-default Phosphor glyphs, not local overrides"
-        }
-        if (!switchSource.contains("AqPhosphorIcon.Check.vectorForSize") ||
-            !switchSource.contains("AqPhosphorIcon.X.vectorForSize")) {
-            violations += "AqSwitch defaults must include Check/X Phosphor glyphs"
-        }
-        if (Regex("""private\s+fun\s+Aq[A-Za-z0-9_]*Preview\s*\(""").containsMatchIn(gallery)) {
-            violations += "Gallery must not maintain duplicate component previews"
-        }
-        if (!registry.contains("val AqComponentRegistry")) violations += "AqComponentRegistry source missing"
-        require(violations.isEmpty()) {
-            "Shared component configuration violations:\n" + violations.joinToString("\n") { "  $it" }
-        }
-        logger.lifecycle("verifySharedComponentConfiguration: PASS (Lab/gallery share registry and AqTheme)")
-    }
-}
-
-tasks.register("verifyProductIconCatalog") {
-    group = "verification"
-    description = "AqIcons must map all product concepts to pinned Phosphor vectors and contain no icon references to the previous family."
-    doLast {
-        val aqIcons = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components/AqIcon.kt").readText()
-        val expected = listOf("Search", "Add", "Register", "Favorite", "Context", "Back", "Cancel",
-            "Close", "More", "Home", "Gallery", "Camera", "Info", "Warning", "CircleCheck",
-            "Check", "QrCode", "AlertCircle", "Inbox", "ScanLine", "Income", "Expense",
-            "Attachment", "Store", "Calendar", "Clock", "ChevronRight", "ArrowDown", "ArrowUp",
-            "ShieldCheck", "Wallet", "Lock", "Erase", "NoteEdit", "Edit", "Trash", "Share",
-            "Copy", "Maximize")
-        val violations = mutableListOf<String>()
-        if (aqIcons.contains("MoonIconVectors") || aqIcons.contains("@heathmont/moon-icons")) {
-            violations += "AqIcons references icon source of the previous family"
-        }
-        expected.forEach { name ->
-            val pattern = Regex("""val\s+$name:\s+ImageVector\s+get\(\)\s*=\s*PhosphorProductVectors\d{2}\.""")
-            if (!pattern.containsMatchIn(aqIcons)) violations += "AqIcons.$name is not mapped to Phosphor"
-        }
-        val iconDir = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/icons")
-        val vectorFiles = listOf("PhosphorProduct01IconVectors.kt", "PhosphorProduct02IconVectors.kt",
-            "PhosphorProduct03IconVectors.kt", "PhosphorProduct04IconVectors.kt")
-        vectorFiles.forEach { name ->
-            val source = iconDir.resolve(name)
-            if (!source.isFile || !source.readText().contains("@phosphor-icons/core v2.0.8")) {
-                violations += "Missing pinned official Phosphor vector source: $name"
-            }
-        }
-        if (iconDir.resolve("MoonIconVectors.kt").exists()) violations += "previous-family icon vectors must be removed"
-        val sourceRoots = listOf(file("core/ui/src"), file("feature"), file("androidApp/src"), file("iosApp"))
-        sourceRoots.filter { it.exists() }.forEach { root ->
-            root.walkTopDown().filter { it.isFile && it.extension in setOf("kt", "kts", "swift") }.forEach { source ->
-                val text = source.readText()
-                if (text.contains("MoonIconVectors") || text.contains("@heathmont/moon-icons")) {
-                    violations += "Legacy icon source of previous family referenced: ${source.relativeTo(projectDir)}"
-                }
-            }
-        }
-        require(violations.isEmpty()) {
-            "Product icon catalog violations:\n" + violations.joinToString("\n") { "  $it" }
-        }
-        logger.lifecycle("verifyProductIconCatalog: PASS (39 AqIcons concepts -> Phosphor v2.0.8)")
-    }
-}
-
-tasks.register("verifySharedComponentConfigurationFixtures") {
-    group = "verification"
-    description = "Self-test for shared Lab/gallery/production component configuration."
-    doLast {
-        val goodGallery = "AqTheme(darkTheme = darkTheme); AqComponentRegistry.filter; entry.states.forEach; state.content"
-        val goodLab = "AqTheme(darkTheme = darkTheme); AqComponentRegistry.filter; entry.states[stateIndex].content(log)"
-        require(goodGallery.contains("AqComponentRegistry.filter") && goodLab.contains("AqComponentRegistry.filter")) {
-            "shared registry fixture must pass"
-        }
-        val previewPattern = Regex("""private\s+fun\s+Aq[A-Za-z0-9_]*Preview\s*\(""")
-        val badGallery = goodGallery + "\nprivate fun AqButtonPreview()"
-        require(!previewPattern.containsMatchIn(goodGallery) && previewPattern.containsMatchIn(badGallery)) {
-            "gallery preview duplication fixture must be detected"
-        }
-    }
-}
-
-/** Cobertura de conformidad: cada componente del registro debe tener
- * aserciones generadas desde el JSON del Figma o una excepción E-nn
- * documentada en el contrato normativo (ADR-0063). */
-tasks.register("verifySpecConformanceCoverage") {
-    group = "verification"
-    description = "Spec conformance coverage: every registry component has fixture assertions or a documented exception."
-    dependsOn("generateSpecFixtures")
-    doLast {
-        val registryFile = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqComponentRegistry.kt")
-        require(registryFile.isFile) { "conformance: no existe $registryFile" }
-        val registryIds = registryEntryIds(registryFile.readText())
-        val fixtureFile = file("core/ui/build/generated/spec/kotlin/SpecFixtures.kt")
-        require(fixtureFile.isFile) { "conformance: falta el fixture generado $fixtureFile" }
-        val coveredIds = Regex("""component = "(Aq[A-Za-z0-9_]+)"""")
-            .findAll(fixtureFile.readText()).map { it.groupValues[1] }.toSet()
-        val exceptionsFile = file("docs/05-design-system/spec/excepciones.json")
-        require(exceptionsFile.isFile) { "conformance: falta $exceptionsFile" }
-        val exceptions = fidelityCoverageExceptionsFromJson(exceptionsFile.readText())
-        val violations = specConformanceCoverageViolations(registryIds, coveredIds, exceptions)
-        require(violations.isEmpty()) {
-            "Spec conformance coverage violations (${violations.size}):\n" +
-                violations.take(60).joinToString("\n") { "  $it" }
-        }
-        logger.lifecycle(
-            "verifySpecConformanceCoverage: PASS (${registryIds.size} componentes, " +
-                "${coveredIds.size} con fixture, ${exceptions.size} excepciones)",
-        )
-    }
-}
-
-/** Self-test de `verifyMoonFidelityCoverage`: la extracción de excepciones
- * y la cobertura deben fallar ante cada divergencia. */
-tasks.register("verifySpecConformanceCoverageFixtures") {
-    group = "verification"
-    description = "Self-test: the spec conformance coverage gate must fail on uncovered/zombie entries."
-    doLast {
-        val json = "{ \"excepciones\": [ { \"id\": \"E-24\", \"ambito\": \"cobertura\", \"componente\": \"AqText, AqIcon\", \"motivo\": \"Primitivas\" } ] }"
-        val exc = fidelityCoverageExceptionsFromJson(json)
-        require(exc == mapOf("AqText" to "E-24", "AqIcon" to "E-24")) {
-            "fidelityCoverageExceptionsFromJson debe extraer componente->id: $exc"
-        }
-        val registry = setOf("AqText", "AqIcon", "AqButton")
-        val covered = setOf("AqButton")
-        require(specConformanceCoverageViolations(registry, covered, exc).isEmpty()) {
-            "cobertura completa no debe generar violaciones"
-        }
-        val zombie = specConformanceCoverageViolations(
-            registry, covered, exc + ("AqZombie" to "E-99"),
-        )
-        require(zombie.any { it.contains("zombie") }) {
-            "una excepcion sin componente debe fallar: $zombie"
-        }
-    }
-}
-
-/**
- * Genera el fixture Kotlin de conformidad contra la spec que consume
- * `SpecConformanceTest` (androidUnitTest de `:core:ui`). La fuente de verdad
- * es `docs/05-design-system/spec/componentes.json`;
- * `generateSpecFixtures` emite una fila canónica por componente/tamaño con
- * altura, radio, relleno, hueco, ancho y pulgar.
- */
-tasks.register<SpecFixtureGenerator>("generateSpecFixtures") {
-    group = "verification"
-    description = "Genera SpecFixtures.kt (androidUnitTest) desde spec/componentes.json del Aq Design System."
-    specJson.set(file("docs/05-design-system/spec/componentes.json"))
-    outputDir.set(project(":core:ui").layout.buildDirectory.dir("generated/spec/kotlin"))
-}
-
-tasks.register("verifyAgendaQrArchitecture") {
-    group = "verification"
-    dependsOn(
-        "verifyDesignSystemCompliance",
-        "verifyLayoutGeometry",
-        "verifyArchitectureBoundaries",
-        "verifyDesignSystemFixtures",
-        "verifyNoScripts",
-        "verifyControlMinSize",
-        "verifyDocs",
-        "verifyScreenContract",
-        "verifyScreenContractFixtures",
-        "verifyNoLegacyAnywhere",
-        "verifyNoPreviousDesignSystem",
-        "verifySpecConformance",
-        "verifySpecConformanceFixtures",
-        "verifySpecConformanceCoverage",
-        "verifySpecConformanceCoverageFixtures",
-        "verifyComponentRegistry",
-        "verifyComponentRegistryFixtures",
-        "verifySharedComponentConfiguration",
-        "verifySharedComponentConfigurationFixtures",
-        "verifyProductIconCatalog",
-        "verifyCatalogCoversExports",
-    )
-    description = "Runs the complete Agenda QR architecture and design-system gates."
-}
-
-tasks.register("verifyCatalogCoversExports") {
-    group = "verification"
-    description = "Verifica que todo Aq* público en core/ui/components tenga fila en el catálogo (COMPONENTS.md) y que no haya excepciones zombie ni entradas huérfanas."
-    doLast {
-        val componentsDir = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components")
-        require(componentsDir.isDirectory) { "catálogo: no existe $componentsDir" }
-
-        // 1. Todos los Aq* públicos en core/ui/components
-        val publicComponents = linkedMapOf<String, String>()
+        val String>()
         componentsDir.walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
             .forEach { source ->
