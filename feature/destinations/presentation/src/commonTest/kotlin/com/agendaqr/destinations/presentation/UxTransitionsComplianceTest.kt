@@ -53,12 +53,17 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Tests de cumplimiento de transiciones UX críticas
- * (build-logic/src/main/kotlin/UxTransitionContracts.kt).
+ * Tests de comportamiento de transiciones UX críticas.
  *
- * Cada test verifica que un evento UX produce el efecto declarado en el
- * contrato de transición: navegación, persistencia, confirmación, error,
- * o sin navegación.
+ * Cada test verifica que un evento UX (guardar, cancelar, eliminar, reintentar,
+ * recuperar error, navegar, importar, asociar, desasociar) produce el efecto
+ * observable real en el ViewModel: navegación de ruta, persistencia local,
+ * confirmación mostrada, error mostrado o sin navegación.
+ *
+ * Estos tests ejercen el comportamiento real de los ViewModels, no un
+ * catálogo declarativo paralelo. La navegación de la app vive en
+ * `AuthenticatedAppRoot` y en cada `*ViewModel`; este test es la garantía
+ * de comportamiento, no un contrato secundario.
  */
 class UxTransitionsComplianceTest {
 

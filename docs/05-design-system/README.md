@@ -76,7 +76,7 @@ cualquier literal visual o API de iconos Material en producción
 todos los gates: `verifyDocs`, `verifyNoScripts`, `verifyDesignSystemCompliance`
 (+ fixtures), `verifyControlMinSize`, `verifyLayoutGeometry`,
 `verifyArchitectureBoundaries`, `verifyScreenContract` (+ fixtures),
-`verifyUxTransitionContracts`, `verifyNoLegacyAnywhere`,
+`verifyNoLegacyAnywhere`,
 `verifyNoPreviousDesignSystem`, `verifySpecConformance` (+ fixtures +
 coverage), `verifyComponentRegistry` (+ fixtures),
 `verifySharedComponentConfiguration` (+ fixtures), `verifyProductIconCatalog`,

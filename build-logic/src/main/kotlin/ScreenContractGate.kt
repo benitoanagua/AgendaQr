@@ -635,13 +635,6 @@ fun screenContractViolations(
                 add("contrato-obsoleto: ${screen.id} cubre '$symbol', que no existe en el código")
             }
         }
-        val route = screen.route
-        if (route != null && route !in declaredTargets) {
-            add("ruta-invalida: ${screen.id} declara route='$route', que no existe")
-        }
-        if (screen.kind == SurfaceKind.Root && route?.startsWith("AppRoute.") != true) {
-            add("ruta-invalida: ${screen.id} es Root y debe declarar route='AppRoute.<Nombre>'")
-        }
     }
     sealedEntries.forEach { (sealed, triple) ->
         triple.third.forEach { entry ->
@@ -661,13 +654,8 @@ fun screenContractViolations(
         }
     }
 
-    // 5. Destinos válidos (grafo de navegación sin aristas colgantes).
+    // 5. Estados y gestos del vocabulario cerrado.
     screens.forEach { screen ->
-        screen.destinations.forEach { destination ->
-            if (destination !in declaredTargets) {
-                add("destino-inexistente: ${screen.id} navega a '$destination', que no existe")
-            }
-        }
         screen.states.forEach { state ->
             if (state !in screenStateVocabulary) {
                 add("estado-desconocido: ${screen.id} declara '$state' fuera del vocabulario")

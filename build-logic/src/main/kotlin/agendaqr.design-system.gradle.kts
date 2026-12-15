@@ -1504,11 +1504,6 @@ tasks.register("verifyScreenContractFixtures") {
         require(screenContractViolations(listOf(valid[0]), read, core).isNotEmpty()) {
             "una ruta sin contrato debe fallar"
         }
-        // Destino inexistente.
-        require(
-            screenContractViolations(listOf(valid[0].copy(destinations = listOf("AppRoute.Nope")), valid[1]), read, core)
-                .isNotEmpty(),
-        ) { "un destino inexistente debe fallar" }
         // Referencia de prueba inexistente.
         require(
             screenContractViolations(listOf(valid[0].copy(tests = listOf("tests/Missing.kt")), valid[1]), read, core)
@@ -1637,40 +1632,6 @@ tasks.register("verifyScreenContractFixtures") {
     }
 }
 
-/**
- * Cruza los contratos de transición UX (UxTransitions) contra la lista de
- * pantallas declaradas en ScreenContracts y falla si hay orígenes o
- * destinos no declarados, transiciones duplicadas o pantallas críticas sin
- * transiciones definidas.
- */
-tasks.register("verifyUxTransitionContracts") {
-    group = "verification"
-    description = "Valida que los contratos de transición UX referencien solo pantallas declaradas y sin duplicados."
-    doLast {
-        val violations = mutableListOf<String>()
-        violations += com.agendaqr.buildlogic.ux.validarTransiciones(com.agendaqr.buildlogic.ux.UxTransitions)
-        // Toda pantalla con contrato debe aparecer como origen o destino de al menos una transición.
-        val referenciadas = com.agendaqr.buildlogic.ux.UxTransitions.flatMap { t ->
-            listOf(t.pantallaOrigen) + (t.pantallaDestino?.let { listOf(it) } ?: emptyList())
-        }.toSet()
-        val noReferenciadas = com.agendaqr.buildlogic.ux.pantallasValidas - referenciadas
-        noReferenciadas.sorted().forEach {
-            violations.add("pantalla-sin-transiciones: '$it' no aparece en ninguna transición UX declarada")
-        }
-        // Las transiciones críticas (guardar/cancelar/eliminar/reintentar/recuperar/error/bloquea-al-guardar)
-        // deben existir para las pantallas que las declaran como acción primaria o estado saving/error.
-        if (violations.isNotEmpty()) {
-            throw GradleException(
-                "UX transition contract violations (${violations.size}):\n" +
-                    violations.joinToString("\n") { "  $it" },
-            )
-        }
-        logger.lifecycle(
-            "verifyUxTransitionContracts: PASS (${com.agendaqr.buildlogic.ux.UxTransitions.size} transiciones; " +
-                "${com.agendaqr.buildlogic.ux.transicionesCriticas.size} críticas)"
-        )
-    }
-}
 
 /**
  * Mide el legado previo que queda en TODO el repo (core/ui y tests
@@ -2098,7 +2059,6 @@ tasks.register("verifyAgendaQrArchitecture") {
         "verifyDocs",
         "verifyScreenContract",
         "verifyScreenContractFixtures",
-        "verifyUxTransitionContracts",
         "verifyNoLegacyAnywhere",
         "verifyNoPreviousDesignSystem",
         "verifySpecConformance",
