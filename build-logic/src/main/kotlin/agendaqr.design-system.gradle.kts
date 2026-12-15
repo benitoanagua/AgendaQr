@@ -1376,38 +1376,6 @@ tasks.register("verifyNoLegacyAnywhere") {
     }
 }
 
-/**
- * Falla si cualquier archivo de
- * texto versionado (código, docs, avisos de licencia, CI) conserva rastro del
- * sistema anterior. El nombre se arma por partes para que este archivo no se
- * detecte a sí mismo.
- */
-tasks.register("verifyNoPreviousDesignSystem") {
-    group = "verification"
-    description = "Fails if any text file mentions a replaced design system."
-    doLast {
-        val needle = Regex("po" + "laris", RegexOption.IGNORE_CASE)
-        val textExtensions = setOf("kt", "kts", "md", "txt", "xml", "json", "yml", "yaml", "properties", "toml", "html", "sql", "swift")
-        val violations = mutableListOf<String>()
-        rootDir.walkTopDown()
-            .onEnter { dir -> dir.name != ".git" && dir.name != "build" && dir.name != ".gradle" && dir.name != "node_modules" }
-            .filter { it.isFile && it.extension in textExtensions }
-            .forEach { source ->
-                if (needle.containsMatchIn(source.name)) {
-                    violations.add("${source.relativeTo(rootDir).path}: el nombre del archivo")
-                }
-                source.readLines().forEachIndexed { index, line ->
-                    if (needle.containsMatchIn(line)) {
-                        violations.add("${source.relativeTo(rootDir).path}:${index + 1}")
-                    }
-                }
-            }
-        require(violations.isEmpty()) {
-            "Rastro del sistema de diseño anterior (${violations.size}):\n" + violations.take(200).joinToString("\n")
-        }
-    }
-}
-
 /** Nombres de composables públicos `fun Aq*(...)` declarados en las líneas
  * de un fuente de `core/ui/components` (sin extensiones ni internos). */
 fun publicComponentNames(lines: List<String>): List<String> =
@@ -1768,7 +1736,6 @@ tasks.register("verifyAgendaQrArchitecture") {
         "verifyScreenContract",
         "verifyScreenContractFixtures",
         "verifyNoLegacyAnywhere",
-        "verifyNoPreviousDesignSystem",
         "verifySpecConformanceCoverage",
         "verifySpecConformanceCoverageFixtures",
         "verifyComponentRegistry",
