@@ -1,305 +1,44 @@
 # Agenda QR — Calidad
 
-Fuente única de la estrategia de pruebas, la suite de estados/eventos, las
-puertas de calidad y la validación por plataforma. Consolida los antiguos
-documentos de `08-validacion` y la sección de puertas de `09-implementacion`.
+Fuente única de comandos de verificación, criterios de calidad y validación por
+plataforma. Los escenarios funcionales viven en la especificación UX/UI y en
+las pruebas ejecutables, no en un catálogo paralelo.
 
 Cada comando de este documento corresponde a una tarea Gradle real. Distingue
 entre ejecución local, CI, aceptación contra backend y validación manual.
 
 ## 1. Estrategia de pruebas
 
-La validación funcional cubre destinos QR, operaciones, comprobantes y el
-comportamiento UX congelado.
+Las pruebas se organizan por responsabilidad, no por una segunda máquina de
+estados documentada:
 
-### Destinos / QR
+- **Dominio y datos:** reglas de negocio, persistencia local y sincronización en
+  los source sets de test correspondientes.
+- **Presentación:** estado observable, acciones, navegación y recuperación de
+  flujos en las pruebas de la feature.
+- **Design System:** tokens, geometría, renderizado, contraste y accesibilidad
+  en `:core:ui:testDebugUnitTest`.
+- **Plataforma:** instrumentación Android y verificación de compilación/runtime
+  iOS según las capacidades disponibles.
+- **Backend:** pruebas de aceptación separadas de las suites deterministas; solo
+  se consideran activas cuando existe un harness ejecutable y su entorno está
+  configurado.
 
-- incorporar desde galería;
-- incorporar desde «Desde otra app»;
-- incorporar desde cámara;
-- incorporar múltiples imágenes;
-- detectar/leer QR;
-- revisar candidato;
-- guardar destino;
-- detectar duplicado sin eliminación automática;
-- buscar;
-- mostrar;
-- compartir;
-- reemplazar;
-- recuperar sin conexión.
+Una funcionalidad se considera cubierta cuando existe una prueba ejecutable que
+verifica su comportamiento y esa prueba pasa. Una lista conceptual de estados,
+transiciones o invariantes no equivale a cobertura.
 
-### Operaciones
+## 2. Fuente de escenarios
 
-- crear PAGO mínimo;
-- crear COBRO mínimo;
-- crear operación sin contexto/destino;
-- conservar draft al seleccionar contexto;
-- evitar duplicado por doble guardado;
-- crear operación sin comprobante;
-- adjuntar comprobante después.
+Los flujos y reglas UX se mantienen en la
+[especificación UX/UI V1](04-ux/02-especificacion-ux-ui-v1.md). Las reglas de
+negocio pertenecen al dominio y sus pruebas; los detalles visuales y de
+accesibilidad pertenecen al Design System y sus pruebas.
 
-### Comprobantes
-
-- guardar comprobante sin operación;
-- guardar desde galería/otra app;
-- asociar después;
-- desasociar;
-- reasociar;
-- múltiples comprobantes;
-- duplicado detectado sin bloqueo;
-- ambigüedad;
-- compartir;
-- eliminar comprobante.
-
-### Importación masiva
-
-- separar reconocidos, duplicados y pendientes;
-- guardar reconocidos aunque existan pendientes;
-- fallo parcial de un elemento;
-- revisión posterior de pendientes;
-- error all-failed: todos los candidatos fallan → estado Saved (no Error);
-- partial save: guardado parcial con reintentos;
-- retry after error: reintento tras fallo;
-- after successful retry: estado tras reintento exitoso;
-- multiple issues: múltiples problemas en el lote;
-- small viewport: importación en viewport reducido;
-- login error: error de autenticación durante importación.
-
-### Offline / sincronización
-
-- guardar localmente sin conexión;
-- pasar a pendiente de sincronización;
-- sincronizar al recuperar conexión;
-- conservar información ante fallo remoto;
-- reintentar sincronización;
-- diferenciar «Guardado» de «Sincronizado».
-
-### Recuperación y caos
-
-- Back conserva draft;
-- Cancelar abandona la intención;
-- doble tap no duplica;
-- eventos repetidos no duplican;
-- evento tardío no retrocede estado;
-- cierre durante guardado;
-- cierre durante análisis;
-- latencia extrema;
-- estado parcial;
-- búsqueda sin resultados;
-- búsqueda offline.
-
-### Integridad
-
-- editar campo sensible con comprobante;
-- editar campo no sensible;
-- eliminar operación con comprobantes;
-- consultar histórico mínimo tras eliminación;
-- cambiar QR del destino y verificar que la historia no se reescribe.
-
-### Accesibilidad
-
-- targets mínimos;
-- focus visible;
-- texto largo;
-- dynamic type;
-- lector de pantalla;
-- reduced motion;
-- estados comprensibles sin depender solo del color.
-
-Criterio: los escenarios conceptuales pueden declararse cubiertos antes de
-implementación. Los casos que dependen de runtime, persistencia, plataforma o
-dispositivos permanecen pendientes hasta disponer de evidencia real.
-
-## 2. Suite de estados y eventos UX V1
-
-Contrato de pruebas conceptual. Formaliza las reglas UX ya consolidadas y no
-introduce requisitos nuevos. Base: UX/UI V1 congelada en
-`04-ux/02-especificacion-ux-ui-v1.md`.
-
-### Estados
-
-```text
-HOME
-SEARCH
-ADD
-CAMERA
-REGISTER
-CONTEXT
-CONTEXT_SELECTION
-
-SEARCH_IDLE
-SEARCHING
-SEARCH_RESULTS
-SEARCH_EMPTY
-SEARCH_ERROR
-
-IMPORTING
-ANALYZING
-CLASSIFIED
-REVIEWING
-
-QR_REVIEW
-QR_DUPLICATE
-QR_SAVED
-QR_ERROR
-
-RECEIPT_REVIEW
-RECEIPT_MATCHED
-RECEIPT_AMBIGUOUS
-RECEIPT_UNASSOCIATED
-RECEIPT_ASSOCIATED
-RECEIPT_ERROR
-
-PAYMENT_DRAFT
-PAYMENT_SAVING
-PAYMENT_SAVED
-PAYMENT_ERROR
-
-PENDING_SYNC
-SYNCING
-SYNCED
-SYNC_ERROR
-
-BULK_IMPORTING
-BULK_ANALYZING
-BULK_REVIEW
-BULK_PARTIAL_SUCCESS
-BULK_ERROR
-```
-
-### Transiciones críticas
-
-| Estado | Evento | Resultado |
-|---|---|---|
-| Home | Buscar | Search |
-| Home | Añadir | Add |
-| Home | Registrar | Register |
-| Search | escribir | Searching |
-| Searching | resultados | SearchResults |
-| Searching | sin resultados | SearchEmpty |
-| Searching | error | SearchError |
-| Add | Galería | Importing |
-| Add | Desde otra app | Importing |
-| Add | Cámara | Camera |
-| Camera | QR detectado | QRReview |
-| Analyzing | QR | QRReview |
-| Analyzing | comprobante | ReceiptReview |
-| QRReview | Guardar | Saving → Saved |
-| QRReview | duplicado | QRDuplicate |
-| ReceiptReview | coincidencia | ReceiptMatched |
-| ReceiptReview | ambigüedad | ReceiptAmbiguous |
-| ReceiptReview | sin coincidencia | ReceiptUnassociated |
-| ReceiptReview | Asociar | ReceiptAssociated |
-| Register | seleccionar contexto | ContextSelection |
-| ContextSelection | seleccionar | Register |
-| Register | Guardar | PaymentSaving |
-| PaymentSaving | éxito | PaymentSaved |
-| PaymentSaving | fallo | PaymentError |
-| PendingSync | conexión | Syncing |
-| Syncing | éxito | Synced |
-| Syncing | fallo | SyncError |
-
-### Casos críticos
-
-- **UX-001 Doble guardado.** PaymentDraft → Save → PaymentSaving → segundo Save
-  ignorado/idempotente. Esperado: una sola operación efectiva.
-- **UX-002 Back durante selección.** PaymentDraft(amount=450) → SelectContext →
-  ContextSelection → Back → PaymentDraft(amount=450). El draft no pierde
-  información.
-- **UX-003 Selección de contexto.** El contexto seleccionado vuelve al draft
-  original.
-- **UX-004 Cancelar registro.** PaymentDraft → Cancel → Home. No se guarda una
-  operación no confirmada.
-- **UX-005 Pago sin contexto.** Debe ser posible guardar una operación mínima con
-  contexto ausente.
-- **UX-006 QR desde galería.** Gallery → Importing → Analyzing → QRReview. No
-  pedir clasificación si la detección es clara.
-- **UX-007 QR desde otra app.** La recepción externa converge en el mismo
-  pipeline.
-- **UX-008 QR ilegible.** Existe recuperación directa mediante otra imagen o
-  back.
-- **UX-009 QR duplicado.** Informar sin borrar ni fusionar automáticamente.
-- **UX-010 Comprobante sin actividad.** Debe poder guardarse como
-  ReceiptUnassociated.
-- **UX-011 Coincidencia clara.** Proponer asociación; el usuario confirma.
-- **UX-012 Ambigüedad.** No elegir automáticamente entre candidatos materialmente
-  diferentes.
-- **UX-013 Asociación reversible.** Associated → Detach → Unassociated. El
-  archivo permanece.
-- **UX-014 Búsqueda global.** Una consulta puede devolver contexto, QR, actividad
-  y comprobante.
-- **UX-015 Búsqueda vacía.** Ofrecer recuperación contextual sin convertirla en
-  error fatal.
-- **UX-016 Búsqueda offline.** Los datos locales disponibles siguen siendo
-  consultables. Fuente remota inaccesible no equivale a cero resultados.
-- **UX-017 Guardado offline.** Save → Saved → PendingSync. No hay pérdida.
-- **UX-018 Reconexión.** PendingSync → Syncing → Synced.
-- **UX-019 Error de sincronización.** Conservar el dato local y permitir
-  reintento.
-- **UX-020 Cierre durante guardado.** La implementación debe determinar de forma
-  fiable si la mutación local quedó persistida.
-- **UX-021 Cierre durante análisis.** La implementación debe definir una política
-  determinista de reanudación o descarte explícito.
-- **UX-022 Importación masiva parcial.** Elementos reconocidos se pueden guardar
-  aunque otros requieran revisión.
-- **UX-023 Fallo parcial.** Un fallo de un elemento no convierte todos los
-  elementos válidos en fallidos.
-- **UX-024 Duplicado dentro de lote.** El duplicado se informa sin impedir
-  guardar elementos válidos.
-- **UX-025 Pérdida de red.** Search, Analyze, Save y Sync tienen recuperaciones
-  diferentes.
-- **UX-026 Evento repetido.** Save/Associate/Import no deben duplicar.
-- **UX-027 Evento tardío.** Un resultado tardío no puede regresar la máquina a un
-  estado anterior inválido.
-- **UX-028 Latencia extrema.** Una operación en curso mantiene una identidad
-  única y no permite escrituras paralelas accidentales.
-- **UX-029 Accesibilidad.** La jerarquía, acción primaria y estado siguen siendo
-  comprensibles con texto grande, lector de pantalla y reduced motion.
-- **UX-030 Texto largo.** Nombres y metadatos largos no provocan solapamientos ni
-  ocultan la acción primaria.
-- **UX-031 Estado parcial.** Una sección vacía no invalida el resto del contexto.
-- **UX-032 Intención preservada.** Un selector temporal no reemplaza la intención
-  del flujo padre.
-- **UX-033 Contexto con distintas intenciones.** La misma superficie Context
-  puede actuar como consulta o selección según el flujo que la abrió.
-
-### Invariantes
-
-- I01 Back no destruye draft.
-- I02 Guardar repetidamente no crea duplicados.
-- I03 Offline no implica pérdida.
-- I04 Comprobante no requiere QR.
-- I05 Operación no requiere contexto.
-- I06 QR no requiere cámara.
-- I07 Importación válida no depende de importación inválida.
-- I08 Asociación es reversible.
-- I09 Ambigüedad no se resuelve arbitrariamente.
-- I10 Guardado no equivale a sincronizado.
-- I11 Error recuperable conserva el trabajo.
-- I12 Buscar no requiere elegir tipo antes.
-- I13 Contexto preserva la intención del flujo padre.
-- I14 Estados técnicos no crean navegación artificial.
-- I15 Cerrar la aplicación no convierte un guardado confirmado en estado
-  desconocido.
-- I16 Evento tardío no puede retroceder a una fase inválida.
-- I17 Una operación en curso tiene una única identidad aunque se dispare varias
-  veces.
-- I18 Todo estado no terminal tiene salida recuperable o cancelable.
-
-Invariantes del sistema visual y accesibilidad (contrato normativo,
-`docs/05-design-system/COMPONENTS.md`):
-
-- I19 Contraste de acentos: cada par acento/texto cumple ≥ 4.5:1 en texto normal
-  (`AqAccentTest`).
-- I20 Todo control interactivo expone su rol y etiqueta accesible
-  (`ScreensA11yCoverageTest`, `DestinationsScreenA11yTest`,
-  `AqAccessibilityContractTest`), con targets de 48 dp.
-- I21 Reduced motion desactiva la transición de superficies.
-- I22 No hay bucles de animación decorativos.
-- I23 Los controles evitan el borde de reposo universal (guía hairline en
-  reposo/foco/error; foco ≥ 3:1).
-- I24 Todo icono interactivo lleva descripción accesible; los decorativos se
-  marcan como no accesibles.
+No mantener aquí un segundo catálogo de estados, eventos o transiciones: cuando
+un escenario requiera una garantía, expresarlo en una prueba del comportamiento
+real. Este documento mantiene los comandos de verificación, no duplica los
+contratos de producto.
 
 ## 3. Puertas de calidad
 
