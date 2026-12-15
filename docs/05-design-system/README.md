@@ -74,11 +74,10 @@ cualquier literal visual o API de iconos Material en producción
 
 `./gradlew verifyAgendaQrArchitecture -PallowDebugSigningForRc=true` ejecuta
 todos los gates: `verifyDocs`, `verifyNoScripts`, `verifyDesignSystemCompliance`
-(+ fixtures), `verifyControlMinSize`, `verifyLayoutGeometry`,
+(+ fixtures), `:core:ui:testDebugUnitTest`,
 `verifyArchitectureBoundaries`, `verifyScreenContract` (+ fixtures),
-`verifyNoLegacyAnywhere`,
-`verifyNoPreviousDesignSystem`, `verifySpecConformance` (+ fixtures +
-coverage), `verifyComponentRegistry` (+ fixtures),
+`verifyNoLegacyAnywhere`, `verifyNoPreviousDesignSystem`,
+`verifySpecConformanceCoverage` (+ fixtures), `verifyComponentRegistry` (+ fixtures),
 `verifySharedComponentConfiguration` (+ fixtures), `verifyProductIconCatalog`,
 `verifyCatalogCoversExports`.
 
