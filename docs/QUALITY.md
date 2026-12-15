@@ -5,7 +5,7 @@ plataforma. Los escenarios funcionales viven en la especificación UX/UI y en
 las pruebas ejecutables, no en un catálogo paralelo.
 
 Cada comando de este documento corresponde a una tarea Gradle real. Distingue
-entre ejecución local, CI, aceptación contra backend y validación manual.
+entre ejecución local, CI y validación manual.
 
 ## 1. Estrategia de pruebas
 
@@ -20,9 +20,8 @@ estados documentada:
   en `:core:ui:testDebugUnitTest`.
 - **Plataforma:** instrumentación Android y verificación de compilación/runtime
   iOS según las capacidades disponibles.
-- **Backend:** pruebas de aceptación separadas de las suites deterministas; solo
-  se consideran activas cuando existe un harness ejecutable y su entorno está
-  configurado.
+- **Backend:** no forma parte del alcance vigente; Supabase, autenticación remota
+  y sincronización se retiraron por ADR-0069.
 
 Una funcionalidad se considera cubierta cuando existe una prueba ejecutable que
 verifica su comportamiento y esa prueba pasa. Una lista conceptual de estados,
@@ -74,7 +73,6 @@ evalúa en configuración).
 | Ensamblado Android | `:androidApp:assembleDebug` / `assembleRelease` | compilación del host |
 | Compilación iOS | `:core:ui:compileKotlinIosSimulatorArm64 :feature:destinations:presentation:compileKotlinIosSimulatorArm64` | compila (runtime requiere Xcode) |
 | Lint Android | `:androidApp:lint` | sin problemas nuevos |
-| Supabase acceptance | `DATABASE_URL=jdbc:postgresql://... ./gradlew :supabase:acceptance:test` | RLS, aislamiento entre usuarios, migraciones |
 
 ### Detalle: regresión de importación con fallos parciales
 
@@ -188,12 +186,6 @@ permisos de cámara, anuncios, háptica, movimiento reducido, rotación, fuentes
 compartir. Requieren dispositivo/emulador; sin ellos se registran como
 `NO VERIFICADO`.
 
-### Aceptación contra Supabase
-
-`:supabase:acceptance:test` requiere una base de datos real (`DATABASE_URL`). Sin
-backend se registra como `NO VERIFICADO`. La sincronización real (subida/bajada)
-tampoco se ejercita en pruebas unitarias.
-
 ### CI
 
 El workflow de Android (`android-validation.yml`) ejecuta las puertas y el
@@ -258,8 +250,6 @@ disponible en producción pero quedó fuera de la verificación automática
   [OPERATIONS.md](OPERATIONS.md)).
 - No hay dispositivo físico: TalkBack/VoiceOver interactivo, insets/notch,
   cámara, foco nativo, motion y predictive back reales `NO VERIFICADO` (ver §5).
-- No hay backend Supabase en este entorno: aceptación JDBC y sincronización real
-  `NO VERIFICADO`.
 - La verificación de layout es determinista (ADR-0007); la revisión estética
   en dispositivo real queda fuera del gate y se declara como no verificada.
 - El estado de implementación por plataforma se mantiene en
