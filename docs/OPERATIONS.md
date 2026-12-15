@@ -1,8 +1,7 @@
 # Agenda QR — Operaciones
 
-Guía operativa: cómo construir y validar localmente, cómo se firma y distribuye
-Android, y el checklist para validar el runtime de iOS. Consolida los antiguos
-documentos operativos de `09-implementacion`.
+Guía operativa para construir y validar AgendaQR local-only, firmar y distribuir
+Android y revisar el runtime iOS.
 
 ## 1. Construcción y pruebas locales
 
@@ -16,17 +15,8 @@ el guard se evalúa en configuración:
 ./gradlew :androidApp:lint -PallowDebugSigningForRc=true
 ```
 
-Pruebas de módulos y de aceptación: ver
-[QUALITY.md](QUALITY.md) §3.
-
-Para runtime contra un Supabase local, además:
-
-```bash
--PSUPABASE_URL=http://10.0.2.2:54321 -PSUPABASE_PUBLISHABLE_KEY=<anon>
-```
-
-Configuración de Supabase (claves, CI y requisitos): ver
-[ARCHITECTURE.md](ARCHITECTURE.md) §10.
+Pruebas de módulos: ver [QUALITY.md](QUALITY.md) §3. No se requiere backend,
+cuenta ni configuración de red para ejecutar el producto.
 
 ## 2. Android — firma y distribución
 
@@ -71,15 +61,13 @@ pendientes:
 - capturas / feature graphic;
 - descripción corta y completa (ES);
 - URL de política de privacidad (requerida para Data Safety);
-- formulario Data Safety: recolección (Auth email, Storage), cifrado, borrado;
+- formulario Data Safety coherente con el comportamiento local-only y las políticas vigentes de Google Play;
 - clasificación de contenido, público objetivo y declaraciones;
-- URL de eliminación de cuenta (si Play la exige para Auth);
 - keystore de producción + secretos `ANDROID_KEYSTORE_*` en Play Console / CI.
 
-**Seguridad:** no se incorpora ninguna `service_role`; solo `SUPABASE_URL` +
-publishable key se exponen a la app. Storage privado
-`comprobantes/<user_id>/`, RLS `auth.uid() = user_id`. `.gitignore` bloquea
-keystores; CI lee credenciales de secretos, no hardcodeadas.
+**Seguridad:** no existen credenciales de backend ni claves remotas en la app.
+El PIN controla el acceso local, pero no cifra los datos en reposo. `.gitignore`
+bloquea keystores; CI no necesita secretos de servicios externos.
 
 ## 3. iOS — checklist de validación (runtime), pendiente de Mac/Xcode
 
@@ -113,13 +101,9 @@ máquina con macOS.
 8. **PDF (S02):** «Elegir archivo (PDF)» → `UIDocumentPickerViewController`
    (`IosPdfPicker`, asCopy) → el PDF llega al diálogo «Comprobante recibido»
    con extensión `pdf`. Cancelar el picker no pierde nada.
-9. **Biometría:** con PIN configurado y Face/Touch ID inscrito, el lock
-   muestra «Usar biometría» → `LAContext.evaluatePolicy` → éxito desbloquea;
-   fallo/cancelación mantiene el bloqueo con el PIN visible
-   (`LocalAuthentication`, mapeo LAError → contrato común).
-10. **Nube opcional:** desde «Cuenta y respaldo», conectar una cuenta; modo avión
-    → operación → «Pendiente» → reconectar → «Sincronizado».
-11. **VoiceOver:** nodos únicos, heading en títulos, estados con texto (los tests
+9. **Biometría:** no marcar como disponible; la raíz actual usa `StubBiometricGate`.
+   La integración nativa Android/iOS sigue pendiente.
+10. **VoiceOver:** nodos únicos, heading en títulos, estados con texto (los tests
     Compose ya fijan el árbol semántico).
 
 ### Notas de la implementación
@@ -133,11 +117,6 @@ máquina con macOS.
 - `IosPdfPicker` (UIDocumentPickerViewController): delegate retenido fuerte
   (UIKit lo pide weak), un solo PDF por selección, entrega por
   `IncomingComprobanteFeed` con mime `application/pdf`.
-- `IosBiometricGate` (LocalAuthentication): `canEvaluatePolicy` para
-  disponibilidad (`biometryType` distingue sin-hardware de no-inscrita),
-  `evaluatePolicy` para el intento, `invalidate()` al cancelar; códigos
-  `LAError` mapeados al contrato común (fail-closed: solo `Success`
-  desbloquea).
 - Escena activa: `UIApplication.connectedScenes` → `UIWindowScene` →
   `keyWindow.rootViewController` (fallback a la primera escena).
 - `ImportBatchControls.ios` y `observeIncomingComprobantes()` alimentan S12 y el
