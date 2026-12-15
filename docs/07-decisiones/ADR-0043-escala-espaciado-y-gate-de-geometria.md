@@ -14,7 +14,7 @@ La geometría de cada componente `Aq*` (alto visual, ancho intrínseco, padding,
 3. `AqButton.fullWidth` llena el ancho del padre; desactivado, mantiene el ancho intrínseco. El alto depende siempre del tamaño.
 4. `AqTextInput` y `AqSelect` llenan el ancho disponible y conservan la altura del spec (p. ej. md = 40 dp). El área táctil de 48 dp se añade con `AqTouchTarget`, fuera de la caja visual.
 5. Los paneles de estados y variantes de la galería se adaptan al contenido (wrap), sin ancho fijo que corte estados o etiquetas.
-6. `verifyLayoutGeometry` y `AqLayoutGeometryTest` protegen estas invariantes, además de la ausencia de ancho fijo en `AqQuickAction` y de `weight` dentro de `horizontalScroll` en `AqTabBar`/`AqPillTab`.
+6. `AqLayoutGeometryTest` y `AqControlGeometryTest` (ejecutados por `:core:ui:testDebugUnitTest`) protegen la geometría; `verifyDesignSystemCompliance` detecta ancho fijo en `AqQuickAction` y `weight` dentro de `horizontalScroll` en `AqTabBar`/`AqPillTab`.
 
 ## Consecuencias
 
