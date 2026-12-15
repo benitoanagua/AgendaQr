@@ -78,7 +78,6 @@ internal fun LocalOnboardingScreen(
     AqScreen(
         title = if (creating.value) AppStrings.ConfiguraTuPin else AppStrings.ConfirmaElPin,
         backLabel = AppStrings.Volver,
-        statusContent = appHosts?.status,
         bottomAction = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -188,7 +187,6 @@ internal fun LocalLockScreen(
     AqScreen(
         title = AppStrings.DesbloqueaAgendaQr,
         backLabel = AppStrings.Cancelar,
-        statusContent = appHosts?.status,
         bottomAction = {
             Column(
                 modifier = Modifier.fillMaxWidth(),

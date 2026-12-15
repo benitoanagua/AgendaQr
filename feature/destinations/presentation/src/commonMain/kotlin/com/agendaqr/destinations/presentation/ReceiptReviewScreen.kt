@@ -52,7 +52,6 @@ internal fun ReceiptReviewScreen(
         title = "",
         onBack = onBack,
         backLabel = AppStrings.Volver,
-        statusContent = appHosts?.status,
         bottomAction = {
             AqDockAction(
                 label = AppStrings.GuardarSinAsociar,

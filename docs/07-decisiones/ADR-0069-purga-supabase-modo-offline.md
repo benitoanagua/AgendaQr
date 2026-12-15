@@ -45,3 +45,10 @@ La arquitectura ya era local-first con Supabase como capa opcional superior. Tra
 - `:feature:destinations:data:allTests`: PASS
 - `captureGallery -Pagendaqr.capture=true`: PASS (66 capturas)
 - `:androidApp:assembleDebug -PallowDebugSigningForRc=true`: PASS
+
+## Enmienda (2026-12-15)
+
+Los componentes `AqSyncIndicator`, `AqSyncState`, `AqSyncLabels` y
+`AqEvidenceTag` se retiraron de `core/ui` por ADR-0031: no tenían consumidor de
+producción y mantenerlos era una superficie especulativa. La purga de sync queda
+así completa también en el Design System.

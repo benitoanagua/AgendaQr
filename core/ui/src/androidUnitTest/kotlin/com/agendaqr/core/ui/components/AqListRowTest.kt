@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.semantics.SemanticsActions
@@ -60,6 +61,8 @@ class AqListRowTest {
         compose.onAllNodesWithText("Estado activo").assertCountEquals(1)
         compose.onAllNodesWithText("Fila sin acción").assertCountEquals(1)
         compose.onAllNodesWithText("Sin interacción").assertCountEquals(1)
+        // Una fila informativa no debe anunciarse como botón ni responder al toque.
+        compose.onNodeWithText("Fila sin acción").assertHasNoClickAction()
     }
 
     @Test

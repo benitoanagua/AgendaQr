@@ -31,10 +31,10 @@ import com.agendaqr.destinations.domain.DEMO_PROFILE_ID
 import kotlinx.coroutines.launch
 
 /**
- * Raíz de la aplicación autenticada (modo offline).
+ * Raíz de la aplicación autenticada (local-only).
  *
  * Gestiona el perfil local, la protección (PIN), el onboarding, el bloqueo
- * y el modo demostración. Sin dependencias de red, sincronización ni Supabase.
+ * y el modo demostración. Sin dependencias de red ni backend (ADR-0069).
  */
 @Composable
 fun AgendaQrApp() {

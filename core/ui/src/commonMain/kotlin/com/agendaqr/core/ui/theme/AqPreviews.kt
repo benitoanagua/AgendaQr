@@ -39,9 +39,6 @@ import com.agendaqr.core.ui.components.AqIcons
 import com.agendaqr.core.ui.components.AqTable
 import com.agendaqr.core.ui.components.AqTableColumn
 import com.agendaqr.core.ui.components.AqTableRow
-import com.agendaqr.core.ui.components.AqSyncIndicator
-import com.agendaqr.core.ui.components.AqSyncLabels
-import com.agendaqr.core.ui.components.AqSyncState
 import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqMetrics
 import com.agendaqr.core.ui.theme.AqSpacing
@@ -155,14 +152,10 @@ private fun AqComponentGallery(darkTheme: Boolean) {
                 content = {},
             )
             AqCheckbox(label = "Adjuntar comprobante", checked = true, onCheckedChange = {})
-            AqSwitch(label = "Sincronización activa", checked = true, onCheckedChange = {})
+            AqSwitch(label = "Modo oscuro", checked = true, onCheckedChange = {})
             AqProgressBar(progress = AqProgress(0.6f), contentDescription = "Progreso")
             AqCircularLoader(loaderSize = AqSize.Md, contentDescription = "Cargando")
             AqTag(text = "Comprobante recibido", tone = AqTone.Success, size = AqTagSize.Sm)
-            AqSyncIndicator(
-                state = AqSyncState.Pending,
-                labels = AqSyncLabels("Sincronizado", "Pendiente", "Sincronizando", "Error", "Sin servicio"),
-            )
             AqTable(
                 columns = listOf(
                     AqTableColumn("name", "Concepto"),

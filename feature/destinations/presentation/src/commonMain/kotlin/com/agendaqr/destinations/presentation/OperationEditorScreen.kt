@@ -134,7 +134,6 @@ internal fun OperationEditorScreen(
         title = "",
         onBack = { viewModel.onAction(OperationAction.Back) },
         backLabel = AppStrings.Volver,
-        statusContent = appHosts?.status,
         scrollable = true,
         contentSpacing = AqLayout.BetweenOrganisms,
         bottomAction = {

@@ -66,10 +66,10 @@ class AqPhase3ContractTest {
     fun switch_exposes_role_and_48dp_target() {
         compose.setContent {
             AqTheme {
-                AqSwitch(label = "Sincronización", checked = true, onCheckedChange = {})
+                AqSwitch(label = "Modo oscuro", checked = true, onCheckedChange = {})
             }
         }
-        compose.onNodeWithText("Sincronización")
+        compose.onNodeWithText("Modo oscuro")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
             .assertHeightIsAtLeast(48.dp)
     }
@@ -79,7 +79,7 @@ class AqPhase3ContractTest {
         compose.setContent {
             AqTheme {
                 AqSwitch(
-                    label = "Sincronización",
+                    label = "Modo oscuro",
                     checked = true,
                     onCheckedChange = {},
                     state = AqFieldState(enabled = false),
@@ -90,7 +90,7 @@ class AqPhase3ContractTest {
         // semántica; lo que marca el control como no interactivo para los
         // servicios de accesibilidad es la propiedad Disabled (TalkBack no
         // la activa). El nombre y el estado deben conservarse.
-        compose.onNodeWithText("Sincronización")
+        compose.onNodeWithText("Modo oscuro")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Disabled, Unit))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
@@ -129,37 +129,6 @@ class AqPhase3ContractTest {
         assert(AqProgress(1f).percent == 100)
         assert(runCatching { AqProgress(1.2f) }.isFailure)
         assert(runCatching { AqProgress(-0.1f) }.isFailure)
-    }
-
-    @Test
-    fun evidence_badge_uses_injected_copy_only() {
-        compose.setContent {
-            AqTheme {
-                AqEvidenceTag(text = "Comprobante recibido", icon = AqIcons.Attachment)
-            }
-        }
-        // AqTag expone el copy como contentDescription (el texto interno
-        // limpia su semántica para no duplicar la etiqueta para TalkBack).
-        compose.onNodeWithContentDescription("Comprobante recibido").assertExists()
-    }
-
-    @Test
-    fun sync_indicator_hides_synced_state_by_default() {
-        val labels = AqSyncLabels("Sincronizado", "Pendiente", "Sincronizando", "Error", "Sin servicio")
-        val showSynced = mutableStateOf(false)
-        compose.setContent {
-            AqTheme {
-                AqSyncIndicator(
-                    state = AqSyncState.Synced,
-                    labels = labels,
-                    showWhenSynced = showSynced.value,
-                )
-            }
-        }
-        compose.onNodeWithContentDescription("Sincronizado").assertDoesNotExist()
-        compose.runOnIdle { showSynced.value = true }
-        compose.waitForIdle()
-        compose.onNodeWithContentDescription("Sincronizado").assertExists()
     }
 
     @Test

@@ -1,8 +1,8 @@
 # Agenda QR — Arquitectura
 
 Describe los módulos, el alcance local-only, el perfil local, el acceso con PIN,
-los límites actuales de persistencia y los hosts de plataforma. El estado real
-prevalece sobre las intenciones históricas de ADRs anteriores.
+la persistencia local y los hosts de plataforma. El estado real prevalece sobre
+las intenciones históricas de ADRs anteriores.
 
 ## 1. Overview
 
@@ -142,9 +142,10 @@ implementaciones de plataforma actuales son:
 agendaqr.local.v1.<profile_id>.<key>
 ```
 
-La clave por perfil es la convención prevista para separar colecciones. Sin
-embargo, los repositorios de dominio conectados actualmente no la utilizan de
-forma efectiva; ver §7.
+La clave por perfil separa las colecciones de cada perfil. Los repositorios
+locales de destinos, operaciones, contextos, comprobantes e historial de
+borrados la aplican a través de
+`createLocalDestinationRepository` y fábricas equivalentes (§7).
 
 ## 6. Acceso local y seguridad
 
@@ -153,51 +154,41 @@ comparación en tiempo constante, intentos fallidos y bloqueo progresivo. El
 contrato usa PBKDF2-HMAC-SHA256 con sal y 120 000 iteraciones.
 
 - Android usa `SecureRandom` y `PBEKeySpec`/JCA.
-- iOS tiene actualmente implementaciones provisionales que devuelven bytes
-  aleatorios en cero y un hash de ceros. No son criptográficamente válidas y
-  hacen que cualquier PIN derive el mismo resultado. No habilitar ni distribuir
-  el flujo de PIN en iOS hasta sustituirlas.
+- iOS usa PBKDF2 vía CommonCrypto (`CCKeyDerivationPBKDF`) y bytes aleatorios
+  de `/dev/urandom` (`LocalProfile.ios.kt`).
 
-El PIN es una puerta de acceso; no cifra los datos almacenados. La biometría
-tampoco está integrada en el grafo productivo: `AgendaQrApp` inyecta
-`StubBiometricGate`, que devuelve `Unavailable`. Los tests de la máquina de
-estados no demuestran integración con hardware.
+El PIN es una puerta de acceso; no cifra los datos almacenados. La biometría es
+un atajo de desbloqueo fail-closed: `AgendaQrApp` inyecta
+`platformBiometricGate()`, respaldado por `BiometricPrompt` en Android y
+`LocalAuthentication` en iOS. Si la biometría no está disponible o falla, el
+PIN sigue siendo la vía de entrada.
 
-El modo demo usa el identificador fijo `demo-profile-v1` y debe permanecer
-separado del perfil real. Su comportamiento de persistencia depende de los
-repositorios locales, que actualmente son provisionales.
+El modo demo usa el identificador fijo `demo-profile-v1` y permanece separado
+del perfil real. Su grafo fuerza `remoteConfigured = false` y nunca sale a la
+red (ADR-0069).
 
 ## 7. Persistencia local: estado de implementación
 
 La composición de sesión está en
 `feature/destinations/presentation/.../AuthenticatedSessionGraph.kt`. Este
 grafo obtiene destinos, operaciones, contextos, comprobantes e historial a
-través de fábricas de `LocalRepositoriesImpl.kt`.
+través de las fábricas de `LocalRepositoriesImpl.kt`, que persisten cada
+colección como JSON privado bajo `profileScopedKey(...)`.
 
-**Bloqueo funcional actual:** las implementaciones conectadas son stubs:
+- Android escribe archivos privados de la aplicación.
+- iOS usa `NSUserDefaults` para las colecciones y `Application Support` para
+  los bytes de comprobantes e importaciones.
 
-- `observe()` devuelve `flow { }`;
-- `get()` devuelve `null`;
-- `save()`, `update()` y `delete()` no hacen nada.
+`LocalEntityRepository<T>` mantiene una entrada por entidad más un índice, y
+`observe()` emite cambios de forma reactiva mediante `Flow`. Los comprobantes y
+las importaciones se guardan como bytes en los stores de plataforma.
 
-Por tanto, no hay persistencia funcional de destinos, operaciones, contextos ni
-comprobantes en el grafo productivo. La existencia de interfaces de dominio,
-stores de perfil o pruebas con repositorios falsos no equivale a persistencia
-real. Estas implementaciones deben sustituirse por adaptadores locales
-persistentes y probarse antes de declarar terminado el modo local-only.
+Límites concretos:
 
-También hay otros límites concretos:
-
-- No hay implementación de migración de datos heredados al namespace local; se
-  eliminó el placeholder sin consumidores.
-- En iOS, `platformComprobanteFileStore()` y
-  `platformImportPayloadStore()` son no-op: no guardan ni recuperan bytes.
-- La integración de PIN en iOS utiliza un hasher y una fuente de aleatoriedad
-  provisionales, descritos en §6.
-
-No documentar migración, persistencia o protección multiplataforma como
-implementadas hasta que existan adaptadores reales y pruebas que ejerciten el
-almacenamiento de extremo a extremo.
+- No hay migración de datos heredados: no existe fuente heredada identificable
+  (`legacyLocalProfileIdOrNull()` devuelve `null`).
+- La persistencia y la biometría de iOS están implementadas, pero su runtime no
+  se ha validado en este entorno (ver `STATE.md` §2).
 
 ## 8. Hosts de plataforma
 
@@ -207,9 +198,9 @@ Android. La persistencia de ficheros Android vive en adaptadores de
 `feature/destinations/data`.
 
 **iOS.** `iosApp/` es el host SwiftUI/Xcode y los boundaries nativos de iOS.
-Que los targets Kotlin compilen no demuestra que PIN, comprobantes, importación
-o almacenamiento funcionen en runtime. Las implementaciones provisionales
-enumeradas en §§6–7 deben resolverse antes de considerar iOS listo.
+PIN, comprobantes, importación y almacenamiento están implementados en
+`feature/destinations/data`. Que los targets Kotlin compilen no demuestra el
+runtime: la validación en dispositivo sigue pendiente (§2 de `STATE.md`).
 
 Regla: ningún host define reglas de negocio. Las reglas permanecen en dominio;
 los hosts solo proporcionan capacidades nativas.
@@ -217,13 +208,10 @@ los hosts solo proporcionan capacidades nativas.
 ## 9. Límites de seguridad conocidos
 
 - Los datos no están cifrados en reposo con el PIN.
-- La implementación iOS actual del hasher y la aleatoriedad es insegura y no
-  debe usarse en producción.
-- Los repositorios locales no persisten datos; no prometer durabilidad.
-- No hay backend ni sincronización. La pérdida del dispositivo no tiene
+- No hay backend ni sincronización: la pérdida del dispositivo no tiene
   recuperación remota.
 - El PIN no tiene canal de recuperación.
-- La biometría nativa no está conectada al flujo productivo.
+- La biometría es un atajo local; no sustituye al PIN ni cifra datos.
 
 ## 10. Decisiones vigentes
 

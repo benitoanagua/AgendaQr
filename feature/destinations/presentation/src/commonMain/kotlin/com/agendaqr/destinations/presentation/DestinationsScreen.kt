@@ -73,7 +73,6 @@ fun DestinationsScreen(
     onOpenSearch: () -> Unit = {},
     onOpenContexts: () -> Unit = {},
     onLock: () -> Unit = {},
-    onOpenAccount: () -> Unit = {},
     /** Acción rápida / FAB: traer un QR (S02, cámara y galería). */
     onScanQr: () -> Unit = { onAction(DestinationAction.Edit(null)) },
     /** Hub "¿Qué quieres añadir?": registrar actividad (S07). */
@@ -118,7 +117,6 @@ fun DestinationsScreen(
         navDestinations = navDestinations,
         navSelectedId = navSelectedId,
         onNavSelect = { name -> navChrome?.onSelect?.invoke(name); Unit },
-        statusContent = appHosts?.status,
         // D2: el borrado por lote es siempre alcanzable en modo selección
         // (dock sobre la barra inferior), como en Actividades y Sin asociar.
         bottomAction = if (selectionMode) {
@@ -147,10 +145,6 @@ fun DestinationsScreen(
             badge = "${state.destinations.size} ${AppStrings.DestinosPlural}",
             overflowActions = listOf(
                 AqAppBarAction(
-                    AppStrings.CuentaYRespaldo,
-                    onClick = onOpenAccount,
-                ),
-                AqAppBarAction(
                     AppStrings.Bloquear,
                     AqIcons.Lock,
                     onLock,
@@ -159,11 +153,9 @@ fun DestinationsScreen(
             overflowLabel = AppStrings.Mas,
         )
 
-        // D9: pull-to-refresh recarga los datos locales (sin cuenta) o refleja
-        // el espejo de sincronización continua (con cuenta/nube). El drenado
-        // de la cola lo gestiona SyncRecoveryCoordinator de forma continua; el
-        // gesto fuerza una nueva lectura local con feedback Cargando.
-        // Ver ADR-0058.
+        // D9: pull-to-refresh fuerza una nueva lectura de los datos locales con
+        // feedback Cargando. No existe capa remota ni cola de sincronización
+        // (ADR-0069). Ver ADR-0058.
         AqPullToRefresh(
             isRefreshing = state.isLoading,
             onRefresh = { onAction(DestinationAction.Search(state.query)) },

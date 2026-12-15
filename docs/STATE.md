@@ -15,8 +15,7 @@ Las puertas, sus comandos y la validación por plataforma están en
 | Persistencia de repositorios locales (destinos, operaciones, contextos, comprobantes, historial borrado) en archivos JSON privados por perfil, con observación reactiva mediante Flow | `LocalRepositoriesTest` + `RealImplementationsIntegrationTest` + `:feature:destinations:data:testDebugUnitTest` |
 | Identidad local sin cuenta (perfil local, namespace por perfil). No existe fuente heredada identificable; `legacyLocalProfileIdOrNull()` devuelve `null` y no se ejecuta migración. | documentación en `LocalRepositories.kt` + `STATE.md` |
 | Acceso local con PIN (configurar/confirmar, desbloqueo, gracia de 120 s para flujos externos) y biometría nativa integrada en el flujo productivo (BiometricPrompt Android, LocalAuthentication iOS) como atajo fail-closed | `LocalAccessBiometricTest` + `RealImplementationsIntegrationTest` + `AgendaQrApp` (producción) |
-| Modo de demostración aislado (perfil `demo-profile-v1`, sin sincronización) | `DemoDataTest` + `DemoSeederTest` |
-| Nube opcional («Cuenta y respaldo») | compilación Android/iOS + gate + verificación de layout |
+| Modo de demostración aislado (perfil `demo-profile-v1`, separado del perfil real) | `DemoDataTest` + `DemoSeederTest` |
 | Chrome e insets, edge-to-edge, predictive back, navegación con back stack restaurable | Robolectric + pruebas comunes + gate + compilación de los tres targets |
 | Búsqueda global (S04/S05) con conteos reales por tipo; registro de actividad (S07) y detalles | Robolectric |
 | Importación QR (Photo Picker/PHPicker, cámara, share Android, PDF) y permisos de cámara (política de ajustes) | pruebas unitarias + `ImportFlowRegressionTest` + compilación de instrumentados |
@@ -79,7 +78,8 @@ No se declaran PASS. Requieren Xcode o dispositivo físico.
 ## 5. No implementado (alcance declarado, no defecto)
 
 - **Cifrado de datos en reposo.** El PIN es una puerta de acceso local (verificador PBKDF2 con sal), no una clave derivada de los datos. Almacenamiento: colecciones en archivos JSON privados del perfil (Android) o UserDefaults (iOS) y bytes de comprobantes en `filesDir`/`Application Support`, sin cifrar. Un cifrado seguro requiere clave envuelta por Keystore/Keychain (no derivada del PIN), re-cifrado al cambiar la protección y doble lectura durante la migración de datos en claro.
-- **Vínculo explícito perfil local ↔ cuenta remota.** «Cuenta y respaldo» permite entrar y salir sin borrar datos locales, pero no existe el enlace perfil↔cuenta con semántica de respaldo por dispositivo.
+- **Cuenta remota.** Eliminada por ADR-0069: no hay inicio de sesión, respaldo
+  en la nube ni sincronización. Los datos viven solo en el dispositivo.
 - **Canal de recuperación del PIN.** Olvidar el PIN no tiene recuperación en la app; restablecer la protección solo es posible con la app desbloqueada.
 - **Migración heredada.** No hay datos heredados identificables en este incremento (los repositorios previos eran stubs vacíos); si en el futuro existen instalaciones con claves previas, diseñar y probar la migración antes de cambiar el formato.
 

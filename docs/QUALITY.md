@@ -12,8 +12,8 @@ entre ejecución local, CI y validación manual.
 Las pruebas se organizan por responsabilidad, no por una segunda máquina de
 estados documentada:
 
-- **Dominio y datos:** reglas de negocio, persistencia local y sincronización en
-  los source sets de test correspondientes.
+- **Dominio y datos:** reglas de negocio y persistencia local en los source
+  sets de test correspondientes.
 - **Presentación:** estado observable, acciones, navegación y recuperación de
   flujos en las pruebas de la feature.
 - **Design System:** tokens, geometría, renderizado, contraste y accesibilidad
@@ -206,8 +206,7 @@ No hay pantalla global de error; cada verificación lista pasos y criterio de
    pantalla.
 3. Escanear un QR real: se oye «Código QR detectado» (liveRegion) y hay háptica
    ligera; un solo anuncio por lectura.
-4. Guardar un lote: al llegar a Saved se oye «Guardado» una única vez; al
-   vaciarse la cola, «Sincronización completada».
+4. Guardar un lote: al llegar a Saved se oye «Guardado» una única vez.
 5. Eliminar un destino: el foco inicial cae en «Cancelar» (destructivo);
    confirmar anuncia «Eliminado».
 6. Error de campo en formularios: el mensaje se anuncia (liveRegion).

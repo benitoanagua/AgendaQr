@@ -67,7 +67,7 @@ fun AqAlert(
     /** Acción de descarte (secundaria). Se representa con [AqIcons.Close]. */
     dismissLabel: String? = null,
     onDismiss: (() -> Unit)? = null,
-    /** Acción primaria opcional (p. ej. "Reintentar ahora"). */
+    /** Acción primaria opcional (p. ej. "Reintentar"). */
     confirmLabel: String? = null,
     onConfirm: (() -> Unit)? = null,
     /** Descripción accesible del banner (para anuncios de estado como "Guardado"). */

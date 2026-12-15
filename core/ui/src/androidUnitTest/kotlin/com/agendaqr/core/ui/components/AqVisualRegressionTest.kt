@@ -50,11 +50,11 @@ class AqVisualRegressionTest {
         compose.setContent {
             AqTheme {
                 Box(Modifier.fillMaxSize()) {
-                    AqAlert(tone = AqTone.Danger, message = "Sincronización pendiente: 1")
+                    AqAlert(tone = AqTone.Danger, message = "No se pudo guardar el QR")
                 }
             }
         }
-        val text = compose.onNodeWithText("Sincronización pendiente: 1").getBoundsInRoot()
+        val text = compose.onNodeWithText("No se pudo guardar el QR").getBoundsInRoot()
         assertTrue("el texto debe separarse ≥ 16 dp del borde", text.left >= 16.dp)
     }
 

@@ -28,11 +28,9 @@ data class QrAsset(
     val encoded: String,
     val mimeType: String = "image/png",
     /**
-     * Texto decodificado del QR (lo que Agenda QR entendió). Solo existe
-     * en memoria durante la importación: es la evidencia de S09
-     * ("verificar lo que Agenda QR entendió"). La sincronización persiste
-     * únicamente la imagen (`qr_raw_content`); al releer del remoto el
-     * contenido es desconocido (null).
+     * Texto decodificado del QR (lo que Agenda QR entendió): evidencia de S09
+     * ("verificar lo que Agenda QR entendió"). Se guarda junto con la imagen
+     * en el almacenamiento local para mostrarlo en el detalle.
      */
     val content: String? = null,
 )

@@ -39,13 +39,6 @@ import com.agendaqr.core.ui.motion.LocalReducedMotion as LocalAqReducedMotion
  * El ancho mínimo táctil de 48 dp se lee de [AqMetrics.ControlMinSize].
  */
 
-/** Estados resueltos por [AqBaseControl]. */
-data class AqControlState(
-    val pressed: Boolean = false,
-    val focused: Boolean = false,
-    val enabled: Boolean = true,
-)
-
 /**
  * [Box] que mide [content] con restricciones naturales, lo centra y expone un
  * nodo táctil de al menos [minTouchSize] (48 dp por defecto) en ambos ejes.

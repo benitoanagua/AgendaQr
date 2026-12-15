@@ -52,11 +52,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 /**
- * Grafo de dependencias de una sesión (modo offline).
+ * Grafo de dependencias de una sesión (local-only).
  *
  * Construye y retiene TODO lo que depende del usuario: repositorios
- * locales, ViewModels de los cuatro flujos. Sin sincronización, sin
- * Supabase, sin cuenta remota.
+ * locales y ViewModels de los cuatro flujos. Sin backend ni cuenta remota.
  *
  * Reglas:
  * - aislamiento por perfil: cada clave de almacenamiento es profile-scoped

@@ -59,64 +59,8 @@ class UserFacingErrorTest {
     }
 
     // ------------------------------------------------------------------
-    // Clasificación de causas (portable, por jerarquía de nombres).
-    // ------------------------------------------------------------------
-
-    @Test
-    fun network_exceptions_are_classified_as_network() {
-        assertEquals(ErrorCause.Network, ConnectTimeoutLike().errorCause())
-        assertEquals(ErrorCause.Network, IOExceptionLike().errorCause())
-    }
-
-    @Test
-    fun uri_permission_exceptions_are_classified() {
-        assertEquals(ErrorCause.UriPermission, SecurityExceptionLike().errorCause())
-        assertEquals(ErrorCause.UriPermission, FileNotFoundLike().errorCause())
-    }
-
-    @Test
-    fun wrapped_causes_are_classified_through_the_chain() {
-        val wrapped = RuntimeException("wrapper", SecurityExceptionLike())
-        assertEquals(ErrorCause.UriPermission, wrapped.errorCause())
-    }
-
-    @Test
-    fun unknown_exceptions_fall_back_to_unknown() {
-        assertEquals(ErrorCause.Unknown, GenericAppError().errorCause())
-    }
-
-    // ------------------------------------------------------------------
     // Mapeo: excepción → mensaje en español, sin texto técnico, con acción.
     // ------------------------------------------------------------------
-
-    @Test
-    fun import_read_error_never_leaks_the_technical_message() {
-        val error = userFacingError(SecurityExceptionLike("Permission Denial: uid=10190"), ErrorFlow.ImportRead)
-        val shown = error.display()
-        assertTrue(shown.contains(AppStrings.ErrorImportReadWhat))
-        assertFalse(shown.contains("Permission"), "El texto técnico no debe mostrarse: $shown")
-        assertFalse(shown.contains("uid="))
-        assertEquals(AppStrings.ErrorElegirOtraImagen, error.action.label)
-        assertTrue(shown.contains(AppStrings.ErrorImportReadData), "Debe decir qué pasó con los datos")
-    }
-
-    @Test
-    fun sign_in_network_error_tells_the_user_to_check_connection() {
-        val error = userFacingError(ConnectTimeoutLike(), ErrorFlow.SignIn)
-        assertTrue(error.display().contains(AppStrings.ErrorSignInNetworkWhat))
-        assertEquals(AppStrings.ErrorReintentar, error.action.label)
-    }
-
-    @Test
-    fun sign_in_auth_error_is_never_the_raw_library_message() {
-        val error = userFacingError(RestExceptionLike("Invalid login credentials"), ErrorFlow.SignIn)
-        val shown = error.display()
-        assertTrue(shown.contains(AppStrings.ErrorSignInWhat))
-        assertFalse(shown.contains("Invalid login credentials"))
-        assertFalse(shown.contains("RestException"))
-        // Credenciales inválidas: no se reenvían los mismos datos; solo descartar.
-        assertEquals(AppStrings.ErrorCerrar, error.action.label)
-    }
 
     @Test
     fun save_error_says_what_happened_to_the_data() {
@@ -243,15 +187,6 @@ class UserFacingErrorTest {
         }
     }
 
-    // ------------------------------------------------------------------
-    // Excepciones con nombre representativo (sin dependencias de red).
-    // ------------------------------------------------------------------
-
-    private class ConnectTimeoutLike : RuntimeException("ConnectTimeout")
-    private class IOExceptionLike : RuntimeException("network IOException while reading")
-    private class SecurityExceptionLike(message: String = "denied") : RuntimeException(message)
-    private class FileNotFoundLike : RuntimeException("FileNotFoundException: /tmp/x.png")
-    private class RestExceptionLike(message: String = "rest error") : RuntimeException(message)
     private class GenericAppError(message: String = "kaboom") : RuntimeException(message)
 
     private class FailingDestinationsRepository : DestinationRepository {

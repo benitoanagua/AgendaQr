@@ -53,7 +53,6 @@ import com.agendaqr.core.ui.components.AqEditorialHeader
 import com.agendaqr.core.ui.components.AqDropdown
 import com.agendaqr.core.ui.components.AqEmptyPlaceholder
 import com.agendaqr.core.ui.components.AqErrorMessage
-import com.agendaqr.core.ui.components.AqEvidenceTag
 import com.agendaqr.core.ui.components.AqFavoriteToggle
 import com.agendaqr.core.ui.components.AqFieldState
 import com.agendaqr.core.ui.components.AqFormEntry
@@ -106,9 +105,6 @@ import com.agendaqr.core.ui.components.AqSurface
 import com.agendaqr.core.ui.components.AqSwipeAction
 import com.agendaqr.core.ui.components.AqSwipeActions
 import com.agendaqr.core.ui.components.AqSwitch
-import com.agendaqr.core.ui.components.AqSyncLabels
-import com.agendaqr.core.ui.components.AqSyncIndicator
-import com.agendaqr.core.ui.components.AqSyncState
 import com.agendaqr.core.ui.components.AqTab
 import com.agendaqr.core.ui.components.AqTabBar
 import com.agendaqr.core.ui.components.AqTable
@@ -943,29 +939,6 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
         },
     ),
     entry(
-        "AqEvidenceTag", AqComponentCategory.DataDisplay,
-        state("etiqueta", "Etiqueta") { _ ->
-            Row(horizontalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
-                AqEvidenceTag(text = "Verificado", icon = AqIcons.Check, tone = AqTone.Success)
-                AqEvidenceTag(text = "Revisar", icon = AqIcons.Info, tone = AqTone.Warning)
-            }
-        },
-    ),
-    entry(
-        "AqSyncIndicator", AqComponentCategory.DataDisplay,
-        state("estados", "Estados") { log ->
-            val labels = AqSyncLabels(synced = "Sincronizado", pending = "Pendiente", syncing = "Sincronizando", error = "Error", dead = "Sin conexión")
-            Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Xs)) {
-                AqSyncIndicator(state = AqSyncState.Synced, labels = labels, showWhenSynced = true)
-                AqSyncIndicator(state = AqSyncState.Pending, labels = labels)
-                AqSyncIndicator(state = AqSyncState.Syncing, labels = labels)
-                AqSyncIndicator(state = AqSyncState.Error, labels = labels)
-                AqSyncIndicator(state = AqSyncState.ErrorRecoverable(retryLabel = "Reintentar", onRetry = { log("retry") }), labels = labels)
-                AqSyncIndicator(state = AqSyncState.Dead, labels = labels)
-            }
-        },
-    ),
-    entry(
         "AqHelperMessage", AqComponentCategory.DataDisplay,
         state("ayuda", "Ayuda") { _ ->
             AqHelperMessage(message = "La ayuda llega del llamador.")
@@ -1040,14 +1013,14 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
         state("tonos", "Tonos") { log ->
             Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
                 AqAlert(tone = AqTone.Success, message = "Operación guardada")
-                AqAlert(tone = AqTone.Danger, message = "No se pudo sincronizar", dismissLabel = "Descartar", onDismiss = { log("dismiss") })
-                AqAlert(tone = AqTone.Warning, message = "Revisa tu conexión")
+                AqAlert(tone = AqTone.Danger, message = "No se pudo guardar el QR", dismissLabel = "Descartar", onDismiss = { log("dismiss") })
+                AqAlert(tone = AqTone.Warning, message = "Revisa los datos del formulario")
                 AqAlert(tone = AqTone.Info, message = "Modo local activado")
                 AqAlert(tone = AqTone.Neutral, message = "Aviso general")
             }
         },
         state("titulo", "Con título") { _ ->
-            AqAlert(tone = AqTone.Info, title = "Sincronización", message = "Los cambios se subirán al reconectar.")
+            AqAlert(tone = AqTone.Info, title = "Recordatorio", message = "Los cambios se guardan en tu dispositivo.")
         },
     ),
     entry(

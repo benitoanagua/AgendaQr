@@ -104,7 +104,6 @@ fun DestinationDetailScreen(
             AqAppBarAction(AppStrings.Eliminar, AqIcons.Trash, { showDeleteConfirm = true }),
         ),
         overflowLabel = AppStrings.Mas,
-        statusContent = appHosts?.status,
         toastHost = appHosts?.toastHost?.let { host -> { AqToastHost(host) } },
     ) {
         Column(
@@ -189,7 +188,6 @@ fun DestinationDetailScreen(
                         AqMenuItem(
                             title = operationTitle(activity),
                             subtitle = activity.concept?.takeIf { it.isNotBlank() },
-                            onClick = { },
                             leading = {
                                 com.agendaqr.core.ui.components.AqIcon(
                                     imageVector = operationTypeIcon(activity.type),

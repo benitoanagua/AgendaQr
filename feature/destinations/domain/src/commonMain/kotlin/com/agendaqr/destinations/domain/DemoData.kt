@@ -8,7 +8,7 @@ package com.agendaqr.destinations.domain
  * - vive bajo el perfil fijo [DEMO_PROFILE_ID] (`*.local.demo-profile-v1`),
  *   nunca bajo el perfil real del usuario;
  * - no se carga automáticamente: solo al pulsar «Explorar demostración»;
- * - no se sincroniza: el grafo desactiva recovery/sync UI para este perfil;
+ * - no toca el perfil real ni los datos locales del usuario;
  * - la carga es idempotente (reentrar no duplica).
  */
 const val DEMO_PROFILE_ID: String = "demo-profile-v1"

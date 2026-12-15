@@ -9,7 +9,7 @@ import com.agendaqr.core.ui.components.AqBannerAction
  *
  * - [what]: qué ocurrió, en español, sin texto técnico.
  * - [dataStatus]: qué pasó con los datos del usuario.
- * - [action]: qué puede hacer (REINTENTAR, ELEGIR OTRA IMAGEN…).
+ * - [action]: qué puede hacer (reintentar o cerrar).
  *
  * No existe un ErrorScreen global como destino de navegación (§10): el
  * error vive en la superficie donde ocurrió.
@@ -46,9 +46,6 @@ enum class ErrorAction(val label: String) {
     /** Reintentar la operación fallida (o despejar el camino para hacerlo). */
     Retry(AppStrings.ErrorReintentar),
 
-    /** Volver a elegir el archivo/imagen de origen. */
-    ChooseAnotherImage(AppStrings.ErrorElegirOtraImagen),
-
     /**
      * Cerrar: para errores donde reintentar no tiene sentido (el elemento
      * ya no existe). El banner se descarta; el usuario sigue en su flujo.
@@ -66,10 +63,6 @@ enum class ErrorFlow {
     DeleteReceipt,
     ComprobanteOpen,
     Search,
-    SignIn,
-    SignUp,
-    SignOut,
-    ImportRead,
     ImportBatchSave,
     ContextOpen,
     ContextSave,
@@ -77,64 +70,11 @@ enum class ErrorFlow {
 }
 
 /**
- * Clasificación portable de la causa de un error. No se importan tipos de
- * red/almacenamiento (-dependencias de `:data`-): se clasifica por la
- * jerarquía de nombres de las excepciones, que es estable entre plataformas
- * y comprobable en tests sin runtime.
- */
-enum class ErrorCause { Network, Auth, UriPermission, Storage, Validation, Unknown }
-
-private val NETWORK_SIGNALS = listOf(
-    "IOException", "TimeoutException", "Timeout", "ConnectException", "SocketException",
-    "UnresolvedAddress", "UnknownHostException", "HttpRequestTimeout", "ConnectTimeout",
-)
-
-private val AUTH_SIGNALS = listOf(
-    "RestException", "AuthException", "AuthApiError", "UnauthorizedException",
-    "BadRequestException", "HttpError",
-)
-
-private val URI_SIGNALS = listOf(
-    "SecurityException", "FileNotFoundException", "FileNotFound", "PermissionDeniedException",
-)
-
-private val STORAGE_SIGNALS = listOf(
-    "StorageException", "SQLiteException", "SQLiteFullException", "DiskIOException",
-    "PersistenceException", "SerializationException",
-)
-
-private val VALIDATION_SIGNALS = listOf(
-    "IllegalArgumentException", "ValidationException", "IllegalStateException",
-)
-
-fun Throwable.errorCause(): ErrorCause {
-    var current: Throwable? = this
-    var depth = 0
-    while (current != null && depth < 6) {
-        val name = current::class.qualifiedName
-            ?: current::class.simpleName
-            ?: current.toString()
-        val signals = when {
-            NETWORK_SIGNALS.any { name.contains(it, ignoreCase = true) } -> ErrorCause.Network
-            URI_SIGNALS.any { name.contains(it, ignoreCase = true) } -> ErrorCause.UriPermission
-            AUTH_SIGNALS.any { name.contains(it, ignoreCase = true) } -> ErrorCause.Auth
-            STORAGE_SIGNALS.any { name.contains(it, ignoreCase = true) } -> ErrorCause.Storage
-            VALIDATION_SIGNALS.any { name.contains(it, ignoreCase = true) } -> ErrorCause.Validation
-            else -> null
-        }
-        if (signals != null) return signals
-        current = current.cause
-        depth++
-    }
-    return ErrorCause.Unknown
-}
-
-/**
  * Mapeo centralizado excepción → error mostrable, por flujo.
  *
  * Reglas:
- * - nunca se muestra `error.message` (puede ser inglés/técnico: los mensajes
- *   provienen de bibliotecas de red, Supabase o el SO);
+ * - nunca se muestra `error.message` (puede ser inglés/técnico: proviene de
+ *   excepciones del SO o de serialización/almacenamiento);
  * - cada error declara qué pasó con los datos (draft en pantalla, guardado
  *   local, nada guardado) según el modelo local-first;
  * - cada error ofrece una acción.
@@ -176,44 +116,9 @@ fun userFacingError(error: Throwable, flow: ErrorFlow): UserFacingError = when (
         action = ErrorAction.Retry,
     )
     ErrorFlow.Search -> UserFacingError(
-        what = when (error.errorCause()) {
-            ErrorCause.Network -> AppStrings.ErrorSearchNetworkWhat
-            else -> AppStrings.ErrorSearchWhat
-        },
+        what = AppStrings.ErrorSearchWhat,
         dataStatus = AppStrings.ErrorSearchData,
         action = ErrorAction.Retry,
-    )
-    ErrorFlow.SignIn -> UserFacingError(
-        what = when (error.errorCause()) {
-            ErrorCause.Network -> AppStrings.ErrorSignInNetworkWhat
-            else -> AppStrings.ErrorSignInWhat
-        },
-        dataStatus = AppStrings.ErrorSignInData,
-        action = when (error.errorCause()) {
-            ErrorCause.Network -> ErrorAction.Retry
-            else -> ErrorAction.Close
-        },
-    )
-    ErrorFlow.SignUp -> UserFacingError(
-        what = when (error.errorCause()) {
-            ErrorCause.Network -> AppStrings.ErrorSignUpNetworkWhat
-            else -> AppStrings.ErrorSignUpWhat
-        },
-        dataStatus = AppStrings.ErrorSignUpData,
-        action = when (error.errorCause()) {
-            ErrorCause.Network -> ErrorAction.Retry
-            else -> ErrorAction.Close
-        },
-    )
-    ErrorFlow.SignOut -> UserFacingError(
-        what = AppStrings.ErrorSignOutWhat,
-        dataStatus = AppStrings.ErrorSignOutData,
-        action = ErrorAction.Retry,
-    )
-    ErrorFlow.ImportRead -> UserFacingError(
-        what = AppStrings.ErrorImportReadWhat,
-        dataStatus = AppStrings.ErrorImportReadData,
-        action = ErrorAction.ChooseAnotherImage,
     )
     ErrorFlow.ImportBatchSave -> UserFacingError(
         what = AppStrings.ErrorImportBatchSaveWhat,
@@ -257,11 +162,4 @@ internal fun operationNotFound(): UserFacingError = UserFacingError(
     what = AppStrings.ErrorOperationNotFoundWhat,
     dataStatus = AppStrings.ErrorOperationNotFoundData,
     action = ErrorAction.Close,
-)
-
-/** Envoltura para los errores de lectura de import que llegan por canal. */
-internal fun importReadError(what: String): UserFacingError = UserFacingError(
-    what = what,
-    dataStatus = AppStrings.ErrorImportReadData,
-    action = ErrorAction.ChooseAnotherImage,
 )

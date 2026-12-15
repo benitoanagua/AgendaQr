@@ -105,7 +105,6 @@ internal fun OperationListScreen(
         navDestinations = navChrome?.destinations.orEmpty(),
         navSelectedId = navChrome?.selectedId,
         onNavSelect = { name -> navChrome?.onSelect?.invoke(name); Unit },
-        statusContent = appHosts?.status,
         bottomAction = if (selectionMode) {
             {
                 AqButton(

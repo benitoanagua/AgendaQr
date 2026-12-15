@@ -25,8 +25,8 @@ en ADR-0008.
    que lleva el nombre del archivo en una segunda línea
    (`incomingReceiptExplanationPrefix`).
 4. **Números y estados con texto, nunca solo símbolos ni solo color**
-   (spec §5/§11): "Sincronización pendiente: 1", no un puntito rojo.
-5. **Sin jerga técnica.** "No pudimos sincronizar", no "HTTP 502".
+   (spec §5/§11): "1 comprobante sin asociar", no un puntito rojo.
+5. **Sin jerga técnica.** "No pudimos guardar el cambio", no "IOException".
    "Código QR detectado", no "payload decodificado".
 6. **Sentence case** (ya vigente): solo la primera letra en mayúscula;
    las etiquetas de acción conservan su capitalización editorial.

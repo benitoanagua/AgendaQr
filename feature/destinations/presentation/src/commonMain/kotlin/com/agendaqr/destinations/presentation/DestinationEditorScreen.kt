@@ -79,7 +79,6 @@ fun DestinationEditorScreen(
         title = "",
         onBack = if (isSaving) null else onBack,
         backLabel = AppStrings.Volver,
-        statusContent = appHosts?.status,
         scrollable = true,
         contentSpacing = AqSpacing.Md,
         bottomAction = {

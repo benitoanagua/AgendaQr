@@ -290,9 +290,7 @@ class ScreensA11yCoverageTest {
         assertTrue(tieneMarcarFavorito, "la fila debe exponer customAction Marcar favorito")
         // V1.2: sin tiles — el botón de texto "Favorito" por fila desapareció
         // con el IconToggleButton de estrella (48 dp garantizado por M3).
-        // El estado de sync ES texto cuando hay algo que informar.
-        // Defecto F-1: el estado SINCRONIZADO es el normal (silencio = OK);
-        // el badge solo aparece para Pendiente/Error/Sincronizando.
+        // En local-only no hay insignia de estado de sincronización en la fila.
         compose.onNodeWithText("Sincronizado").assertDoesNotExist()
     }
 

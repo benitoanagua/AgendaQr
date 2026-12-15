@@ -60,7 +60,6 @@ medidas por tamaño espejan [`spec/componentes.json`](spec/componentes.json)
 | AqEditorialHeader | md | AqEditorialHeader | vigente |
 | AqSurface | md | AqSurface | vigente |
 | AqErrorMessage | md | AqErrorMessage | vigente |
-| AqEvidenceTag | md | AqEvidenceTag | vigente |
 | AqFavoriteToggle | md | AqFavoriteToggle | vigente |
 | AqFormEntry | md | AqFormEntry | vigente |
 | AqFormSection | md | AqFormSection | vigente |
@@ -456,18 +455,6 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 7. **Contenido.** título y mensaje del llamador (AppStrings).
 8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
 9. **Conformidad.** `SpecConformanceTest`, excepción E-26 (chrome de producto).
-
-### AqEvidenceTag
-
-1. **Propósito y cuándo usar / cuándo no.** Insignia de comprobante recibido. Usar para marcar comprobantes recibidos; no implica dinero verificado (X-01).
-2. **Anatomía.** icono, texto «Comprobante recibido».
-3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, radio `AqCorner.Medium`, relleno 12 = `AqSize.X3s`).
-4. **Matriz de estados.** reposo, seleccionado, disabled.
-5. **Comportamiento e interacción.** clic, área táctil ≥ 48 dp.
-6. **Accesibilidad.** rol `Role.Button`, etiqueta accesible.
-7. **Contenido.** texto «Comprobante recibido».
-8. **Adaptación.** claro/oscuro, fuente grande, 360 dp.
-9. **Conformidad.** `SpecConformanceTest`, excepción E-30 (variante de familia Chip).
 
 ### AqFavoriteToggle
 
@@ -887,9 +874,8 @@ Un solo lenguaje visual: pista `surfaceSecondary` + píldora activa + badge de c
 
 ## Alertas y feedback
 
-- `AqStatusBanner`: estado persistente o accionable bajo la barra superior (vía `AppStatusHost` o local). El icono leading es la semántica del tono (`AqTone.iconVector`, distinto por variante); el cierre es `AqIcons.Close` (X simple, acción ≥ 48 dp con descripción), nunca el mismo glifo del estado.
+- `AqAlert`: estado persistente o accionable dentro del contenido de la pantalla. El icono leading es la semántica del tono (`AqTone.iconVector`, distinto por variante); el cierre es `AqIcons.Close` (X simple, acción ≥ 48 dp con descripción), nunca el mismo glifo del estado.
 - `AqSnackbarHost` / `AqToastHost` / `AqFeedbackEvent`: confirmaciones transitorias (toast 3000 ms, `AqMotion.ToastDurationMs`).
-- Los indicadores offline/pendientes compactos usan badge o píldora, no un banner completo.
 
 ### AqSectionTitle
 

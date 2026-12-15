@@ -40,8 +40,8 @@ Contexto es una superficie de continuidad, no una nueva taxonomía de navegació
 - Back conserva el trabajo del flujo padre.
 - Cancelar abandona la intención actual.
 - Guardar repetidamente no crea duplicados.
-- Guardado y Sincronizado son estados distintos.
-- Offline es transversal, no una pantalla.
+- El guardado es local y no tiene estados de sincronización remota.
+- La falta de conexión no es un estado de la UI: la app opera localmente.
 - Los errores son recuperables y contextuales.
 - La ambigüedad real genera una sola pregunta clara.
 - Los estados técnicos no crean navegación artificial.
@@ -73,14 +73,13 @@ Intención: encontrar o iniciar algo. Buscar domina visualmente; las creaciones 
 
 Composición:
 
-    [navbar "Inicio" centrada, overflow "…" → Action-sheet ("Cuenta y respaldo", "Bloquear")]
+    [navbar "Inicio" centrada, overflow "…" → Action-sheet ("Bloquear")]
     [Search como disparador hacia S04]
     [rejilla existente: Traer un QR / Registrar actividad / Crear contexto]
     [Segmented: Todos · Favoritos, con conteo real]
     [Favoritos: carrusel horizontal]
     [Todos los destinos: Cell-group con tile QR, título, descripción y favorito]
     [Empty informativo sin repetir "Traer un QR"]
-    [Notice-bar de disponibilidad sin conexión]
 
 - La rejilla reutiliza exactamente las tres creaciones existentes; no añade ni duplica acciones. Cada celda conserva su navegación y efecto actuales.
 - Inicio no usa FAB. Los filtros conservan su semántica idempotente y la lista excluye los favoritos ya presentados en el carrusel.
@@ -91,7 +90,7 @@ Composición:
   en las superficies raíz; cambiar de destino conserva la raíz del back
   stack (Back desde otro destino vuelve a Inicio; desde Inicio sale de
   la app).
-- El menú "…" de la barra superior de Inicio ofrece "Cuenta y respaldo" (nube opcional) y "Bloquear".
+- El menú "…" de la barra superior de Inicio ofrece "Bloquear".
 
 ### Detalle de destino
 Intención: mostrar el QR. La única acción primaria es "Mostrar QR" (pantalla completa); Compartir es secundaria; Registrar actividad, Editar y Eliminar viven en "…". La tarjeta del QR también abre la pantalla completa. La pantalla completa muestra el QR al máximo con el nombre debajo, brillo al máximo y pantalla encendida (restaurados al salir). El contenido decodificado no aparece en las listas; en el Detalle va en bloque expandible, seleccionable y copiable.
@@ -185,9 +184,6 @@ mensajes y las transiciones funcionales existentes.
 ### Actividades y detalle
 La lista mantiene los filtros y la búsqueda existentes; se compone como Cell-group con título, descripción y nota de importe/fecha. Si la superficie ya ofrece una acción flotante, conserva esa función. El detalle presenta el importe con cifras tabulares y sus metadatos en Cell-group, con Tag textual para el estado. No se modifica el modelo de operaciones ni su significado.
 
-### Cuenta y respaldo
-La nube sigue siendo opcional y nunca es puerta de entrada al perfil local. El estado de cuenta/respaldo se presenta en Cell-group; AuthScreen conserva su acción primaria plana y los errores ofrecen explicación y recuperación mediante Notice-bar o Message.
-
 ## 5. Estados transversales
 
 Estos son estados, no destinos de navegación:
@@ -197,16 +193,15 @@ Estos son estados, no destinos de navegación:
     GUARDANDO
     GUARDADO
     PENDIENTE
-    SINCRONIZANDO
-    SINCRONIZADO
     ERROR RECUPERABLE
     DUPLICADO
     ASOCIADO
     SIN ASOCIAR
 
-Contrato local-first:
+Contrato local-only (ADR-0069): todo guardado termina en almacenamiento local;
+no existe estado de sincronización remota.
 
-    GUARDADO → PENDIENTE → SINCRONIZANDO → SINCRONIZADO
+    GUARDANDO → GUARDADO
 
 ## 6. Importación
 
@@ -251,8 +246,8 @@ Ejemplos:
     No pudimos leer este QR.
     [ ELEGIR OTRA IMAGEN ]
 
-    No pudimos sincronizar.
-    Tu información está guardada.
+    No pudimos guardar el QR.
+    Tus cambios siguen en la pantalla.
     [ REINTENTAR ]
 
 No existe un ErrorScreen global como destino de navegación.

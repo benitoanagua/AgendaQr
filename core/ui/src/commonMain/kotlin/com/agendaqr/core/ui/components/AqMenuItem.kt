@@ -108,27 +108,31 @@ fun AqMenuItem(
                     },
                 )
                 .then(
-                    if (onLongClick != null) {
-                        @OptIn(ExperimentalFoundationApi::class)
-                        Modifier.combinedClickable(
+                    when {
+                        onLongClick != null -> {
+                            @OptIn(ExperimentalFoundationApi::class)
+                            Modifier.combinedClickable(
+                                role = Role.Button,
+                                onClickLabel = title,
+                                interactionSource = interactionSource,
+                                indication = null,
+                                enabled = enabled && onClick != null,
+                                onLongClickLabel = onLongClickLabel,
+                                onLongClick = onLongClick,
+                                onClick = { onClick?.invoke() },
+                            )
+                        }
+                        onClick != null -> Modifier.clickable(
                             role = Role.Button,
                             onClickLabel = title,
                             interactionSource = interactionSource,
                             indication = null,
-                            enabled = enabled && onClick != null,
-                            onLongClickLabel = onLongClickLabel,
-                            onLongClick = onLongClick,
-                            onClick = { onClick?.invoke() },
+                            enabled = enabled,
+                            onClick = onClick,
                         )
-                    } else {
-                        Modifier.clickable(
-                            role = Role.Button,
-                            onClickLabel = title,
-                            interactionSource = interactionSource,
-                            indication = null,
-                            enabled = enabled && onClick != null,
-                            onClick = { onClick?.invoke() },
-                        )
+                        // Fila informativa: sin acción no se expone como botón
+                        // deshabilitado ni responde al toque.
+                        else -> Modifier
                     },
                 )
                 .menuItemSemantics(

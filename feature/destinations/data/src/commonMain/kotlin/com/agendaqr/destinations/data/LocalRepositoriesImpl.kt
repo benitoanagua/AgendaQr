@@ -17,8 +17,8 @@ import kotlinx.serialization.json.Json
  * coma para poder reconstruir la lista sin necesidad de enumerar todas las
  * claves del almacén (soportado por UserDefaults en iOS y archivos en Android).
  *
- * El estado en memoria ([_state]) se carga en construcción y se mantiene
- * sincronizado en cada mutación, de modo que [observe] emite reactivamente.
+ * El estado en memoria ([_state]) se carga en construcción y se actualiza
+ * en cada mutación, de modo que [observe] emite reactivamente.
  * Lecturas corruptas se descartan; escrituras fallidas propagan la excepción.
  */
 abstract class LocalEntityRepository<T : Any>(

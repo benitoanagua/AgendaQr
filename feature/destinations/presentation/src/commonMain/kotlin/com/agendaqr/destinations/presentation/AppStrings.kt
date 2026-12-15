@@ -193,7 +193,6 @@ internal object AppStrings {
     /** Estado explícito cuando el QR almacenado no puede mostrarse como imagen. */
     val QrNoSePudoMostrar = "No se pudo mostrar el código"
     val Reintentar = "REINTENTAR"
-    val ReintentarAhora = "Reintentar ahora"
     val ReintentarClasificacion = "Reintentar clasificación"
     val ResultadoDeImportacion = "Resultado de importación"
     val RevisarImportacion = "Revisar importación"
@@ -202,8 +201,6 @@ internal object AppStrings {
     val RevisarQr = "Revisar QR"
     val SeleccionarContexto = "Seleccionar contexto"
     val SinComprobanteAdjunto = "Sin comprobante adjunto"
-    /** Indicador compacto de sin conexión (chip del AppStatusHost, §12 V1.4). */
-    val SinConexion = "Sin conexión"
     val SinContextos = "Sin contextos"
     val SinContextosDisponibles = "Sin contextos disponibles."
     val SinResultados = "Sin resultados"
@@ -273,7 +270,6 @@ internal object AppStrings {
     val PermisoCamaraContexto = "Usamos la cámara solo para escanear códigos QR."
     val CodigoQrDetectado = "Código QR detectado"
     // anuncios accesibles de estado (por evento).
-    val SincronizacionCompletada = "Sincronización completada"
     val Eliminado = "Eliminado"
     val GuardadoOk = "Guardado"
     val guardadoParcial = "Guardado parcialmente"
@@ -448,11 +444,6 @@ internal object AppStrings {
     val IntentosRestantes = "Intentos restantes: "
     /** Tecla de borrado del teclado del PIN (S00): nombre accesible. */
     val BorrarDigito = "Borrar dígito"
-    val CuentaYRespaldo = "Cuenta y respaldo"
-    val CuentaConectada = "Cuenta conectada"
-    val ConectarCuentaDescripcion = "Opcional: respalda y sincroniza tus datos."
-    val DesconectarCuenta = "Desconectar cuenta"
-    val DatosLocalesSeConservan = "Al desconectar, tus datos locales se conservan aquí."
     // ------------------------------------------------------------------
     // Biometría (atajo de desbloqueo; el PIN sigue siendo obligatorio
     // como alternativa y la biometría nunca cifra datos).
@@ -470,7 +461,6 @@ internal object AppStrings {
 
     // Errores recuperables (UserFacingError). Sentence case.
     val ErrorReintentar = "Reintentar"
-    val ErrorElegirOtraImagen = "Elegir otra imagen"
     val ErrorCerrar = "Cerrar"
 
     val ErrorSaveQrWhat = "No pudimos guardar el QR."
@@ -486,20 +476,8 @@ internal object AppStrings {
     val ErrorDeleteReceiptWhat = "No pudimos eliminar el comprobante."
     val ErrorDeleteReceiptData = "El comprobante sigue guardado."
     val ErrorComprobanteOpenWhat = "No pudimos abrir el comprobante."
-    val ErrorComprobanteOpenData = "El comprobante sigue guardado."
-    val ErrorSearchNetworkWhat = "No pudimos buscar. Revisa tu conexión."
     val ErrorSearchWhat = "No pudimos buscar."
     val ErrorSearchData = "Tu información está a salvo."
-    val ErrorSignInNetworkWhat = "No pudimos conectarnos. Revisa tu conexión."
-    val ErrorSignInWhat = "Correo o contraseña incorrectos."
-    val ErrorSignInData = "Tus credenciales no se guardaron."
-    val ErrorSignUpNetworkWhat = "No pudimos conectarnos. Revisa tu conexión."
-    val ErrorSignUpWhat = "No pudimos crear la cuenta."
-    val ErrorSignUpData = "No se creó ninguna cuenta."
-    val ErrorSignOutWhat = "No pudimos cerrar sesión."
-    val ErrorSignOutData = "Tu información está guardada en el dispositivo."
-    val ErrorImportReadWhat = "No se pudo abrir el archivo compartido."
-    val ErrorImportReadData = "Nada se guardó."
     val ErrorImportBatchSaveWhat = "No pudimos guardar la importación."
     val ErrorImportBatchSaveData = "Los elementos reconocidos siguen pendientes de guardar."
     val ErrorContextSaveWhat = "No pudimos crear el contexto."
