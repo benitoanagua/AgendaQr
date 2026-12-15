@@ -1,6 +1,10 @@
 # ADR-0016: Identidad local sin cuenta y acceso con PIN
 
-**Estado:** Aceptada · **Fecha:** 2026-10-14 · **Enmendada por ADR-0018** (2026-10-16: gracia acotada de 120 s para flujos externos iniciados por la app — `ExternalFlowTracker` en presentación, fail-closed sin marca; el PIN nunca pasa por el rastreador; demostración solo en el primer arranque, no en el desbloqueo) · **Relaciona:** ARCHITECTURE.md (§5)
+**Estado:** Parcialmente vigente · **Fecha:** 2026-10-14 · **Supersedida en cuenta/nube/sincronización por [ADR-0069](ADR-0069-purga-supabase-modo-offline.md)** · **Enmendada por ADR-0018** (2026-10-16: gracia acotada de 120 s para flujos externos iniciados por la app — `ExternalFlowTracker` en presentación, fail-closed sin marca; el PIN nunca pasa por el rastreador; demostración solo en el primer arranque, no en el desbloqueo) · **Relaciona:** ARCHITECTURE.md (§5)
+
+## Vigencia actual
+
+Se conservan las decisiones sobre perfil local, namespace, migración y PIN. Las decisiones sobre cuenta remota, Supabase, repositorios remotos y sincronización quedaron retiradas por ADR-0069; las secciones históricas siguientes explican el contexto, no describen el sistema actual.
 
 ## Contexto
 
