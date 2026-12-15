@@ -119,7 +119,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 6. **Accesibilidad.** rol `Role.TextInput`, `contentDescription` = nombre accesible, label visual no duplica semántica.
 7. **Contenido.** valor y placeholder del llamador.
 8. **Adaptación.** 360 dp, claro/oscuro, fuente grande, etiqueta superior vs flotante por tamaño.
-9. **Conformidad.** `SpecConformanceTest`, `AqTextAreaContractTest`, `verifySpecConformance`.
+9. **Conformidad.** `SpecConformanceTest`, `AqTextAreaContractTest`.
 
 ### AqChip
 
