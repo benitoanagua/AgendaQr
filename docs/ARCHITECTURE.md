@@ -188,8 +188,8 @@ persistentes y probarse antes de declarar terminado el modo local-only.
 
 También hay otros límites concretos:
 
-- `legacyLocalProfileIdOrNull()` devuelve siempre `null`; no hay una
-  migración activa de datos heredados al namespace local.
+- No hay implementación de migración de datos heredados al namespace local; se
+  eliminó el placeholder sin consumidores.
 - En iOS, `platformComprobanteFileStore()` y
   `platformImportPayloadStore()` son no-op: no guardan ni recuperan bytes.
 - La integración de PIN en iOS utiliza un hasher y una fuente de aleatoriedad
