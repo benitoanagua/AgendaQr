@@ -90,8 +90,18 @@ Galería estricta por superficie:
 
 ## Component Lab
 
-`:core:ui-lab` (wasmJs, ADR-0049) renderiza el mismo `AqComponentRegistry` que
-la galería y la producción (ADR-0053):
+`:core:ui-lab` (wasmJs, ADR-0049) es exclusivamente un showroom de desarrollo
+para inspeccionar componentes `Aq*`, estados y variantes. No es una pantalla
+de producto, no participa en la navegación, no contiene lógica de negocio y
+no es dependencia de runtime de Android/iOS. Su registro de ejemplos sirve
+solo al showroom y a la galería visual; la producción consume directamente
+los componentes y `AqTheme`, nunca el registro ni las previews.
+
+El showroom es opcional: modificar una pantalla o un componente no debe exigir
+actualizar rutas, contratos UX, fixtures de pantallas ni documentación del
+showroom salvo que cambie intencionalmente el ejemplo que se exhibe.
+
+Ejecución:
 `./gradlew :core:ui-lab:wasmJsBrowserDevelopmentRun -PallowDebugSigningForRc=true`.
 Controles de tema, escala de fuente, viewport y búsqueda; deep links
 `#AqButton/estado`.
