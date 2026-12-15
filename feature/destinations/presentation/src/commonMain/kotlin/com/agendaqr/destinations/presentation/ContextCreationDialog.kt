@@ -37,6 +37,7 @@ private fun contextIconLabel(iconKey: String): String = when (iconKey) {
 }
 
 @Composable
+@Composable
 internal fun ContextCreationDialog(
     onConfirmCreate: (name: String, note: String?, iconKey: String?) -> Unit,
     onDismiss: () -> Unit,

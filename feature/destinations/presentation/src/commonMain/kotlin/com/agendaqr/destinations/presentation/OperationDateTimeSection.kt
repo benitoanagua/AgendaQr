@@ -20,13 +20,14 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
+@Composable
 internal fun OperationDateTimeSection(
     occurredAtMillis: Long,
     onChange: (Long) -> Unit,
 ) {
     var selected by remember { mutableStateOf(Instant.ofEpochMilli(occurredAtMillis)) }
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = AppStrings.LabelFechaHora, style = FluentTheme.typography.labelLarge)
+        Text(text = AppStrings.LabelFechaHora, style = FluentTheme.typography.title)
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = selected.toLocalDateTime(TimeZone.currentSystemDefault()).toString())
             Button(onClick = { onChange(selected.toEpochMilliseconds()) }) {

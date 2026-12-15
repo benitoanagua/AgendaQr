@@ -30,6 +30,7 @@ import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.CheckmarkCircle
 
+@Composable
 internal fun LocalOnboardingScreen(
     state: LocalAccessUiState,
     viewModel: LocalAccessViewModel? = null,
@@ -138,6 +139,7 @@ private fun LocalAccessError.toMessage(): String = when (this) {
     LocalAccessError.NotConfigured -> AppStrings.PinErrorIncorrecto
 }
 
+@Composable
 internal fun LocalLockScreen(
     state: LocalAccessUiState,
     viewModel: LocalAccessViewModel? = null,

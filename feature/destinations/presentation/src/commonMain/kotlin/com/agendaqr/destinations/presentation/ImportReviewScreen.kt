@@ -1,7 +1,9 @@
 package com.agendaqr.destinations.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -35,15 +37,15 @@ fun ImportReviewScreen(
         } else if (assets.isEmpty()) {
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
-                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
-                verticalArrangement = androidx.compose.ui.Alignment.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
                 Icon(imageVector = Search, contentDescription = null)
                 Text(text = AppStrings.SinElementosParaRevisar)
             }
         } else {
             Text(text = AppStrings.ElementosARevisar + " (" + assets.size + ")")
-            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 assets.forEachIndexed { index, asset ->
                     Box(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)

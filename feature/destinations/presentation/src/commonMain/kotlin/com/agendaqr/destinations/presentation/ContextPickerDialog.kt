@@ -59,6 +59,7 @@ internal fun restoreContextSelection(values: List<Any>): ContextSelection =
     )
 
 @Composable
+@Composable
 internal fun ContextPickerDialog(
     contexts: List<Context>,
     selection: ContextSelection,

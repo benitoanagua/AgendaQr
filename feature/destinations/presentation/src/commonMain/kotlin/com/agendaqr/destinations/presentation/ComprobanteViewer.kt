@@ -19,6 +19,7 @@ import io.github.composefluent.component.Text
 import com.agendaqr.destinations.domain.*
 
 @Composable
+@Composable
 internal fun ComprobanteViewerDialog(
     state: OperationsUiState,
     receipt: Comprobante,

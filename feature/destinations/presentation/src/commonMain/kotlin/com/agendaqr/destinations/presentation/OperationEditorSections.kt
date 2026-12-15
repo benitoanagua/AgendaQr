@@ -28,6 +28,7 @@ import io.github.composefluent.component.TextField
 import io.github.composefluent.icons.regular.Store
 import io.github.composefluent.icons.regular.Wallet
 
+@Composable
 internal fun OperationCurrencySelector(
     currency: String,
     customOpen: Boolean,
@@ -75,6 +76,7 @@ internal fun OperationCurrencySelector(
     }
 }
 
+@Composable
 internal fun OperationDetailsSection(
     person: String,
     onPersonChange: (String) -> Unit,

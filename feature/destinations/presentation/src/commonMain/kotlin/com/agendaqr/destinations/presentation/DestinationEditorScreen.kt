@@ -37,6 +37,7 @@ import io.github.composefluent.icons.regular.AppFolder
 import io.github.composefluent.icons.regular.QrCode
 
 @Composable
+@Composable
 fun DestinationEditorScreen(
     existing: Destination?,
     contexts: List<Context> = emptyList(),

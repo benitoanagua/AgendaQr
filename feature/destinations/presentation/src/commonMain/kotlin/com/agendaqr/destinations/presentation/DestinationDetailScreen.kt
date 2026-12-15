@@ -32,6 +32,7 @@ import io.github.composefluent.icons.regular.QrCode
 private const val RECENT_ACTIVITIES_LIMIT = 3
 
 @Composable
+@Composable
 fun DestinationDetailScreen(
     destination: Destination,
     operations: List<Operation> = emptyList(),

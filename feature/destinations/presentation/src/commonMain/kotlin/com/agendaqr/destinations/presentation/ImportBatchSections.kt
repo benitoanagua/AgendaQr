@@ -31,9 +31,10 @@ import io.github.composefluent.icons.regular.CheckmarkCircle
 import io.github.composefluent.icons.regular.Info
 import io.github.composefluent.icons.regular.AlertUrgent
 
+@Composable
 internal fun BatchResultContent(
     batch: ImportBatch,
-    onAction: (com.agendaqr.destinations.domain.ImportBatchAction) -> Unit,
+    onAction: (ImportBatchAction) -> Unit,
     isSaving: Boolean,
 ) {
     if (isSaving) {
@@ -69,7 +70,7 @@ internal fun BatchResultContent(
         }
         if (batch.pendingItems().isNotEmpty()) {
             Button(
-                onClick = { onAction(com.agendaqr.destinations.domain.ImportBatchAction.ReviewPending) },
+                onClick = { onAction(ImportBatchAction.ReviewPending) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(text = reviewPendingLabel(batch))
@@ -78,9 +79,10 @@ internal fun BatchResultContent(
     }
 }
 
+@Composable
 internal fun BatchReviewContent(
     batch: ImportBatch,
-    onAction: (com.agendaqr.destinations.domain.ImportBatchAction) -> Unit,
+    onAction: (ImportBatchAction) -> Unit,
     isSaving: Boolean,
 ) {
     val pending = batch.pendingItems()
@@ -115,7 +117,7 @@ internal fun BatchReviewContent(
 internal fun PendingItemCell(
     candidate: ImportCandidate,
     batch: ImportBatch,
-    onAction: (com.agendaqr.destinations.domain.ImportBatchAction) -> Unit,
+    onAction: (ImportBatchAction) -> Unit,
     isSaving: Boolean,
     index: Int = 0,
     showDivider: Boolean = false,
@@ -145,14 +147,14 @@ internal fun PendingItemCell(
             )
             if (isDuplicate) {
                 Button(
-                    onClick = { onAction(com.agendaqr.destinations.domain.ImportBatchAction.ViewExisting(candidate.id)) },
+                    onClick = { onAction(ImportBatchAction.ViewExisting(candidate.id)) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(text = AppStrings.VerExistente)
                 }
             } else {
                 Button(
-                    onClick = { onAction(com.agendaqr.destinations.domain.ImportBatchAction.RetryCandidate(candidate.id)) },
+                    onClick = { onAction(ImportBatchAction.RetryCandidate(candidate.id)) },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(text = AppStrings.ReintentarClasificacion)
@@ -161,7 +163,7 @@ internal fun PendingItemCell(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (isDuplicate) {
                     Button(
-                        onClick = { onAction(com.agendaqr.destinations.domain.ImportBatchAction.SaveDuplicateAnyway(candidate.id)) },
+                        onClick = { onAction(ImportBatchAction.SaveDuplicateAnyway(candidate.id)) },
                         modifier = Modifier,
                     ) {
                         Text(text = AppStrings.GuardarDeTodosModos)
@@ -170,7 +172,7 @@ internal fun PendingItemCell(
                 Button(
                     onClick = {
                         if (isDuplicate) {
-                            onAction(com.agendaqr.destinations.domain.ImportBatchAction.DiscardCandidate(candidate.id))
+                            onAction(ImportBatchAction.DiscardCandidate(candidate.id))
                         } else {
                             showDiscardConfirm = true
                         }
@@ -190,7 +192,7 @@ internal fun PendingItemCell(
                     Text(text = AppStrings.descartarElementoWarning)
                     Button(onClick = {
                         showDiscardConfirm = false
-                        onAction(com.agendaqr.destinations.domain.ImportBatchAction.DiscardCandidate(candidate.id))
+                        onAction(ImportBatchAction.DiscardCandidate(candidate.id))
                     }) {
                         Text(text = AppStrings.descartarElementoConfirmar)
                     }

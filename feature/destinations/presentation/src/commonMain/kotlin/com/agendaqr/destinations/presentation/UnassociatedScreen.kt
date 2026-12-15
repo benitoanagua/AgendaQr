@@ -27,9 +27,11 @@ import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.Text
+import io.github.composefluent.icons.regular.Attachment
 import io.github.composefluent.icons.regular.ChevronRight
 import io.github.composefluent.icons.regular.MailInbox
 
+@Composable
 internal fun UnassociatedScreen(
     state: OperationsUiState,
     viewModel: OperationsViewModel,

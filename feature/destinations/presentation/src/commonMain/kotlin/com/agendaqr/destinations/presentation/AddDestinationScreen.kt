@@ -15,6 +15,7 @@ import io.github.composefluent.component.Button
 import io.github.composefluent.component.Text
 
 @Composable
+@Composable
 fun AddDestinationScreen(
     onImport: (List<QrAsset>) -> Unit,
     onBack: () -> Unit,

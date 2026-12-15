@@ -32,6 +32,7 @@ import io.github.composefluent.icons.regular.SearchSquare
 import io.github.composefluent.icons.regular.Star
 
 @Composable
+@Composable
 fun ContextsScreen(
     state: ContextsUiState,
     onAction: (ContextAction) -> Unit,
