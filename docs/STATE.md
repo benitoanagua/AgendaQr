@@ -12,9 +12,9 @@ Las puertas, sus comandos y la validación por plataforma están en
 
 | Área | Verificación |
 |---|---|
-| Identidad local sin cuenta (perfil local, namespace por perfil), migración de instalaciones previas y de bytes de comprobantes heredados | pruebas de dominio/datos + `AgendaQrLocalStartupTest` + `LegacyComprobanteBytesMigrationTest` |
+| Perfil local sin cuenta y namespace por perfil | `LocalProfileRepositoryTest` + `AgendaQrLocalStartupTest` (no cubre migración de datos heredados) |
 | Acceso local con PIN (configurar/confirmar, desbloquear, gracia de 120 s para flujos externos) | `LocalAccessGateTest` + Robolectric del arranque real |
-| Modo de demostración aislado (perfil `demo-profile-v1`, sin sincronización) | `DemoDataTest` + `DemoSeederTest` |
+| Dataset de demostración (`demo-profile-v1`) | `DemoDataTest` (no demuestra persistencia del grafo local) |
 | Chrome e insets, edge-to-edge, predictive back, navegación con back stack restaurable | Robolectric + pruebas comunes + gate + compilación de los tres targets |
 | Búsqueda global (S04/S05) con conteos reales por tipo; registro de actividad (S07) y detalles | Robolectric |
 | Importación QR (Photo Picker/PHPicker, cámara, share Android, PDF) y permisos de cámara (política de ajustes) | pruebas unitarias + `ImportFlowRegressionTest` + compilación de instrumentados |
@@ -41,6 +41,10 @@ No se declaran PASS. Requieren Xcode o dispositivo físico.
 |---|---|
 | Persistencia local de destinos, operaciones, contextos y comprobantes | Bloqueada: `AuthenticatedSessionGraph` usa fábricas de `LocalRepositoriesImpl.kt`, cuyas implementaciones actuales devuelven flujos vacíos, `null` y no hacen escrituras. No declarar persistencia funcional hasta reemplazarlas y probarlas |
 | Biometría local | No implementada: `AgendaQrApp` usa `StubBiometricGate`; falta integrar las APIs nativas de Android/iOS |
+| Repositorios locales de dominio | Bloqueo funcional: `AuthenticatedSessionGraph` usa `createLocal*Repository`; `LocalRepositoriesImpl.kt` implementa `observe() = flow { }`, lecturas `null` y escrituras vacías. Destinos, operaciones, contextos y comprobantes no tienen persistencia real en ese grafo |
+| Migración de datos de instalaciones anteriores | No implementada: `legacyLocalProfileIdOrNull()` devuelve siempre `null`; no existe `LegacyLocalDataMigration` ni la prueba de migración de bytes citada en documentación histórica |
+| Implementación iOS de protección y archivos | Bloqueo de seguridad/funcionalidad: `LocalProfile.ios.kt` devuelve bytes aleatorios en cero y un `PinHasher` que devuelve ceros para cualquier PIN; los stores de importación y comprobantes no guardan ni leen datos |
+| Biometría local | No integrada en producción: `AgendaQrApp` utiliza `StubBiometricGate`, que devuelve `Unavailable` |
 | CI de la migración a Phosphor (ADR-0052) y de la configuración única (ADR-0053) en Android, iOS y wasmJs | ejecución de CI pendiente de confirmación; `AqIconMappingTest` + `verifyProductIconCatalog` |
 | Runtime iOS (arranque, render, claro/oscuro, fuente al 150 %, Inter y avisos de licencia en el bundle) | [OPERATIONS.md](OPERATIONS.md) (checklist iOS) |
 | Pruebas instrumentadas Android (`instrumented-tests`) | job no bloqueante y no verde: persisten fallos en recorrido de permisos/cámara, acceso a destinos demo, restauración del formulario, capturas del emulador y clicables de S01 sin nombre accesible. No se afirma validación en dispositivo físico |
@@ -77,6 +81,9 @@ No se declaran PASS. Requieren Xcode o dispositivo físico.
 
 - **Cifrado de datos en reposo.** El PIN es una puerta de acceso local (verificador PBKDF2 con sal), no una clave derivada de los datos. Almacenamiento: colecciones en `SharedPreferences` (JSON, `allowBackup=false`) y bytes de comprobantes en `filesDir`/`Application Support`, sin cifrar. Un cifrado seguro requiere clave envuelta por Keystore/Keychain (no derivada del PIN), re-cifrado al cambiar la protección y doble lectura durante la migración de datos en claro.
 - **Canal de recuperación del PIN.** Olvidar el PIN no tiene recuperación en la app; restablecer la protección solo es posible con la app desbloqueada.
+- **Persistencia de datos locales.** Las implementaciones actuales de repositorios de dominio son stubs no-op; no declarar la experiencia local como completa hasta implementar y probar almacenamiento real.
+- **Integración iOS segura.** Sustituir los stubs de `secureRandomBytes`, `platformPinHasher`, `platformImportPayloadStore` y `platformComprobanteFileStore` antes de considerar iOS funcional o seguro.
+- **Migración heredada.** Diseñar y probar la migración de datos existentes antes de publicar una actualización que cambie las claves de almacenamiento.
 
 ## 6. Bloqueos externos
 
