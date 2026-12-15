@@ -1210,13 +1210,21 @@ tasks.register("verifyScreenContractFixtures") {
         val appRouteFile =
             "feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/AppRoute.kt"
         val repo = mapOf(
-            appRouteFile to "sealed interface AppRoute {\n    data object Home : AppRoute\n}",
-            destinationsFile to "sealed interface DestinationRoute {\n" +
-                "    data object List : DestinationRoute\n    data object Add : DestinationRoute\n}",
+            appRouteFile to """sealed interface AppRoute {
+                data object Home : AppRoute
+            }""",
+            destinationsFile to """sealed interface DestinationRoute {
+                data object List : DestinationRoute
+                data object Add : DestinationRoute
+            }""",
             "feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/OperationContracts.kt" to
-                "sealed interface OperationRoute {\n    data object List : OperationRoute\n}",
+                """sealed interface OperationRoute {
+                    data object List : OperationRoute
+                }""",
             "feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextState.kt" to
-                "sealed interface ContextRoute {\n    data object List : ContextRoute\n}",
+                """sealed interface ContextRoute {
+                    data object List : ContextRoute
+                }""",
             "src/Home.kt" to "class HomeSurface",
             "src/Add.kt" to "class AddDestinationScreen",
             "src/Operations.kt" to "class OperationsScreen",
