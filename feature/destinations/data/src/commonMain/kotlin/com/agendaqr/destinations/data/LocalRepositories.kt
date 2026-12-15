@@ -6,7 +6,7 @@ import com.agendaqr.destinations.domain.LocalProfileStore
 import com.agendaqr.destinations.domain.LocalProtectionStore
 import com.agendaqr.destinations.domain.PinHasher
 
-/** Crea el repositorio de perfil local con almacenamiento en SharedPreferences (Android) o UserDefaults (iOS). */
+/** Crea el repositorio de perfil local con el store privado de cada plataforma. */
 fun createLocalProfileRepository(): LocalProfileRepository {
     // La implementación de plataforma se resuelve por expect/actual.
     val store: LocalProfileStore = platformLocalProfileStore()
@@ -23,6 +23,3 @@ fun createLocalProtectionRepository(): LocalProtectionRepository {
         randomBytes = ::secureRandomBytes,
     )
 }
-
-/** ID de perfil legacy (sin Supabase: siempre null). */
-fun legacyLocalProfileIdOrNull(): String? = null
