@@ -461,7 +461,6 @@ internal object AppStrings {
 
     // Errores recuperables (UserFacingError). Sentence case.
     val ErrorReintentar = "Reintentar"
-    val ErrorElegirOtraImagen = "Elegir otra imagen"
     val ErrorCerrar = "Cerrar"
 
     val ErrorSaveQrWhat = "No pudimos guardar el QR."
@@ -477,20 +476,8 @@ internal object AppStrings {
     val ErrorDeleteReceiptWhat = "No pudimos eliminar el comprobante."
     val ErrorDeleteReceiptData = "El comprobante sigue guardado."
     val ErrorComprobanteOpenWhat = "No pudimos abrir el comprobante."
-    val ErrorComprobanteOpenData = "El comprobante sigue guardado."
-    val ErrorSearchNetworkWhat = "No pudimos buscar. Revisa tu conexión."
     val ErrorSearchWhat = "No pudimos buscar."
     val ErrorSearchData = "Tu información está a salvo."
-    val ErrorSignInNetworkWhat = "No pudimos conectarnos. Revisa tu conexión."
-    val ErrorSignInWhat = "Correo o contraseña incorrectos."
-    val ErrorSignInData = "Tus credenciales no se guardaron."
-    val ErrorSignUpNetworkWhat = "No pudimos conectarnos. Revisa tu conexión."
-    val ErrorSignUpWhat = "No pudimos crear la cuenta."
-    val ErrorSignUpData = "No se creó ninguna cuenta."
-    val ErrorSignOutWhat = "No pudimos cerrar sesión."
-    val ErrorSignOutData = "Tu información está guardada en el dispositivo."
-    val ErrorImportReadWhat = "No se pudo abrir el archivo compartido."
-    val ErrorImportReadData = "Nada se guardó."
     val ErrorImportBatchSaveWhat = "No pudimos guardar la importación."
     val ErrorImportBatchSaveData = "Los elementos reconocidos siguen pendientes de guardar."
     val ErrorContextSaveWhat = "No pudimos crear el contexto."
