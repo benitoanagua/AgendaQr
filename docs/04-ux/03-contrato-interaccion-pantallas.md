@@ -22,9 +22,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `AppRoute.Home`
 - representa: `AppRoute.Home`, `DestinationRoute.List`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/HomeSurface.kt`
-- entradas: `app-root`
-- salidas: `system-exit`
-- destinos válidos: `AppRoute.Search`, `DestinationRoute.Add`, `OperationRoute.New`, `DestinationRoute.ImportReview`, `AppRoute.Contexts`
 - acción primaria: —
 - estados: `loading`, `empty`, `content`, `error`, `offline`
 - gestos: `predictive-back`, `horizontal-scroll`, `swipe-actions`, `pull-to-refresh`
@@ -40,9 +37,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `DestinationRoute.Add`
 - representa: `DestinationRoute.Add`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/AddDestinationScreen.kt`
-- entradas: `home-quick-action`
-- salidas: `DestinationRoute.List`
-- destinos válidos: `DestinationRoute.ImportReview`, `DestinationRoute.List`
 - acción primaria: —
 - estados: `content`, `permission`
 - gestos: —
@@ -58,9 +52,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `DestinationRoute.ImportReview`
 - representa: `DestinationRoute.ImportReview`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ImportReviewScreen.kt`
-- entradas: `add-single`, `share-intent`
-- salidas: `AppRoute.Home`
-- destinos válidos: `AppRoute.Home`, `DestinationRoute.List`
 - acción primaria: Guardar (`AppStrings.Guardar`)
 - estados: `content`, `saving`, `error`
 - gestos: —
@@ -76,9 +67,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `DestinationRoute.Detail`
 - representa: `DestinationRoute.Detail`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/DestinationDetailScreen.kt`
-- entradas: `home-row`, `search-result`, `context-content`
-- salidas: `DestinationRoute.List`
-- destinos válidos: `DestinationRoute.FullscreenQr`, `OperationRoute.New`, `DestinationRoute.Edit`, `DestinationRoute.List`
 - acción primaria: Mostrar QR (`AppStrings.MostrarQr`)
 - estados: `loading`, `content`, `error`, `confirmation`
 - gestos: —
@@ -94,9 +82,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `DestinationRoute.Edit`
 - representa: `DestinationRoute.Edit`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/DestinationEditorScreen.kt`
-- entradas: `destination-detail-overflow`, `add-destination`
-- salidas: `DestinationRoute.Detail`
-- destinos válidos: `DestinationRoute.Detail`, `DestinationRoute.List`
 - acción primaria: Guardar (`AppStrings.Guardar`)
 - estados: `content`, `saving`, `error`
 - gestos: —
@@ -112,9 +97,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `DestinationRoute.FullscreenQr`
 - representa: `DestinationRoute.FullscreenQr`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/AgendaQrPatterns.kt`
-- entradas: `destination-detail-primary`
-- salidas: `DestinationRoute.Detail`
-- destinos válidos: `DestinationRoute.Detail`
 - acción primaria: —
 - estados: `content`, `error`
 - gestos: —
@@ -130,9 +112,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `AppRoute.Search`
 - representa: `AppRoute.Search`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/GlobalSearchScreen.kt`
-- entradas: `home-search-trigger`, `root-nav`
-- salidas: `system-exit`
-- destinos válidos: `DestinationRoute.Detail`, `OperationRoute.Detail`, `ContextRoute.Detail`
 - acción primaria: —
 - estados: `loading`, `empty`, `content`, `error`
 - gestos: —
@@ -148,9 +127,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `AppRoute.Contexts`
 - representa: `AppRoute.Contexts`, `ContextRoute.List`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextScreen.kt`
-- entradas: `root-nav`, `quick-action`
-- salidas: `system-exit`
-- destinos válidos: `ContextRoute.Detail`, `DestinationRoute.Detail`
 - acción primaria: —
 - estados: `loading`, `empty`, `content`, `error`
 - gestos: —
@@ -166,9 +142,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `ContextRoute.Detail`
 - representa: `ContextRoute.Detail`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextScreen.kt`
-- entradas: `contexts-row`, `search-result`
-- salidas: `ContextRoute.List`
-- destinos válidos: `DestinationRoute.Detail`, `OperationRoute.Detail`
 - acción primaria: —
 - estados: `loading`, `empty`, `content`, `error`
 - gestos: —
@@ -184,9 +157,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `AppRoute.Operations`
 - representa: `AppRoute.Operations`, `OperationRoute.List`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/OperationListContent.kt`
-- entradas: `root-nav`, `home-quick-action`, `share-intent`
-- salidas: `system-exit`
-- destinos válidos: `OperationRoute.Detail`, `OperationRoute.New`, `OperationRoute.Unassociated`
 - acción primaria: Registrar (`AppStrings.RegistrarOperacion`)
 - estados: `loading`, `empty`, `content`, `error`
 - gestos: `swipe-actions`, `pull-to-refresh`
@@ -202,9 +172,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `OperationRoute.Detail`
 - representa: `OperationRoute.Detail`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/OperationDetailScreen.kt`
-- entradas: `operations-row`, `search-result`, `context-content`
-- salidas: `OperationRoute.List`
-- destinos válidos: `OperationRoute.Edit`, `OperationRoute.List`
 - acción primaria: —
 - estados: `loading`, `content`, `error`, `confirmation`
 - gestos: —
@@ -220,9 +187,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `OperationRoute.New`
 - representa: `OperationRoute.New`, `OperationRoute.Edit`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/OperationEditorScreen.kt`
-- entradas: `home-quick-action`, `operations-primary`, `destination-detail-overflow`
-- salidas: `OperationRoute.List`
-- destinos válidos: `OperationRoute.List`, `OperationRoute.Edit`, `ContextRoute.List`
 - acción primaria: Guardar (`AppStrings.GuardarCambios`)
 - estados: `content`, `saving`, `error`, `confirmation`
 - gestos: `horizontal-scroll`
@@ -238,9 +202,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `OperationRoute.Unassociated`
 - representa: `OperationRoute.Unassociated`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/UnassociatedScreen.kt`
-- entradas: `operations-secondary`
-- salidas: `OperationRoute.List`
-- destinos válidos: `OperationRoute.List`, `OperationRoute.Detail`
 - acción primaria: —
 - estados: `empty`, `content`, `selection`, `error`
 - gestos: `long-press`
@@ -255,9 +216,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - tipo: `Overlay`
 - ruta: —
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextPickerDialog.kt`
-- entradas: `destination-edit`, `operationeditor`
-- salidas: `OperationRoute.New`, `DestinationRoute.Edit`
-- destinos válidos: `ContextRoute.List`, `AppRoute.Contexts`
 - acción primaria: —
 - estados: `selection`, `empty`, `content`
 - gestos: —
@@ -273,9 +231,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `OperationRoute.ReceiptReview`
 - representa: `OperationRoute.ReceiptReview`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ReceiptReviewScreen.kt`
-- entradas: `operations-incoming`
-- salidas: `OperationRoute.List`, `OperationRoute.Detail`
-- destinos válidos: `OperationRoute.List`, `OperationRoute.Detail`
 - acción primaria: Guardar sin asociar (`AppStrings.GuardarSinAsociar`)
 - estados: `content`, `error`
 - gestos: —
@@ -291,9 +246,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `OperationRoute.ReceiptAmbiguity`
 - representa: `OperationRoute.ReceiptAmbiguity`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ReceiptAmbiguityScreen.kt`
-- entradas: `receipt-review`
-- salidas: `OperationRoute.Detail`, `OperationRoute.List`
-- destinos válidos: `OperationRoute.Detail`, `OperationRoute.List`
 - acción primaria: Continuar (`AppStrings.Continuar`)
 - estados: `content`, `error`
 - gestos: —
@@ -309,9 +261,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - ruta: `AppRoute.ImportBatch`
 - representa: `AppRoute.ImportBatch`
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ImportBatchScreen.kt`
-- entradas: `add-multiple`, `share-intent-multiple`
-- salidas: `AppRoute.Home`, `AppRoute.Operations`
-- destinos válidos: `AppRoute.Home`, `AppRoute.Operations`
 - acción primaria: Guardar reconocidos (`AppStrings.GuardarReconocidos`)
 - estados: `review`, `saving`, `saved`, `error`, `content`, `confirmation`
 - gestos: —
@@ -326,9 +275,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - tipo: `Platform`
 - ruta: —
 - fuente: `feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/LocalOnboardingScreen.kt`
-- entradas: `cold-start`, `resume-after-lock`
-- salidas: `system-exit`
-- destinos válidos: `system-exit`
 - acción primaria: —
 - estados: `locked`, `error`, `content`
 - gestos: —
@@ -343,9 +289,6 @@ Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de
 - tipo: `Platform`
 - ruta: —
 - fuente: `feature/destinations/presentation/src/androidMain/kotlin/com/agendaqr/destinations/presentation/QrImportControls.android.kt`
-- entradas: `add`, `destination-edit`
-- salidas: `DestinationRoute.Add`
-- destinos válidos: `DestinationRoute.Add`
 - acción primaria: —
 - estados: `content`, `permission`, `error`
 - gestos: —
