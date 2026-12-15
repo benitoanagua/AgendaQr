@@ -189,14 +189,12 @@ private fun entry(
 )
 
 /**
- * Registro único de estados/variantes para Component Lab y galería. Cada
- * componente público de `core/ui/components` debe tener una entrada; lo
- * verifica `verifyComponentRegistry`.
+ * Índice de ejemplos del showroom y de la galería visual.
  *
- * Lab y galería renderizan estos mismos estados mediante los componentes
- * `Aq*` reales. La galería es una vista read-only del registro; no mantiene
- * composables alternativos. Producción consume los mismos componentes y
- * `AqTheme` (ADR-0053).
+ * Este registro no forma parte del contrato de producción: las pantallas
+ * consumen directamente componentes Aq* y AqTheme, sin depender del catálogo
+ * de muestras. Su contenido puede evolucionar de forma independiente
+ * (ADR-0049 y ADR-0053).
  */
 @OptIn(ExperimentalLayoutApi::class)
 val AqComponentRegistry: List<AqComponentEntry> = listOf(
