@@ -195,6 +195,7 @@ internal fun OperationDetailScreen(
                     AqMenuItem(
                         title = AppStrings.Comprobante,
                         subtitle = formatDate(receipt.createdAt),
+                        dense = true,
                         onClick = { viewModel.onAction(OperationAction.OpenComprobante(receipt.id)) },
                         leading = {
                             AqIcon(

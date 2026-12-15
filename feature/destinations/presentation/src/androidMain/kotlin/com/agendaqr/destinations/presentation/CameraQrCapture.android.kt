@@ -344,6 +344,7 @@ internal fun CameraQrEntry(
             AqMenuItem(
                 title = AppStrings.Camara,
                 subtitle = AppStrings.PermisoCamaraContexto,
+                dense = true,
                 onClick = requestCamera,
                 leading = {
                     AqIcon(

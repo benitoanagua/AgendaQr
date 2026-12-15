@@ -107,6 +107,7 @@ fun DestinationRow(
             title = destination.name.ifBlank { AppStrings.SinNombre },
             subtitle = destinationSubtitle(destination),
             showDivider = showDivider,
+            dense = true,
             // D1: fuera de modo selección el tap abre el detalle; en modo
             // selección el tap alterna la selección (onToggle no nulo).
             onClick = {

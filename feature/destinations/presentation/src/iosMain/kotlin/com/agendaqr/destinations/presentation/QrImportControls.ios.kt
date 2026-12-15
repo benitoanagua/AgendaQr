@@ -60,6 +60,7 @@ actual fun QrGalleryControls(
     AqMenuItem(
         title = AppStrings.ElegirDeLaGaleria,
         titleMaxLines = Int.MAX_VALUE,
+        dense = true,
         onClick = { IosQrImportController.openMultiple(onResult = onResult) },
         leading = { AqIcon(imageVector = AqIcons.Gallery, contentDescription = null) },
         // AqMenuItem no tiene showChevron: el chevron vive en el slot trailing.
@@ -115,6 +116,7 @@ actual fun QrCameraEntryControl(
         AqMenuItem(
             title = AppStrings.Camara,
             subtitle = AppStrings.PermisoCamaraContexto,
+            dense = true,
             onClick = {
                 IosQrCameraPresenter(
                     onQr = { result ->
@@ -157,6 +159,7 @@ actual fun QrPdfPickerControl(showDivider: Boolean) {
     AqMenuItem(
         title = AppStrings.ElegirArchivoPdf,
         titleMaxLines = Int.MAX_VALUE,
+        dense = true,
         onClick = { IosPdfPicker.present() },
         leading = { AqIcon(imageVector = AqIcons.Attachment, contentDescription = null) },
         trailing = { AqIcon(imageVector = AqIcons.ChevronRight, contentDescription = null) },

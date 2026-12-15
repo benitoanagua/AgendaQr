@@ -36,9 +36,9 @@ class AqTypographyTest {
         assertEquals(16.sp, AqType.BodyMd)
         assertEquals(24.sp, AqType.LineHeightBodyMd)
         assertEquals(14.sp, AqType.BodySm)
-        assertEquals(20.sp, AqType.LineHeightBodySm)
+        assertEquals(18.sp, AqType.LineHeightBodySm)
         assertEquals(12.sp, AqType.BodyXs)
-        assertEquals(16.sp, AqType.LineHeightBodyXs)
+        assertEquals(14.sp, AqType.LineHeightBodyXs)
         assertEquals(40.sp, AqType.Display)
         assertEquals(40.sp, AqType.DisplayMedium)
         assertEquals(40.sp, AqType.HeadlineLarge)
@@ -130,7 +130,7 @@ class AqTypographyTest {
         assertEquals(AqWeight.Regular, AqMaterialTypography.bodyMedium.fontWeight)
 
         assertEquals(14.sp, AqMaterialTypography.bodySmall.fontSize)
-        assertEquals(20.sp, AqMaterialTypography.bodySmall.lineHeight)
+        assertEquals(18.sp, AqMaterialTypography.bodySmall.lineHeight)
         assertEquals(AqWeight.Regular, AqMaterialTypography.bodySmall.fontWeight)
     }
 
@@ -146,7 +146,7 @@ class AqTypographyTest {
         assertEquals(20.sp, AqTextStyles.AmountSymbol.lineHeight)
         assertEquals(AqWeight.Bold, AqTextStyles.AmountSymbol.fontWeight)
         assertEquals(14.sp, AqTextStyles.SectionHeader.fontSize)
-        assertEquals(20.sp, AqTextStyles.SectionHeader.lineHeight)
+        assertEquals(18.sp, AqTextStyles.SectionHeader.lineHeight)
         assertEquals(AqWeight.Regular, AqTextStyles.SectionHeader.fontWeight)
         assertEquals(12.sp, AqTextStyles.Tag.fontSize)
         assertEquals(18.sp, AqTextStyles.Title.fontSize)
@@ -166,8 +166,8 @@ class AqTypographyTest {
             AqTextStyles.HeadingXs to Triple(12f, 16f, AqWeight.SemiBold),
             AqTextStyles.BodyLg to Triple(18f, 28f, AqWeight.Regular),
             AqTextStyles.BodyMd to Triple(16f, 24f, AqWeight.Regular),
-            AqTextStyles.BodySm to Triple(14f, 20f, AqWeight.Regular),
-            AqTextStyles.BodyXs to Triple(12f, 16f, AqWeight.Regular),
+            AqTextStyles.BodySm to Triple(14f, 18f, AqWeight.Regular),
+            AqTextStyles.BodyXs to Triple(12f, 14f, AqWeight.Regular),
         )
         roles.forEach { (style, expected) ->
             assertEquals(expected.first, style.fontSize.value)

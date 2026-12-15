@@ -51,6 +51,10 @@ import com.agendaqr.core.ui.theme.AqSquircles
  *   `easeInOutCubic`; padding `x3s` (12 dp) en los cuatro lados; alto
  *   mínimo `sizes.md` (40 dp) y hueco horizontal `x3s` entre
  *   leading/label/trailing (Moon usa el padding como gap).
+ * - Cuando [dense] es verdadero (listas de trabajo), el relleno vertical es
+ *   `x4s` (8 dp) para mostrar más ítems por viewport; el área táctil se
+ *   mantiene por la superficie interactiva de la fila (`minHeight = sizes.md`
+ *   y el `clickable`/`combinedClickable` cubren toda la celda).
  * - Label: `body.textDefault` (14 regular) en `textPrimary`; content:
  *   `body.text12` (12 regular) en `textSecondary`, a `x5s` (4 dp) bajo el
  *   label.
@@ -80,6 +84,15 @@ fun AqMenuItem(
     titleMaxLines: Int = Int.MAX_VALUE,
     /** Etiqueta/metadato secundario opcional (p. ej. estado de una fila). */
     meta: (@Composable () -> Unit)? = null,
+    /**
+     * Fila densa para listas de trabajo (destinos, operaciones, resultados de
+     * búsqueda, contextos): reduce el relleno vertical de `x3s` (12 dp) a
+     * `x4s` (8 dp) sin tocar la superficie táctil, que sigue regida por
+     * `minHeight = AqSize.Md` y el área interactiva de la fila. Las pantallas
+     * de exploración (Home, favoritos, onboarding) conservan el valor por
+     * defecto (`false`) con más aire.
+     */
+    dense: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -151,15 +164,18 @@ fun AqMenuItem(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        // Moon v1 «Menu item»: padding vertical 8; el borde
-                        // inicial reserva 12 (canal de selección/checkbox) y
-                        // el final 8 (`pad=[8,8,8,12]` del JSON).
+                        // Moon v1 «Menu item»: relleno `x3s` (12 dp) en los
+                        // cuatro lados por defecto (más aire en exploración).
+                        // En variante `dense` (listas de trabajo) el relleno
+                        // vertical es `x4s` (8 dp); el horizontal se conserva
+                        // para no apretar los extremos (leading/trailing). El
+                        // borde inicial reserva el canal de selección/checkbox.
                         .padding(
                             PaddingValues(
                                 start = AqSize.X3s,
-                                top = AqSize.X4s,
-                                end = AqSize.X4s,
-                                bottom = AqSize.X4s,
+                                top = if (dense) AqSize.X4s else AqSize.X3s,
+                                end = AqSize.X3s,
+                                bottom = if (dense) AqSize.X4s else AqSize.X3s,
                             ),
                         ),
                     verticalAlignment = Alignment.CenterVertically,

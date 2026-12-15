@@ -126,6 +126,7 @@ internal fun UnassociatedScreen(
                         AqMenuItem(
                             title = receipt.file.takeIf { it.isNotBlank() } ?: AppStrings.ElementoImportado,
                             subtitle = formatDate(receipt.createdAt),
+                            dense = true,
                             onClick = {
                                 if (selectionMode) {
                                     selectedReceiptIds = if (selectedReceiptIds.contains(receipt.id)) {
@@ -294,6 +295,7 @@ private fun CandidateOperationRows(
         AqMenuItem(
             title = operationTypeLabel(operation.type) + " · " + formatDate(operation.occurredAt),
             subtitle = operation.amount.orEmpty().ifBlank { AppStrings.SinMontoCorto },
+            dense = true,
             onClick = { onPick(operation.id) },
             showDivider = index < operations.lastIndex,
         )

@@ -464,8 +464,8 @@ object AqSpacing {
  * como "escala genérica de huecos".
  */
 object AqLayout {
-    /** Hueco entre organismos/contenedores consecutivos de una pantalla (16 dp = [AqSpacing.Lg]). */
-    val BetweenOrganisms: Dp = AqSpacing.Lg
+    /** Hueco entre organismos/contenedores consecutivos de una pantalla (12 dp = [AqSpacing.MdPlus]). */
+    val BetweenOrganisms: Dp = AqSpacing.MdPlus
     /** Hueco entre elementos dentro de un mismo grupo/celda (8 dp = [AqSize.X4s]). */
     val InGroup: Dp = AqSize.X4s
     /** Relleno interno de celda en los 4 lados (12 dp = [AqSize.X3s]). */
@@ -480,8 +480,8 @@ object AqLayout {
     val CardPadding: Dp = AqSize.X2s
     /** Hueco entre etiqueta persistente y su caja de entrada (8 dp = [AqSize.X4s]). */
     val LabelToField: Dp = AqSize.X4s
-    /** Relleno vertical del dock inferior (12 dp = [AqSize.X3s]). */
-    val DockVertical: Dp = AqSize.X3s
+    /** Relleno vertical del dock inferior (8 dp = [AqSize.X4s]). */
+    val DockVertical: Dp = AqSize.X4s
 
     /**
      * Relleno vertical interno de [AqTextInput] / [AqTextArea] por tamaño
@@ -855,9 +855,12 @@ object AqType {
     val BodyMd: TextUnit = 16.sp
     val LineHeightBodyMd: TextUnit = 24.sp
     val BodySm: TextUnit = 14.sp
-    val LineHeightBodySm: TextUnit = 20.sp
+    /** Interlineado ajustado para contextos de lista (gana 1-2 líneas por viewport
+     *  sin tocar el tamaño de fuente, pesos ni familia). */
+    val LineHeightBodySm: TextUnit = 18.sp
     val BodyXs: TextUnit = 12.sp
-    val LineHeightBodyXs: TextUnit = 16.sp
+    /** Interlineado ajustado para subtítulos/meta de filas y metadatos compactos. */
+    val LineHeightBodyXs: TextUnit = 14.sp
 
     /** Alias conservados para el adaptador Material y los estilos de producto. */
     val Display = Heading3Xl

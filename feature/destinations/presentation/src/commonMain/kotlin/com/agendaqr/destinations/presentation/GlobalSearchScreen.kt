@@ -30,6 +30,7 @@ import com.agendaqr.core.ui.components.AqText
 import com.agendaqr.core.ui.components.AqToastHost
 import com.agendaqr.core.ui.components.AqTone
 import com.agendaqr.core.ui.theme.AqColor
+import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.destinations.domain.AgendaSearchResult
@@ -88,6 +89,7 @@ fun GlobalSearchScreen(
         } else if (results.isEmpty()) {
             AqEmptyPlaceholder(
                 icon = AqIcons.Search,
+                glyphSize = AqSize.Sm,
                 title = AppStrings.NoSeEncontraronResultados,
                 subtitle = AppStrings.tryAnotherSearchHint,
                 actionLabel = AppStrings.LimpiarBusqueda,
@@ -134,6 +136,7 @@ fun GlobalSearchScreen(
                         AqMenuItem(
                             title = result.title,
                             subtitle = result.subtitle.orEmpty(),
+                            dense = true,
                             onClick = { onSelect(result) },
                             leading = {
                                 AqIcon(

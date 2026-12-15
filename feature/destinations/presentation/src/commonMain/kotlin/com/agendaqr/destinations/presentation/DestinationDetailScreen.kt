@@ -114,6 +114,7 @@ fun DestinationDetailScreen(
             AqMenuItem(
                 title = AppStrings.MuestraEsteCodigo,
                 subtitle = humanMeta,
+                dense = true,
                 onClick = onShowQr,
                 leading = {
                     AqQrPreview(
@@ -188,6 +189,7 @@ fun DestinationDetailScreen(
                         AqMenuItem(
                             title = operationTitle(activity),
                             subtitle = activity.concept?.takeIf { it.isNotBlank() },
+                            dense = true,
                             leading = {
                                 com.agendaqr.core.ui.components.AqIcon(
                                     imageVector = operationTypeIcon(activity.type),

@@ -152,6 +152,7 @@ private fun ContextList(
                         AqMenuItem(
                             title = context.name,
                             subtitle = context.note?.takeIf { it.isNotBlank() },
+                            dense = true,
                             onClick = { onAction(ContextAction.Open(context.id)) },
                             leading = {
                                 AqIcon(
@@ -229,6 +230,7 @@ private fun ContextDetail(
                                 data.destinations.forEachIndexed { index, destination ->
                                     AqMenuItem(
                                         title = destination.name.ifBlank { AppStrings.QrSinNombre },
+                                        dense = true,
                                         onClick = { onOpenDestination(destination.id) },
                                         showDivider = index < data.destinations.lastIndex,
                                     )
@@ -257,6 +259,7 @@ private fun ContextDetail(
                                             operation.currency,
                                             operation.personOrEntity,
                                         ).joinToString(" · "),
+                                        dense = true,
                                         trailing = {
                                             AqText(
                                                 text = formatDate(operation.occurredAt),
@@ -291,6 +294,7 @@ private fun ContextDetail(
                                     AqMenuItem(
                                         title = AppStrings.Comprobante2 + receiptProvenanceLabel(receipt.provenance),
                                         subtitle = receipt.file.takeIf { it.isNotBlank() },
+                                        dense = true,
                                         onClick = { onOpenComprobante(receipt.id) },
                                         showDivider = index < data.comprobantes.lastIndex,
                                     )

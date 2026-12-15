@@ -152,6 +152,7 @@ internal fun OperationDetailsSection(
                 AppStrings.ParaContextoElegido + (contexts.firstOrNull { it.id == id }?.name ?: AppStrings.ContextoGenerico)
             } ?: AppStrings.ParaElegirContexto,
             subtitle = AppStrings.PuedesSinContexto,
+            dense = true,
             onClick = onOpenContextPicker,
             leading = {
                 AqIcon(

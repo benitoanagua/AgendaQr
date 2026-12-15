@@ -188,6 +188,7 @@ fun DestinationEditorScreen(
                     (contexts.firstOrNull { it.id == id }?.name ?: AppStrings.ContextoGenerico)
             } ?: AppStrings.ParaElegirContexto,
             subtitle = AppStrings.PuedesSinContexto,
+            dense = true,
             onClick = { selection = selection.openPicker() },
             leading = {
                 AqIcon(

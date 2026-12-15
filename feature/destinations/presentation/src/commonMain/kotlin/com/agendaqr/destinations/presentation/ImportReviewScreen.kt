@@ -83,6 +83,7 @@ fun ImportReviewScreen(
                         title = asset.content?.takeIf { it.isNotBlank() }
                             ?: AppStrings.QrSinNombre,
                         subtitle = null,
+                        dense = true,
                         leading = {
                             AqQrPreview(
                                 encodedQr = asset.encoded,

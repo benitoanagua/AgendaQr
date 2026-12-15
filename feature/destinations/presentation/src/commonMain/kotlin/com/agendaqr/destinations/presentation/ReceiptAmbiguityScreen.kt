@@ -113,6 +113,7 @@ internal fun ReceiptAmbiguityScreen(
                             ?: op.concept
                             ?: AppStrings.TipoActividad,
                         subtitle = formatDate(op.occurredAt),
+                        dense = true,
                         selected = selectedOperationId == op.id,
                         onClick = { selectedOperationId = op.id },
                     )

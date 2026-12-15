@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqMetrics
@@ -45,6 +46,10 @@ fun AqEmptyPlaceholder(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     icon: ImageVector? = null,
+    /** Tamaño del glifo/icono. Por defecto `AqSize.Lg` (48 dp); en pantallas
+     *  de lista/trabajo usar un valor menor (p. ej. `AqSize.Sm`) para un
+     *  estado vacío compacto. */
+    glyphSize: Dp = AqSize.Lg,
     /** Ilustración del estado (Moon v1 `Simple+ Illu`); tiene prioridad
      *  sobre [icon]. */
     illustration: (@Composable () -> Unit)? = null,
@@ -69,7 +74,7 @@ fun AqEmptyPlaceholder(
                 AqIcon(
                     imageVector = it,
                     contentDescription = null,
-                    size = AqSize.Lg,
+                    size = glyphSize,
                 )
             }
         }

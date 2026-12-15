@@ -47,6 +47,7 @@ import com.agendaqr.core.ui.components.AqTone
 import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqLayout
 import com.agendaqr.core.ui.theme.AqMetrics
+import com.agendaqr.core.ui.theme.AqSize
 import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.core.ui.theme.AqType
 import com.agendaqr.core.ui.theme.AqWeight
@@ -286,6 +287,7 @@ fun DestinationsScreen(
                         item {
                             AqEmptyPlaceholder(
                                 icon = com.agendaqr.core.ui.components.AqIcons.QrCode,
+                                glyphSize = AqSize.Sm,
                                 title = AppStrings.AunNoHayDestinos,
                                 subtitle = AppStrings.emptyDestinationsHint,
                                 actionLabel = AppStrings.TraerQr,
@@ -298,6 +300,7 @@ fun DestinationsScreen(
                         item {
                             AqEmptyPlaceholder(
                                 icon = com.agendaqr.core.ui.components.AqIcons.Favorite,
+                                glyphSize = AqSize.Sm,
                                 title = AppStrings.AunNoHayFavoritos,
                                 subtitle = AppStrings.MarcaUnDestinoConEstrella,
                                 actionLabel = AppStrings.VerTodos,
@@ -310,6 +313,7 @@ fun DestinationsScreen(
                         item {
                             AqEmptyPlaceholder(
                                 icon = com.agendaqr.core.ui.components.AqIcons.QrCode,
+                                glyphSize = AqSize.Sm,
                                 title = AppStrings.NoSeEncontraronDestinos,
                                 subtitle = AppStrings.PruebaConOtraBusquedaOLimpia,
                                 actionLabel = AppStrings.LimpiarBusqueda,

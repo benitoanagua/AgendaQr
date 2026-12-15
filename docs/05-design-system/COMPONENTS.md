@@ -197,6 +197,8 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 1. **Propósito.** Fila de lista con título, avatar/tag opcional y acción. Usar en listas de destinos; no como botón aislado.
 2. **Anatomía.** leading opcional, título, trailing opcional, divisor.
 3. **Variantes y tamaños.** md (alto 40 = `AqSize.Md`, radio `AqCorner.Medium`).
+   - Por defecto: relleno `x3s` (12 dp) en los cuatro lados — pantallas de exploración con más aire.
+   - Variante densa (`dense = true`): relleno vertical `x4s` (8 dp) — listas de trabajo (destinos, operaciones, resultados de búsqueda, contextos, comprobantes) para ver más ítems sin scroll.
 4. **Matriz de estados.** reposo, presionado, selected, disabled.
 5. **Comportamiento.** clic, long-press (modo selección), área táctil 48 dp, divisor único.
 6. **Accesibilidad.** rol `Role.Button` o `ListItem`, etiqueta, descripción.

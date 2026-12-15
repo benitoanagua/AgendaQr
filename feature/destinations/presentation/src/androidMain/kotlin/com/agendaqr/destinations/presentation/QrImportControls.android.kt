@@ -57,6 +57,7 @@ actual fun QrGalleryControls(
     AqMenuItem(
         title = AppStrings.ElegirDeLaGaleria,
         titleMaxLines = Int.MAX_VALUE,
+        dense = true,
         onClick = AgendaQrAndroidImportLauncher::gallery,
         leading = { AqIcon(imageVector = AqIcons.Gallery, contentDescription = null) },
         showDivider = true,
@@ -84,6 +85,7 @@ actual fun QrPdfPickerControl(showDivider: Boolean) {
     AqMenuItem(
         title = AppStrings.ElegirArchivoPdf,
         titleMaxLines = Int.MAX_VALUE,
+        dense = true,
         onClick = AgendaQrAndroidImportLauncher::pdf,
         leading = { AqIcon(imageVector = AqIcons.Attachment, contentDescription = null) },
         showDivider = showDivider,
