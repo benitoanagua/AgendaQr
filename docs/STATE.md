@@ -15,7 +15,7 @@ Las puertas, sus comandos y la validación por plataforma están en
 | Persistencia de repositorios locales (destinos, operaciones, contextos, comprobantes, historial borrado) en archivos JSON privados por perfil, con observación reactiva mediante Flow | `LocalRepositoriesTest` + `RealImplementationsIntegrationTest` + `:feature:destinations:data:testDebugUnitTest` |
 | Identidad local sin cuenta (perfil local, namespace por perfil). No existe fuente heredada identificable; `legacyLocalProfileIdOrNull()` devuelve `null` y no se ejecuta migración. | documentación en `LocalRepositories.kt` + `STATE.md` |
 | Acceso local con PIN (configurar/confirmar, desbloqueo, gracia de 120 s para flujos externos) y biometría nativa integrada en el flujo productivo (BiometricPrompt Android, LocalAuthentication iOS) como atajo fail-closed | `LocalAccessBiometricTest` + `RealImplementationsIntegrationTest` + `AgendaQrApp` (producción) |
-| Modo de demostración aislado (perfil `demo-profile-v1`, sin sincronización) | `DemoDataTest` + `DemoSeederTest` |
+| Modo de demostración aislado (perfil `demo-profile-v1`, separado del perfil real) | `DemoDataTest` + `DemoSeederTest` |
 | Chrome e insets, edge-to-edge, predictive back, navegación con back stack restaurable | Robolectric + pruebas comunes + gate + compilación de los tres targets |
 | Búsqueda global (S04/S05) con conteos reales por tipo; registro de actividad (S07) y detalles | Robolectric |
 | Importación QR (Photo Picker/PHPicker, cámara, share Android, PDF) y permisos de cámara (política de ajustes) | pruebas unitarias + `ImportFlowRegressionTest` + compilación de instrumentados |

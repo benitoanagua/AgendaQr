@@ -874,9 +874,8 @@ Un solo lenguaje visual: pista `surfaceSecondary` + píldora activa + badge de c
 
 ## Alertas y feedback
 
-- `AqStatusBanner`: estado persistente o accionable bajo la barra superior (vía `AppStatusHost` o local). El icono leading es la semántica del tono (`AqTone.iconVector`, distinto por variante); el cierre es `AqIcons.Close` (X simple, acción ≥ 48 dp con descripción), nunca el mismo glifo del estado.
+- `AqAlert`: estado persistente o accionable dentro del contenido de la pantalla. El icono leading es la semántica del tono (`AqTone.iconVector`, distinto por variante); el cierre es `AqIcons.Close` (X simple, acción ≥ 48 dp con descripción), nunca el mismo glifo del estado.
 - `AqSnackbarHost` / `AqToastHost` / `AqFeedbackEvent`: confirmaciones transitorias (toast 3000 ms, `AqMotion.ToastDurationMs`).
-- Los indicadores offline/pendientes compactos usan badge o píldora, no un banner completo.
 
 ### AqSectionTitle
 

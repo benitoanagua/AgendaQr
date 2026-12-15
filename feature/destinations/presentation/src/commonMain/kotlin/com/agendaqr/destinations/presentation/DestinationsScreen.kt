@@ -117,7 +117,6 @@ fun DestinationsScreen(
         navDestinations = navDestinations,
         navSelectedId = navSelectedId,
         onNavSelect = { name -> navChrome?.onSelect?.invoke(name); Unit },
-        statusContent = appHosts?.status,
         // D2: el borrado por lote es siempre alcanzable en modo selección
         // (dock sobre la barra inferior), como en Actividades y Sin asociar.
         bottomAction = if (selectionMode) {

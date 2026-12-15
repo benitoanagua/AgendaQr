@@ -38,7 +38,6 @@ fun ImportReviewScreen(
         title = "",
         onBack = onBack,
         backLabel = AppStrings.Volver,
-        statusContent = null,
         bottomAction = if (error == null && assets.isNotEmpty()) {
             {
                 AqButton(

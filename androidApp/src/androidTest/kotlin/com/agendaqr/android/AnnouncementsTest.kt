@@ -34,10 +34,10 @@ class AnnouncementsTest {
     }
 
     @Test
-    fun demo_mode_does_not_claim_remote_sync() {
+    fun demo_mode_is_explicitly_isolated() {
         Qa.launchApp()
         assertTrue(Qa.hasText("Modo demostración · datos ficticios"))
-        assertFalse(Qa.hasText("Sincronización pendiente"))
+        assertFalse(Qa.hasText("Sincronizado"))
         assertFalse(Qa.hasText("Sincronización completada"))
     }
 }

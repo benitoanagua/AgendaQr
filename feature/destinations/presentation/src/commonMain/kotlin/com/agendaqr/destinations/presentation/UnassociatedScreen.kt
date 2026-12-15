@@ -99,7 +99,6 @@ internal fun UnassociatedScreen(
         } else {
             null
         },
-        statusContent = appHosts?.status,
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
         // §S07: header editorial con título y acciones de importación.

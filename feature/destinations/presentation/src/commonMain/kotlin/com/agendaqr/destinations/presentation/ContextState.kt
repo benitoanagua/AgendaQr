@@ -87,10 +87,10 @@ class ContextsViewModel(
 
     /**
      * U3/ADR-0003 (opción C): crear contexto con el formulario mínimo
-     * (Nombre obligatorio + Nota). Persiste vía SaveContextUseCase (la
-     * cola de sync encola el UPSERT) y expone el id para que la superficie
-     * que pidió la creación lo seleccione. El draft del flujo padre nunca
-     * se toca: solo cambia la selección de contexto.
+     * (Nombre obligatorio + Nota). Persiste vía SaveContextUseCase en el
+     * almacenamiento local y expone el id para que la superficie que pidió
+     * la creación lo seleccione. El draft del flujo padre nunca se toca:
+     * solo cambia la selección de contexto.
      */
     private fun create(action: ContextAction.Create) {
         val name = action.name.trim()

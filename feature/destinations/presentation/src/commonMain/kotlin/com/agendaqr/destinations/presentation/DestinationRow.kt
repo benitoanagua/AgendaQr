@@ -80,8 +80,8 @@ internal fun FavoriteDestinationCard(
 }
 
 /**
- * Fila del destino: miniatura QR a la izquierda, título con identidad,
- * metadato de sincronización y favorito a la derecha.
+ * Fila del destino: miniatura QR a la izquierda, título con identidad y
+ * favorito a la derecha.
  */
 @Composable
 fun DestinationRow(
@@ -100,8 +100,8 @@ fun DestinationRow(
     /** G3: las acciones de deslizamiento se deshabilitan en modo selección. */
     swipeEnabled: Boolean = true,
 ) {
-    // Fila del destino: ícono QR a la izquierda, título con identidad,
-    // metadato de sincronización y favorito a la derecha.
+    // Fila del destino: ícono QR a la izquierda, título con identidad y
+    // favorito a la derecha.
     val rowContent = @Composable {
         AqMenuItem(
             title = destination.name.ifBlank { AppStrings.SinNombre },

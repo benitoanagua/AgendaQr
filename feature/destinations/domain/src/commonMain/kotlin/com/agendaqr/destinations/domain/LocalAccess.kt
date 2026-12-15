@@ -8,8 +8,8 @@ import kotlinx.serialization.json.Json
 // =====================================================================
 // Identidad local
 //
-// La identidad local es independiente de Supabase: se crea sin conexión y
-// persiste entre reinicios. NO depende de `currentUserOrNull()`, del correo,
+// La identidad local es independiente de cualquier cuenta o red: se crea sin
+// conexión y persiste entre reinicios. NO depende de una sesión, del correo,
 // del PIN ni de un identificador de hardware. Es la raíz de la que cuelga el
 // namespace de almacenamiento (ver `profileScopedKey` en la capa data).
 // =====================================================================

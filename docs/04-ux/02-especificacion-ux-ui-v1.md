@@ -40,8 +40,8 @@ Contexto es una superficie de continuidad, no una nueva taxonomía de navegació
 - Back conserva el trabajo del flujo padre.
 - Cancelar abandona la intención actual.
 - Guardar repetidamente no crea duplicados.
-- Guardado y Sincronizado son estados distintos.
-- Offline es transversal, no una pantalla.
+- El guardado es local y no tiene estados de sincronización remota.
+- La falta de conexión no es un estado de la UI: la app opera localmente.
 - Los errores son recuperables y contextuales.
 - La ambigüedad real genera una sola pregunta clara.
 - Los estados técnicos no crean navegación artificial.
@@ -80,7 +80,6 @@ Composición:
     [Favoritos: carrusel horizontal]
     [Todos los destinos: Cell-group con tile QR, título, descripción y favorito]
     [Empty informativo sin repetir "Traer un QR"]
-    [Notice-bar de disponibilidad sin conexión]
 
 - La rejilla reutiliza exactamente las tres creaciones existentes; no añade ni duplica acciones. Cada celda conserva su navegación y efecto actuales.
 - Inicio no usa FAB. Los filtros conservan su semántica idempotente y la lista excluye los favoritos ya presentados en el carrusel.
@@ -247,8 +246,8 @@ Ejemplos:
     No pudimos leer este QR.
     [ ELEGIR OTRA IMAGEN ]
 
-    No pudimos sincronizar.
-    Tu información está guardada.
+    No pudimos guardar el QR.
+    Tus cambios siguen en la pantalla.
     [ REINTENTAR ]
 
 No existe un ErrorScreen global como destino de navegación.

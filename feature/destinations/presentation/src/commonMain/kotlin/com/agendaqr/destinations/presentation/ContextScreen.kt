@@ -113,7 +113,6 @@ private fun ContextList(
         navDestinations = navDestinations,
         navSelectedId = navSelectedId,
         onNavSelect = { name -> navChrome?.onSelect?.invoke(name); Unit },
-        statusContent = appHosts?.status,
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
         // §S06: header editorial con título y conteo de contextos.
@@ -187,7 +186,6 @@ private fun ContextDetail(
         title = contents?.context?.name ?: AppStrings.Contextos,
         onBack = { onAction(ContextAction.Back) },
         backLabel = AppStrings.Volver,
-        statusContent = appHosts?.status,
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
         state.error?.let { err ->

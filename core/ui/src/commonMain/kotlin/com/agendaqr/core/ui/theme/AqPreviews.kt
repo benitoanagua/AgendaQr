@@ -152,7 +152,7 @@ private fun AqComponentGallery(darkTheme: Boolean) {
                 content = {},
             )
             AqCheckbox(label = "Adjuntar comprobante", checked = true, onCheckedChange = {})
-            AqSwitch(label = "Sincronización activa", checked = true, onCheckedChange = {})
+            AqSwitch(label = "Modo oscuro", checked = true, onCheckedChange = {})
             AqProgressBar(progress = AqProgress(0.6f), contentDescription = "Progreso")
             AqCircularLoader(loaderSize = AqSize.Md, contentDescription = "Cargando")
             AqTag(text = "Comprobante recibido", tone = AqTone.Success, size = AqTagSize.Sm)

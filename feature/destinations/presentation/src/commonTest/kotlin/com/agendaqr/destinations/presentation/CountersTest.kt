@@ -33,12 +33,6 @@ class CountersTest {
     private fun unassignedSafe(count: Int) = unassociatedReceiptsLabel(count)
 
     @Test
-    fun sync_banner_keeps_the_frozen_copy_for_any_count() {
-        assertEquals("Sincronización pendiente: 1", syncPendingLabel(1, retrying = false))
-        assertEquals("Sincronización pendiente: 2 · reintentando…", syncPendingLabel(2, retrying = true))
-    }
-
-    @Test
     fun spanish_plural_rules() {
         assertEquals("pendiente", spanishPlural("pendiente", 1))
         assertEquals("pendientes", spanishPlural("pendiente", 2))

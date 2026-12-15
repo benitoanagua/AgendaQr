@@ -54,8 +54,8 @@ data class LocalAccessUiState(
 )
 
 /**
- * Estado de acceso local. NO depende de Supabase: la decisión de entrada se
- * basa en el perfil local y su protección. Mantiene el PIN solo durante la
+ * Estado de acceso local. NO depende de cuenta ni red: la decisión de entrada
+ * se basa en el perfil local y su protección. Mantiene el PIN solo durante la
  * composición de la pantalla y lo borra al desbloquear o bloquear.
  */
 class LocalAccessViewModel(

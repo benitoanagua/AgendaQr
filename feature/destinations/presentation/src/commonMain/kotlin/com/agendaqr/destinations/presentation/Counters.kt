@@ -43,10 +43,6 @@ internal fun pendingReviewCountLabel(count: Int): String =
 internal fun unassociatedReceiptsLabel(count: Int): String =
     counterLabel("Comprobante sin asociar", "Comprobantes sin asociar", count) + ": " + count
 
-/** "Sincronización pendiente: N" (+ reintentando cuando hay fallos). */
-internal fun syncPendingLabel(count: Int, retrying: Boolean): String =
-    "Sincronización pendiente: " + count + (if (retrying) " · reintentando…" else "")
-
 /** "Guardar N reconocidos" — botón fijo (R7). */
 internal fun guardarReconocidosLabel(count: Int): String =
     "Guardar " + count + " reconocidos"

@@ -193,7 +193,6 @@ internal object AppStrings {
     /** Estado explícito cuando el QR almacenado no puede mostrarse como imagen. */
     val QrNoSePudoMostrar = "No se pudo mostrar el código"
     val Reintentar = "REINTENTAR"
-    val ReintentarAhora = "Reintentar ahora"
     val ReintentarClasificacion = "Reintentar clasificación"
     val ResultadoDeImportacion = "Resultado de importación"
     val RevisarImportacion = "Revisar importación"
@@ -202,8 +201,6 @@ internal object AppStrings {
     val RevisarQr = "Revisar QR"
     val SeleccionarContexto = "Seleccionar contexto"
     val SinComprobanteAdjunto = "Sin comprobante adjunto"
-    /** Indicador compacto de sin conexión (chip del AppStatusHost, §12 V1.4). */
-    val SinConexion = "Sin conexión"
     val SinContextos = "Sin contextos"
     val SinContextosDisponibles = "Sin contextos disponibles."
     val SinResultados = "Sin resultados"
@@ -273,7 +270,6 @@ internal object AppStrings {
     val PermisoCamaraContexto = "Usamos la cámara solo para escanear códigos QR."
     val CodigoQrDetectado = "Código QR detectado"
     // anuncios accesibles de estado (por evento).
-    val SincronizacionCompletada = "Sincronización completada"
     val Eliminado = "Eliminado"
     val GuardadoOk = "Guardado"
     val guardadoParcial = "Guardado parcialmente"

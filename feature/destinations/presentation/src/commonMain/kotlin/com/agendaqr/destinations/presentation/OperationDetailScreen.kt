@@ -43,7 +43,7 @@ import com.agendaqr.destinations.domain.*
 
 /**
  * Detalle de la operación: datos, comprobantes, acciones y confirmación
- * de borrado. Estado de sincronización por elemento.
+ * de borrado.
  *
  * Construido exclusivamente con componentes del spec: [AqScreen], [AqModal],
  * [AqToastHost], [AqButton], [AqTag], [AqText], etc.
@@ -86,7 +86,6 @@ internal fun OperationDetailScreen(
             AqAppBarAction(AppStrings.Editar, AqIcons.Edit, { viewModel.onAction(OperationAction.Edit(operation.id)) }),
         ),
         overflowLabel = AppStrings.Mas,
-        statusContent = appHosts?.status,
         toastHost = toastHost?.let { host -> { AqToastHost(host) } },
     ) {
         val amountText = operationAmountText(operation)

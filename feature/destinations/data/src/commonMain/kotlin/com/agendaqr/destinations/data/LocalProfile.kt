@@ -4,7 +4,7 @@ import com.agendaqr.destinations.domain.PinHasher
 
 /**
  * Ámbito del perfil activo. Cada perfil tiene su propio espacio de claves
- * de almacenamiento local (sin user_id de Supabase: todo es local).
+ * de almacenamiento local; todo es local y aislado por perfil.
  */
 object LocalProfileScope {
     private var profileId: String? = null

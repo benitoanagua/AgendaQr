@@ -58,7 +58,6 @@ internal fun ReceiptAmbiguityScreen(
         title = AppStrings.ACualCorresponde,
         onBack = onBack,
         backLabel = AppStrings.Volver,
-        statusContent = appHosts?.status,
         bottomAction = {
             AqDockAction(
                 label = AppStrings.Continuar,

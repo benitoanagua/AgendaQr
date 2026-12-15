@@ -115,7 +115,6 @@ fun ImportBatchScreen(
         title = "",
         onBack = onBack,
         backLabel = if (state is ImportBatchUiState.Review) AppStrings.VolverAResultado else AppStrings.Volver,
-        statusContent = appHosts?.status,
         bottomAction = if (currentBatch?.canSaveRecognized() == true) {
             {
                 AqButton(

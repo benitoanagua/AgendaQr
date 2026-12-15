@@ -1013,14 +1013,14 @@ val AqComponentRegistry: List<AqComponentEntry> = listOf(
         state("tonos", "Tonos") { log ->
             Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
                 AqAlert(tone = AqTone.Success, message = "Operación guardada")
-                AqAlert(tone = AqTone.Danger, message = "No se pudo sincronizar", dismissLabel = "Descartar", onDismiss = { log("dismiss") })
-                AqAlert(tone = AqTone.Warning, message = "Revisa tu conexión")
+                AqAlert(tone = AqTone.Danger, message = "No se pudo guardar el QR", dismissLabel = "Descartar", onDismiss = { log("dismiss") })
+                AqAlert(tone = AqTone.Warning, message = "Revisa los datos del formulario")
                 AqAlert(tone = AqTone.Info, message = "Modo local activado")
                 AqAlert(tone = AqTone.Neutral, message = "Aviso general")
             }
         },
         state("titulo", "Con título") { _ ->
-            AqAlert(tone = AqTone.Info, title = "Sincronización", message = "Los cambios se subirán al reconectar.")
+            AqAlert(tone = AqTone.Info, title = "Recordatorio", message = "Los cambios se guardan en tu dispositivo.")
         },
     ),
     entry(

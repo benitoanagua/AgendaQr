@@ -17,8 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import com.agendaqr.core.ui.theme.AqColor
 import com.agendaqr.core.ui.theme.AqLayout
@@ -35,8 +33,7 @@ import com.agendaqr.core.ui.theme.WindowMarginExpanded
 
 /**
  * Contenedor de pantalla sobre piezas Moon.
- * Sustituye a [AqScreenScaffold], [AqBottomActionDock] y la parte de
- * [AqStatusBanner] que ocupaba el slot `statusContent`.
+ * Sustituye a [AqScreenScaffold] y [AqBottomActionDock].
  *
  * Estructura:
  * - Barra superior opcional ([AqAppBar]) cuando hay título, atrás o acciones.
@@ -44,7 +41,6 @@ import com.agendaqr.core.ui.theme.WindowMarginExpanded
  * - Acción fija inferior (`bottomAction`) en un dock propio que respeta
  *   barras de navegación e IME (sin `ScaffoldDefaults` de Material).
  * - Host de toasts superpuesto (`toastHost`).
- * - Estado/banner persistente (`statusContent`) bajo la barra superior.
  *
  * Todo el copy y la anatomía los aporta el llamador; ningún valor visual
  * se define aquí fuera de los tokens.
@@ -68,7 +64,6 @@ fun AqScreen(
     navSelectedId: String? = null,
     onNavSelect: ((String) -> Unit)? = null,
     bottomAction: (@Composable () -> Unit)? = null,
-    statusContent: (@Composable () -> Unit)? = null,
     toastHost: (@Composable () -> Unit)? = null,
     scrollable: Boolean = false,
     /** Hueco entre organismos consecutivos del contenido (D-12: 16 dp =
@@ -107,21 +102,6 @@ fun AqScreen(
                     overflowActions = overflowActions,
                     overflowLabel = overflowLabel,
                 )
-            }
-            statusContent?.let { slot ->
-                // En Flutter los hijos no-flex de una Column reciben alto no
-                // acotado; Compose acota el maxHeight. Medir el slot con alto
-                // infinito reproduce ese contrato: los banners (`AqAlert`,
-                // `mainAxisSize.max` de Moon) se ajustan a su contenido en
-                // lugar de llenar la pantalla.
-                Layout(content = slot) { measurables, constraints ->
-                    val placeable = measurables.first().measure(
-                        constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity),
-                    )
-                    layout(placeable.width, placeable.height) {
-                        placeable.placeRelative(0, 0)
-                    }
-                }
             }
             Column(
                 modifier = Modifier

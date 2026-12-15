@@ -46,9 +46,8 @@ import kotlinx.coroutines.launch
  * - Transición entre superficies: estándar corta del spec; con movimiento
  *   reducido el cambio es inmediato.
  *
- * Modo offline: sin sincronización, sin cuenta remota, sin Supabase.
- * Todas las superficies leen y escriben exclusivamente en repositorios
- * locales.
+ * Alcance local-only (ADR-0069): sin cuenta remota ni backend. Todas las
+ * superficies leen y escriben exclusivamente en repositorios locales.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -265,7 +264,7 @@ internal fun AuthenticatedAppRoot(
  * mismo [OperationsViewModel]. Es la única composición de estas
  * pantallas: Lab y producción ven exactamente lo mismo.
  *
- * Modo offline: sin sincronización, sin cola de mutaciones.
+ * Alcance local-only: sin cola de mutaciones ni estado remoto.
  */
 @Composable
 private fun OperationsSurface(

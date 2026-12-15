@@ -13,11 +13,9 @@ import com.agendaqr.core.ui.components.AqToastHostState
  * [profileId], aloja [HomeSurface] y la navegación con back stack
  * restaurable ([AppRoute]/[AppBackStack]), y cablea [onLock].
  *
- * Respeta el modo de demostración: cuando [profileId] es
- * [DEMO_PROFILE_ID] el grafo no sincroniza (`remoteConfigured = false`)
- * y los datos son ficticios e isolados, ya que
- * [rememberAuthenticatedSessionGraph] fuerza `remoteConfigured = false` para
- * perfiles de demostración.
+ * Respeta el modo de demostración: cuando [profileId] es [DEMO_PROFILE_ID]
+ * los datos son ficticios y quedan aislados bajo ese perfil; nunca tocan el
+ * perfil real del usuario.
  */
 @Composable
 fun AgendaQrLocalApp(

@@ -23,7 +23,7 @@ import org.robolectric.annotation.Config
  * Arranque local-first sobre el componente REAL ([AgendaQrApp]).
  *
  * Evidencia de aceptación: una instalación limpia abre la app SIN cuenta, SIN
- * red y SIN Supabase configurado, y lleva a la configuración del PIN local (no
+ * red y SIN backend configurado, y lleva a la configuración del PIN local (no
  * a un login remoto).
  */
 @RunWith(RobolectricTestRunner::class)
@@ -38,7 +38,7 @@ class AgendaQrLocalStartupTest {
     @Before
     fun reset() {
         AgendaQrAndroidStorage.initialize(context)
-        // "Instalación limpia": sin perfil local, sin PIN, sin cola.
+        // "Instalación limpia": sin perfil local ni PIN.
         context.getSharedPreferences("agendaqr", Context.MODE_PRIVATE)
             .edit().clear().commit()
     }

@@ -133,8 +133,8 @@ fun Throwable.errorCause(): ErrorCause {
  * Mapeo centralizado excepción → error mostrable, por flujo.
  *
  * Reglas:
- * - nunca se muestra `error.message` (puede ser inglés/técnico: los mensajes
- *   provienen de bibliotecas de red, Supabase o el SO);
+ * - nunca se muestra `error.message` (puede ser inglés/técnico: proviene de
+ *   excepciones del SO o de serialización/almacenamiento);
  * - cada error declara qué pasó con los datos (draft en pantalla, guardado
  *   local, nada guardado) según el modelo local-first;
  * - cada error ofrece una acción.

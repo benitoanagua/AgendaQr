@@ -104,7 +104,6 @@ fun DestinationDetailScreen(
             AqAppBarAction(AppStrings.Eliminar, AqIcons.Trash, { showDeleteConfirm = true }),
         ),
         overflowLabel = AppStrings.Mas,
-        statusContent = appHosts?.status,
         toastHost = appHosts?.toastHost?.let { host -> { AqToastHost(host) } },
     ) {
         Column(

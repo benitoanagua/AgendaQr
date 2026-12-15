@@ -1297,16 +1297,16 @@ open class LayoutReferenceTest {
     }
 
     // Estado de error de la superficie: la pantalla de detalle no tiene
-    // estado propio; el error de sincronización se comunica con el banner
-    // de estado de la app (AppStatusHost) sobre el contenido.
+    // estado propio; el error recuperable de la acción se muestra como
+    // banner local sobre el contenido.
     @Test fun destination_detail_error_light() = verifyLayout("destination-detail-error-light", dark = false) {
         Column {
             AqAlert(
                 tone = AqTone.Danger,
-                message = syncPendingLabel(1, retrying = true),
-                confirmLabel = AppStrings.ReintentarAhora,
+                message = AppStrings.ErrorDeleteQrWhat + "\n" + AppStrings.ErrorDeleteQrData,
+                confirmLabel = AppStrings.ErrorReintentar,
                 onConfirm = {},
-                dismissLabel = AppStrings.Cerrar,
+                dismissLabel = AppStrings.ErrorCerrar,
                 onDismiss = {},
             )
             DestinationDetailScreen(
@@ -1324,10 +1324,10 @@ open class LayoutReferenceTest {
         Column {
             AqAlert(
                 tone = AqTone.Danger,
-                message = syncPendingLabel(1, retrying = true),
-                confirmLabel = AppStrings.ReintentarAhora,
+                message = AppStrings.ErrorDeleteQrWhat + "\n" + AppStrings.ErrorDeleteQrData,
+                confirmLabel = AppStrings.ErrorReintentar,
                 onConfirm = {},
-                dismissLabel = AppStrings.Cerrar,
+                dismissLabel = AppStrings.ErrorCerrar,
                 onDismiss = {},
             )
             DestinationDetailScreen(
@@ -1906,7 +1906,7 @@ open class LayoutReferenceTest {
 
     // S10 — Revisión de comprobante recibido (referencia de layout UX/UI):
     // captura el estado de contenido (preview + acciones de guardar/asociar)
-    // y el estado de error (banner de alerta vía appHosts.status).
+    // y el estado de error (banner local de alerta).
     @Test fun s10_receipt_review_light() = verifyLayout("s10-receipt-review-light", dark = false) {
         ReceiptReviewScreen(
             state = OperationsUiState(
@@ -1936,42 +1936,48 @@ open class LayoutReferenceTest {
     }
 
     @Test fun s10_receipt_review_error_light() = verifyLayout("s10-receipt-review-error-light", dark = false) {
-        ReceiptReviewScreen(
-            state = OperationsUiState(
-                pendingIncoming = IncomingComprobante(
-                    bytes = byteArrayOf(1, 2, 3),
-                    mimeType = "image/png",
-                    extension = "png",
+        Column {
+            AqAlert(
+                tone = AqTone.Danger,
+                message = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData,
+            )
+            ReceiptReviewScreen(
+                state = OperationsUiState(
+                    pendingIncoming = IncomingComprobante(
+                        bytes = byteArrayOf(1, 2, 3),
+                        mimeType = "image/png",
+                        extension = "png",
+                    ),
                 ),
-            ),
-            viewModel = FakeOpsViewModelFactory.create(),
-            appHosts = AppHosts(status = {
-                AqAlert(tone = AqTone.Danger, message = AppStrings.ErrorSaveReceiptWhat)
-            }),
-            onBack = {},
-        )
+                viewModel = FakeOpsViewModelFactory.create(),
+                onBack = {},
+            )
+        }
     }
 
     @Test fun s10_receipt_review_error_dark() = verifyLayout("s10-receipt-review-error-dark", dark = true) {
-        ReceiptReviewScreen(
-            state = OperationsUiState(
-                pendingIncoming = IncomingComprobante(
-                    bytes = byteArrayOf(1, 2, 3),
-                    mimeType = "image/png",
-                    extension = "png",
+        Column {
+            AqAlert(
+                tone = AqTone.Danger,
+                message = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData,
+            )
+            ReceiptReviewScreen(
+                state = OperationsUiState(
+                    pendingIncoming = IncomingComprobante(
+                        bytes = byteArrayOf(1, 2, 3),
+                        mimeType = "image/png",
+                        extension = "png",
+                    ),
                 ),
-            ),
-            viewModel = FakeOpsViewModelFactory.create(),
-            appHosts = AppHosts(status = {
-                AqAlert(tone = AqTone.Danger, message = AppStrings.ErrorSaveReceiptWhat)
-            }),
-            onBack = {},
-        )
+                viewModel = FakeOpsViewModelFactory.create(),
+                onBack = {},
+            )
+        }
     }
 
     // S11 — Resolución de ambigüedad de comprobante (referencia de layout UX/UI):
     // captura el estado de contenido (preview + candidatos de operación) y el
-    // estado de error (banner de alerta vía appHosts.status).
+    // estado de error (banner local de alerta).
     @Test fun s11_receipt_ambiguity_light() = verifyLayout("s11-receipt-ambiguity-light", dark = false) {
         ReceiptAmbiguityScreen(
             state = OperationsUiState(
@@ -2025,59 +2031,65 @@ open class LayoutReferenceTest {
     }
 
     @Test fun s11_receipt_ambiguity_error_light() = verifyLayout("s11-receipt-ambiguity-error-light", dark = false) {
-        ReceiptAmbiguityScreen(
-            state = OperationsUiState(
-                pendingIncoming = IncomingComprobante(
-                    bytes = byteArrayOf(1, 2, 3),
-                    mimeType = "image/png",
-                    extension = "png",
-                ),
-                operations = listOf(
-                    Operation(
-                        id = "op-1",
-                        type = OperationType.PAGO,
-                        occurredAt = TEST_TIMESTAMP,
-                        createdAt = TEST_TIMESTAMP,
-                        personOrEntity = "Mercado Central",
+        Column {
+            AqAlert(
+                tone = AqTone.Danger,
+                message = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData,
+            )
+            ReceiptAmbiguityScreen(
+                state = OperationsUiState(
+                    pendingIncoming = IncomingComprobante(
+                        bytes = byteArrayOf(1, 2, 3),
+                        mimeType = "image/png",
+                        extension = "png",
                     ),
+                    operations = listOf(
+                        Operation(
+                            id = "op-1",
+                            type = OperationType.PAGO,
+                            occurredAt = TEST_TIMESTAMP,
+                            createdAt = TEST_TIMESTAMP,
+                            personOrEntity = "Mercado Central",
+                        ),
+                    ),
+                    pendingAmbiguityOperationIds = listOf("op-1"),
                 ),
-                pendingAmbiguityOperationIds = listOf("op-1"),
-            ),
-            viewModel = FakeOpsViewModelFactory.create(),
-            appHosts = AppHosts(status = {
-                AqAlert(tone = AqTone.Danger, message = AppStrings.ErrorSaveReceiptWhat)
-            }),
-            onBack = {},
-            candidateOperationIds = listOf("op-1"),
-        )
+                viewModel = FakeOpsViewModelFactory.create(),
+                onBack = {},
+                candidateOperationIds = listOf("op-1"),
+            )
+        }
     }
 
     @Test fun s11_receipt_ambiguity_error_dark() = verifyLayout("s11-receipt-ambiguity-error-dark", dark = true) {
-        ReceiptAmbiguityScreen(
-            state = OperationsUiState(
-                pendingIncoming = IncomingComprobante(
-                    bytes = byteArrayOf(1, 2, 3),
-                    mimeType = "image/png",
-                    extension = "png",
-                ),
-                operations = listOf(
-                    Operation(
-                        id = "op-1",
-                        type = OperationType.PAGO,
-                        occurredAt = TEST_TIMESTAMP,
-                        createdAt = TEST_TIMESTAMP,
-                        personOrEntity = "Mercado Central",
+        Column {
+            AqAlert(
+                tone = AqTone.Danger,
+                message = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData,
+            )
+            ReceiptAmbiguityScreen(
+                state = OperationsUiState(
+                    pendingIncoming = IncomingComprobante(
+                        bytes = byteArrayOf(1, 2, 3),
+                        mimeType = "image/png",
+                        extension = "png",
                     ),
+                    operations = listOf(
+                        Operation(
+                            id = "op-1",
+                            type = OperationType.PAGO,
+                            occurredAt = TEST_TIMESTAMP,
+                            createdAt = TEST_TIMESTAMP,
+                            personOrEntity = "Mercado Central",
+                        ),
+                    ),
+                    pendingAmbiguityOperationIds = listOf("op-1"),
                 ),
-                pendingAmbiguityOperationIds = listOf("op-1"),
-            ),
-            viewModel = FakeOpsViewModelFactory.create(),
-            appHosts = AppHosts(status = {
-                AqAlert(tone = AqTone.Danger, message = AppStrings.ErrorSaveReceiptWhat)
-            }),
-            onBack = {},
-            candidateOperationIds = listOf("op-1"),
-        )
+                viewModel = FakeOpsViewModelFactory.create(),
+                onBack = {},
+                candidateOperationIds = listOf("op-1"),
+            )
+        }
     }
 
 }

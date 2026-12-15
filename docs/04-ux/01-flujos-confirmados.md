@@ -71,11 +71,12 @@ No se selecciona automáticamente cuando la ambigüedad puede cambiar el signifi
 
 Los elementos válidos no quedan bloqueados por los pendientes.
 
-## Offline y errores
+## Estados locales y errores
 
-Offline es transversal:
+Todo guardado termina en almacenamiento local; no existe estado de
+sincronización remota (ADR-0069):
 
-    Guardado → Pendiente → Sincronizando → Sincronizado
+    Guardando → Guardado
 
 Los errores muestran recuperación contextual. No existe una pantalla global de error.
 

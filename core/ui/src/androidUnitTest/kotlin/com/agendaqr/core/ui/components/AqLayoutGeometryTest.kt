@@ -76,7 +76,7 @@ class AqLayoutGeometryTest {
                     tabs = listOf(
                         com.agendaqr.core.ui.components.AqTab("Operaciones pendientes"),
                         com.agendaqr.core.ui.components.AqTab("Comprobantes recibidos"),
-                        com.agendaqr.core.ui.components.AqTab("Destinos sincronizados"),
+                        com.agendaqr.core.ui.components.AqTab("Destinos recientes"),
                     ),
                     selectedIndex = 0,
                     onSelect = { },
@@ -86,7 +86,7 @@ class AqLayoutGeometryTest {
         compose.waitForIdle()
         compose.onNodeWithText("Operaciones pendientes").assertWidthIsAtLeast(60.dp)
         compose.onNodeWithText("Comprobantes recibidos").assertWidthIsAtLeast(60.dp)
-        compose.onNodeWithText("Destinos sincronizados").assertWidthIsAtLeast(60.dp)
+        compose.onNodeWithText("Destinos recientes").assertWidthIsAtLeast(60.dp)
     }
 
     @Test
@@ -98,7 +98,7 @@ class AqLayoutGeometryTest {
                     tabs = listOf(
                         com.agendaqr.core.ui.components.AqTab("Operaciones pendientes"),
                         com.agendaqr.core.ui.components.AqTab("Comprobantes recibidos"),
-                        com.agendaqr.core.ui.components.AqTab("Destinos sincronizados"),
+                        com.agendaqr.core.ui.components.AqTab("Destinos recientes"),
                     ),
                     selectedIndex = 0,
                     onSelect = { },
@@ -108,7 +108,7 @@ class AqLayoutGeometryTest {
         compose.waitForIdle()
         compose.onNodeWithText("Operaciones pendientes").assertWidthIsAtLeast(60.dp)
         compose.onNodeWithText("Comprobantes recibidos").assertWidthIsAtLeast(60.dp)
-        compose.onNodeWithText("Destinos sincronizados").assertWidthIsAtLeast(60.dp)
+        compose.onNodeWithText("Destinos recientes").assertWidthIsAtLeast(60.dp)
     }
 
     // ------------------------------------------------------------ 0.2.c AqScreen separation between organisms
@@ -301,7 +301,7 @@ class AqLayoutGeometryTest {
         compose.setContent {
             AqTheme {
                 com.agendaqr.core.ui.components.AqSwitch(
-                    label = "Sincronización",
+                    label = "Modo oscuro",
                     checked = false,
                     onCheckedChange = { },
                     size = com.agendaqr.core.ui.components.AqSwitchSize.X2s,
@@ -309,7 +309,7 @@ class AqLayoutGeometryTest {
             }
         }
         compose.waitForIdle()
-        compose.onNodeWithText("Sincronización").assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithText("Modo oscuro").assertHeightIsAtLeast(48.dp)
     }
 
     // ------------------------------------------------------------ 0.2.l Chip sm: alto visual 32 dp, área táctil ≥ 48 dp
