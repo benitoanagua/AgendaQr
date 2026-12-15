@@ -1402,7 +1402,7 @@ tasks.named("generateCaptureManifest") {
 
 tasks.register("verifyScreenContract") {
     group = "verification"
-    description = "Cross-checks the structured per-screen contract against code, tests and generated doc."
+    description = "Checks route coverage, screen sources, captures and the generated map."
     doLast {
         val production = productionKotlinPairs()
         val violations = screenContractViolations(ScreenContracts.all, ::repoRead).toMutableList()
@@ -1449,8 +1449,14 @@ tasks.register("verifyScreenContractFixtures") {
             appRouteFile to "sealed interface AppRoute {\n    data object Home : AppRoute\n}",
             destinationsFile to "sealed interface DestinationRoute {\n" +
                 "    data object List : DestinationRoute\n    data object Add : DestinationRoute\n}",
+            "feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/OperationContracts.kt" to
+                "sealed interface OperationRoute {\\n    data object List : OperationRoute\\n}",
+            "feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextState.kt" to
+                "sealed interface ContextRoute {\\n    data object List : ContextRoute\\n}",
             "src/Home.kt" to "class HomeSurface",
             "src/Add.kt" to "class AddDestinationScreen",
+            "src/Operations.kt" to "class OperationsScreen",
+            "src/Contexts.kt" to "class ContextsScreen",
         )
         val read: (String) -> String? = { repo[it] }
         fun screen(
@@ -1469,6 +1475,10 @@ tasks.register("verifyScreenContractFixtures") {
                 listOf("AppRoute.Home", "DestinationRoute.List"), "src/Home.kt"),
             screen("S02", "add", SurfaceKind.Inner,
                 listOf("DestinationRoute.Add"), "src/Add.kt"),
+            screen("S03", "operations", SurfaceKind.Root,
+                listOf("OperationRoute.List"), "src/Operations.kt"),
+            screen("S04", "contexts", SurfaceKind.Root,
+                listOf("ContextRoute.List"), "src/Contexts.kt"),
         )
         require(screenContractViolations(valid, read).isEmpty()) {
             "el mapa sintético válido no debe fallar: ${screenContractViolations(valid, read)}"
