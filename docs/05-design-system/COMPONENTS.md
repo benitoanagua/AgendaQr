@@ -91,7 +91,7 @@ medidas por tamaño espejan [`spec/componentes.json`](spec/componentes.json)
 | AqToastHost | md | AqToastHost | vigente |
 
 Un componente está en el catálogo o no está; no existen estados "adoptado" / "pendiente".
-Cada Aq* listado tiene cobertura en la galería (`AqDesignSystemGallery` / `AqPreviews` / `AqComponentRegistry`), verificada por `verifySpecConformance`.
+Cada Aq* público está registrado en `AqComponentRegistry` (`verifyComponentRegistry`); `verifySharedComponentConfiguration` comprueba que la galería y el showroom consumen ese mismo registro.
 
 ## Fichas de componente
 
@@ -107,7 +107,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 6. **Accesibilidad.** rol `Role.Button`, etiqueta accesible, contraste texto/fondo ≥ 4,5:1.
 7. **Contenido.** etiqueta del llamador (AppStrings), nunca copy hardcodeado en el componente.
 8. **Adaptación.** 360 dp, claro/oscuro, fuente 150–200 %, fullWidth opcional.
-9. **Conformidad.** `SpecConformanceTest` / `SpecRenderedTest` (tolerancia 0 dp), `verifySpecConformance`.
+9. **Conformidad.** `SpecConformanceTest` / `SpecRenderedTest` (tolerancia 0 dp).
 
 ### AqTextInput
 
@@ -191,7 +191,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 6. **Accesibilidad.** rol `Role.Tab`, estado `selected`, conteo en `AqTab.count`.
 7. **Contenido.** etiquetas del llamador.
 8. **Adaptación.** 360 dp, claro/oscuro, wrap de contenido, sin ancho fijo.
-9. **Conformidad.** `SpecConformanceTest`, `verifyLayoutGeometry` (sin `weight` en `horizontalScroll`).
+9. **Conformidad.** `SpecConformanceTest`, `verifyDesignSystemCompliance` (sin `weight` en `horizontalScroll`).
 
 ### AqMenuItem
 
@@ -203,7 +203,7 @@ Cada ficha sigue la plantilla obligatoria: propósito, anatomía, variantes y ta
 6. **Accesibilidad.** rol `Role.Button` o `ListItem`, etiqueta, descripción.
 7. **Contenido.** título/metadatos del llamador.
 8. **Adaptación.** 360 dp, claro/oscuro, texto largo sin recortar acción primaria.
-9. **Conformidad.** `SpecConformanceTest`, `verifyLayoutGeometry`.
+9. **Conformidad.** `SpecConformanceTest`, `AqLayoutGeometryTest`.
 
 ### AqAccordion
 
