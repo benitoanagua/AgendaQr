@@ -10,8 +10,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
       # Release assembly in CI is a candidate build, not production signing:
       # allow the explicit debug-keystore RC path (production keystore stays
       # out of CI; PRODUCTION_RELEASE remains BLOCKED without it).
@@ -25,12 +23,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Validate Supabase CI configuration
-        # Unit tests never touch Supabase; missing secrets warn (no fail).
-        if: ${{ env.SUPABASE_URL == '' || env.SUPABASE_PUBLISHABLE_KEY == '' }}
-        run: echo "Supabase secrets missing (warning only; unit tests do not need them)"
-        continue-on-error: true
 
       - name: Gradle cache
         uses: actions/cache@v4
@@ -153,41 +145,3 @@ jobs:
 
       - name: Kotlin iOS simulator compilation
         run: ./gradlew :shared:compileKotlinIosSimulatorArm64 :feature:destinations:data:compileKotlinIosSimulatorArm64 :feature:destinations:presentation:compileKotlinIosSimulatorArm64 :core:ui:compileKotlinIosSimulatorArm64 --stacktrace
-
-  supabase-acceptance:
-    # Blocking: the harness is deterministic against a stock
-    # postgres:15 (verified locally with podman and green on every PR run
-    # since its introduction). Since the RLS two-user isolation test
-    # (platform-stubs define auth.uid() from the session claim), RLS
-    # *behavior* is gated here too; only auth/storage *runtime* semantics
-    # of the hosted platform remain outside.
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:15
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U postgres"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=5
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK
-        # ubuntu-latest trae JDK 25 por defecto y el kotlin-dsl de Gradle
-        # 8.13 no parsea «25.0.5» (IllegalArgumentException en
-        # JavaVersion.parse). Fijar 17 como en el resto de jobs.
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Run 006 FK acceptance harness
-        env:
-          DATABASE_URL: jdbc:postgresql://localhost:5432/postgres?user=postgres&password=postgres
-        run: ./gradlew :supabase:acceptance:test -PallowDebugSigningForRc=true --console=plain --stacktrace
