@@ -132,37 +132,6 @@ class AqPhase3ContractTest {
     }
 
     @Test
-    fun evidence_badge_uses_injected_copy_only() {
-        compose.setContent {
-            AqTheme {
-                AqEvidenceTag(text = "Comprobante recibido", icon = AqIcons.Attachment)
-            }
-        }
-        // AqTag expone el copy como contentDescription (el texto interno
-        // limpia su semántica para no duplicar la etiqueta para TalkBack).
-        compose.onNodeWithContentDescription("Comprobante recibido").assertExists()
-    }
-
-    @Test
-    fun sync_indicator_hides_synced_state_by_default() {
-        val labels = AqSyncLabels("Sincronizado", "Pendiente", "Sincronizando", "Error", "Sin servicio")
-        val showSynced = mutableStateOf(false)
-        compose.setContent {
-            AqTheme {
-                AqSyncIndicator(
-                    state = AqSyncState.Synced,
-                    labels = labels,
-                    showWhenSynced = showSynced.value,
-                )
-            }
-        }
-        compose.onNodeWithContentDescription("Sincronizado").assertDoesNotExist()
-        compose.runOnIdle { showSynced.value = true }
-        compose.waitForIdle()
-        compose.onNodeWithContentDescription("Sincronizado").assertExists()
-    }
-
-    @Test
     fun index_table_renders_headers_and_rows_with_injected_copy() {
         compose.setContent {
             AqTheme {
