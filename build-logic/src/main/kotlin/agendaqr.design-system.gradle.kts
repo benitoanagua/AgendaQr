@@ -1166,7 +1166,7 @@ tasks.named("generateCaptureManifest") {
 
 tasks.register("verifyScreenContract") {
     group = "verification"
-    description = "Cross-checks the structured per-screen contract against code, tests and generated doc."
+    description = "Checks route coverage, screen sources, captures and the generated map."
     doLast {
         val production = productionKotlinPairs()
         val violations = screenContractViolations(ScreenContracts.all, ::repoRead).toMutableList()
