@@ -189,7 +189,6 @@ fun DestinationDetailScreen(
                         AqMenuItem(
                             title = operationTitle(activity),
                             subtitle = activity.concept?.takeIf { it.isNotBlank() },
-                            onClick = { },
                             leading = {
                                 com.agendaqr.core.ui.components.AqIcon(
                                     imageVector = operationTypeIcon(activity.type),
