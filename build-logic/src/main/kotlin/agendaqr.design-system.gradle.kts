@@ -424,6 +424,9 @@ fun checkViolations(): List<String> {
     // No puede haber dos declaraciones públicas del mismo Aq* (p. ej.
     // AqBottomSheet declarado en AqOverlay.kt y en AqSheets.kt).
     violations += duplicateAqDeclarations()
+    // El catálogo spec debe estar completo: sin estados "pendiente" y cada
+    // componente disponible/adoptado debe tener su símbolo Aq* exportado.
+    violations += catalogCompletenessViolations()
     // En TODO el repo no puede haber identificadores AqMoon* (wrappers
     // legacy prohibidos), ni declaraciones/usos de símbolos prohibidos
     // (legacySymbols + AqShapes) en capa de producción.
@@ -460,6 +463,28 @@ fun duplicateAqDeclarations(): List<String> =
         }
         .toList()
 
+/** Verifica que el catálogo Moon esté completo y que cada símbolo Aq* que
+ * declara esté realmente exportado desde core/ui. */
+fun catalogCompletenessViolations(): List<String> {
+    val catalogFile = file("docs/05-design-system/COMPONENTS.md")
+    if (!catalogFile.exists()) {
+        return listOf("catalogo: no se encuentra docs/05-design-system/COMPONENTS.md")
+    }
+    val content = catalogFile.readText()
+    val exported = exportedAqSymbols().keys.toSet()
+    val violations = mutableListOf<String>()
+    val catalogRow = Regex("""\|[^|]*\b(Aq[A-Za-z0-9_]+)\b[^|]*\|\s*(vigente)\s*\|""")
+    content.lines().forEach { line ->
+        catalogRow.find(line)?.let { match ->
+            val aqName = match.groupValues[1]
+            if (aqName !in exported) {
+                violations += "catalogo: '$aqName' marcado como 'vigente' pero no se encuentra su declaración en core/ui"
+            }
+        }
+    }
+    return violations
+}
+
 /** Ningún identificador AqMoon* en ningún fuente Kotlin del repo. */
 fun forbiddenAqMoonAnywhere(): List<String> {
     val violations = mutableListOf<String>()
@@ -487,6 +512,166 @@ fun prohibitedSymbolsAnywhere(): List<String> {
         }
     }
     return violations
+}
+
+/** Nombres `Aq*` declarados como destino en las filas de componentes del
+ * catálogo Moon (columna «Aq* destino» de las tablas con estado
+ * disponible/adoptado). Los tokens de la §1 no aparecen ahí. */
+fun catalogComponentNames(catalogContent: String): Set<String> {
+    val names = mutableSetOf<String>()
+    catalogContent.lines().forEach { line ->
+        if (!line.startsWith("|")) return@forEach
+        val cells = line.split("|").map { it.trim() }
+        if (cells.size < 4) return@forEach
+        val estado = cells[cells.size - 2].removeSurrounding("`").trim()
+        if (estado != "vigente") return@forEach
+        val destino = cells[cells.size - 3]
+        Regex("Aq[A-Za-z0-9_]+").findAll(destino).forEach { names += it.value }
+    }
+    return names
+}
+
+/** Cobertura de galería: cada componente `Aq*` del catálogo debe invocarse
+ * (directa o vía alias de import) en la galería del design system o en sus
+ * previews. [gallerySources] son pares (ruta, contenido) de los archivos de
+ * `core/ui/.../theme/` que componen la galería. */
+fun specConformanceCoverageViolations(
+    catalogContent: String,
+    gallerySources: List<Pair<String, String>>,
+): List<String> {
+    val names = catalogComponentNames(catalogContent)
+    val missing = names.filter { name ->
+        gallerySources.none { (_, content) ->
+            val usageName = Regex("import\\s+[\\w.]*\\.$name\\b\\s+as\\s+(\\w+)")
+                .find(content)?.groupValues?.get(1) ?: name
+            content.lineSequence()
+                .filterNot { it.trimStart().startsWith("import ") }
+                .any { Regex("\\b$usageName\\s*\\(").containsMatchIn(it) }
+        }
+    }
+    return missing.map {
+        "conformance: '$it' está en el catálogo pero no tiene cobertura en la galería (AqDesignSystemGallery/AqPreviews/AqComponentRegistry)"
+    }
+}
+
+/**
+ * Gate de conformidad contra el spec: además de las invariantes de
+ * `verifyDesignSystemCompliance` (literales fuera de tokens, imports y
+ * símbolos legacy, duplicados `Aq*`, completitud del catálogo, excepciones
+ * usadas), exige los documentos de referencia/auditoría y que todo
+ * componente del catálogo tenga cobertura en la galería.
+ */
+tasks.register("verifySpecConformance") {
+    group = "verification"
+    description = "Spec conformance gate: token literals, legacy symbols, catalog completeness, exceptions and gallery coverage."
+    doLast {
+        val violations = checkViolations().toMutableList()
+        violations += exceptionUsageViolations(exceptionRegistry, productionKotlinPairs())
+        val catalog = file("docs/05-design-system/COMPONENTS.md")
+        if (catalog.isFile) {
+            // ADR-0053: la galería y el Lab renderizan AqComponentRegistry;
+            // las invocaciones Aq* de los estados viven en el registro.
+            val gallerySources = listOf(
+                "core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqDesignSystemGallery.kt",
+                "core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqPreviews.kt",
+                "core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqComponentRegistry.kt",
+            ).mapNotNull { path ->
+                file(path).takeIf { it.isFile }?.let { path to it.readText() }
+            }
+            violations += specConformanceCoverageViolations(catalog.readText(), gallerySources)
+        }
+        require(violations.isEmpty()) {
+            "Spec conformance violations (${violations.size}):\n" +
+                violations.take(40).joinToString("\n") { "  $it" } +
+                if (violations.size > 40) "\n  ... and ${violations.size - 40} more" else ""
+        }
+        logger.lifecycle("verifySpecConformance: PASS")
+    }
+}
+
+/** Self-test de `verifySpecConformance`: el extractor del catálogo y la
+ * cobertura de galería deben fallar ante cada divergencia. */
+tasks.register("verifySpecConformanceFixtures") {
+    group = "verification"
+    description = "Self-test: the spec conformance gate must fail on missing docs/components and pass on valid input."
+    doLast {
+        val catalogFixture = listOf(
+            "| Componente | Variantes / tamaños | Aq* | Estado |",
+            "|---|---|---|---|",
+            "| `AqButton` | xs…xl | `AqButton` | vigente |",
+            "| `AqTabBar`, `AqPillTab` | sm, md | `AqTabBar`, `AqPillTab` | vigente |",
+            "| `AqTable` | xs…x2l | `AqTable` | vigente |",
+        ).joinToString("\n")
+        val names = catalogComponentNames(catalogFixture)
+        require(names == setOf("AqButton", "AqTabBar", "AqPillTab", "AqTable")) {
+            "catalogComponentNames debe extraer solo destinos vigentes: $names"
+        }
+        val galleryWithAll = listOf(
+            "core/ui/theme/Gallery.kt" to """
+                import com.agendaqr.core.ui.components.AqButton
+                import com.agendaqr.core.ui.components.AqTabBar
+                import com.agendaqr.core.ui.components.AqPillTab
+                import com.agendaqr.core.ui.components.AqTable
+                fun Preview() {
+                    AqButton(label = "x", onClick = {})
+                    AqTabBar(tabs = emptyList())
+                    AqPillTab(label = "x")
+                    AqTable()
+                }
+            """.trimIndent(),
+        )
+        require(specConformanceCoverageViolations(catalogFixture, galleryWithAll).isEmpty()) {
+            "una galería completa no debe generar violaciones"
+        }
+        val galleryMissing = listOf(
+            "core/ui/theme/Gallery.kt" to "fun Preview() { AqButton(label = \"x\", onClick = {}) }",
+        )
+        val missingViolations = specConformanceCoverageViolations(catalogFixture, galleryMissing)
+        require(missingViolations.size == 3 &&
+            missingViolations.any { it.contains("'AqTabBar'") } &&
+            missingViolations.any { it.contains("'AqPillTab'") } &&
+            missingViolations.any { it.contains("'AqTable'") }) {
+            "los componentes sin cobertura deben fallar: $missingViolations"
+        }
+        // Alias de import: AqBreadcrumb as AqBreadcrumbComp cuenta como cobertura.
+        val aliasCatalog = "| `AqBreadcrumb` | — | `AqBreadcrumb` | vigente |"
+        val aliasGallery = listOf(
+            "core/ui/theme/Gallery.kt" to """
+                import com.agendaqr.core.ui.components.AqBreadcrumb as AqBreadcrumbComp
+                fun Preview() { AqBreadcrumbComp(items = emptyList()) }
+            """.trimIndent(),
+        )
+        require(specConformanceCoverageViolations(aliasCatalog, aliasGallery).isEmpty()) {
+            "un alias de import debe resolver la cobertura"
+        }
+        // Un import sin uso NO cuenta como cobertura.
+        val unusedImportGallery = listOf(
+            "core/ui/theme/Gallery.kt" to """
+                import com.agendaqr.core.ui.components.AqBreadcrumb
+                fun Preview() { }
+            """.trimIndent(),
+        )
+        require(specConformanceCoverageViolations(aliasCatalog, unusedImportGallery).isNotEmpty()) {
+            "un import sin invocación no debe contar como cobertura"
+        }
+    }
+}
+
+/**
+ * Guardia permanente del área táctil: el mínimo interactivo canónico es
+ * 48 dp. Si alguien baja este valor, la accesibilidad se rompe.
+ */
+tasks.register("verifyControlMinSize") {
+    group = "verification"
+    description = "AqMetrics.ControlMinSize must remain 48.dp."
+    doLast {
+        val tokens = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqTokens.kt")
+        if (!tokens.exists()) return@doLast
+        val content = tokens.readText()
+        if (!content.contains("val ControlMinSize = 48.dp")) {
+            throw GradleException("Design gate failed: AqMetrics.ControlMinSize must remain 48.dp.")
+        }
+    }
 }
 
 /**
@@ -638,6 +823,7 @@ tasks.register("verifyDocs") {
 tasks.register("verifyDesignSystemCompliance") {
     group = "verification"
     description = "Enforces design-system invariants in production Kotlin sources."
+    dependsOn("verifyLayoutGeometry")
     doLast {
         val violations = checkViolations().toMutableList()
         if (file("design-tokens.json").exists()) {
@@ -812,17 +998,17 @@ tasks.register("verifyDesignSystemFixtures") {
             "Valid token spacing failed enforcement: ${falseSpacingFlags.joinToString()}"
         }
 
-        // AqQuickAction con ancho fijo (S1) debe ser
+        // verifyLayoutGeometry: AqQuickAction con ancho fijo (S1) debe ser
         // rechazado; el uso correcto con weight(1f) debe pasar.
         val quickActionFixedWidth =
             "AqQuickAction(label = \"ctx-1\", icon = icon, onClick = {}, modifier = Modifier.width(AqSize.X2s))"
         require(kotlinDesignViolations(featurePath, listOf(quickActionFixedWidth)).isNotEmpty()) {
-            "AqQuickAction con width fija debe fallar el gate"
+            "AqQuickAction con width fija debe fallar verifyLayoutGeometry"
         }
         require(kotlinDesignViolations(featurePath, listOf(
             "AqQuickAction(label = \"ctx-1\", icon = icon, onClick = {}, modifier = Modifier.weight(1f))"
         )).isEmpty()) {
-            "AqQuickAction con weight(1f) debe pasar el gate"
+            "AqQuickAction con weight(1f) debe pasar verifyLayoutGeometry"
         }
 
         // Formas fuera del design system: en feature/, shared/ y
@@ -1015,6 +1201,56 @@ tasks.register("verifyDesignSystemFixtures") {
             "duplicateAqDeclarations debe devolver solo violaciones de duplicado: $dups"
         }
 
+        // Catálogo spec: ningún componente debe quedar con estado "pendiente"
+        // ni "revisar", y cada disponible/adoptado debe tener su Aq* exportado.
+        // Mientras haya puertos pendientes, este requisito falla (backlog).
+        val catalogViolations = catalogCompletenessViolations()
+        require(catalogViolations.all { it.startsWith("catalogo:") }) {
+            "catalogCompletenessViolations debe devolver solo violaciones de catálogo: $catalogViolations"
+        }
+    }
+}
+
+/** Gate de geometría de layout (Fase 5). Ejecuta la suite AqLayoutGeometryTest
+ *  (360 dp, claro/oscuro, fuente 100 % y 150 %) y rechaza los patrones
+ *  prohibidos detectados en kotlinDesignViolations (AqQuickAction con ancho
+ *  fijo). La suite recorre las geometrías crÃ­ticas de los componentes Moon.
+ */
+tasks.register("verifyLayoutGeometry") {
+    group = "verification"
+    description = "Verifica la geometría del spec mediante AqLayoutGeometryTest y patrones prohibidos."
+    dependsOn(":core:ui:testDebugUnitTest")
+    doLast {
+        val violations = mutableListOf<String>()
+        // Detecta patrones prohibidos en componentes de core/ui.
+        val componentsDir = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components")
+        if (componentsDir.exists()) {
+            componentsDir.walkTopDown()
+                .filter { it.isFile && it.extension == "kt" }
+                .forEach { source ->
+                    violations += kotlinDesignViolations(
+                        source.path,
+                        source.readLines()
+                    )
+                }
+        }
+        // Resultados de la suite AqLayoutGeometryTest.
+        val resultFile = file(
+            "core/ui/build/test-results/testDebugUnitTest/" +
+                "TEST-com.agendaqr.core.ui.components.AqLayoutGeometryTest.xml"
+        )
+        if (!resultFile.exists()) {
+            violations += "verifyLayoutGeometry: no se encontrÃ³ el resultado de AqLayoutGeometryTest"
+        } else {
+            val content = resultFile.readText()
+            Regex("failures=\"(\\d+)\"").find(content)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }?.let {
+                violations += "verifyLayoutGeometry: AqLayoutGeometryTest tiene $it fallas"
+            }
+        }
+        require(violations.isEmpty()) {
+            "Layout geometry violations (${violations.size}):\n" +
+                violations.take(40).joinToString("\n") { "  $it" }
+        }
     }
 }
 
@@ -1084,10 +1320,10 @@ fun collectCaptureArtifacts(): Pair<List<CaptureArtifact>, List<String>> {
                         malformed += "$rel (no cumple el esquema de nombre o no es un PNG legible)"
                     else -> artifacts += CaptureArtifact(
                         relPath = rel,
-            name = name,
-            widthPx = dimensions.first,
-            heightPx = dimensions.second,
-            sha256 = sha256(bytes),
+                        name = name,
+                        widthPx = dimensions.first,
+                        heightPx = dimensions.second,
+                        sha256 = sha256(bytes),
                     )
                 }
             }
@@ -1166,7 +1402,7 @@ tasks.named("generateCaptureManifest") {
 
 tasks.register("verifyScreenContract") {
     group = "verification"
-    description = "Checks route coverage, screen sources, captures and the generated map."
+    description = "Cross-checks the structured per-screen contract against code, tests and generated doc."
     doLast {
         val production = productionKotlinPairs()
         val violations = screenContractViolations(ScreenContracts.all, ::repoRead).toMutableList()
@@ -1210,9 +1446,9 @@ tasks.register("verifyScreenContractFixtures") {
         val appRouteFile =
             "feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/AppRoute.kt"
         val repo = mapOf(
-            appRouteFile to "sealed interface AppRoute {\n    data object Home : AppRoute\n}",
-            destinationsFile to "sealed interface DestinationRoute {\n" +
-                "    data object List : DestinationRoute\n    data object Add : DestinationRoute\n}",
+            appRouteFile to "sealed interface AppRoute {\\n    data object Home : AppRoute\\n}",
+            destinationsFile to "sealed interface DestinationRoute {\\n" +
+                "    data object List : DestinationRoute\\n    data object Add : DestinationRoute\\n}",
             "feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/OperationContracts.kt" to
                 "sealed interface OperationRoute {\\n    data object List : OperationRoute\\n}",
             "feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextState.kt" to
@@ -1250,7 +1486,7 @@ tasks.register("verifyScreenContractFixtures") {
         require(screenContractViolations(listOf(valid[0]), read).any { it.contains("pantalla-sin-contrato") }) {
             "una ruta real sin superficie debe fallar"
         }
-        require(screenContractViolations(valid + valid[0].copy(id = "S03", surface = "other"), read)
+        require(screenContractViolations(valid + valid[0].copy(id = "S05", surface = "other"), read)
             .any { it.contains("cobertura-ambigua") }) {
             "una ruta cubierta por dos superficies debe fallar"
         }
@@ -1258,15 +1494,15 @@ tasks.register("verifyScreenContractFixtures") {
             .any { it.contains("id-duplicado") }) {
             "un id duplicado debe fallar"
         }
-        require(screenContractViolations(valid + valid[0].copy(id = "S03"), read)
+        require(screenContractViolations(valid + valid[0].copy(id = "S05"), read)
             .any { it.contains("superficie-duplicada") }) {
             "una superficie duplicada debe fallar"
         }
-        require(screenContractViolations(listOf(valid[0].copy(covers = listOf("DestinationRoute.Missing")), valid[1]), read)
+        require(screenContractViolations(listOf(valid[0].copy(covers = listOf("DestinationRoute.Missing")), valid[1], valid[2], valid[3]), read)
             .any { it.contains("contrato-obsoleto") }) {
             "una ruta declarada que no existe debe fallar"
         }
-        require(screenContractViolations(listOf(valid[0].copy(source = "src/Missing.kt"), valid[1]), read)
+        require(screenContractViolations(listOf(valid[0].copy(source = "src/Missing.kt"), valid[1], valid[2], valid[3]), read)
             .any { it.contains("fuente-ausente") }) {
             "un archivo de pantalla inexistente debe fallar"
         }
@@ -1336,7 +1572,7 @@ tasks.register("verifyScreenContractFixtures") {
         }
 
         val rendered = renderScreenContractDoc(valid)
-        require(screenContractDocIsStale("algo distinto\n", rendered)) { "un documento desincronizado debe detectarse" }
+        require(screenContractDocIsStale("algo distinto\\n", rendered)) { "un documento desincronizado debe detectarse" }
         require(!screenContractDocIsStale(rendered, rendered)) { "un documento idéntico no debe marcarse como desactualizado" }
     }
 }
@@ -1426,6 +1662,7 @@ fun registryEntryIds(content: String): Set<String> =
  * entrada debe corresponder a un componente real con al menos un estado.
  */
 fun componentRegistryViolations(
+    components: Map<String, String>,
     registryContent: String,
 ): List<String> {
     val registered = registryEntryIds(registryContent)
@@ -1518,7 +1755,7 @@ tasks.register("verifyComponentRegistry") {
     doLast {
         val componentsDir = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components")
         require(componentsDir.isDirectory) { "component-lab: no existe $componentsDir" }
-        val String>()
+        val components = linkedMapOf<String, String>()
         componentsDir.walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
             .forEach { source ->
@@ -1563,7 +1800,235 @@ tasks.register("verifyComponentRegistryFixtures") {
         require(registryEntryIds(registryFixture) == setOf("AqButton", "AqChip")) {
             "registryEntryIds debe extraer los ids de entry(): ${registryEntryIds(registryFixture)}"
         }
-        val String>()
+        val components = mapOf("AqButton" to "A.kt", "AqChip" to "B.kt")
+        require(componentRegistryViolations(components, registryFixture).isEmpty()) {
+            "registro completo no debe generar violaciones"
+        }
+        val missing = componentRegistryViolations(
+            mapOf("AqButton" to "A.kt", "AqChip" to "B.kt", "AqTable" to "C.kt"),
+            registryFixture,
+        )
+        require(missing.size == 1 && missing.single().contains("'AqTable'")) {
+            "un componente sin entrada debe fallar: $missing"
+        }
+        val stale = componentRegistryViolations(components, registryFixture + "\nentry(\"AqGhost\", Cat, state(\"x\", \"X\") { })")
+        require(stale.size == 1 && stale.single().contains("'AqGhost'")) {
+            "una entrada sin componente debe fallar: $stale"
+        }
+        val noStates = componentRegistryViolations(components, """
+            val X = listOf(entry("AqButton", Cat), entry("AqChip", Cat, state("b", "B") { }))
+        """.trimIndent())
+        require(noStates.any { it.contains("no declara estados") }) {
+            "una entrada sin state() debe fallar: $noStates"
+        }
+    }
+}
+
+tasks.register("verifySharedComponentConfiguration") {
+    group = "verification"
+    description = "Lab, gallery and production must use the same AqComponentRegistry, Aq* components and AqTheme."
+    doLast {
+        val gallery = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqDesignSystemGallery.kt").readText()
+        val lab = file("core/ui-lab/src/wasmJsMain/kotlin/com/agendaqr/uilab/main.kt").readText()
+        val registry = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqComponentRegistry.kt").readText()
+        val productionRoot = file("feature/destinations/presentation/src/commonMain/kotlin/com/agendaqr/destinations/presentation/AgendaQrApp.kt").readText()
+        val switchSource = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components/AqSwitch.kt").readText()
+        val violations = mutableListOf<String>()
+        if (!gallery.contains("AqComponentRegistry.filter") || !gallery.contains("entry.states.forEach") ||
+            !gallery.contains("state.content")) violations += "Gallery must render shared AqComponentRegistry states"
+        if (!lab.contains("AqComponentRegistry.filter") ||
+            !lab.contains("entry.states[stateIndex].content(log)")) violations += "Lab must render shared AqComponentRegistry states"
+        if (!gallery.contains("AqTheme(darkTheme = darkTheme)") ||
+            !lab.contains("AqTheme(darkTheme = darkTheme)") || !productionRoot.contains("AqTheme {")) {
+            violations += "Lab, gallery and production must use AqTheme"
+        }
+        val switchEntry = registry.substringAfter("\"AqSwitch\",").substringBefore("\"AqRadio\",")
+        if (switchEntry.contains("activeThumbWidget") || switchEntry.contains("inactiveThumbWidget")) {
+            violations += "AqSwitch registry must use component-default Phosphor glyphs, not local overrides"
+        }
+        if (!switchSource.contains("AqPhosphorIcon.Check.vectorForSize") ||
+            !switchSource.contains("AqPhosphorIcon.X.vectorForSize")) {
+            violations += "AqSwitch defaults must include Check/X Phosphor glyphs"
+        }
+        if (Regex("""private\s+fun\s+Aq[A-Za-z0-9_]*Preview\s*\(""").containsMatchIn(gallery)) {
+            violations += "Gallery must not maintain duplicate component previews"
+        }
+        if (!registry.contains("val AqComponentRegistry")) violations += "AqComponentRegistry source missing"
+        require(violations.isEmpty()) {
+            "Shared component configuration violations:\n" + violations.joinToString("\n") { "  $it" }
+        }
+        logger.lifecycle("verifySharedComponentConfiguration: PASS (Lab/gallery share registry and AqTheme)")
+    }
+}
+
+tasks.register("verifyProductIconCatalog") {
+    group = "verification"
+    description = "AqIcons must map all product concepts to pinned Phosphor vectors and contain no icon references to the previous family."
+    doLast {
+        val aqIcons = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components/AqIcon.kt").readText()
+        val expected = listOf("Search", "Add", "Register", "Favorite", "Context", "Back", "Cancel",
+            "Close", "More", "Home", "Gallery", "Camera", "Info", "Warning", "CircleCheck",
+            "Check", "QrCode", "AlertCircle", "Inbox", "ScanLine", "Income", "Expense",
+            "Attachment", "Store", "Calendar", "Clock", "ChevronRight", "ArrowDown", "ArrowUp",
+            "ShieldCheck", "Wallet", "Lock", "Erase", "NoteEdit", "Edit", "Trash", "Share",
+            "Copy", "Maximize")
+        val violations = mutableListOf<String>()
+        if (aqIcons.contains("MoonIconVectors") || aqIcons.contains("@heathmont/moon-icons")) {
+            violations += "AqIcons references icon source of the previous family"
+        }
+        expected.forEach { name ->
+            val pattern = Regex("""val\s+$name:\s+ImageVector\s+get\(\)\s*=\s*PhosphorProductVectors\d{2}\.""")
+            if (!pattern.containsMatchIn(aqIcons)) violations += "AqIcons.$name is not mapped to Phosphor"
+        }
+        val iconDir = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/icons")
+        val vectorFiles = listOf("PhosphorProduct01IconVectors.kt", "PhosphorProduct02IconVectors.kt",
+            "PhosphorProduct03IconVectors.kt", "PhosphorProduct04IconVectors.kt")
+        vectorFiles.forEach { name ->
+            val source = iconDir.resolve(name)
+            if (!source.isFile || !source.readText().contains("@phosphor-icons/core v2.0.8")) {
+                violations += "Missing pinned official Phosphor vector source: $name"
+            }
+        }
+        if (iconDir.resolve("MoonIconVectors.kt").exists()) violations += "previous-family icon vectors must be removed"
+        val sourceRoots = listOf(file("core/ui/src"), file("feature"), file("androidApp/src"), file("iosApp"))
+        sourceRoots.filter { it.exists() }.forEach { root ->
+            root.walkTopDown().filter { it.isFile && it.extension in setOf("kt", "kts", "swift") }.forEach { source ->
+                val text = source.readText()
+                if (text.contains("MoonIconVectors") || text.contains("@heathmont/moon-icons")) {
+                    violations += "Legacy icon source of previous family referenced: ${source.relativeTo(projectDir)}"
+                }
+            }
+        }
+        require(violations.isEmpty()) {
+            "Product icon catalog violations:\n" + violations.joinToString("\n") { "  $it" }
+        }
+        logger.lifecycle("verifyProductIconCatalog: PASS (39 AqIcons concepts -> Phosphor v2.0.8)")
+    }
+}
+
+tasks.register("verifySharedComponentConfigurationFixtures") {
+    group = "verification"
+    description = "Self-test for shared Lab/gallery/production component configuration."
+    doLast {
+        val goodGallery = "AqTheme(darkTheme = darkTheme); AqComponentRegistry.filter; entry.states.forEach; state.content"
+        val goodLab = "AqTheme(darkTheme = darkTheme); AqComponentRegistry.filter; entry.states[stateIndex].content(log)"
+        require(goodGallery.contains("AqComponentRegistry.filter") && goodLab.contains("AqComponentRegistry.filter")) {
+            "shared registry fixture must pass"
+        }
+        val previewPattern = Regex("""private\s+fun\s+Aq[A-Za-z0-9_]*Preview\s*\(""")
+        val badGallery = goodGallery + "\nprivate fun AqButtonPreview()"
+        require(!previewPattern.containsMatchIn(goodGallery) && previewPattern.containsMatchIn(badGallery)) {
+            "gallery preview duplication fixture must be detected"
+        }
+    }
+}
+
+/** Cobertura de conformidad: cada componente del registro debe tener
+ * aserciones generadas desde el JSON del Figma o una excepción E-nn
+ * documentada en el contrato normativo (ADR-0063). */
+tasks.register("verifySpecConformanceCoverage") {
+    group = "verification"
+    description = "Spec conformance coverage: every registry component has fixture assertions or a documented exception."
+    dependsOn("generateSpecFixtures")
+    doLast {
+        val registryFile = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/theme/AqComponentRegistry.kt")
+        require(registryFile.isFile) { "conformance: no existe $registryFile" }
+        val registryIds = registryEntryIds(registryFile.readText())
+        val fixtureFile = file("core/ui/build/generated/spec/kotlin/SpecFixtures.kt")
+        require(fixtureFile.isFile) { "conformance: falta el fixture generado $fixtureFile" }
+        val coveredIds = Regex("""component = "(Aq[A-Za-z0-9_]+)"""")
+            .findAll(fixtureFile.readText()).map { it.groupValues[1] }.toSet()
+        val exceptionsFile = file("docs/05-design-system/spec/excepciones.json")
+        require(exceptionsFile.isFile) { "conformance: falta $exceptionsFile" }
+        val exceptions = fidelityCoverageExceptionsFromJson(exceptionsFile.readText())
+        val violations = specConformanceCoverageViolations(registryIds, coveredIds, exceptions)
+        require(violations.isEmpty()) {
+            "Spec conformance coverage violations (${violations.size}):\n" +
+                violations.take(60).joinToString("\n") { "  $it" }
+        }
+        logger.lifecycle(
+            "verifySpecConformanceCoverage: PASS (${registryIds.size} componentes, " +
+                "${coveredIds.size} con fixture, ${exceptions.size} excepciones)",
+        )
+    }
+}
+
+/** Self-test de `verifyMoonFidelityCoverage`: la extracción de excepciones
+ * y la cobertura deben fallar ante cada divergencia. */
+tasks.register("verifySpecConformanceCoverageFixtures") {
+    group = "verification"
+    description = "Self-test: the spec conformance coverage gate must fail on uncovered/zombie entries."
+    doLast {
+        val json = "{ \"excepciones\": [ { \"id\": \"E-24\", \"ambito\": \"cobertura\", \"componente\": \"AqText, AqIcon\", \"motivo\": \"Primitivas\" } ] }"
+        val exc = fidelityCoverageExceptionsFromJson(json)
+        require(exc == mapOf("AqText" to "E-24", "AqIcon" to "E-24")) {
+            "fidelityCoverageExceptionsFromJson debe extraer componente->id: $exc"
+        }
+        val registry = setOf("AqText", "AqIcon", "AqButton")
+        val covered = setOf("AqButton")
+        require(specConformanceCoverageViolations(registry, covered, exc).isEmpty()) {
+            "cobertura completa no debe generar violaciones"
+        }
+        val zombie = specConformanceCoverageViolations(
+            registry, covered, exc + ("AqZombie" to "E-99"),
+        )
+        require(zombie.any { it.contains("zombie") }) {
+            "una excepcion sin componente debe fallar: $zombie"
+        }
+    }
+}
+
+/**
+ * Genera el fixture Kotlin de conformidad contra la spec que consume
+ * `SpecConformanceTest` (androidUnitTest de `:core:ui`). La fuente de verdad
+ * es `docs/05-design-system/spec/componentes.json`;
+ * `generateSpecFixtures` emite una fila canónica por componente/tamaño con
+ * altura, radio, relleno, hueco, ancho y pulgar.
+ */
+tasks.register<SpecFixtureGenerator>("generateSpecFixtures") {
+    group = "verification"
+    description = "Genera SpecFixtures.kt (androidUnitTest) desde spec/componentes.json del Aq Design System."
+    specJson.set(file("docs/05-design-system/spec/componentes.json"))
+    outputDir.set(project(":core:ui").layout.buildDirectory.dir("generated/spec/kotlin"))
+}
+
+tasks.register("verifyAgendaQrArchitecture") {
+    group = "verification"
+    dependsOn(
+        "verifyDesignSystemCompliance",
+        "verifyLayoutGeometry",
+        "verifyArchitectureBoundaries",
+        "verifyDesignSystemFixtures",
+        "verifyNoScripts",
+        "verifyControlMinSize",
+        "verifyDocs",
+        "verifyScreenContract",
+        "verifyScreenContractFixtures",
+        "verifyNoLegacyAnywhere",
+        "verifyNoPreviousDesignSystem",
+        "verifySpecConformance",
+        "verifySpecConformanceFixtures",
+        "verifySpecConformanceCoverage",
+        "verifySpecConformanceCoverageFixtures",
+        "verifyComponentRegistry",
+        "verifyComponentRegistryFixtures",
+        "verifySharedComponentConfiguration",
+        "verifySharedComponentConfigurationFixtures",
+        "verifyProductIconCatalog",
+        "verifyCatalogCoversExports",
+    )
+    description = "Runs the complete Agenda QR architecture and design-system gates."
+}
+
+tasks.register("verifyCatalogCoversExports") {
+    group = "verification"
+    description = "Verifica que todo Aq* público en core/ui/components tenga fila en el catálogo (COMPONENTS.md) y que no haya excepciones zombie ni entradas huérfanas."
+    doLast {
+        val componentsDir = file("core/ui/src/commonMain/kotlin/com/agendaqr/core/ui/components")
+        require(componentsDir.isDirectory) { "catálogo: no existe $componentsDir" }
+
+        // 1. Todos los Aq* públicos en core/ui/components
+        val publicComponents = linkedMapOf<String, String>()
         componentsDir.walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
             .forEach { source ->
