@@ -3,7 +3,9 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.Destination
 import com.agendaqr.destinations.domain.QrAsset
 import org.junit.Rule
@@ -39,7 +41,7 @@ class UxHomeFavoritesTest {
         onAction: (DestinationAction) -> Unit = {},
     ) {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationsScreen(state = state, onAction = onAction)
             }
         }

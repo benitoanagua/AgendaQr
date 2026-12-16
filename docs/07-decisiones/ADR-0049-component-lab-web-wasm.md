@@ -22,4 +22,4 @@ El design system necesita una vitrina navegable para inspeccionar componentes, e
 
 ## Consecuencias
 
-La verificación del showroom se limita a la integridad de sus propios ejemplos; no debe bloquear el uso de componentes en producción. Ejecución y toolchain del lab: [`README.md`](../05-design-system/README.md).
+La verificación del showroom se limita a la integridad de sus propios ejemplos; no debe bloquear el uso de componentes en producción. Ejecución y toolchain del lab: documentación retirada junto con el Component Lab.

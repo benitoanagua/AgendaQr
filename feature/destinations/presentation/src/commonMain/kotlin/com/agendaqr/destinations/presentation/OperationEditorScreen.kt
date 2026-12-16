@@ -1,4 +1,5 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -6,6 +7,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -17,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.*
 import io.github.composefluent.FluentTheme
@@ -26,8 +33,8 @@ import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
-import io.github.composefluent.icons.regular.Expense
-import io.github.composefluent.icons.regular.Income
+import io.github.composefluent.icons.regular.ArrowTrendingDown
+import io.github.composefluent.icons.regular.ArrowUpload
 import io.github.composefluent.icons.regular.Wallet
 
 @Composable
@@ -39,16 +46,16 @@ internal fun OperationTypeSelector(
     io.github.composefluent.component.SegmentedControl(
         modifier = modifier,
         content = {
-            io.github.composefluent.component.SegmentedButton(
+            SelectedSegmentButton(
                 checked = type == OperationType.PAGO,
                 onCheckedChanged = { onSelect(OperationType.PAGO) },
-                icon = { Icon(imageVector = Expense, contentDescription = null) },
+                icon = { Icon(imageVector = Icons.Regular.ArrowTrendingDown, contentDescription = null) },
                 text = { Text(text = AppStrings.Pago) },
             )
-            io.github.composefluent.component.SegmentedButton(
+            SelectedSegmentButton(
                 checked = type == OperationType.COBRO,
                 onCheckedChanged = { onSelect(OperationType.COBRO) },
-                icon = { Icon(imageVector = Income, contentDescription = null) },
+                icon = { Icon(imageVector = Icons.Regular.ArrowUpload, contentDescription = null) },
                 text = { Text(text = AppStrings.Cobro) },
             )
         },
@@ -122,7 +129,8 @@ internal fun OperationEditorScreen(
         contextId = contextSelection.contextId,
     )
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        BackButton(AppStrings.Volver) { viewModel.onAction(OperationAction.Back) }
         Text(
             text = if (existing == null) AppStrings.RegistrarOperacion else AppStrings.EditarOperacion,
             style = FluentTheme.typography.title,
@@ -137,9 +145,10 @@ internal fun OperationEditorScreen(
         }
 
         io.github.composefluent.component.TextField(
+            placeholder = { Text(text = AppStrings.LabelMonto) },
             value = amount,
             onValueChange = { amount = it; amountEdited = true },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(40.dp).testTag("aq-amount-input-visual"),
         )
 
         OperationTypeSelector(type = type, onSelect = { type = it })
@@ -218,7 +227,7 @@ internal fun OperationEditorScreen(
                 }
             },
             disabled = saving,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).primaryButtonSemantics(),
         ) {
             Text(text = if (saving) AppStrings.Guardando else if (existing == null) AppStrings.Guardar else AppStrings.GuardarCambios)
         }

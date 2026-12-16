@@ -1,4 +1,5 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.composefluent.FluentTheme
@@ -28,19 +30,17 @@ fun QrFullscreenPattern(
         Box(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                 .background(FluentTheme.colors.background.solid.base),
-            contentAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+            contentAlignment = Alignment.Center,
         ) {
             Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
                 Icon(
-                    imageVector = QrCode,
+                    imageVector = Icons.Regular.QrCode,
                     contentDescription = null,
                 )
                 Text(text = destinationName.ifBlank { AppStrings.SinNombre })
                 Text(text = AppStrings.Qr)
             }
         }
-        Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-            Text(text = AppStrings.Volver)
-        }
+        BackButton(AppStrings.Volver, onBack)
     }
 }

@@ -2,7 +2,9 @@ package com.agendaqr.destinations.presentation
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.Comprobante
 import com.agendaqr.destinations.domain.ComprobanteFileStore
 import com.agendaqr.destinations.domain.ComprobanteRepository
@@ -58,7 +60,7 @@ class ReceiptAmbiguityScreenTest {
         )
         val viewModel = FakeOpsViewModelFactory.create()
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ReceiptAmbiguityScreen(
                     state = state,
                     viewModel = viewModel,

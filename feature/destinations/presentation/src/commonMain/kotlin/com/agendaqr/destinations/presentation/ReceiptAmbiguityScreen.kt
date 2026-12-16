@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,13 +16,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Operation
-import com.agendaqr.destinations.domain.OperationsUiState
-import com.agendaqr.destinations.domain.OperationsViewModel
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.Text
 
+@Composable
 internal fun ReceiptAmbiguityScreen(
     state: OperationsUiState,
     viewModel: OperationsViewModel,
@@ -38,7 +38,8 @@ internal fun ReceiptAmbiguityScreen(
 
     val canContinue = selectedOperationId != null
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        BackButton(AppStrings.Volver, onBack)
         Text(text = AppStrings.ACualCorresponde, style = FluentTheme.typography.title)
         Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             ComprobantePreviewHost(bytes = incoming.bytes, mimeType = incoming.mimeType, modifier = Modifier.fillMaxWidth())

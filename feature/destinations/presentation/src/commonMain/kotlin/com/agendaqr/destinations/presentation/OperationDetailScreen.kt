@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -36,9 +37,9 @@ internal fun OperationDetailScreen(
     appHosts: AppHosts? = null,
     destinationsViewModel: DestinationsViewModel? = null,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Text(text = AppStrings.DetalleOperacion, style = FluentTheme.typography.title)
-        Text(text = AppStrings.DetalleOperacionSubtitulo)
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(text = AppStrings.Operaciones, style = FluentTheme.typography.title)
+        Text(text = AppStrings.TipoActividad)
         Button(onClick = { viewModel.onAction(OperationAction.Back) }, modifier = Modifier.fillMaxWidth()) {
             Text(text = AppStrings.Volver)
         }

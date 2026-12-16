@@ -11,7 +11,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.UIKitView
 import io.github.composefluent.FluentTheme
-import io.github.composefluent.component.Card
+import androidx.compose.foundation.background
+import androidx.compose.ui.unit.dp
 import io.github.composefluent.component.Text
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.BetaInteropApi
@@ -44,9 +45,11 @@ actual fun ComprobantePreview(bytes: ByteArray, mimeType: String?, modifier: Mod
             }
         }.getOrNull()
     }
-    Card(
-        modifier = modifier.fillMaxWidth().heightIn(min = 240.dp, max = 320.dp),
-        content = {
+    Box(
+        modifier = modifier.fillMaxWidth().heightIn(min = 240.dp, max = 320.dp)
+            .background(FluentTheme.colors.background.solid.base),
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
             when {
                 isPdf && media is PDFDocument -> UIKitView(
                     factory = {
@@ -83,6 +86,5 @@ actual fun ComprobantePreview(bytes: ByteArray, mimeType: String?, modifier: Mod
                     }
                 }
             }
-        },
-    )
+    }
 }

@@ -1,6 +1,8 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.QrAsset
 import io.github.composefluent.FluentTheme
@@ -49,19 +54,16 @@ actual fun QrGalleryControls(
         AgendaQrAndroidImportLauncher.results.collect(onResult)
     }
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .semantics(mergeDescendants = true) { contentDescription = AppStrings.ElegirDeLaGaleria }
+            .clickable(onClick = AgendaQrAndroidImportLauncher::gallery),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = SearchSquare,
+            imageVector = Icons.Regular.SearchSquare,
             contentDescription = null,
         )
-        Button(
-            onClick = AgendaQrAndroidImportLauncher::gallery,
-            modifier = Modifier.weight(1f),
-        ) {
-            Text(text = AppStrings.ElegirDeLaGaleria)
-        }
+        Text(text = AppStrings.ElegirDeLaGaleria, modifier = Modifier.weight(1f))
     }
 }
 
@@ -80,7 +82,9 @@ actual fun QrCameraEntryControl(
 @Composable
 actual fun QrPdfPickerControl(showDivider: Boolean) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .semantics(mergeDescendants = true) { contentDescription = AppStrings.ElegirArchivoPdf }
+            .clickable(onClick = AgendaQrAndroidImportLauncher::pdf),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -88,16 +92,11 @@ actual fun QrPdfPickerControl(showDivider: Boolean) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = SearchSquare,
+                imageVector = Icons.Regular.SearchSquare,
                 contentDescription = null,
             )
         }
-        Button(
-            onClick = AgendaQrAndroidImportLauncher::pdf,
-            modifier = Modifier.weight(1f),
-        ) {
-            Text(text = AppStrings.ElegirArchivoPdf)
-        }
+        Text(text = AppStrings.ElegirArchivoPdf, modifier = Modifier.weight(1f))
     }
 }
 

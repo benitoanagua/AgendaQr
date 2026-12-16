@@ -1,12 +1,17 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -23,7 +28,7 @@ import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.Camera
 import io.github.composefluent.icons.regular.ChevronRight
-import io.github.composefluent.icons.regular.Gallery
+import io.github.composefluent.icons.regular.Image
 import io.github.composefluent.icons.regular.Search
 
 @Composable
@@ -49,7 +54,7 @@ actual fun QrGalleryControls(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(imageVector = Gallery, contentDescription = null)
+        Icon(imageVector = Icons.Regular.Image, contentDescription = null)
         Button(
             onClick = { IosQrImportController.openMultiple(onResult = onResult) },
             modifier = Modifier.weight(1f),
@@ -86,12 +91,12 @@ actual fun QrCameraEntryControl(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(imageVector = Camera, contentDescription = null)
+            Icon(imageVector = Icons.Regular.Camera, contentDescription = null)
             Column {
                 Text(text = AppStrings.Camara)
                 Text(text = AppStrings.PermisoCamaraContexto, style = FluentTheme.typography.caption)
             }
-            Icon(imageVector = ChevronRight, contentDescription = null)
+            Icon(imageVector = Icons.Regular.ChevronRight, contentDescription = null)
         }
     }
 }
@@ -108,7 +113,7 @@ actual fun QrPdfPickerControl(showDivider: Boolean) {
             modifier = Modifier.size(20.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(imageVector = Search, contentDescription = null)
+            Icon(imageVector = Icons.Regular.Search, contentDescription = null)
         }
         Button(
             onClick = { IosPdfPicker.present() },

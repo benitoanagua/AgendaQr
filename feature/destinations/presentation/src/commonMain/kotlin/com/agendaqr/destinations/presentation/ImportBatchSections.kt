@@ -1,4 +1,5 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -6,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -15,6 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.ImportBatch
 import com.agendaqr.destinations.domain.ImportCandidate
@@ -52,26 +57,29 @@ internal fun BatchResultContent(
     ) {
         if (batch.uniqueRecognized.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(imageVector = CheckmarkCircle, contentDescription = null)
-                Text(text = AppStrings.Reconocidos + ": ${batch.uniqueRecognized.size}")
+                Icon(imageVector = Icons.Regular.CheckmarkCircle, contentDescription = null)
+                Text(text = AppStrings.Reconocidos)
+                Text(text = batch.uniqueRecognized.size.toString())
             }
         }
         if (batch.duplicates.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(imageVector = AlertUrgent, contentDescription = null)
-                Text(text = AppStrings.PosiblesDuplicados + ": ${batch.duplicates.size}")
+                Icon(imageVector = Icons.Regular.AlertUrgent, contentDescription = null)
+                Text(text = AppStrings.PosiblesDuplicados)
+                Text(text = batch.duplicates.size.toString())
             }
         }
         if (batch.unknown.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(imageVector = Info, contentDescription = null)
-                Text(text = AppStrings.PendientesDeRevision + ": ${batch.unknown.size}")
+                Icon(imageVector = Icons.Regular.Info, contentDescription = null)
+                Text(text = AppStrings.PendientesDeRevision)
+                Text(text = batch.unknown.size.toString())
             }
         }
         if (batch.pendingItems().isNotEmpty()) {
             Button(
                 onClick = { onAction(ImportBatchAction.ReviewPending) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Text(text = reviewPendingLabel(batch))
             }
@@ -105,7 +113,7 @@ internal fun BatchReviewContent(
             }
         }
         Text(text = AppStrings.ElementosQueNecesitanRevision + " (" + filtered.size + ")")
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth().testTag("list-body")) {
             filtered.forEachIndexed { index, candidate ->
                 PendingItemCell(candidate, batch, onAction, isSaving, index, index < filtered.lastIndex)
             }
@@ -131,6 +139,10 @@ internal fun PendingItemCell(
         ) {
             Text(text = pendingItemName(candidate, index))
             Text(
+                text = if (isDuplicate) AppStrings.PosibleDuplicado else AppStrings.PendienteDeRevision,
+                modifier = Modifier.semantics { contentDescription = if (isDuplicate) AppStrings.PosibleDuplicado else AppStrings.PendienteDeRevision },
+            )
+            Text(
                 text = if (candidate.displayName?.isNotBlank() == true) {
                     (candidate.extension?.let { AppStrings.ArchivoPrefijo + it + " · " } ?: "") + when (candidate.kind) {
                         ImportKind.QR -> "QR"
@@ -148,14 +160,14 @@ internal fun PendingItemCell(
             if (isDuplicate) {
                 Button(
                     onClick = { onAction(ImportBatchAction.ViewExisting(candidate.id)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(text = AppStrings.VerExistente)
                 }
             } else {
                 Button(
                     onClick = { onAction(ImportBatchAction.RetryCandidate(candidate.id)) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 ) {
                     Text(text = AppStrings.ReintentarClasificacion)
                 }
@@ -164,7 +176,7 @@ internal fun PendingItemCell(
                 if (isDuplicate) {
                     Button(
                         onClick = { onAction(ImportBatchAction.SaveDuplicateAnyway(candidate.id)) },
-                        modifier = Modifier,
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text(text = AppStrings.GuardarDeTodosModos)
                     }
@@ -177,7 +189,7 @@ internal fun PendingItemCell(
                             showDiscardConfirm = true
                         }
                     },
-                    modifier = Modifier,
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(text = AppStrings.Descartar)
                 }

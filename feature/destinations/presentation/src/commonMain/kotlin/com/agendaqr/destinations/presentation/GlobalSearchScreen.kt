@@ -1,9 +1,11 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -15,12 +17,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.AgendaSearchResult
 import com.agendaqr.destinations.domain.AgendaSearchResultType
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
-import io.github.composefluent.component.Card
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.Text
@@ -41,18 +43,19 @@ fun GlobalSearchScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize()) {
         // Header
         Text(text = AppStrings.Buscar, style = FluentTheme.typography.title)
         if (state.query.isNotBlank()) {
             Text(text = "${state.results.size} ${AppStrings.Resultados}")
         }
 
-        // Search input
+        // Icons.Regular.Search input
         io.github.composefluent.component.TextField(
+            placeholder = { Text(text = AppStrings.BuscarEnAgendaQr) },
             value = state.query,
             onValueChange = { onAction(GlobalSearchAction.QueryChanged(it)) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
         )
 
         if (state.query.isBlank()) {
@@ -63,7 +66,7 @@ fun GlobalSearchScreen(
                 horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Icon(imageVector = Search, contentDescription = null)
+                Icon(imageVector = Icons.Regular.Search, contentDescription = null)
                 Text(text = AppStrings.NoSeEncontraronResultados)
                 Button(onClick = { onAction(GlobalSearchAction.QueryChanged("")) }) {
                     Text(text = AppStrings.LimpiarBusqueda)
@@ -104,7 +107,7 @@ fun GlobalSearchScreen(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                         ) {
-                            Icon(imageVector = Search, contentDescription = null)
+                            Icon(imageVector = Icons.Regular.Search, contentDescription = null)
                             Text(text = result.title, modifier = Modifier.weight(1f))
                         }
                     }

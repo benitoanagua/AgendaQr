@@ -3,11 +3,11 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
@@ -22,7 +22,6 @@ import com.agendaqr.destinations.domain.Operation
 import com.agendaqr.destinations.domain.ToggleFavoriteUseCase
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
-import io.github.composefluent.component.Card
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.SegmentedButton
@@ -51,9 +50,9 @@ internal fun HomeSurface(
         transitionSpec = {
             val reverse = destinationNavigationIsBack(initialState, targetState)
             if (reverse) {
-                fadeOut(animationSpec = tween(150))
+                fadeIn(animationSpec = tween(150)) togetherWith fadeOut(animationSpec = tween(150))
             } else {
-                fadeIn(animationSpec = tween(150))
+                fadeIn(animationSpec = tween(150)) togetherWith fadeOut(animationSpec = tween(150))
             }
         },
         label = AppStrings.DestinationRouteTransition,

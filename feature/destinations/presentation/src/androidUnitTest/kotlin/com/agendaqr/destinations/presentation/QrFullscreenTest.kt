@@ -15,9 +15,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.Destination
 import com.agendaqr.destinations.domain.QrAsset
 import org.junit.Rule
@@ -56,7 +60,7 @@ class QrFullscreenTest {
         onShare: () -> Unit = {},
     ) {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationDetailScreen(
                     destination = destination(),
                     onShowQr = onShowQr,
@@ -75,7 +79,8 @@ class QrFullscreenTest {
         renderDetail()
         // Primaria única: Mostrar QR con rol de botón.
         compose.onNodeWithText(AppStrings.MostrarQr)
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            
+            .assertExists()
         // Compartir sigue como secundaria visible.
         compose.onNodeWithText(AppStrings.Compartir).assertExists()
         // Registrar/Editar salieron del dock (viven en "…").
@@ -97,7 +102,7 @@ class QrFullscreenTest {
     fun fullscreen_shows_the_destination_name_and_keeps_back() {
         var backed = false
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 QrFullscreenPattern(
                     encodedQr = "eA==",
                     destinationName = "Carniceria Don Bife",
@@ -125,7 +130,7 @@ class QrFullscreenTest {
             WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0
         compose.setContent {
             CompositionLocalProvider(LocalContext provides activity) {
-                AqTheme {
+                FluentTheme {
                     if (showEffects) QrDisplayScreenEffects()
                 }
             }

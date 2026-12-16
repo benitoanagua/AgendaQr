@@ -17,7 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
  * perfil real del usuario.
  */
 @Composable
-@Composable
 fun AgendaQrLocalApp(
     profileId: String,
     onLock: () -> Unit,

@@ -6,7 +6,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
-import com.agendaqr.core.ui.theme.AqSpacing
 import com.agendaqr.destinations.data.AgendaQrAndroidStorage
 import com.agendaqr.destinations.data.createLocalProtectionRepository
 import kotlin.math.abs

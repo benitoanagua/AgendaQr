@@ -21,7 +21,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.dp
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.Comprobante
 import com.agendaqr.destinations.domain.Destination
 import com.agendaqr.destinations.domain.Operation
@@ -73,7 +75,7 @@ class ScreensA11yCoverageTest {
     @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     fun s02_add_screen_headings_and_touch_targets() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 AddDestinationScreen(
                     onImport = { },
                     onBack = { },
@@ -101,7 +103,7 @@ class ScreensA11yCoverageTest {
     @Test
     fun s04_search_intro_is_textual_and_heading_exists() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 GlobalSearchScreen(
                     state = GlobalSearchUiState(query = ""),
                     onAction = { },
@@ -119,7 +121,7 @@ class ScreensA11yCoverageTest {
     @Test
     fun s06_empty_state_primary_action_and_rows() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ContextsScreen(
                     state = ContextsUiState(isLoading = false),
                     onAction = { },
@@ -137,7 +139,7 @@ class ScreensA11yCoverageTest {
     @Test
     fun s09_review_qr_headings_and_actions() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ImportReviewScreen(
                     assets = listOf(QrAsset(encoded = "eA==")),
                     onSaveAll = { },
@@ -160,7 +162,7 @@ class ScreensA11yCoverageTest {
     @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     fun s07_editor_and_s08_picker_semantics() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ContextPickerDialog(
                     contexts = listOf(
                         com.agendaqr.destinations.domain.Context("ctx-1", "Mercado", createdAt = 1, updatedAt = 1),
@@ -201,7 +203,7 @@ class ScreensA11yCoverageTest {
             ),
         )
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ImportBatchScreen(
                     state = ImportBatchUiState.Result(batch),
                     onAction = { },
@@ -225,7 +227,7 @@ class ScreensA11yCoverageTest {
     @Test
     fun s10_receipt_preview_renders_without_crash() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ComprobantePreview(
                     bytes = byteArrayOf(1, 2, 3),
                     mimeType = "image/png",
@@ -241,7 +243,7 @@ class ScreensA11yCoverageTest {
     @Test
     fun s01_destination_row_states_and_labels() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationsScreen(
                     state = DestinationsUiState(
                         destinations = listOf(
@@ -303,7 +305,7 @@ class ScreensA11yCoverageTest {
     @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     fun s02_action_order_follows_declared_hierarchy() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 AddDestinationScreen(
                     onImport = { },
                     onBack = { },
@@ -334,7 +336,7 @@ class ScreensA11yCoverageTest {
     fun s07_type_selector_shows_single_selection() {
         var selected by mutableStateOf(OperationType.PAGO)
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 OperationTypeSelector(
                     type = selected,
                     onSelect = { selected = it },
@@ -360,7 +362,7 @@ class ScreensA11yCoverageTest {
         var saved = false
         var backed = false
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ImportReviewScreen(
                     assets = listOf(com.agendaqr.destinations.domain.QrAsset("eA==", content = "qr-real")),
                     onSaveAll = { saved = true },

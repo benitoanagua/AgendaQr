@@ -1,11 +1,15 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -32,7 +36,6 @@ import io.github.composefluent.icons.regular.QrCode
 private const val RECENT_ACTIVITIES_LIMIT = 3
 
 @Composable
-@Composable
 fun DestinationDetailScreen(
     destination: Destination,
     operations: List<Operation> = emptyList(),
@@ -54,18 +57,23 @@ fun DestinationDetailScreen(
     val recentActivities = operations.take(RECENT_ACTIVITIES_LIMIT)
     val hasMoreActivities = operations.size > RECENT_ACTIVITIES_LIMIT
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        BackButton(AppStrings.Volver, onBack)
         Box(
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                .background(FluentTheme.colors.background.solid.base),
+                .background(FluentTheme.colors.background.solid.base)
+                .semantics(mergeDescendants = true) {}
+                .clickable(onClick = onShowQr),
             contentAlignment = Alignment.TopStart,
         ) {
+            Column {
+                Text(text = AppStrings.MuestraEsteCodigo, style = FluentTheme.typography.title)
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = QrCode,
+                    imageVector = Icons.Regular.QrCode,
                     contentDescription = null,
                 )
                 Column {
@@ -82,6 +90,7 @@ fun DestinationDetailScreen(
                         )
                     }
                 }
+            }
             }
         }
 

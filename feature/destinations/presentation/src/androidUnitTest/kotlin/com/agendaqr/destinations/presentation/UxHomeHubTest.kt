@@ -3,7 +3,11 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.agendaqr.core.ui.theme.AqTheme
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.Destination
 import org.junit.Rule
 import org.junit.Test
@@ -29,7 +33,7 @@ class UxHomeHubTest {
         onCreateCtx: (String, String?, String?) -> Unit = { _, _, _ -> },
     ) {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationsScreen(
                     state = DestinationsUiState(
                         destinations = listOf(
@@ -65,7 +69,7 @@ class UxHomeHubTest {
     fun grid_traer_qr_goes_to_add() {
         val actions = mutableListOf<DestinationAction>()
         render(onAction = { actions += it })
-        compose.onNodeWithText(AppStrings.TraerQr).performClick()
+        compose.onNodeWithText(AppStrings.TraerQr).performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
         assert(actions.contains(DestinationAction.Edit(null)))
     }

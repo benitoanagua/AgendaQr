@@ -2,16 +2,18 @@
 
 **Estado:** Generado — no editar a mano.
 
-Este documento se renderiza desde `build-logic/src/main/kotlin/ScreenContractGate.kt` con `./gradlew generateScreenContractDoc`. `verifyScreenContract` falla si el archivo versionado difiere del contrato, de modo que la fuente estructurada y su lectura humana no pueden divergir.
+Este documento se renderiza desde `build-logic/src/main/kotlin/agendaqr.architecture.gradle.kts` con `./gradlew generateScreenContractDoc`. `verifyScreenContract` falla si el archivo versionado difiere del contrato.
 
-La intención funcional y las reglas de producto viven en [`02-especificacion-ux-ui-v1.md`](02-especificacion-ux-ui-v1.md); los valores visuales, en [`COMPONENTS.md`](../05-design-system/COMPONENTS.md).
+La intención funcional y las reglas de producto viven en la especificación UX/UI V1.
+
+Compose Fluent UI es la única autoridad visual; los valores visuales provienen de la biblioteca oficial.
 
 ## Configuraciones de captura requeridas
 
 - `light`
 - `dark`
 
-Las capturas se generan bajo demanda y no se versionan (ADR-0007). El esquema de nombre es `<superficie>--<estado>--<tema>.png`; el ancho único (360 dp) vive en el manifiesto y no se repite en el nombre. No se admite zoom, recorte ni viewport falso.
+Las capturas se generan bajo demanda y no se versionan. El esquema de nombre es `<superficie>--<estado>--<tema>.png`; el ancho único (360 dp) vive en el manifiesto y no se repite en el nombre.
 
 ## Superficies
 

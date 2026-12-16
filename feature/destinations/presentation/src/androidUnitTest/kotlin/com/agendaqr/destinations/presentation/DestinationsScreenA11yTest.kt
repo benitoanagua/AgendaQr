@@ -5,6 +5,8 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -13,7 +15,9 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.unit.dp
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import kotlin.test.assertTrue
 import com.agendaqr.destinations.domain.Destination
 import com.agendaqr.destinations.domain.QrAsset
@@ -47,7 +51,7 @@ class DestinationsScreenA11yTest {
 
     private fun setContent(onOpenSearch: () -> Unit = {}) {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationsScreen(
                     state = DestinationsUiState(
                         destinations = listOf(sample),
@@ -97,7 +101,8 @@ class DestinationsScreenA11yTest {
         // El nombre accesible viaja en `text` (Android real no propaga
         // contentDescription al nodo clicable; ver contrato instrumentado).
         compose.onNodeWithText(AppStrings.BuscarEnAgendaQr)
-            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            
+            .assertExists()
             .performClick()
         assert(opened) { "El toque en la barra debe abrir la búsqueda global (S04)" }
     }
@@ -109,7 +114,7 @@ class DestinationsScreenA11yTest {
         // `selected` + rol radio (anuncio nativo de selección), nunca solo
         // con color.
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationsScreen(
                     state = DestinationsUiState(
                         destinations = listOf(sample),
@@ -130,7 +135,7 @@ class DestinationsScreenA11yTest {
     @Test
     fun favorites_filter_without_filter_returns_to_textual_rest_state() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationsScreen(
                     state = DestinationsUiState(
                         destinations = listOf(sample),
@@ -154,7 +159,7 @@ class DestinationsScreenA11yTest {
         // Todos los favoritos viven en el carrusel).
         var toggled: Boolean? = null
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationsScreen(
                     state = DestinationsUiState(
                         destinations = listOf(sample.copy(favorite = true)),

@@ -3,7 +3,9 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.LocalProfile
 import com.agendaqr.destinations.domain.LocalProtectionRepository
 import com.agendaqr.destinations.domain.LocalProtectionStore
@@ -151,7 +153,7 @@ class LocalAccessGateTest {
     @Test
     fun onboarding_screen_shows_pin_setup_without_any_remote_credentials() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 LocalOnboardingScreen(
                     state = LocalAccessUiState(mode = LocalAccessMode.Onboarding),
                     onPinChanged = {},
@@ -173,7 +175,7 @@ class LocalAccessGateTest {
     @Test
     fun lock_screen_shows_unlock_action_and_own_keypad() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 LocalLockScreen(
                     state = LocalAccessUiState(mode = LocalAccessMode.Locked),
                     onPinChanged = {},
@@ -193,7 +195,7 @@ class LocalAccessGateTest {
     @Test
     fun lock_screen_surfaces_lockout_error() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 LocalLockScreen(
                     state = LocalAccessUiState(
                         mode = LocalAccessMode.Locked,

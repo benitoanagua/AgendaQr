@@ -1,4 +1,5 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -6,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,12 +59,12 @@ internal fun OperationListScreen(
     }
     val paged = filtered.take(visibleCount)
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize()) {
         state.error?.let { err ->
             InfoBar(
                 title = { Text(text = err.dataStatus) },
                 message = { Text(text = "") },
-                closeAction = { onAction(ContextAction.ClearError) },
+                closeAction = { viewModel.onAction(OperationAction.ClearError) },
             )
         }
 
@@ -76,21 +78,21 @@ internal fun OperationListScreen(
             SegmentedControl(
                 modifier = Modifier.fillMaxWidth(),
                 content = {
-                    SegmentedButton(
+                    SelectedSegmentButton(
                         checked = typeFilter == 0,
                         onCheckedChanged = { typeFilter = 0 },
                         text = { Text(text = AppStrings.Todas) },
                     )
-                    SegmentedButton(
+                    SelectedSegmentButton(
                         checked = typeFilter == 1,
                         onCheckedChanged = { typeFilter = 1 },
-                        icon = { Icon(imageVector = CheckmarkCircle, contentDescription = null) },
+                        icon = { Icon(imageVector = Icons.Regular.CheckmarkCircle, contentDescription = null) },
                         text = { Text(text = AppStrings.Pago) },
                     )
-                    SegmentedButton(
+                    SelectedSegmentButton(
                         checked = typeFilter == 2,
                         onCheckedChanged = { typeFilter = 2 },
-                        icon = { Icon(imageVector = Star, contentDescription = null) },
+                        icon = { Icon(imageVector = Icons.Regular.Star, contentDescription = null) },
                         text = { Text(text = AppStrings.Cobro) },
                     )
                 },
@@ -105,7 +107,7 @@ internal fun OperationListScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Icon(imageVector = Search, contentDescription = null)
+                Icon(imageVector = Icons.Regular.Search, contentDescription = null)
                 Text(text = AppStrings.AunNoHayOperaciones)
                 Button(onClick = { viewModel.onAction(OperationAction.New) }) {
                     Text(text = AppStrings.RegistrarOperacion)

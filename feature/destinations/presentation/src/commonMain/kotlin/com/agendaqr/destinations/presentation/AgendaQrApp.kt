@@ -124,6 +124,7 @@ fun AgendaQrApp() {
                             title = { Text(text = AppStrings.ModoDemostracion) },
                             message = { Text(text = AppStrings.DemostracionAislada) },
                             closeAction = { exitDemo() },
+                            closeLabel = AppStrings.SalirDeDemostracion,
                         )
                     }
                     AgendaQrLocalApp(
@@ -175,13 +176,15 @@ internal fun InfoBar(
     title: @Composable () -> Unit,
     message: @Composable () -> Unit,
     closeAction: () -> Unit,
+    closeLabel: String = "Cerrar",
 ) {
     io.github.composefluent.component.InfoBar(
         title = title,
         message = message,
         closeAction = {
-            Text(text = "Cerrar")
-            closeAction()
+            io.github.composefluent.component.Button(onClick = closeAction) {
+                Text(text = closeLabel)
+            }
         },
     )
 }

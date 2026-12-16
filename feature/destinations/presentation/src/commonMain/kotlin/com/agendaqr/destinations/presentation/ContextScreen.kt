@@ -1,10 +1,13 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -31,7 +34,6 @@ import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.SearchSquare
 import io.github.composefluent.icons.regular.Star
 
-@Composable
 @Composable
 fun ContextsScreen(
     state: ContextsUiState,
@@ -72,8 +74,6 @@ fun ContextsScreen(
     }
 }
 
-private const val RECENT_ACTIVITIES_SHOWN = 5
-
 @Composable
 private fun ContextList(
     state: ContextsUiState,
@@ -81,7 +81,7 @@ private fun ContextList(
     onBack: () -> Unit,
     onCreateContext: () -> Unit = {},
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize()) {
         state.error?.let { err ->
             InfoBar(
                 title = { Text(text = err.dataStatus) },
@@ -90,16 +90,16 @@ private fun ContextList(
             )
         }
         when {
-            state.isLoading -> ProgressRing(modifier = Modifier.size(24.dp))
+            state.isLoading -> { ProgressRing(modifier = Modifier.size(24.dp)); Text(text = AppStrings.Cargando) }
             state.contexts.isEmpty() -> {
                 Column(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(imageVector = SearchSquare, contentDescription = null)
+                    Icon(imageVector = Icons.Regular.SearchSquare, contentDescription = null)
                     Text(text = AppStrings.SinContextos)
-                    Button(onClick = onCreateContext) {
+                    Button(onClick = onCreateContext, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(text = AppStrings.CrearContexto)
                     }
                 }
@@ -108,10 +108,10 @@ private fun ContextList(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     state.contexts.forEachIndexed { index, context ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            modifier = Modifier.padding(vertical = 4.dp).fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(imageVector = SearchSquare, contentDescription = null)
+                            Icon(imageVector = Icons.Regular.SearchSquare, contentDescription = null)
                             Text(
                                 text = context.name,
                                 modifier = Modifier.weight(1f),
@@ -124,8 +124,10 @@ private fun ContextList(
                 }
             }
         }
-        Button(onClick = onCreateContext) {
-            Text(text = AppStrings.CrearContexto)
+        if (state.contexts.isNotEmpty()) {
+            Button(onClick = onCreateContext) {
+                Text(text = AppStrings.CrearContexto)
+            }
         }
     }
 }
@@ -141,7 +143,8 @@ private fun ContextDetail(
     onOpenOperations: () -> Unit,
 ) {
     val contents = state.contents
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        BackButton(AppStrings.Volver) { onAction(ContextAction.Back) }
         state.error?.let { err ->
             InfoBar(
                 title = { Text(text = err.dataStatus) },
@@ -158,17 +161,17 @@ private fun ContextDetail(
             SegmentedControl(
                 modifier = Modifier.fillMaxWidth(),
                 content = {
-                    SegmentedButton(
+                    SelectedSegmentButton(
                         checked = pivotSection == 0,
                         onCheckedChanged = { pivotSection = 0 },
                         text = { Text(text = AppStrings.Qr) },
                     )
-                    SegmentedButton(
+                    SelectedSegmentButton(
                         checked = pivotSection == 1,
                         onCheckedChanged = { pivotSection = 1 },
                         text = { Text(text = AppStrings.Operaciones) },
                     )
-                    SegmentedButton(
+                    SelectedSegmentButton(
                         checked = pivotSection == 2,
                         onCheckedChanged = { pivotSection = 2 },
                         text = { Text(text = AppStrings.Comprobantes) },
@@ -184,14 +187,14 @@ private fun ContextDetail(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center,
                             ) {
-                                Icon(imageVector = QrCode, contentDescription = null)
+                                Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
                                 Text(text = AppStrings.AunNoHayDestinos)
                             }
                         } else {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 data.destinations.forEachIndexed { index, destination ->
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        modifier = Modifier.padding(vertical = 4.dp).fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
@@ -210,15 +213,15 @@ private fun ContextDetail(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center,
                             ) {
-                                Icon(imageVector = SearchSquare, contentDescription = null)
+                                Icon(imageVector = Icons.Regular.SearchSquare, contentDescription = null)
                                 Text(text = AppStrings.AunNoHayOperaciones)
                             }
                         } else {
-                            val shownOperations = data.operations.take(RECENT_ACTIVITIES_SHOWN)
+                            val shownOperations = data.operations.take(5)
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 shownOperations.forEachIndexed { index, operation ->
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        modifier = Modifier.padding(vertical = 4.dp).fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
@@ -237,7 +240,7 @@ private fun ContextDetail(
                                     }
                                 }
                             }
-                            if (data.operations.size > RECENT_ACTIVITIES_SHOWN) {
+                            if (data.operations.size > 5) {
                                 Button(onClick = onOpenOperations) {
                                     Text(text = AppStrings.VerMas)
                                 }
@@ -251,14 +254,14 @@ private fun ContextDetail(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center,
                             ) {
-                                Icon(imageVector = SearchSquare, contentDescription = null)
+                                Icon(imageVector = Icons.Regular.SearchSquare, contentDescription = null)
                                 Text(text = AppStrings.AunNoHayComprobantes)
                             }
                         } else {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 data.comprobantes.forEachIndexed { index, receipt ->
                                     Row(
-                                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                        modifier = Modifier.padding(vertical = 4.dp).fillMaxWidth(),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(

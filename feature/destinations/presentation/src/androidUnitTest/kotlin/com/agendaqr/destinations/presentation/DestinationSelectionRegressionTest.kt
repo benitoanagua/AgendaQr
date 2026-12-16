@@ -2,8 +2,9 @@ package com.agendaqr.destinations.presentation
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import com.agendaqr.core.ui.theme.AqTheme
-import com.agendaqr.core.ui.components.AqIcons
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.Destination
 import com.agendaqr.destinations.domain.QrAsset
 import org.junit.Rule
@@ -39,7 +40,7 @@ class DestinationSelectionRegressionTest {
     @Test
     fun fila_muestra_icono_qr_cuando_no_esta_seleccionada() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationRow(
                     destination = destination,
                     onAction = { },
@@ -54,7 +55,7 @@ class DestinationSelectionRegressionTest {
     @Test
     fun fila_muestra_checkbox_cuando_esta_seleccionada() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationRow(
                     destination = destination,
                     onAction = { },
@@ -73,7 +74,7 @@ class DestinationSelectionRegressionTest {
         // onLongClick se acepta en la fila y onLongClickLabel viaja internamente
         // en el nodo accesible (D1, como en UnassociatedScreen y OperationListContent).
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationRow(
                     destination = destination,
                     onAction = { },

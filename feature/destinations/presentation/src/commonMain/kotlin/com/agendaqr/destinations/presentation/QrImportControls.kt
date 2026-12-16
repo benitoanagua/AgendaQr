@@ -1,7 +1,7 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.runtime.Composable
-import kotlinx.coroutines.Flow
+import kotlinx.coroutines.flow.Flow
 import com.agendaqr.destinations.domain.QrAsset
 
 /** expect: controles de importación de QR (galería, cámara, PDF). */
@@ -19,7 +19,7 @@ expect fun QrImportControls(onResult: (QrImportResult) -> Unit)
 
 data class QrImportResult(val assets: List<QrAsset>)
 
-internal fun sharedImportsSupported(): Boolean = false
+expect fun sharedImportsSupported(): Boolean
 
 /** expect: observar importos compartidos desde otras apps. */
 expect fun observeSharedQrImports(): Flow<QrImportResult>

@@ -1,4 +1,5 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,11 +22,10 @@ import com.agendaqr.destinations.domain.*
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
-import io.github.composefluent.component.Chip
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
-import io.github.composefluent.icons.regular.Store
+import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.Wallet
 
 @Composable
@@ -36,7 +36,7 @@ internal fun OperationCurrencySelector(
     onCustomOpenChange: (Boolean) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = AppStrings.LabelMoneda, style = FluentTheme.typography.labelLarge)
+        Text(text = AppStrings.LabelMoneda, style = FluentTheme.typography.title)
         io.github.composefluent.component.SegmentedControl(
             modifier = Modifier.fillMaxWidth(),
             content = {
@@ -67,7 +67,7 @@ internal fun OperationCurrencySelector(
         )
         if (customOpen) {
             TextField(
-                label = AppStrings.CodigoMoneda,
+                header = { Text(text = AppStrings.CodigoMoneda) },
                 value = currency,
                 onValueChange = onCurrencyChange,
                 modifier = Modifier.fillMaxWidth(),
@@ -88,7 +88,7 @@ internal fun OperationDetailsSection(
     Text(text = AppStrings.DetallesDeLaActividad, style = FluentTheme.typography.title)
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         io.github.composefluent.component.TextField(
-            label = AppStrings.LabelPersonaOEntidad,
+            header = { Text(text = AppStrings.LabelPersonaOEntidad) },
             value = person,
             onValueChange = onPersonChange,
             modifier = Modifier.fillMaxWidth(),
@@ -100,19 +100,20 @@ internal fun OperationDetailsSection(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 counterparts.forEach { c ->
-                    io.github.composefluent.component.Chip(
-                        label = c,
-                        selected = person.trim() == c,
+                    Button(
                         onClick = { onPersonChange(c) },
-                    )
+                        modifier = Modifier,
+                    ) {
+                        Text(text = c)
+                    }
                 }
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            modifier = Modifier.padding(vertical = 4.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(imageVector = io.github.composefluent.icons.regular.QrCode, contentDescription = null)
+            Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
             Text(
                 text = contextSelection.contextId?.let { id ->
                     AppStrings.ParaContextoElegido + (contexts.firstOrNull { it.id == id }?.name ?: AppStrings.ContextoGenerico)

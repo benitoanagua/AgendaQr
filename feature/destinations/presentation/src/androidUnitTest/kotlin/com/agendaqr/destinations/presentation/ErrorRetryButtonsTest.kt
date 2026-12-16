@@ -3,7 +3,9 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.Destination
 import com.agendaqr.destinations.domain.QrAsset
 import org.junit.Rule
@@ -30,7 +32,7 @@ class ErrorRetryButtonsTest {
     fun destinations_list_retry_dispatches_retry_failed() {
         val received = mutableListOf<DestinationAction>()
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationsScreen(
                     state = DestinationsUiState(
                         destinations = listOf(
@@ -52,7 +54,7 @@ class ErrorRetryButtonsTest {
     fun destinations_list_close_only_dismisses() {
         val received = mutableListOf<DestinationAction>()
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 DestinationsScreen(
                     state = DestinationsUiState(
                         destinations = emptyList(),
@@ -72,7 +74,7 @@ class ErrorRetryButtonsTest {
     fun import_review_retry_saves_again() {
         var saves = 0
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ImportReviewScreen(
                     assets = listOf(QrAsset("eA==")),
                     onSaveAll = { saves++ },

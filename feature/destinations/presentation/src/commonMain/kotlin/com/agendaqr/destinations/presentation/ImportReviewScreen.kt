@@ -1,12 +1,17 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.QrAsset
@@ -26,13 +31,19 @@ fun ImportReviewScreen(
     onClearError: () -> Unit = {},
     onRetryError: () -> Unit = {},
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        BackButton(AppStrings.Volver, onBack)
         Text(text = AppStrings.RevisarImportacion, style = FluentTheme.typography.title)
         if (error != null) {
             io.github.composefluent.component.InfoBar(
                 title = { Text(text = error.display()) },
                 message = { Text(text = "") },
-                closeAction = onClearError,
+                action = {
+                    Button(onClick = onSaveAll) { Text(text = AppStrings.ErrorReintentar) }
+                },
+                closeAction = {
+                    Button(onClick = onClearError) { Text(text = AppStrings.Cerrar) }
+                },
             )
         } else if (assets.isEmpty()) {
             Column(
@@ -40,7 +51,7 @@ fun ImportReviewScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Icon(imageVector = Search, contentDescription = null)
+                Icon(imageVector = Icons.Regular.Search, contentDescription = null)
                 Text(text = AppStrings.SinElementosParaRevisar)
             }
         } else {
@@ -50,13 +61,13 @@ fun ImportReviewScreen(
                     Box(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
                             .background(FluentTheme.colors.background.solid.base),
-                        contentAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                        contentAlignment = Alignment.Center,
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(imageVector = QrCode, contentDescription = null)
+                            Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
                             Text(
                                 text = asset.content?.takeIf { it.isNotBlank() } ?: AppStrings.QrSinNombre,
                                 modifier = Modifier.weight(1f),
@@ -69,7 +80,7 @@ fun ImportReviewScreen(
         if (error == null && assets.isNotEmpty()) {
             Button(
                 onClick = onSaveAll,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.Guardar)
             }

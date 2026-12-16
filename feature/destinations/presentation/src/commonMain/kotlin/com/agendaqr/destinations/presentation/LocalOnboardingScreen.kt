@@ -1,4 +1,5 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -6,8 +7,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,11 +21,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.BiometricAvailability
-import com.agendaqr.destinations.domain.LocalAccessUiState
-import com.agendaqr.destinations.domain.LocalAccessViewModel
 import com.agendaqr.destinations.domain.PinPolicy
+import com.agendaqr.destinations.presentation.LocalAccessUiState
+import com.agendaqr.destinations.presentation.LocalAccessViewModel
+import com.agendaqr.destinations.presentation.LocalAccessError
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
@@ -61,7 +69,7 @@ internal fun LocalOnboardingScreen(
     }
     val onFinishCreating = { creating.value = false }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text(text = if (creating.value) AppStrings.ConfiguraTuPin else AppStrings.ConfirmaElPin, style = FluentTheme.typography.title)
 
         state.error?.let { err ->
@@ -80,13 +88,13 @@ internal fun LocalOnboardingScreen(
             ProgressRing(modifier = Modifier.size(24.dp))
             Row(modifier = Modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 repeat(maxOf(PinPolicy.MIN_LENGTH, activeValue.length)) { i ->
-                    androidx.compose.foundation.layout.Box(
-                        modifier = androidx.compose.foundation.layout.size(8.dp),
+                    Box(
+                        modifier = Modifier.size(8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (i < activeValue.length) {
                             Icon(
-                                imageVector = CheckmarkCircle,
+                                imageVector = Icons.Regular.CheckmarkCircle,
                                 contentDescription = null,
                             )
                         }
@@ -95,7 +103,7 @@ internal fun LocalOnboardingScreen(
             }
         }
 
-        Text(text = "Teclado numérico (simplificado)")
+        PinKeypad(onDigit = onDigit, onBackspace = onBackspace, backspaceDescription = AppStrings.BorrarDigito)
 
         if (creating.value) {
             Button(
@@ -154,7 +162,17 @@ internal fun LocalLockScreen(
     val readyToUnlock = pin.isNotEmpty()
     val showBiometric = state.biometricAvailability == BiometricAvailability.Available
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    val updatePinLock: (String) -> Unit = { value ->
+        if (viewModel != null) viewModel.onPinChanged(value) else onPinChanged(value)
+    }
+    val onDigitLock = { digit: Char -> updatePinLock(pin + digit) }
+    val onBackspaceLock = { updatePinLock(pin.dropLast(1)) }
+
+    LaunchedEffect(state.lockSequence, state.biometricAvailability) {
+        if (showBiometric) onBiometric()
+    }
+
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text(text = AppStrings.DesbloqueaAgendaQr, style = FluentTheme.typography.title)
 
         state.error?.let { err ->
@@ -168,13 +186,13 @@ internal fun LocalLockScreen(
         Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(modifier = Modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 repeat(maxOf(PinPolicy.MIN_LENGTH, pin.length)) { i ->
-                    androidx.compose.foundation.layout.Box(
-                        modifier = androidx.compose.foundation.layout.size(8.dp),
+                    Box(
+                        modifier = Modifier.size(8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (i < pin.length) {
                             Icon(
-                                imageVector = CheckmarkCircle,
+                                imageVector = Icons.Regular.CheckmarkCircle,
                                 contentDescription = null,
                             )
                         }
@@ -183,7 +201,7 @@ internal fun LocalLockScreen(
             }
         }
 
-        Text(text = "Teclado numérico (simplificado)")
+        PinKeypad(onDigit = onDigitLock, onBackspace = onBackspaceLock, backspaceDescription = AppStrings.BorrarDigito)
 
         if (showBiometric) {
             Button(onClick = onBiometric, modifier = Modifier.fillMaxWidth()) {
@@ -209,5 +227,44 @@ internal fun LocalLockScreen(
         Button(onClick = { if (viewModel != null) viewModel.lock() else onCancel() }, modifier = Modifier.fillMaxWidth()) {
             Text(text = AppStrings.Cancelar)
         }
+    }
+}
+
+@Composable
+private fun PinKeypad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, backspaceDescription: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            DigitKey('1', onDigit, Modifier.weight(1f))
+            DigitKey('2', onDigit, Modifier.weight(1f))
+            DigitKey('3', onDigit, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            DigitKey('4', onDigit, Modifier.weight(1f))
+            DigitKey('5', onDigit, Modifier.weight(1f))
+            DigitKey('6', onDigit, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            DigitKey('7', onDigit, Modifier.weight(1f))
+            DigitKey('8', onDigit, Modifier.weight(1f))
+            DigitKey('9', onDigit, Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Box(modifier = Modifier.weight(1f))
+            DigitKey('0', onDigit, Modifier.weight(1f))
+            Button(
+                onClick = onBackspace,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    .semantics(mergeDescendants = true) { contentDescription = backspaceDescription },
+            ) {
+                Text(text = backspaceDescription)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DigitKey(digit: Char, onDigit: (Char) -> Unit, modifier: Modifier = Modifier) {
+    Button(onClick = { onDigit(digit) }, modifier = modifier.heightIn(min = 48.dp)) {
+        Text(text = digit.toString())
     }
 }

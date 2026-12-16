@@ -3,6 +3,7 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -84,7 +85,7 @@ internal fun AuthenticatedAppRoot(
 
     var backProgress by remember { mutableFloatStateOf(0f) }
     PredictiveBackHandler(
-        disabled = !(needsInnerBack(top) || nav.canPop()),
+        enabled = needsInnerBack(top) || nav.canPop(),
     ) { progress ->
         try {
             progress.collect { event -> backProgress = event.progress }
@@ -109,8 +110,8 @@ internal fun AuthenticatedAppRoot(
         AnimatedContent(
             targetState = top,
             transitionSpec = {
-                androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(150)) +
-                    androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150))
+                androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(150))
+                    .togetherWith(androidx.compose.animation.fadeOut(animationSpec = androidx.compose.animation.core.tween(150)))
             },
             label = AppStrings.SurfaceRouteTransition,
         ) { route ->

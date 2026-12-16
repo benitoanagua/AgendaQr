@@ -17,13 +17,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
-import com.agendaqr.core.ui.theme.AqWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.agendaqr.core.ui.theme.AqMetrics
-import com.agendaqr.core.ui.theme.AqSpacing
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.ImportBatch
 import com.agendaqr.destinations.domain.ImportCandidate
 import com.agendaqr.destinations.domain.ImportKind
@@ -70,7 +69,7 @@ class ImportBatchBannerLayoutTest {
         fontScale = scale
         compose.setContent {
             val density = LocalDensity.current.density
-            AqTheme(darkTheme = dark) {
+            FluentTheme(colors = if (dark) darkColors() else lightColors()) {
                 CompositionLocalProvider(LocalDensity provides Density(density, fontScale)) {
                     ImportBatchScreen(
                         state = ImportBatchUiState.Error(
@@ -125,7 +124,7 @@ class ImportBatchBannerLayoutTest {
     private fun assertBannerFillsContentWidth(label: String) {
         val root = compose.onRoot().getUnclippedBoundsInRoot()
         val banner = compose.onNode(bannerMatcher).getUnclippedBoundsInRoot()
-        val margin = AqSpacing.ScreenMargin
+        val margin = 16.dp
         val bannerWidth = banner.right - banner.left
         val expectedWidth = root.right - root.left - margin * 2
         println(
@@ -289,7 +288,7 @@ class ImportBatchBannerLayoutTest {
         val banner = compose.onNode(bannerMatcher).getUnclippedBoundsInRoot()
         val titleBounds = compose.onNodeWithText(title).getUnclippedBoundsInRoot()
         val iconOffset = titleBounds.left - banner.left
-        val expectedOffset = AqSpacing.Lg + AqMetrics.IconSizeCompact + AqSpacing.Sm
+        val expectedOffset = 16.dp + 20.dp + 4.dp
         assertTrue(
             "el título no arranca tras el icono compacto (offset=$iconOffset, esperado $expectedOffset)",
             abs(iconOffset.value - expectedOffset.value) <= 1f,
@@ -347,7 +346,7 @@ class ImportBatchBannerLayoutTest {
     /** Compone S12 en estado Saved (confirmación de guardado). */
     private fun composeSavedScreen(dark: Boolean = false) {
         compose.setContent {
-            AqTheme(darkTheme = dark) {
+            FluentTheme(colors = if (dark) darkColors() else lightColors()) {
                 ImportBatchScreen(
                     state = ImportBatchUiState.Saved(batch = importBatchFixture()),
                     onAction = {},

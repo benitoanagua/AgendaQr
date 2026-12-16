@@ -5,7 +5,9 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.AssociateComprobanteToOperationUseCase
 import com.agendaqr.destinations.domain.Comprobante
 import com.agendaqr.destinations.domain.ComprobanteFileStore
@@ -67,7 +69,7 @@ class ReceiptReviewScreenTest {
         )
         val viewModel = FakeOpsViewModelFactory.create()
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ReceiptReviewScreen(
                     state = state,
                     viewModel = viewModel,

@@ -1,8 +1,9 @@
 package com.agendaqr.destinations.presentation
 
-import com.agendaqr.core.ui.components.ComprobanteThumbnail
 import androidx.compose.ui.test.junit4.createComposeRule
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +32,7 @@ class ComprobanteThumbnailTest {
     @Test
     fun thumbnail_composes_without_crashing_when_file_is_missing() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ComprobanteThumbnail(
                     file = "file:///no-existe.jpg",
                     mimeType = "image/jpeg",
@@ -44,7 +45,7 @@ class ComprobanteThumbnailTest {
     @Test
     fun thumbnail_composes_without_crashing_for_pdf() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ComprobanteThumbnail(
                     file = "file:///no-existe.pdf",
                     mimeType = "application/pdf",

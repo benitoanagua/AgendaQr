@@ -1,4 +1,5 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -14,6 +15,9 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +26,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -115,7 +120,7 @@ internal fun CameraQrCaptureOverlay(
                             modifier = Modifier.size(200.dp).background(FluentTheme.colors.control.default),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(imageVector = Camera, contentDescription = null)
+                            Icon(imageVector = Icons.Regular.Camera, contentDescription = null)
                         }
                         Text(
                             text = if (detected) AppStrings.CodigoQrDetectado else AppStrings.EncuadreElCodigoQr,
@@ -303,10 +308,12 @@ internal fun CameraQrEntry(
         }
         if (cellPresentation) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .semantics(mergeDescendants = true) { contentDescription = AppStrings.Camara }
+                    .clickable(onClick = requestCamera),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(imageVector = Camera, contentDescription = null)
+                Icon(imageVector = Icons.Regular.Camera, contentDescription = null)
                 Column {
                     Text(text = AppStrings.Camara)
                     Text(text = AppStrings.PermisoCamaraContexto, style = FluentTheme.typography.caption)
@@ -320,7 +327,7 @@ internal fun CameraQrEntry(
             )
             Button(
                 onClick = requestCamera,
-                modifier = Modifier,
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.Camara)
             }

@@ -6,7 +6,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.AssociateComprobanteToOperationUseCase
 import com.agendaqr.destinations.domain.Comprobante
 import com.agendaqr.destinations.domain.ComprobanteFileStore
@@ -57,7 +59,7 @@ class UxUnassociatedTest {
 
     private fun render(vm: OperationsViewModel) {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 val state by vm.state.collectAsState()
                 UnassociatedScreen(state = state, viewModel = vm)
             }

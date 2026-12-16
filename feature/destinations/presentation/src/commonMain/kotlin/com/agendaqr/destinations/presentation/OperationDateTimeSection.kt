@@ -16,18 +16,18 @@ import com.agendaqr.destinations.domain.Operation
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.Text
+import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 
 @Composable
 internal fun OperationDateTimeSection(
     occurredAtMillis: Long,
     onChange: (Long) -> Unit,
 ) {
-    var selected by remember { mutableStateOf(Instant.ofEpochMilli(occurredAtMillis)) }
+    var selected by remember { mutableStateOf(Instant.fromEpochMilliseconds(occurredAtMillis)) }
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = AppStrings.LabelFechaHora, style = FluentTheme.typography.title)
+        Text(text = AppStrings.FechaYHora, style = FluentTheme.typography.title)
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text = selected.toLocalDateTime(TimeZone.currentSystemDefault()).toString())
             Button(onClick = { onChange(selected.toEpochMilliseconds()) }) {

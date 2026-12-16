@@ -7,7 +7,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.AssociateComprobanteToOperationUseCase
 import com.agendaqr.destinations.domain.Comprobante
 import com.agendaqr.destinations.domain.ComprobanteFileStore
@@ -63,7 +65,7 @@ class UxDiscardReproductionTest {
         val vm = viewModel(operations)
         vm.onAction(OperationAction.New)
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 val state by vm.state.collectAsState()
                 OperationEditorScreen(
                     state = state,
@@ -95,7 +97,7 @@ class UxDiscardReproductionTest {
         val vm = viewModel(operations)
         vm.onAction(OperationAction.New)
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 val state by vm.state.collectAsState()
                 OperationEditorScreen(
                     state = state,
@@ -118,7 +120,7 @@ class UxDiscardReproductionTest {
         val vm = viewModel(operations)
         vm.onAction(OperationAction.New)
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 val state by vm.state.collectAsState()
                 OperationEditorScreen(
                     state = state,

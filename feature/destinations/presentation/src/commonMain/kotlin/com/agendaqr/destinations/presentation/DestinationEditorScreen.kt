@@ -1,4 +1,5 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -6,10 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Context
 import com.agendaqr.destinations.domain.Destination
 import com.agendaqr.destinations.domain.FieldLimits
@@ -36,7 +40,6 @@ import io.github.composefluent.component.TextField
 import io.github.composefluent.icons.regular.AppFolder
 import io.github.composefluent.icons.regular.QrCode
 
-@Composable
 @Composable
 fun DestinationEditorScreen(
     existing: Destination?,
@@ -72,7 +75,9 @@ fun DestinationEditorScreen(
         category.length > FieldLimits.Categoria ||
         note.length > FieldLimits.Nota
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize()) {
+      Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        BackButton(AppStrings.Volver, onBack)
         Text(
             text = if (isNew) AppStrings.CrearDestino else AppStrings.EditarDestino,
             style = FluentTheme.typography.title,
@@ -94,12 +99,13 @@ fun DestinationEditorScreen(
         })
         if (qr.encoded.isNotBlank()) {
             Box(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                modifier = Modifier.padding(vertical = 8.dp)
+                    .fillMaxWidth()
                     .background(FluentTheme.colors.background.solid.base),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(imageVector = QrCode, contentDescription = null)
+                    Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
                 }
             }
         } else if (qrError) {
@@ -107,22 +113,22 @@ fun DestinationEditorScreen(
         }
 
         TextField(
-            label = AppStrings.LabelNombre,
+            header = { Text(text = AppStrings.LabelNombre) },
             value = name,
             onValueChange = { name = it },
             modifier = Modifier.fillMaxWidth(),
         )
         TextField(
-            label = AppStrings.Categoria,
+            header = { Text(text = AppStrings.Categoria) },
             value = category,
             onValueChange = { category = it },
             modifier = Modifier.fillMaxWidth(),
         )
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(imageVector = AppFolder, contentDescription = null)
+            Icon(imageVector = Icons.Regular.AppFolder, contentDescription = null)
             Text(
                 text = selection.contextId?.let { id ->
                     AppStrings.ParaContextoElegido +
@@ -131,7 +137,7 @@ fun DestinationEditorScreen(
             )
         }
         TextField(
-            label = AppStrings.LabelNota,
+            header = { Text(text = AppStrings.LabelNota) },
             value = note,
             onValueChange = { note = it },
             modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
@@ -139,9 +145,10 @@ fun DestinationEditorScreen(
         CheckBox(
             checked = favorite,
             label = AppStrings.MarcarComoFavorito,
-            onCheckStateChange = { favorite = it },
+            onCheckStateChange = { newValue -> favorite = newValue },
         )
 
+      }
         Button(
             onClick = {
                 submitted = true
@@ -181,7 +188,7 @@ fun DestinationEditorScreen(
                 }
             },
             disabled = isSaving,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).primaryButtonSemantics(),
         ) {
             Text(text = if (isSaving) AppStrings.Guardando else if (isNew) AppStrings.Guardar else AppStrings.GuardarCambios)
         }

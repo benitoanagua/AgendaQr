@@ -5,6 +5,9 @@
  */
 package com.agendaqr.destinations.presentation
 
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowDown
+
 import com.agendaqr.destinations.domain.*
 import kotlinx.datetime.DateTimeUnit
 import kotlin.time.Instant
@@ -233,7 +236,7 @@ internal fun operationAmountText(operation: Operation): String? {
 
 /** Icono direccional de la actividad (decorativo; el texto comunica). */
 internal fun operationTypeIcon(type: OperationType): androidx.compose.ui.graphics.vector.ImageVector =
-    io.github.composefluent.icons.regular.ChartMultiple
+    Icons.Regular.ArrowDown
 
 /** Tono semántico del tipo (pago = salida, danger; cobro = entrada, success). */
 internal fun operationTypeTone(type: OperationType): String =

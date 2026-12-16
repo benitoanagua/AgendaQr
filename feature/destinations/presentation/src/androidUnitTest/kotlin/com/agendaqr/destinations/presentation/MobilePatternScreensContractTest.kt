@@ -3,7 +3,9 @@ package com.agendaqr.destinations.presentation
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.AgendaSearchResult
 import com.agendaqr.destinations.domain.AgendaSearchResultType
 import com.agendaqr.destinations.domain.ImportBatch
@@ -38,7 +40,7 @@ class MobilePatternScreensContractTest {
 
     private fun renderSearch(results: List<AgendaSearchResult>) {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 GlobalSearchScreen(
                     state = GlobalSearchUiState(query = "agenda", results = results),
                     onAction = {},
@@ -119,7 +121,7 @@ class MobilePatternScreensContractTest {
 
     private fun renderReview(batch: ImportBatch) {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ImportBatchScreen(
                     state = ImportBatchUiState.Review(batch),
                     onAction = {},

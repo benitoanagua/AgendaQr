@@ -1,4 +1,5 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -24,11 +25,11 @@ internal fun DestinationNotFound(
         Box(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                 .background(FluentTheme.colors.background.solid.base),
-            contentAlignment = Alignment.CenterHorizontally,
+            contentAlignment = Alignment.Center,
         ) {
             Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(
-                    imageVector = QrCode,
+                    imageVector = Icons.Regular.QrCode,
                     contentDescription = null,
                 )
                 Text(text = AppStrings.QrNoSePudoMostrar)

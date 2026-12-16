@@ -1,9 +1,15 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,15 +18,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.ImportBatch
-import com.agendaqr.destinations.domain.ImportBatchUiState
+import com.agendaqr.destinations.presentation.ImportBatchUiState
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
+import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.ProgressBar
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.QrCode
+import io.github.composefluent.icons.regular.AlertUrgent
 
 data class ExistingImportPreview(
     val qrAsset: com.agendaqr.destinations.domain.QrAsset? = null,
@@ -58,7 +71,7 @@ fun ImportBatchScreen(
         { onAction(ImportBatchAction.Back) }
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Text(text = AppStrings.ResultadoDeImportacion, style = FluentTheme.typography.title)
         when (state) {
             ImportBatchUiState.Idle -> {
@@ -74,20 +87,36 @@ fun ImportBatchScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(text = AppStrings.GuardadoOk)
-                    Button(onClick = {}) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite; contentDescription = "Guardado" },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(text = AppStrings.GuardadoOk)
+                        Text(text = AppStrings.batchSavedKeepReviewNotice)
+                    }
+                    if (state.batch.pendingItems().isNotEmpty()) {
+                        Button(onClick = { onAction(ImportBatchAction.ReviewPending) }) {
+                            Text(text = reviewPendingLabel(state.batch))
+                        }
+                    }
+                    Button(onClick = {}, modifier = Modifier) {
                         Text(text = AppStrings.Cerrar)
                     }
                 }
             }
             is ImportBatchUiState.Error -> {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = state.error.what, style = FluentTheme.typography.titleLarge)
-                    if (state.error.dataStatus.isNotBlank()) {
-                        Text(text = state.error.dataStatus)
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Icon(imageVector = Icons.Regular.AlertUrgent, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(text = state.error.what, style = FluentTheme.typography.subtitle, modifier = Modifier.semantics { heading() })
+                        if (state.error.dataStatus.isNotBlank()) {
+                            Text(text = state.error.dataStatus, style = FluentTheme.typography.body)
+                        }
                     }
                 }
                 state.batch?.let { BatchResultContent(it, onAction, isSaving = false) }
@@ -100,7 +129,7 @@ fun ImportBatchScreen(
                 disabled = state is ImportBatchUiState.Saving,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(text = AppStrings.GuardarReconocidos)
+                Text(text = if (state is ImportBatchUiState.Error) AppStrings.reintentarGuardado else AppStrings.GuardarReconocidos)
             }
         }
     }
@@ -112,7 +141,7 @@ fun ImportBatchScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     when {
                         preview.qrAsset != null -> {
-                            Icon(imageVector = io.github.composefluent.icons.regular.QrCode, contentDescription = null)
+                            Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
                         }
                         preview.comprobanteBytes != null -> {
                             ComprobantePreview(preview.comprobanteBytes, preview.comprobanteMimeType)
@@ -125,9 +154,3 @@ fun ImportBatchScreen(
     }
 }
 
-@Composable
-private fun ImportBatchPickerButton(label: String) {
-    Button(onClick = {}) {
-        Text(text = label)
-    }
-}

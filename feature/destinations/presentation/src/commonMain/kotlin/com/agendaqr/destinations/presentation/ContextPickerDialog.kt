@@ -1,10 +1,12 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -15,8 +17,8 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Context
 import com.agendaqr.destinations.domain.FieldLimits
@@ -59,7 +61,6 @@ internal fun restoreContextSelection(values: List<Any>): ContextSelection =
     )
 
 @Composable
-@Composable
 internal fun ContextPickerDialog(
     contexts: List<Context>,
     selection: ContextSelection,
@@ -80,9 +81,9 @@ internal fun ContextPickerDialog(
             contexts.forEach { ctx ->
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(imageVector = Search, contentDescription = null)
+                    Icon(imageVector = Icons.Regular.Search, contentDescription = null)
                     Text(text = ctx.name, modifier = Modifier.weight(1f))
                     if (selection.contextId == ctx.id) {
                         io.github.composefluent.component.CheckBox(checked = true, label = "", onCheckStateChange = {})
@@ -91,26 +92,26 @@ internal fun ContextPickerDialog(
             }
         }
         if (selection.canRemove) {
-            Button(onClick = { onRemove() }, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { onRemove() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(text = AppStrings.QuitarContexto)
             }
         }
         Text(text = AppStrings.CrearContexto)
         TextField(
-            label = AppStrings.LabelNombre,
+            header = { Text(text = AppStrings.LabelNombre) },
             value = name,
             onValueChange = { name = it },
             modifier = Modifier.fillMaxWidth(),
         )
         TextField(
-            label = AppStrings.LabelNota,
+            header = { Text(text = AppStrings.LabelNota) },
             value = note,
             onValueChange = { note = it },
             modifier = Modifier.fillMaxWidth(),
         )
         Button(
             onClick = { onCreateCtx(name, note, null) },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {
             Text(text = AppStrings.Crear)
         }

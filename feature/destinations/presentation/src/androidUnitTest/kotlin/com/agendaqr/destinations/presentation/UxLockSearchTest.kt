@@ -9,7 +9,9 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.BiometricAvailability
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +38,7 @@ class UxLockSearchTest {
         var lockSequence by mutableStateOf(7)
         var pin by mutableStateOf("")
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 LocalLockScreen(
                     state = LocalAccessUiState(
                         mode = LocalAccessMode.Locked,
@@ -64,7 +66,7 @@ class UxLockSearchTest {
     @Test
     fun biometric_button_stays_as_fallback() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 LocalLockScreen(
                     state = LocalAccessUiState(
                         mode = LocalAccessMode.Locked,
@@ -83,7 +85,7 @@ class UxLockSearchTest {
     @Test
     fun search_focus_only_with_autofocus() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 GlobalSearchScreen(
                     state = GlobalSearchUiState(),
                     onAction = {},
@@ -100,7 +102,7 @@ class UxLockSearchTest {
     @Test
     fun search_tab_entry_has_no_focus() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 GlobalSearchScreen(
                     state = GlobalSearchUiState(),
                     onAction = {},

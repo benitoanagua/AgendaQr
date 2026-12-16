@@ -1,11 +1,13 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.agendaqr.core.ui.theme.AqMetrics
-import com.agendaqr.core.ui.theme.AqTheme
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import com.agendaqr.destinations.domain.ImportBatch
 import com.agendaqr.destinations.domain.ImportCandidate
 import com.agendaqr.destinations.domain.ImportKind
@@ -59,7 +61,7 @@ class ActionHierarchyTest {
 
     private fun render(batch: ImportBatch, onAction: (ImportBatchAction) -> Unit): ((ImportBatchAction) -> Unit) {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 ImportBatchScreen(
                     state = ImportBatchUiState.Review(batch),
                     onAction = onAction,
@@ -158,7 +160,7 @@ class ActionHierarchyTest {
         val bounds = compose.onNodeWithText(label).getUnclippedBoundsInRoot()
         val height = bounds.bottom - bounds.top
         assertTrue("$label debe conservar un objetivo táctil de 48 dp") {
-            height >= AqMetrics.ControlMinSize
+            height >= 48.dp
         }
     }
 }

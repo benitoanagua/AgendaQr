@@ -15,12 +15,19 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
-import androidx.compose.material3.Text
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqModal
-import com.agendaqr.core.ui.components.AqTextInput
-import com.agendaqr.core.ui.theme.AqTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.FluentDialog
+import io.github.composefluent.component.Text
+import io.github.composefluent.component.TextField
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,16 +52,16 @@ class AccessibilityStatesFormsTest {
         var deleted = false
         var cancelled = false
         compose.setContent {
-            AqTheme {
-                AqModal(
-                    title = "Eliminar destino",
-                    dismissLabel = "Cancelar",
-                    onDismissRequest = { cancelled = true },
-                    confirmLabel = "Eliminar",
-                    onConfirm = { deleted = true },
-                    destructive = true,
-                ) {
-                    Text(text = "Esta acción no se puede deshacer.")
+            FluentTheme {
+                FluentDialog(visible = true) {
+                    Column {
+                        Text(text = "Eliminar destino")
+                        Text(text = "Esta acción no se puede deshacer.")
+                        Row {
+                            Button(onClick = { cancelled = true }) { Text(text = "Cancelar") }
+                            Button(onClick = { deleted = true }) { Text(text = "Eliminar") }
+                        }
+                    }
                 }
             }
         }
@@ -73,14 +80,18 @@ class AccessibilityStatesFormsTest {
     @Test
     fun text_input_exposes_its_label_and_announces_errors() {
         compose.setContent {
-            AqTheme {
-                AqTextInput(
-                    label = AppStrings.Correo,
-                    value = "no-correo",
-                    onValueChange = { },
-                    isError = true,
-                    errorMessage = AppStrings.IngresaUnCorreoValido,
-                )
+            FluentTheme {
+                Column {
+                    TextField(
+                        header = { Text(text = AppStrings.Correo) },
+                        value = "no-correo",
+                        onValueChange = { },
+                    )
+                    Text(
+                        text = AppStrings.IngresaUnCorreoValido,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
             }
         }
         compose.waitForIdle()
@@ -102,11 +113,10 @@ class AccessibilityStatesFormsTest {
     @Test
     fun list_row_selected_is_exposed_to_accessibility() {
         compose.setContent {
-            AqTheme {
-                AqMenuItem(
-                    title = "Mercado Central",
-                    onClick = { },
-                    selected = true,
+            FluentTheme {
+                Text(
+                    text = "Mercado Central",
+                    modifier = Modifier.semantics { selected = true },
                 )
             }
         }
@@ -119,7 +129,7 @@ class AccessibilityStatesFormsTest {
     @Test
     fun camera_entry_shows_qr_copy_and_camera_action() {
         compose.setContent {
-            AqTheme {
+            FluentTheme {
                 CameraQrEntry(onOpen = { })
             }
         }

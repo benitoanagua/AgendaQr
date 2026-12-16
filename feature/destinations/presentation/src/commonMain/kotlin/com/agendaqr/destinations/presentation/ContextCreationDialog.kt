@@ -1,4 +1,5 @@
 package com.agendaqr.destinations.presentation
+import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,7 +27,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 private val CONTEXT_ICON_KEYS = listOf("basket", "store", "wrench", "coffee", "folder")
 
-internal fun contextIconVector(iconKey: String): ImageVector = SearchSquare
+internal fun contextIconVector(iconKey: String): ImageVector = Icons.Regular.SearchSquare
 
 private fun contextIconLabel(iconKey: String): String = when (iconKey) {
     "basket" -> "Cesta"
@@ -36,7 +37,6 @@ private fun contextIconLabel(iconKey: String): String = when (iconKey) {
     else -> "Carpeta"
 }
 
-@Composable
 @Composable
 internal fun ContextCreationDialog(
     onConfirmCreate: (name: String, note: String?, iconKey: String?) -> Unit,
@@ -48,11 +48,13 @@ internal fun ContextCreationDialog(
 
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TextField(
+            header = { Text(text = AppStrings.Nombre) },
             value = name,
             onValueChange = { name = it },
             modifier = Modifier.fillMaxWidth(),
         )
         TextField(
+            header = { Text(text = AppStrings.Nota) },
             value = note,
             onValueChange = { note = it },
             modifier = Modifier.fillMaxWidth(),

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -40,27 +41,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import kotlin.math.abs
-import com.agendaqr.core.ui.components.AqIcon
-import com.agendaqr.core.ui.components.AqMenuItem
-import com.agendaqr.core.ui.components.AqSegmentedControl
-import com.agendaqr.core.ui.components.AqSegmentedOption
-import com.agendaqr.core.ui.components.AqText
-import com.agendaqr.core.ui.components.AqTag
-import com.agendaqr.core.ui.components.AqScreen
-import com.agendaqr.core.ui.components.AqAppBar
-import com.agendaqr.core.ui.components.AqButton
-import com.agendaqr.core.ui.components.AqIcons
-import com.agendaqr.core.ui.components.AqSearchInput
-import com.agendaqr.core.ui.components.AqAlert
-import com.agendaqr.core.ui.components.AqEmptyPlaceholder
-import com.agendaqr.core.ui.components.AqHairline
-import com.agendaqr.core.ui.components.AqTone
-import com.agendaqr.core.ui.components.content
-import com.agendaqr.core.ui.theme.AqTheme
-import com.agendaqr.core.ui.theme.AqColor
-import com.agendaqr.core.ui.theme.AqMetrics
-import com.agendaqr.core.ui.theme.AqSpacing
-import com.agendaqr.core.ui.theme.AqType
+import io.github.composefluent.FluentTheme
+import io.github.composefluent.darkColors
+import io.github.composefluent.lightColors
+import io.github.composefluent.component.Button
+import io.github.composefluent.component.Icon
+import io.github.composefluent.component.InfoBar
+import io.github.composefluent.component.SegmentedButton
+import io.github.composefluent.component.SegmentedControl
+import io.github.composefluent.component.Text
+import io.github.composefluent.component.TextField
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.CalendarDay
+import io.github.composefluent.icons.regular.QrCode
 import com.agendaqr.destinations.domain.Operation
 import com.agendaqr.destinations.domain.OperationType
 import com.agendaqr.destinations.domain.BiometricAvailability
@@ -107,7 +100,7 @@ open class LayoutReferenceTest {
     val compose = createComposeRule()
 
     private fun verifyLayout(name: String, dark: Boolean, content: @androidx.compose.runtime.Composable () -> Unit) {
-        compose.setContent { AqTheme(darkTheme = dark) { content() } }
+        compose.setContent { FluentTheme(colors = if (dark) darkColors() else lightColors()) { content() } }
         compose.waitForIdle()
         assertLayoutHolds(name)
         captureStrict(name, dark)
@@ -298,28 +291,6 @@ open class LayoutReferenceTest {
             onAction = {},
             // La captura de referencia incluye el chrome de producción: la
             // barra inferior aparece en las superficies raíz autenticadas.
-            navChrome = com.agendaqr.core.ui.components.AqNavChromeState(
-                destinations = listOf(
-                    com.agendaqr.core.ui.components.AqNavDestination(
-                        appRouteNameOf(AppRoute.Home), AppStrings.Inicio,
-                        com.agendaqr.core.ui.components.AqIcons.Home,
-                    ),
-                    com.agendaqr.core.ui.components.AqNavDestination(
-                        appRouteNameOf(AppRoute.Search), AppStrings.Buscar,
-                        com.agendaqr.core.ui.components.AqIcons.Search,
-                    ),
-                    com.agendaqr.core.ui.components.AqNavDestination(
-                        appRouteNameOf(AppRoute.Operations), AppStrings.Operaciones,
-                        com.agendaqr.core.ui.components.AqIcons.Register,
-                    ),
-                    com.agendaqr.core.ui.components.AqNavDestination(
-                        appRouteNameOf(AppRoute.Contexts), AppStrings.Contextos,
-                        com.agendaqr.core.ui.components.AqIcons.Context,
-                    ),
-                ),
-                selectedId = appRouteNameOf(AppRoute.Home),
-                onSelect = {},
-            ),
         )
     }
 
@@ -338,28 +309,6 @@ open class LayoutReferenceTest {
                 isLoading = false,
             ),
             onAction = {},
-            navChrome = com.agendaqr.core.ui.components.AqNavChromeState(
-                destinations = listOf(
-                    com.agendaqr.core.ui.components.AqNavDestination(
-                        appRouteNameOf(AppRoute.Home), AppStrings.Inicio,
-                        com.agendaqr.core.ui.components.AqIcons.Home,
-                    ),
-                    com.agendaqr.core.ui.components.AqNavDestination(
-                        appRouteNameOf(AppRoute.Search), AppStrings.Buscar,
-                        com.agendaqr.core.ui.components.AqIcons.Search,
-                    ),
-                    com.agendaqr.core.ui.components.AqNavDestination(
-                        appRouteNameOf(AppRoute.Operations), AppStrings.Operaciones,
-                        com.agendaqr.core.ui.components.AqIcons.Register,
-                    ),
-                    com.agendaqr.core.ui.components.AqNavDestination(
-                        appRouteNameOf(AppRoute.Contexts), AppStrings.Contextos,
-                        com.agendaqr.core.ui.components.AqIcons.Context,
-                    ),
-                ),
-                selectedId = appRouteNameOf(AppRoute.Home),
-                onSelect = {},
-            ),
         )
     }
 
@@ -382,16 +331,18 @@ open class LayoutReferenceTest {
     // Fallo de decodificación del QR: estado explícito (glifo sobre el
     // marco tonal), nunca un rectángulo blanco sin contexto (§9).
     @Test fun qr_preview_fallback_light() = verifyLayout("qr-preview-fallback-light", dark = false) {
-        com.agendaqr.core.ui.components.AqQrPreview(
+        QrPreview(
             encodedQr = "!!",
             unavailableMessage = AppStrings.QrNoSePudoMostrar,
+            size = 360.dp,
         )
     }
 
     @Test fun qr_preview_fallback_dark() = verifyLayout("qr-preview-fallback-dark", dark = true) {
-        com.agendaqr.core.ui.components.AqQrPreview(
+        QrPreview(
             encodedQr = "!!",
             unavailableMessage = AppStrings.QrNoSePudoMostrar,
+            size = 360.dp,
         )
     }
 
@@ -419,7 +370,6 @@ open class LayoutReferenceTest {
     @Test fun s04_search_light() = verifyLayout("s04-search-light", dark = false) {
         GlobalSearchScreen(
             state = searchFixture(),
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Search)),
             onAction = {},
             onSelect = {},
         )
@@ -428,7 +378,6 @@ open class LayoutReferenceTest {
     @Test fun s04_search_dark() = verifyLayout("s04-search-dark", dark = true) {
         GlobalSearchScreen(
             state = searchFixture(),
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Search)),
             onAction = {},
             onSelect = {},
         )
@@ -452,7 +401,6 @@ open class LayoutReferenceTest {
             state = contextsFixture(),
             onAction = {},
             onBack = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Contexts)),
         )
     }
 
@@ -461,7 +409,6 @@ open class LayoutReferenceTest {
             state = contextsFixture(),
             onAction = {},
             onBack = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Contexts)),
         )
     }
 
@@ -592,122 +539,58 @@ open class LayoutReferenceTest {
         val pagosCount = operations.count { it.type == OperationType.PAGO }
         val cobrosCount = operations.count { it.type == OperationType.COBRO }
 
-        AqScreen(
-            title = AppStrings.Operaciones,
-            topBar = {
-                AqAppBar(title = AppStrings.Operaciones)
-            },
-            navDestinations = listOf(
-                com.agendaqr.core.ui.components.AqNavDestination("home", AppStrings.Inicio, AqIcons.Home),
-                com.agendaqr.core.ui.components.AqNavDestination("search", AppStrings.Buscar, AqIcons.Search),
-                com.agendaqr.core.ui.components.AqNavDestination("operations", AppStrings.Operaciones, AqIcons.Register),
-                com.agendaqr.core.ui.components.AqNavDestination("contexts", AppStrings.Contextos, AqIcons.Context),
-            ),
-            navSelectedId = "operations",
-            onNavSelect = {},
-            bottomAction = {
-                AqButton(
-                    label = AppStrings.RegistrarOperacion,
-                    icon = AqIcons.Add,
-                    onClick = {},
-                )
-            },
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(AqSpacing.Sm)) {
-                AqSearchInput(
-                    label = AppStrings.Buscar,
-                    value = "",
-                    onValueChange = {},
-                    placeholder = AppStrings.BuscarOperaciones,
-                    onClear = {},
-                    clearLabel = AppStrings.Limpiar,
-                )
-                AqSegmentedControl(
-                    options = listOf(
-                        AqSegmentedOption(
-                            label = AppStrings.Todas,
-                            count = operations.size,
-                        ),
-                        AqSegmentedOption(
-                            label = AppStrings.Pago,
-                            icon = AqIcons.Expense,
-                            count = pagosCount,
-                        ),
-                        AqSegmentedOption(
-                            label = AppStrings.Cobro,
-                            icon = AqIcons.Income,
-                            activeTone = AqTone.Success,
-                            count = cobrosCount,
-                        ),
-                    ),
-                    selectedIndex = selected,
-                    onSelect = {},
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
+        Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text = AppStrings.Operaciones, style = FluentTheme.typography.title)
+            TextField(
+                header = { Text(text = AppStrings.Buscar) },
+                value = "",
+                onValueChange = {},
+                placeholder = { Text(text = AppStrings.BuscarOperaciones) },
+            )
+            SegmentedControl(
+                modifier = Modifier.fillMaxWidth(),
+                content = {
+                    SegmentedButton(
+                        checked = selected == 0,
+                        onCheckedChanged = {},
+                        text = { Text(text = AppStrings.Todas) },
+                    )
+                    SegmentedButton(
+                        checked = selected == 1,
+                        onCheckedChanged = {},
+                        text = { Text(text = AppStrings.Pago) },
+                    )
+                    SegmentedButton(
+                        checked = selected == 2,
+                        onCheckedChanged = {},
+                        text = { Text(text = AppStrings.Cobro) },
+                    )
+                },
+            )
             if (filtered.isEmpty()) {
-                AqEmptyPlaceholder(
-                    icon = AqIcons.Register,
-                    title = AppStrings.AunNoHayOperaciones,
-                    subtitle = AppStrings.registerFirstPaymentHint,
-                    actionLabel = AppStrings.RegistrarOperacion,
-                    onAction = {},
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(imageVector = Icons.Regular.CalendarDay, contentDescription = null)
+                    Text(text = AppStrings.AunNoHayOperaciones)
+                    Text(text = AppStrings.registerFirstPaymentHint)
+                    Button(onClick = {}) { Text(text = AppStrings.RegistrarOperacion) }
+                }
             } else {
                 Column {
-                    filtered.forEachIndexed { index, operation ->
-                        val amountText = operationAmountText(operation)
-                        val amountColor = if (operation.type == OperationType.COBRO) {
-                            AqColor.Success
-                        } else {
-                            AqColor.Danger
+                    filtered.forEach { operation ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(imageVector = operationTypeIcon(operation.type), contentDescription = null)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(text = operationTitle(operation))
+                                operation.concept?.takeIf { it.isNotBlank() }?.let { Text(text = it) }
+                                Text(text = formatDate(operation.occurredAt))
+                            }
+                            operationAmountText(operation)?.let {
+                                Text(text = it, fontWeight = FontWeight.SemiBold)
+                            }
                         }
-                        val isLast = index == filtered.lastIndex
-
-                        AqMenuItem(
-                            modifier = Modifier.fillMaxWidth(),
-                            title = operationTitle(operation),
-                            subtitle = operation.concept?.takeIf { it.isNotBlank() },
-                            leading = {
-                                AqIcon(
-                                    imageVector = operationTypeIcon(operation.type),
-                                    contentDescription = null,
-                                    size = AqMetrics.IconSizeCompact,
-                                    tint = operationTypeTone(operation.type).content(),
-                                )
-                            },
-                            trailing = {
-                                amountText?.let {
-                                    AqText(
-                                        it,
-                                        size = AqType.SectionHeader,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = amountColor,
-                                    )
-                                }
-                            },
-                            meta = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(AqSpacing.Xs),
-                                ) {
-                                    AqIcon(
-                                        imageVector = AqIcons.Calendar,
-                                        contentDescription = null,
-                                        size = AqMetrics.IconSizeCompact,
-                                        tint = AqColor.TextTertiary,
-                                    )
-                                    AqText(
-                                        formatDate(operation.occurredAt),
-                                        color = AqColor.TextTertiary,
-                                        size = AqType.Caption,
-                                    )
-                                }
-                            },
-                            onClick = {},
-                            showDivider = !isLast,
-                        )
                     }
                 }
             }
@@ -803,7 +686,6 @@ open class LayoutReferenceTest {
         DestinationsScreen(
             state = DestinationsUiState(destinations = emptyList(), isLoading = false),
             onAction = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Home)),
         )
     }
 
@@ -813,7 +695,6 @@ open class LayoutReferenceTest {
         DestinationsScreen(
             state = DestinationsUiState(destinations = emptyList(), isLoading = false),
             onAction = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Home)),
         )
     }
 
@@ -827,7 +708,6 @@ open class LayoutReferenceTest {
                 error = userFacingError(IllegalStateException("save failed"), ErrorFlow.SaveQr),
             ),
             onAction = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Home)),
         )
     }
 
@@ -841,7 +721,6 @@ open class LayoutReferenceTest {
                 error = userFacingError(IllegalStateException("save failed"), ErrorFlow.SaveQr),
             ),
             onAction = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Home)),
         )
     }
 
@@ -849,7 +728,6 @@ open class LayoutReferenceTest {
     @Test fun s04_search_empty_light() = verifyLayout("s04-search-empty-light", dark = false) {
         GlobalSearchScreen(
             state = GlobalSearchUiState(query = "inexistente"),
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Search)),
             onAction = {},
             onSelect = {},
         )
@@ -858,7 +736,6 @@ open class LayoutReferenceTest {
     @Test fun s04_search_empty_dark() = verifyLayout("s04-search-empty-dark", dark = true) {
         GlobalSearchScreen(
             state = GlobalSearchUiState(query = "inexistente"),
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Search)),
             onAction = {},
             onSelect = {},
         )
@@ -870,7 +747,6 @@ open class LayoutReferenceTest {
                 query = "mercado",
                 error = userFacingError(IllegalStateException("search failed"), ErrorFlow.Search),
             ),
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Search)),
             onAction = {},
             onSelect = {},
         )
@@ -882,7 +758,6 @@ open class LayoutReferenceTest {
                 query = "mercado",
                 error = userFacingError(IllegalStateException("search failed"), ErrorFlow.Search),
             ),
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Search)),
             onAction = {},
             onSelect = {},
         )
@@ -956,7 +831,6 @@ open class LayoutReferenceTest {
             state = ContextsUiState(contexts = emptyList(), isLoading = false),
             onAction = {},
             onBack = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Contexts)),
         )
     }
 
@@ -965,7 +839,6 @@ open class LayoutReferenceTest {
             state = ContextsUiState(contexts = emptyList(), isLoading = false),
             onAction = {},
             onBack = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Contexts)),
         )
     }
 
@@ -1075,7 +948,6 @@ open class LayoutReferenceTest {
                 isLoading = false,
             ),
             onAction = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Home)),
         )
     }
 
@@ -1093,7 +965,6 @@ open class LayoutReferenceTest {
                 isLoading = false,
             ),
             onAction = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Home)),
         )
     }
 
@@ -1246,30 +1117,6 @@ open class LayoutReferenceTest {
         ImportBatchScreen(state = ImportBatchUiState.Review(longNameBatch), onAction = {})
     }
 
-    internal fun rootChrome(selected: String): com.agendaqr.core.ui.components.AqNavChromeState {
-        return com.agendaqr.core.ui.components.AqNavChromeState(
-            destinations = listOf(
-                com.agendaqr.core.ui.components.AqNavDestination(
-                    appRouteNameOf(AppRoute.Home), AppStrings.Inicio,
-                    com.agendaqr.core.ui.components.AqIcons.Home,
-                ),
-                com.agendaqr.core.ui.components.AqNavDestination(
-                    appRouteNameOf(AppRoute.Search), AppStrings.Buscar,
-                    com.agendaqr.core.ui.components.AqIcons.Search,
-                ),
-                com.agendaqr.core.ui.components.AqNavDestination(
-                    appRouteNameOf(AppRoute.Operations), AppStrings.Operaciones,
-                    com.agendaqr.core.ui.components.AqIcons.Register,
-                ),
-                com.agendaqr.core.ui.components.AqNavDestination(
-                    appRouteNameOf(AppRoute.Contexts), AppStrings.Contextos,
-                    com.agendaqr.core.ui.components.AqIcons.Context,
-                ),
-            ),
-            selectedId = selected,
-            onSelect = {},
-        )
-    }
 
     // ------------------------------------------------------------------
     // Galería estricta por superficie (ADR-0007): escenarios de las
@@ -1301,13 +1148,9 @@ open class LayoutReferenceTest {
     // banner local sobre el contenido.
     @Test fun destination_detail_error_light() = verifyLayout("destination-detail-error-light", dark = false) {
         Column {
-            AqAlert(
-                tone = AqTone.Danger,
-                message = AppStrings.ErrorDeleteQrWhat + "\n" + AppStrings.ErrorDeleteQrData,
-                confirmLabel = AppStrings.ErrorReintentar,
-                onConfirm = {},
-                dismissLabel = AppStrings.ErrorCerrar,
-                onDismiss = {},
+            InfoBar(
+                title = { Text(text = AppStrings.ErrorDeleteQrWhat + "\n" + AppStrings.ErrorDeleteQrData) },
+                message = { Text(text = "") },
             )
             DestinationDetailScreen(
                 destination = detailFixture(),
@@ -1322,13 +1165,9 @@ open class LayoutReferenceTest {
 
     @Test fun destination_detail_error_dark() = verifyLayout("destination-detail-error-dark", dark = true) {
         Column {
-            AqAlert(
-                tone = AqTone.Danger,
-                message = AppStrings.ErrorDeleteQrWhat + "\n" + AppStrings.ErrorDeleteQrData,
-                confirmLabel = AppStrings.ErrorReintentar,
-                onConfirm = {},
-                dismissLabel = AppStrings.ErrorCerrar,
-                onDismiss = {},
+            InfoBar(
+                title = { Text(text = AppStrings.ErrorDeleteQrWhat + "\n" + AppStrings.ErrorDeleteQrData) },
+                message = { Text(text = "") },
             )
             DestinationDetailScreen(
                 destination = detailFixture(),
@@ -1422,7 +1261,7 @@ open class LayoutReferenceTest {
     @org.robolectric.annotation.Config(qualifiers = "w400dp-h840dp")
     fun context_picker_light() {
         compose.setContent {
-            AqTheme(darkTheme = false) {
+            FluentTheme(colors = lightColors()) {
                 ContextPickerDialog(
                     contexts = contextsFixture().contexts,
                     selection = ContextSelection(contextId = "ctx-1"),
@@ -1442,7 +1281,7 @@ open class LayoutReferenceTest {
     @org.robolectric.annotation.Config(qualifiers = "w400dp-h840dp")
     fun context_picker_dark() {
         compose.setContent {
-            AqTheme(darkTheme = true) {
+            FluentTheme(colors = darkColors()) {
                 ContextPickerDialog(
                     contexts = contextsFixture().contexts,
                     selection = ContextSelection(contextId = "ctx-1"),
@@ -1583,7 +1422,6 @@ open class LayoutReferenceTest {
         OperationListScreen(
             state = vm.state.value,
             viewModel = vm,
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Operations)),
         )
     }
 
@@ -1592,7 +1430,6 @@ open class LayoutReferenceTest {
         OperationListScreen(
             state = vm.state.value,
             viewModel = vm,
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Operations)),
         )
     }
 
@@ -1601,7 +1438,6 @@ open class LayoutReferenceTest {
         OperationListScreen(
             state = vm.state.value,
             viewModel = vm,
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Operations)),
         )
     }
 
@@ -1610,7 +1446,6 @@ open class LayoutReferenceTest {
         OperationListScreen(
             state = vm.state.value,
             viewModel = vm,
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Operations)),
         )
     }
 
@@ -1690,7 +1525,7 @@ open class LayoutReferenceTest {
         assertEquals(
             "unassociated-light: un solo grupo de celdas",
             1,
-            compose.onAllNodesWithTag("aq-list-body").fetchSemanticsNodes().size,
+            compose.onAllNodesWithTag("list-body").fetchSemanticsNodes().size,
         )
         assertEquals(
             "unassociated-light: una acción de texto por comprobante",
@@ -1736,7 +1571,6 @@ open class LayoutReferenceTest {
         DestinationsScreen(
             state = DestinationsUiState(destinations = emptyList(), isLoading = true),
             onAction = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Home)),
         )
     }
 
@@ -1746,7 +1580,6 @@ open class LayoutReferenceTest {
         DestinationsScreen(
             state = DestinationsUiState(destinations = emptyList(), isLoading = true),
             onAction = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Home)),
         )
     }
 
@@ -1755,7 +1588,6 @@ open class LayoutReferenceTest {
             state = ContextsUiState(contexts = emptyList(), isLoading = true),
             onAction = {},
             onBack = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Contexts)),
         )
     }
 
@@ -1764,7 +1596,6 @@ open class LayoutReferenceTest {
             state = ContextsUiState(contexts = emptyList(), isLoading = true),
             onAction = {},
             onBack = {},
-            navChrome = rootChrome(appRouteNameOf(AppRoute.Contexts)),
         )
     }
 
@@ -1788,7 +1619,7 @@ open class LayoutReferenceTest {
     @org.robolectric.annotation.Config(qualifiers = "w400dp-h840dp")
     fun context_picker_empty_light() {
         compose.setContent {
-            AqTheme(darkTheme = false) {
+            FluentTheme(colors = lightColors()) {
                 ContextPickerDialog(
                     contexts = emptyList(),
                     selection = ContextSelection(),
@@ -1808,7 +1639,7 @@ open class LayoutReferenceTest {
     @org.robolectric.annotation.Config(qualifiers = "w400dp-h840dp")
     fun context_picker_empty_dark() {
         compose.setContent {
-            AqTheme(darkTheme = true) {
+            FluentTheme(colors = darkColors()) {
                 ContextPickerDialog(
                     contexts = emptyList(),
                     selection = ContextSelection(),
@@ -1840,14 +1671,13 @@ open class LayoutReferenceTest {
 
     @Test fun home_has_no_destructive_dialog_by_default() {
         compose.setContent {
-            AqTheme(darkTheme = false) {
+            FluentTheme(colors = lightColors()) {
                 DestinationsScreen(
                     state = DestinationsUiState(
                         destinations = listOf(detailFixture()),
                         isLoading = false,
                     ),
                     onAction = {},
-                    navChrome = rootChrome(appRouteNameOf(AppRoute.Home)),
                 )
             }
         }
@@ -1858,11 +1688,10 @@ open class LayoutReferenceTest {
     @Test fun operations_list_has_no_destructive_dialog_by_default() {
         val vm = operationsViewModel(operations = listOf(operationFixture("op-1")))
         compose.setContent {
-            AqTheme(darkTheme = false) {
+            FluentTheme(colors = lightColors()) {
                 OperationListScreen(
                     state = vm.state.value,
                     viewModel = vm,
-                    navChrome = rootChrome(appRouteNameOf(AppRoute.Operations)),
                 )
             }
         }
@@ -1874,7 +1703,7 @@ open class LayoutReferenceTest {
         val vm = operationsViewModel(receipts = listOf(unassociatedReceiptFixture("r-1")))
         vm.onAction(OperationAction.OpenUnassociated)
         compose.setContent {
-            AqTheme(darkTheme = false) {
+            FluentTheme(colors = lightColors()) {
                 UnassociatedScreen(state = vm.state.value, viewModel = vm)
             }
         }
@@ -1886,7 +1715,7 @@ open class LayoutReferenceTest {
     // elemento) con su Tag textual de estado.
     @Test fun import_batch_review_pending_forms_single_cell_group() {
         compose.setContent {
-            AqTheme(darkTheme = false) {
+            FluentTheme(colors = lightColors()) {
                 ImportBatchScreen(state = ImportBatchUiState.Review(importBatchFixture()), onAction = {})
             }
         }
@@ -1894,7 +1723,7 @@ open class LayoutReferenceTest {
         assertEquals(
             "s12-review: un solo grupo de celdas",
             1,
-            compose.onAllNodesWithTag("aq-list-body").fetchSemanticsNodes().size,
+            compose.onAllNodesWithTag("list-body").fetchSemanticsNodes().size,
         )
         assertEquals(
             "s12-review: sin tarjeta por elemento",
@@ -1937,9 +1766,9 @@ open class LayoutReferenceTest {
 
     @Test fun s10_receipt_review_error_light() = verifyLayout("s10-receipt-review-error-light", dark = false) {
         Column {
-            AqAlert(
-                tone = AqTone.Danger,
-                message = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData,
+            InfoBar(
+                title = { Text(text = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData) },
+                message = { Text(text = "") },
             )
             ReceiptReviewScreen(
                 state = OperationsUiState(
@@ -1957,9 +1786,9 @@ open class LayoutReferenceTest {
 
     @Test fun s10_receipt_review_error_dark() = verifyLayout("s10-receipt-review-error-dark", dark = true) {
         Column {
-            AqAlert(
-                tone = AqTone.Danger,
-                message = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData,
+            InfoBar(
+                title = { Text(text = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData) },
+                message = { Text(text = "") },
             )
             ReceiptReviewScreen(
                 state = OperationsUiState(
@@ -2032,9 +1861,9 @@ open class LayoutReferenceTest {
 
     @Test fun s11_receipt_ambiguity_error_light() = verifyLayout("s11-receipt-ambiguity-error-light", dark = false) {
         Column {
-            AqAlert(
-                tone = AqTone.Danger,
-                message = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData,
+            InfoBar(
+                title = { Text(text = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData) },
+                message = { Text(text = "") },
             )
             ReceiptAmbiguityScreen(
                 state = OperationsUiState(
@@ -2063,9 +1892,9 @@ open class LayoutReferenceTest {
 
     @Test fun s11_receipt_ambiguity_error_dark() = verifyLayout("s11-receipt-ambiguity-error-dark", dark = true) {
         Column {
-            AqAlert(
-                tone = AqTone.Danger,
-                message = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData,
+            InfoBar(
+                title = { Text(text = AppStrings.ErrorSaveReceiptWhat + "\n" + AppStrings.ErrorSaveReceiptData) },
+                message = { Text(text = "") },
             )
             ReceiptAmbiguityScreen(
                 state = OperationsUiState(
