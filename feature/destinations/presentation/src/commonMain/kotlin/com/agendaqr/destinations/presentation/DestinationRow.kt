@@ -1,70 +1,34 @@
 package com.agendaqr.destinations.presentation
 import io.github.composefluent.icons.Icons
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Destination
 import io.github.composefluent.FluentTheme
-import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.QrCode
-import io.github.composefluent.icons.regular.Star
+import io.github.composefluent.icons.regular.StarEdit
 
 @Composable
-internal fun FavoriteDestinationCard(
-    destination: Destination,
-    onClick: () -> Unit,
-) {
-    Box(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .background(FluentTheme.colors.background.solid.base),
-        contentAlignment = Alignment.Center,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Regular.QrCode,
-                contentDescription = null,
-            )
-            Text(
-                text = destination.name.ifBlank { AppStrings.SinNombre },
-                modifier = Modifier.weight(1f),
-            )
-            destination.category?.let {
-                Button(
-                    onClick = {},
-                    modifier = Modifier,
-                ) {
-                    Text(text = it)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun DestinationRow(
+internal fun DestinationRow(
     destination: Destination,
     onAction: (DestinationAction) -> Unit,
     showDivider: Boolean = false,
@@ -74,11 +38,12 @@ fun DestinationRow(
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     swipeEnabled: Boolean = true,
+    isFavorite: Boolean = false,
 ) {
     val rowContent = @Composable {
         @OptIn(ExperimentalFoundationApi::class)
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
                 .combinedClickable(
                     onClick = { if (onToggle != null) onToggle() else onAction(DestinationAction.Open(destination.id)) },
                     onLongClick = onLongClick,
@@ -105,30 +70,38 @@ fun DestinationRow(
                 Icon(
                     imageVector = Icons.Regular.QrCode,
                     contentDescription = null,
+                    modifier = Modifier.size(20.dp),
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = destination.name.ifBlank { AppStrings.SinNombre })
-                destinationSubtitle(destination)?.let { Text(text = it) }
+                Text(
+                    text = destination.name.ifBlank { AppStrings.SinNombre },
+                    style = FluentTheme.typography.title,
+                )
+                destinationSubtitle(destination)?.let {
+                    Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
+                }
             }
             Row(
                 modifier = Modifier,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Button(
+                FavoriteBadge(
+                    isFavorite = isFavorite,
                     onClick = { onAction(DestinationAction.ToggleFavorite(destination)) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text(
-                        text = if (destination.favorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito,
-                    )
-                }
+                )
             }
         }
     }
 
     rowContent()
+
+    if (showDivider) {
+        androidx.compose.foundation.layout.Spacer(
+            modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
+        )
+    }
 }
 
 internal fun destinationSubtitle(destination: Destination): String? {

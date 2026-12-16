@@ -2,14 +2,13 @@ package com.agendaqr.destinations.presentation
 import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -19,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Destination
 import com.agendaqr.destinations.domain.Operation
@@ -32,6 +33,7 @@ import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.QrCode
+import io.github.composefluent.icons.regular.StarEdit
 
 private const val RECENT_ACTIVITIES_LIMIT = 3
 
@@ -58,77 +60,91 @@ fun DestinationDetailScreen(
     val hasMoreActivities = operations.size > RECENT_ACTIVITIES_LIMIT
 
     Column(modifier = Modifier.fillMaxSize()) {
-        BackButton(AppStrings.Volver, onBack)
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                .background(FluentTheme.colors.background.solid.base)
-                .semantics(mergeDescendants = true) {}
-                .clickable(onClick = onShowQr),
-            contentAlignment = Alignment.TopStart,
+        // —— Encabezado: identidad del destino + regreso ——
+        ScreenHeader(
+            title = destination.name.ifBlank { AppStrings.SinNombre },
+            leadIn = humanMeta.takeIf { it.isNotBlank() },
+            onBack = onBack,
+        )
+
+        // —— QR con protagonismo (representación real, no solo ícono) ——
+        SurfaceContainer(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
         ) {
-            Column {
-                Text(text = AppStrings.MuestraEsteCodigo, style = FluentTheme.typography.title)
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(
-                    imageVector = Icons.Regular.QrCode,
-                    contentDescription = null,
+                Text(
+                    text = AppStrings.MuestraEsteCodigo,
+                    style = FluentTheme.typography.body,
+                    color = FluentTheme.colors.text.text.secondary,
                 )
-                Column {
-                    Text(text = destination.name.ifBlank { AppStrings.SinNombre })
-                    humanMeta?.let { Text(text = it) }
+                QrAssetPreview(
+                    qr = destination.qr,
+                    size = 220.dp,
+                )
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FavoriteBadge(
+                        isFavorite = isFavorite,
+                        onClick = { onToggleFavorite?.invoke(!isFavorite) },
+                    )
                 }
-                if (onToggleFavorite != null) {
-                    Button(
-                        onClick = { onToggleFavorite(!isFavorite) },
-                        modifier = Modifier,
-                    ) {
-                        Text(
-                            text = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito,
-                        )
-                    }
-                }
-            }
             }
         }
 
-        Button(
-            onClick = onShowQr,
+        // —— Acciones principales ——
+        Row(
             modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(text = AppStrings.MostrarQr)
-        }
-
-        destination.qr.content?.takeIf { it.isNotBlank() }?.let { qrContent ->
-            Box(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                    .background(FluentTheme.colors.background.solid.base),
-                contentAlignment = Alignment.TopStart,
+            Button(
+                onClick = onShowQr,
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp).primaryButtonSemantics(),
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(text = qrContent)
-                    Button(
-                        onClick = { /* copy to clipboard */ },
-                        modifier = Modifier,
-                    ) {
-                        Text(text = AppStrings.Copiar)
-                    }
+                Text(text = AppStrings.MostrarQr)
+            }
+            Button(
+                onClick = onShare,
+                modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+            ) {
+                Row(
+                    modifier = Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
+                    Text(text = AppStrings.Compartir)
                 }
             }
         }
 
-        Button(
-            onClick = onShare,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(text = AppStrings.Compartir)
+        if (humanMeta.isNotBlank()) {
+            SurfaceContainer(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(imageVector = Icons.Regular.QrCode, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Text(
+                        text = humanMeta,
+                        style = FluentTheme.typography.body,
+                        modifier = Modifier.weight(1f).padding(start = 8.dp),
+                    )
+                }
+            }
         }
 
+        // —— Actividad reciente ——
         if (recentActivities.isNotEmpty()) {
+            SectionHeading(text = AppStrings.UltimasActividades)
             Column(modifier = Modifier.fillMaxWidth()) {
-                Text(text = AppStrings.UltimasActividades)
                 recentActivities.forEachIndexed { index, activity ->
                     val amountText = operationAmountText(activity)
                     val amountColor = if (activity.type == OperationType.COBRO) {
@@ -136,23 +152,35 @@ fun DestinationDetailScreen(
                     } else {
                         FluentTheme.colors.system.critical
                     }
-                    val isLast = index == recentActivities.lastIndex
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
                             imageVector = operationTypeIcon(activity.type),
                             contentDescription = null,
+                            modifier = Modifier.size(16.dp),
                         )
-                        Text(text = operationTitle(activity), modifier = Modifier.weight(1f))
-                        Text(text = amountText ?: "", color = amountColor)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = operationTitle(activity), style = FluentTheme.typography.body)
+                            Text(
+                                text = formatDate(activity.occurredAt),
+                                style = FluentTheme.typography.caption,
+                                color = FluentTheme.colors.text.text.secondary,
+                            )
+                        }
+                        Text(text = amountText ?: "", color = amountColor, style = FluentTheme.typography.bodyStrong)
+                    }
+                    if (index < recentActivities.lastIndex) {
+                        androidx.compose.foundation.layout.Spacer(
+                            modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
+                        )
                     }
                 }
                 if (hasMoreActivities) {
                     Button(
                         onClick = {},
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                     ) {
                         Text(text = AppStrings.VerMas)
                     }
@@ -165,20 +193,22 @@ fun DestinationDetailScreen(
         FluentDialog(
             visible = true,
             content = {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(text = AppStrings.EliminarDestino)
-                    Button(
-                        onClick = {
-                            showDeleteConfirm = false
-                            onDelete()
-                        },
+                    Text(text = destination.name.ifBlank { AppStrings.SinNombre }, style = FluentTheme.typography.bodyStrong)
+                    Text(text = AppStrings.irreversibleActionWarning, style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
                     ) {
-                        Text(text = AppStrings.Eliminar)
-                    }
-                    Button(
-                        onClick = { showDeleteConfirm = false },
-                    ) {
-                        Text(text = AppStrings.Cancelar)
+                        Button(onClick = { showDeleteConfirm = false }) {
+                            Text(text = AppStrings.Cancelar)
+                        }
+                        Button(
+                            onClick = { showDeleteConfirm = false; onDelete() },
+                        ) {
+                            Text(text = AppStrings.Eliminar)
+                        }
                     }
                 }
             },

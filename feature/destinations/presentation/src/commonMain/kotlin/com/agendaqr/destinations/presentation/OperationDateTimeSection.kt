@@ -26,11 +26,20 @@ internal fun OperationDateTimeSection(
     onChange: (Long) -> Unit,
 ) {
     var selected by remember { mutableStateOf(Instant.fromEpochMilliseconds(occurredAtMillis)) }
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = AppStrings.FechaYHora, style = FluentTheme.typography.title)
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(text = selected.toLocalDateTime(TimeZone.currentSystemDefault()).toString())
-            Button(onClick = { onChange(selected.toEpochMilliseconds()) }) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeading(text = AppStrings.FechaYHora)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = selected.toLocalDateTime(TimeZone.currentSystemDefault()).toString(),
+                style = FluentTheme.typography.body,
+            )
+            Button(
+                onClick = { onChange(selected.toEpochMilliseconds()) },
+            ) {
                 Text(text = AppStrings.Ahora)
             }
         }

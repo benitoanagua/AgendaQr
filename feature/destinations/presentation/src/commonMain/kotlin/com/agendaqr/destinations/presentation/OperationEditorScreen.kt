@@ -5,15 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +22,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.*
 import io.github.composefluent.FluentTheme
@@ -84,9 +84,6 @@ internal fun OperationEditorScreen(
     var person by rememberSaveable(editorKey) { mutableStateOf(existing?.personOrEntity.orEmpty()) }
     var concept by rememberSaveable(editorKey) { mutableStateOf(existing?.concept.orEmpty()) }
     var note by rememberSaveable(editorKey) { mutableStateOf(existing?.note.orEmpty()) }
-    var showDetails by rememberSaveable(editorKey) {
-        mutableStateOf(existing?.concept?.isNotBlank() == true || existing?.note?.isNotBlank() == true)
-    }
     val initialOccurredAtMillis = rememberSaveable(editorKey) { existing?.occurredAt ?: com.agendaqr.destinations.domain.nowMillis() }
     var occurredAtMillis by rememberSaveable(editorKey, initialOccurredAtMillis) {
         mutableStateOf(initialOccurredAtMillis)
@@ -96,6 +93,9 @@ internal fun OperationEditorScreen(
     }
     LaunchedEffect(justCreatedContextId) {
         justCreatedContextId?.let { id -> contextSelection = contextSelection.select(id) }
+    }
+    var showDetails by rememberSaveable(editorKey) {
+        mutableStateOf(existing?.concept?.isNotBlank() == true || existing?.note?.isNotBlank() == true)
     }
     var showSensitiveConfirm by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
@@ -130,10 +130,12 @@ internal fun OperationEditorScreen(
     )
 
     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        // —— Encabezado ——
         BackButton(AppStrings.Volver) { viewModel.onAction(OperationAction.Back) }
         Text(
             text = if (existing == null) AppStrings.RegistrarOperacion else AppStrings.EditarOperacion,
             style = FluentTheme.typography.title,
+            modifier = Modifier.semantics { heading() },
         )
 
         state.error?.let { err ->
@@ -144,14 +146,37 @@ internal fun OperationEditorScreen(
             )
         }
 
-        io.github.composefluent.component.TextField(
-            placeholder = { Text(text = AppStrings.LabelMonto) },
-            value = amount,
-            onValueChange = { amount = it; amountEdited = true },
-            modifier = Modifier.fillMaxWidth().height(40.dp).testTag("aq-amount-input-visual"),
-        )
-
-        OperationTypeSelector(type = type, onSelect = { type = it })
+        // —— Grupo principal: monto + tipo ——
+        SurfaceContainer(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    io.github.composefluent.component.TextField(
+                        placeholder = { Text(text = AppStrings.LabelMonto) },
+                        value = amount,
+                        onValueChange = { amount = it; amountEdited = true },
+                        modifier = Modifier.weight(1f).height(40.dp).testTag("aq-amount-input-visual"),
+                    )
+                    Text(
+                        text = currency.takeIf { it.isNotBlank() } ?: AppStrings.MonedaBob,
+                        style = FluentTheme.typography.bodyStrong,
+                    )
+                }
+                if (amountInvalid) {
+                    Text(
+                        text = AppStrings.ImporteInvalido,
+                        style = FluentTheme.typography.caption,
+                        color = FluentTheme.colors.system.critical,
+                    )
+                }
+                OperationTypeSelector(type = type, onSelect = { type = it })
+            }
+        }
 
         OperationCurrencySelector(
             currency = currency,
@@ -174,22 +199,41 @@ internal fun OperationEditorScreen(
             onOpenContextPicker = { contextSelection = contextSelection.openPicker() },
         )
 
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                .background(FluentTheme.colors.background.solid.base),
-            contentAlignment = Alignment.TopStart,
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                io.github.composefluent.component.TextField(
-                    value = concept,
-                    onValueChange = { concept = it },
+        // —— Notas (divulgación progresiva) ——
+        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                SectionHeading(text = AppStrings.Notas)
+                if (existing != null || concept.isNotBlank() || note.isNotBlank()) {
+                    Button(
+                        onClick = { showDetails = !showDetails },
+                    ) {
+                        Text(text = if (showDetails) AppStrings.VerMenos else AppStrings.MasDetalles)
+                    }
+                }
+            }
+            if (showDetails) {
+                SurfaceContainer(
                     modifier = Modifier.fillMaxWidth(),
-                )
-                io.github.composefluent.component.TextField(
-                    value = note,
-                    onValueChange = { note = it },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
-                )
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        io.github.composefluent.component.TextField(
+                            header = { Text(text = AppStrings.LabelConcepto) },
+                            value = concept,
+                            onValueChange = { concept = it },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        io.github.composefluent.component.TextField(
+                            header = { Text(text = AppStrings.LabelNota) },
+                            value = note,
+                            onValueChange = { note = it },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
+                        )
+                    }
+                }
             }
         }
 
@@ -202,6 +246,7 @@ internal fun OperationEditorScreen(
             }
         }
 
+        // —— Guardado: acción primaria ——
         Button(
             onClick = {
                 if (isValidAmount(amount) && amount.length <= FieldLimits.Importe
@@ -237,17 +282,16 @@ internal fun OperationEditorScreen(
         FluentDialog(
             visible = true,
             content = {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(text = AppStrings.DescartarCambios)
-                    Button(
-                        onClick = { viewModel.onAction(OperationAction.DiscardEditor) },
-                    ) {
-                        Text(text = AppStrings.Descartar)
-                    }
-                    Button(
-                        onClick = { viewModel.onAction(OperationAction.DismissDiscardPrompt) },
-                    ) {
-                        Text(text = AppStrings.SeguirEditando)
+                    Text(text = AppStrings.DescartarCambiosMensaje, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Button(onClick = { viewModel.onAction(OperationAction.DismissDiscardPrompt) }) {
+                            Text(text = AppStrings.SeguirEditando)
+                        }
+                        Button(onClick = { viewModel.onAction(OperationAction.DiscardEditor) }) {
+                            Text(text = AppStrings.Descartar)
+                        }
                     }
                 }
             },
@@ -270,20 +314,19 @@ internal fun OperationEditorScreen(
         FluentDialog(
             visible = true,
             content = {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(text = AppStrings.EliminarOperacion)
-                    Button(
-                        onClick = {
-                            showDeleteConfirm = false
-                            viewModel.onAction(OperationAction.Delete(existing.id))
-                        },
-                    ) {
-                        Text(text = AppStrings.Eliminar)
-                    }
-                    Button(
-                        onClick = { showDeleteConfirm = false },
-                    ) {
-                        Text(text = AppStrings.Cancelar)
+                    Text(text = AppStrings.irreversibleActionWarning, style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Button(onClick = { showDeleteConfirm = false }) { Text(text = AppStrings.Cancelar) }
+                        Button(
+                            onClick = {
+                                showDeleteConfirm = false
+                                viewModel.onAction(OperationAction.Delete(existing.id))
+                            },
+                        ) {
+                            Text(text = AppStrings.Eliminar)
+                        }
                     }
                 }
             },
@@ -294,25 +337,24 @@ internal fun OperationEditorScreen(
         FluentDialog(
             visible = true,
             content = {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(text = AppStrings.changeOperationWithReceipts)
-                    Button(
-                        onClick = {
-                            showSensitiveConfirm = false
-                            viewModel.onAction(
-                                OperationAction.Update(
-                                    buildCandidate(occurredAtMillis),
-                                    confirmedSensitiveChange = true,
-                                ),
-                            )
-                        },
-                    ) {
-                        Text(text = AppStrings.GuardarCambio)
-                    }
-                    Button(
-                        onClick = { showSensitiveConfirm = false },
-                    ) {
-                        Text(text = AppStrings.Cancelar)
+                    Text(text = AppStrings.sensitiveChangeWarning, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Button(onClick = { showSensitiveConfirm = false }) { Text(text = AppStrings.Cancelar) }
+                        Button(
+                            onClick = {
+                                showSensitiveConfirm = false
+                                viewModel.onAction(
+                                    OperationAction.Update(
+                                        buildCandidate(occurredAtMillis),
+                                        confirmedSensitiveChange = true,
+                                    ),
+                                )
+                            },
+                        ) {
+                            Text(text = AppStrings.GuardarCambio)
+                        }
                     }
                 }
             },

@@ -1,13 +1,16 @@
 package com.agendaqr.destinations.presentation
 import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Info
+import io.github.composefluent.icons.regular.CheckmarkCircle
+import io.github.composefluent.icons.regular.AlertUrgent
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -17,19 +20,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.ImportBatch
 import com.agendaqr.destinations.domain.ImportCandidate
 import com.agendaqr.destinations.domain.ImportKind
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
-import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
-import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.ProgressBar
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.CheckmarkCircle
@@ -47,33 +48,32 @@ internal fun BatchResultContent(
         val recognized = batch.uniqueRecognized.size
         val fraction = (recognized.toFloat() / total.toFloat()).coerceIn(0f, 1f)
         Column(modifier = Modifier.fillMaxWidth()) {
-            Text(text = AppStrings.Guardando)
+            Text(text = AppStrings.Guardando, style = FluentTheme.typography.body)
             ProgressBar(progress = fraction)
         }
+        return
     }
+
     Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (batch.uniqueRecognized.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(imageVector = Icons.Regular.CheckmarkCircle, contentDescription = null)
-                Text(text = AppStrings.Reconocidos)
-                Text(text = batch.uniqueRecognized.size.toString())
+                Text(text = AppStrings.Reconocidos, style = FluentTheme.typography.bodyStrong)
+                Text(text = batch.uniqueRecognized.size.toString(), style = FluentTheme.typography.body)
             }
         }
         if (batch.duplicates.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(imageVector = Icons.Regular.AlertUrgent, contentDescription = null)
-                Text(text = AppStrings.PosiblesDuplicados)
-                Text(text = batch.duplicates.size.toString())
+                Text(text = AppStrings.PosiblesDuplicados, style = FluentTheme.typography.bodyStrong)
+                Text(text = batch.duplicates.size.toString(), style = FluentTheme.typography.body)
             }
         }
         if (batch.unknown.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(imageVector = Icons.Regular.Info, contentDescription = null)
-                Text(text = AppStrings.PendientesDeRevision)
-                Text(text = batch.unknown.size.toString())
+                Text(text = AppStrings.PendientesDeRevision, style = FluentTheme.typography.bodyStrong)
+                Text(text = batch.unknown.size.toString(), style = FluentTheme.typography.body)
             }
         }
         if (batch.pendingItems().isNotEmpty()) {
@@ -106,13 +106,29 @@ internal fun BatchReviewContent(
 
     Column(modifier = Modifier.fillMaxWidth()) {
         if (showFilter) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Button(onClick = { filterIndex = 0 }) { Text(text = AppStrings.Todos) }
-                Button(onClick = { filterIndex = 1 }) { Text(text = AppStrings.PosiblesDuplicados) }
-                Button(onClick = { filterIndex = 2 }) { Text(text = AppStrings.PendientesDeRevision) }
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                SelectedSegmentButton(
+                    checked = filterIndex == 0,
+                    onCheckedChanged = { filterIndex = 0 },
+                    text = { Text(text = AppStrings.Todos) },
+                )
+                SelectedSegmentButton(
+                    checked = filterIndex == 1,
+                    onCheckedChanged = { filterIndex = 1 },
+                    text = { Text(text = AppStrings.PosiblesDuplicados) },
+                )
+                SelectedSegmentButton(
+                    checked = filterIndex == 2,
+                    onCheckedChanged = { filterIndex = 2 },
+                    text = { Text(text = AppStrings.PendientesDeRevision) },
+                )
             }
         }
-        Text(text = AppStrings.ElementosQueNecesitanRevision + " (" + filtered.size + ")")
+        Text(
+            text = AppStrings.ElementosQueNecesitanRevision + " (" + filtered.size + ")",
+            style = FluentTheme.typography.bodyStrong,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+        )
         Column(modifier = Modifier.fillMaxWidth().testTag("list-body")) {
             filtered.forEachIndexed { index, candidate ->
                 PendingItemCell(candidate, batch, onAction, isSaving, index, index < filtered.lastIndex)
@@ -133,83 +149,107 @@ internal fun PendingItemCell(
     val isDuplicate = batch.duplicates.any { it.id == candidate.id }
     var showDiscardConfirm by remember(candidate.id) { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(text = pendingItemName(candidate, index))
-            Text(
-                text = if (isDuplicate) AppStrings.PosibleDuplicado else AppStrings.PendienteDeRevision,
-                modifier = Modifier.semantics { contentDescription = if (isDuplicate) AppStrings.PosibleDuplicado else AppStrings.PendienteDeRevision },
-            )
-            Text(
-                text = if (candidate.displayName?.isNotBlank() == true) {
-                    (candidate.extension?.let { AppStrings.ArchivoPrefijo + it + " · " } ?: "") + when (candidate.kind) {
-                        ImportKind.QR -> "QR"
-                        ImportKind.COMPROBANTE -> "comprobante"
-                        ImportKind.DESCONOCIDO -> "sin clasificar"
-                    }
-                } else {
-                    when {
-                        isDuplicate -> AppStrings.elementoYaGuardado
-                        candidate.kind == ImportKind.DESCONOCIDO -> AppStrings.elementoSinClasificar
-                        else -> AppStrings.elementoPendienteRevision
-                    }
+        SurfaceContainer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .semantics {
+                    if (isDuplicate) contentDescription = AppStrings.PosibleDuplicado
                 },
-            )
-            if (isDuplicate) {
-                Button(
-                    onClick = { onAction(ImportBatchAction.ViewExisting(candidate.id)) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(text = pendingItemName(candidate, index), style = FluentTheme.typography.title)
+                Text(
+                    text = if (isDuplicate) AppStrings.PosibleDuplicado else AppStrings.PendienteDeRevision,
+                    style = FluentTheme.typography.body,
+                    color = if (isDuplicate) FluentTheme.colors.system.attention else FluentTheme.colors.text.text.secondary,
+                )
+                Text(
+                    text = if (candidate.displayName?.isNotBlank() == true) {
+                        (candidate.extension?.let { AppStrings.ArchivoPrefijo + it + " · " } ?: "") + when (candidate.kind) {
+                            ImportKind.QR -> "QR"
+                            ImportKind.COMPROBANTE -> AppStrings.Comprobante
+                            ImportKind.DESCONOCIDO -> AppStrings.elementoSinClasificar
+                        }
+                    } else {
+                        when {
+                            isDuplicate -> AppStrings.elementoYaGuardado
+                            candidate.kind == ImportKind.DESCONOCIDO -> AppStrings.elementoSinClasificar
+                            else -> AppStrings.elementoPendienteRevision
+                        }
+                    },
+                    style = FluentTheme.typography.caption,
+                    color = FluentTheme.colors.text.text.secondary,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(text = AppStrings.VerExistente)
-                }
-            } else {
-                Button(
-                    onClick = { onAction(ImportBatchAction.RetryCandidate(candidate.id)) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) {
-                    Text(text = AppStrings.ReintentarClasificacion)
-                }
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (isDuplicate) {
+                    if (isDuplicate) {
+                        Button(
+                            onClick = { onAction(ImportBatchAction.ViewExisting(candidate.id)) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text(text = AppStrings.VerExistente)
+                        }
+                    } else {
+                        Button(
+                            onClick = { onAction(ImportBatchAction.RetryCandidate(candidate.id)) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        ) {
+                            Text(text = AppStrings.ReintentarClasificacion)
+                        }
+                    }
                     Button(
-                        onClick = { onAction(ImportBatchAction.SaveDuplicateAnyway(candidate.id)) },
+                        onClick = {
+                            if (isDuplicate) {
+                                onAction(ImportBatchAction.SaveDuplicateAnyway(candidate.id))
+                            } else {
+                                showDiscardConfirm = true
+                            }
+                        },
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text(text = AppStrings.GuardarDeTodosModos)
                     }
-                }
-                Button(
-                    onClick = {
-                        if (isDuplicate) {
-                            onAction(ImportBatchAction.DiscardCandidate(candidate.id))
-                        } else {
-                            showDiscardConfirm = true
-                        }
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) {
-                    Text(text = AppStrings.Descartar)
+                    Button(
+                        onClick = {
+                            if (isDuplicate) {
+                                onAction(ImportBatchAction.DiscardCandidate(candidate.id))
+                            } else {
+                                showDiscardConfirm = true
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                    ) {
+                        Text(text = AppStrings.Descartar)
+                    }
                 }
             }
         }
+        if (showDivider) {
+            androidx.compose.foundation.layout.Spacer(
+                modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
+            )
+        }
     }
+
     if (showDiscardConfirm) {
         FluentDialog(
             visible = true,
             content = {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(text = AppStrings.descartarElementoWarning)
-                    Button(onClick = {
-                        showDiscardConfirm = false
-                        onAction(ImportBatchAction.DiscardCandidate(candidate.id))
-                    }) {
-                        Text(text = AppStrings.descartarElementoConfirmar)
-                    }
-                    Button(onClick = { showDiscardConfirm = false }) {
-                        Text(text = AppStrings.Cancelar)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        Button(onClick = { showDiscardConfirm = false }) {
+                            Text(text = AppStrings.Cancelar)
+                        }
+                        Button(onClick = {
+                            showDiscardConfirm = false
+                            onAction(ImportBatchAction.DiscardCandidate(candidate.id))
+                        }) {
+                            Text(text = AppStrings.descartarElementoConfirmar)
+                        }
                     }
                 }
             },

@@ -1,18 +1,19 @@
 package com.agendaqr.destinations.presentation
-import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,12 +34,11 @@ import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SegmentedControl
-import io.github.composefluent.component.SegmentedButton
 import io.github.composefluent.component.Text
+import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.Search
-import io.github.composefluent.icons.regular.Star
-
+import io.github.composefluent.icons.regular.StarEdit
 @Composable
 fun DestinationsScreen(
     state: DestinationsUiState,
@@ -63,18 +63,14 @@ fun DestinationsScreen(
     val favorites = state.favorites
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Header
-        Text(text = AppStrings.Inicio, style = FluentTheme.typography.title, modifier = Modifier.semantics { heading() })
-        if (selectionMode) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = "${selectedIds.size} ${AppStrings.Seleccionados}")
-                Button(onClick = { selectedIds = emptySet() }) {
-                    Text(text = AppStrings.CerrarSeleccion)
-                }
-            }
-        }
+        // —— Encabezado editorial: identidad y jerarquía ——
+        ScreenHeader(
+            title = AppStrings.Inicio,
+            leadIn = AppStrings.AlmacenamientoLocal,
+            onBack = null,
+        )
 
-        // Error banner
+        // —— Banner de error integrado en la composición ——
         state.error?.let { error ->
             val (bannerAction, bannerDismiss) = error.bannerActions(
                 onRetry = { onAction(DestinationAction.RetryFailed) },
@@ -97,34 +93,70 @@ fun DestinationsScreen(
             )
         }
 
-        LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            // Icons.Regular.Search button
-            itemsIndexed(listOf(Unit)) { _, _ ->
+        // —— Modo selección: barra de acciones superior ——
+        if (selectionMode) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "${selectedIds.size} ${AppStrings.Seleccionados}",
+                    style = FluentTheme.typography.bodyStrong,
+                )
+                Button(onClick = { selectedIds = emptySet() }) {
+                    Text(text = AppStrings.CerrarSeleccion)
+                }
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            // —— Entrada de búsqueda prominente (abre la búsqueda global) ——
+            item {
                 Button(
                     onClick = onOpenSearch,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).primaryButtonSemantics(),
                 ) {
-                    Text(text = AppStrings.BuscarEnAgendaQr)
-                }
-            }
-
-            // Quick actions
-            itemsIndexed(listOf(Unit)) { _, _ ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Button(onClick = onScanQr, modifier = Modifier.weight(1f).heightIn(min = 48.dp).primaryButtonSemantics()) {
-                        Text(text = AppStrings.TraerQr)
-                    }
-                    Button(onClick = onRegisterOperation, modifier = Modifier.weight(1f).heightIn(min = 48.dp).primaryButtonSemantics()) {
-                        Text(text = AppStrings.RegistrarOperacion)
-                    }
-                    Button(onClick = { showCreateContext = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).primaryButtonSemantics()) {
-                        Text(text = AppStrings.CrearContexto)
+                    Row(
+                        modifier = Modifier,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(imageVector = Icons.Regular.Search, contentDescription = null)
+                        Text(text = AppStrings.BuscarEnAgendaQr, style = FluentTheme.typography.body)
                     }
                 }
             }
 
-            // Segmented filter
-            itemsIndexed(listOf(Unit)) { _, _ ->
+            // —— Acciones rápidas organizadas y compactas ——
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    QuickAction(
+                        label = AppStrings.TraerQr,
+                        onClick = onScanQr,
+                        fraction = 1f / 3f,
+                    )
+                    QuickAction(
+                        label = AppStrings.RegistrarOperacion,
+                        onClick = onRegisterOperation,
+                        fraction = 1f / 3f,
+                    )
+                    QuickAction(
+                        label = AppStrings.CrearContexto,
+                        onClick = { showCreateContext = true },
+                        fraction = 1f / 3f,
+                    )
+                }
+            }
+
+            // —— Filtro Todos / Favoritos integrado visualmente ——
+            item {
                 SegmentedControl(
                     modifier = Modifier.fillMaxWidth(),
                     content = {
@@ -136,82 +168,78 @@ fun DestinationsScreen(
                         SelectedSegmentButton(
                             checked = state.favoriteOnly,
                             onCheckedChanged = { onAction(DestinationAction.SetFavoritesOnly(true)) },
-                            icon = { Icon(imageVector = Icons.Regular.Star, contentDescription = null) },
+                            icon = { Icon(imageVector = Icons.Regular.StarEdit, contentDescription = null) },
                             text = { Text(text = AppStrings.Favoritos) },
                         )
                     },
                 )
             }
 
-            // Favorites carousel
-            if (state.showsFavoritesCarousel) {
+            // —— Favoritos como contenido destacado ——
+            if (state.showsFavoritesCarousel && favorites.isNotEmpty()) {
+                item {
+                    SectionHeading(text = AppStrings.Favoritos)
+                }
                 itemsIndexed(favorites) { _, destination ->
-                    Box(
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-                            .background(FluentTheme.colors.background.solid.base),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
-                            Text(text = destination.name.ifBlank { AppStrings.SinNombre }, modifier = Modifier.weight(1f))
-                        }
-                    }
+                    DestinationFavoriteCard(
+                        destination = destination,
+                        onClick = { onAction(DestinationAction.Open(destination.id)) },
+                        onToggleFavorite = { onAction(DestinationAction.ToggleFavorite(destination)) },
+                        isFavorite = destination.favorite,
+                    )
                 }
             }
 
-            // Destination list
+            // —— Lista de destinos ——
             val showsLowerSection = state.isLoading || state.destinations.isEmpty() || state.favoriteOnly || state.hasOtherDestinations || state.query.isNotBlank()
             if (showsLowerSection) {
                 if (state.isLoading) {
-                    itemsIndexed(listOf(Unit)) { _, _ ->
-                        ProgressRing(modifier = Modifier.size(24.dp))
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            ProgressRing(modifier = Modifier.size(20.dp))
+                            Text(text = AppStrings.Cargando, style = FluentTheme.typography.body)
+                        }
                     }
                 } else if (state.destinations.isEmpty() && state.query.isBlank() && !state.favoriteOnly) {
-                    itemsIndexed(listOf(Unit)) { _, _ ->
-                        Column(
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
-                            Text(text = AppStrings.AunNoHayDestinos)
-                            Button(onClick = onScanQr) {
-                                Text(text = AppStrings.TraerQr)
-                            }
-                        }
+                    item {
+                        EmptyState(
+                            imageVector = Icons.Regular.QrCode,
+                            title = AppStrings.AunNoHayDestinos,
+                            description = AppStrings.emptyDestinationsHint,
+                            primaryAction = onScanQr,
+                            primaryLabel = AppStrings.TraerQr,
+                        )
                     }
                 } else if (state.visibleDestinations.isEmpty()) {
-                    itemsIndexed(listOf(Unit)) { _, _ ->
-                        Column(
-                            modifier = Modifier.weight(1f).fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
-                            if (state.favoriteOnly && state.query.isBlank()) {
-                                Text(text = AppStrings.AunNoHayFavoritos)
-                                Text(text = AppStrings.MarcaUnDestinoConEstrella)
-                                Button(onClick = { onAction(DestinationAction.SetFavoritesOnly(false)) }) {
-                                    Text(text = AppStrings.VerTodos)
-                                }
+                    item {
+                        EmptyState(
+                            imageVector = Icons.Regular.Search,
+                            title = if (state.favoriteOnly && state.query.isBlank()) AppStrings.AunNoHayFavoritos else AppStrings.NoSeEncontraronDestinos,
+                            description = if (state.favoriteOnly && state.query.isBlank()) {
+                                AppStrings.MarcaUnDestinoConEstrella
                             } else {
-                                Text(text = AppStrings.NoSeEncontraronDestinos)
-                                Text(text = AppStrings.PruebaConOtraBusquedaOLimpia)
-                                Button(onClick = { onAction(DestinationAction.Search("")) }) {
-                                    Text(text = AppStrings.LimpiarBusqueda)
-                                }
-                            }
-                        }
+                                AppStrings.PruebaConOtraBusquedaOLimpia
+                            },
+                            primaryAction = if (state.favoriteOnly && state.query.isBlank()) {
+                                { onAction(DestinationAction.SetFavoritesOnly(false)) }
+                            } else {
+                                { onAction(DestinationAction.Search("")) }
+                            },
+                            primaryLabel = if (state.favoriteOnly && state.query.isBlank()) {
+                                AppStrings.VerTodos
+                            } else {
+                                AppStrings.LimpiarBusqueda
+                            },
+                        )
                     }
                 } else {
                     item {
-                        Text(
+                        SectionHeading(
                             text = if (state.showsFavoritesCarousel) AppStrings.OtrosDestinos else AppStrings.TodosLosDestinos,
-                            style = FluentTheme.typography.title,
-                            modifier = Modifier.semantics { heading() },
                         )
                     }
                     itemsIndexed(paged) { index, destination ->
@@ -225,10 +253,11 @@ fun DestinationsScreen(
                             onLongClick = if (selectionMode) null else { { selectedIds = selectedIds + destination.id } },
                             onLongClickLabel = AppStrings.SeleccionarDestino,
                             swipeEnabled = !selectionMode,
+                            isFavorite = destination.favorite,
                         )
                     }
                     if (paged.size < state.visibleDestinations.size) {
-                        itemsIndexed(listOf(Unit)) { _, _ ->
+                        item {
                             Button(
                                 onClick = { visibleCount = (visibleCount + 50).coerceAtMost(state.visibleDestinations.size) },
                                 modifier = Modifier.fillMaxWidth(),
@@ -256,14 +285,22 @@ fun DestinationsScreen(
         FluentDialog(
             visible = true,
             content = {
-                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(text = dest.name.ifBlank { AppStrings.SinNombre })
-                    Text(text = AppStrings.irreversibleActionWarning)
-                    Button(onClick = { onAction(DestinationAction.Delete(dest.id)); destinationToDelete = null }) {
-                        Text(text = AppStrings.Eliminar)
-                    }
-                    Button(onClick = { destinationToDelete = null }) {
-                        Text(text = AppStrings.Cancelar)
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(text = AppStrings.EliminarDestino)
+                    Text(text = dest.name.ifBlank { AppStrings.SinNombre }, style = FluentTheme.typography.bodyStrong)
+                    Text(text = AppStrings.irreversibleActionWarning, style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        Button(onClick = { destinationToDelete = null }) {
+                            Text(text = AppStrings.Cancelar)
+                        }
+                        Button(
+                            onClick = { onAction(DestinationAction.Delete(dest.id)); destinationToDelete = null },
+                        ) {
+                            Text(text = AppStrings.Eliminar)
+                        }
                     }
                 }
             },
@@ -275,23 +312,78 @@ fun DestinationsScreen(
         FluentDialog(
             visible = true,
             content = {
-                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(text = AppStrings.irreversibleActionWarning)
-                    selectedIds.map { id -> state.visibleDestinations.firstOrNull { it.id == id }?.name.orEmpty().ifBlank { AppStrings.SinNombre } }.forEach {
-                        Text(text = "• $it")
-                    }
-                    Button(onClick = {
-                        selectedIds.toList().forEach { id -> onAction(DestinationAction.Delete(id)) }
-                        selectedIds = emptySet()
-                        confirmarEliminarLote = false
-                    }) {
-                        Text(text = AppStrings.Eliminar)
-                    }
-                    Button(onClick = { confirmarEliminarLote = false }) {
-                        Text(text = AppStrings.Cancelar)
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(text = AppStrings.EliminarDestino)
+                    Text(text = "${selectedIds.size} $plural", style = FluentTheme.typography.bodyStrong)
+                    Text(text = AppStrings.irreversibleActionWarning, style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        Button(onClick = { confirmarEliminarLote = false }) {
+                            Text(text = AppStrings.Cancelar)
+                        }
+                        Button(
+                            onClick = {
+                                selectedIds.toList().forEach { id -> onAction(DestinationAction.Delete(id)) }
+                                selectedIds = emptySet()
+                                confirmarEliminarLote = false
+                            },
+                        ) {
+                            Text(text = AppStrings.Eliminar)
+                        }
                     }
                 }
             },
         )
+    }
+}
+
+/** Acción rápida compacta: botón de texto directo (clic por etiqueta) distribuido por fracción. */
+@Composable
+private fun QuickAction(
+    label: String,
+    onClick: () -> Unit,
+    fraction: Float,
+) {
+    Box(
+        modifier = Modifier.fillMaxWidth(fraction),
+        contentAlignment = Alignment.Center,
+    ) {
+        Button(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).primaryButtonSemantics(),
+        ) {
+            Text(text = label, style = FluentTheme.typography.body)
+        }
+    }
+}
+
+/** Tarjeta de favorito destacada en el carrusel de inicio. */
+@Composable
+private fun DestinationFavoriteCard(
+    destination: Destination,
+    onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
+    isFavorite: Boolean,
+) {
+    SurfaceContainer(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = destination.name.ifBlank { AppStrings.SinNombre },
+                    style = FluentTheme.typography.title,
+                )
+                destinationSubtitle(destination)?.let {
+                    Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
+                }
+            }
+            FavoriteBadge(isFavorite = isFavorite, onClick = onToggleFavorite)
+        }
     }
 }

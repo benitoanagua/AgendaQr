@@ -3,11 +3,10 @@ import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Context
 import com.agendaqr.destinations.domain.Destination
@@ -39,6 +40,7 @@ import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
 import io.github.composefluent.icons.regular.AppFolder
 import io.github.composefluent.icons.regular.QrCode
+import io.github.composefluent.icons.regular.StarEdit
 
 @Composable
 fun DestinationEditorScreen(
@@ -76,79 +78,124 @@ fun DestinationEditorScreen(
         note.length > FieldLimits.Nota
 
     Column(modifier = Modifier.fillMaxSize()) {
-      Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-        BackButton(AppStrings.Volver, onBack)
-        Text(
-            text = if (isNew) AppStrings.CrearDestino else AppStrings.EditarDestino,
-            style = FluentTheme.typography.title,
-        )
-
-        error?.let { err ->
-            io.github.composefluent.component.InfoBar(
-                title = { Text(text = err.display()) },
-                message = { Text(text = "") },
-                closeAction = { onClearError() },
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            // —— Encabezado ——
+            ScreenHeader(
+                title = if (isNew) AppStrings.CrearDestino else AppStrings.EditarDestino,
+                leadIn = if (isNew) AppStrings.EditaElDestinoParaImportar else AppStrings.IntegridadHistorica,
+                onBack = onBack,
             )
-        }
 
-        QrImportControls(onResult = { result ->
-            when {
-                result.assets.size > 1 -> onImportMany(result.assets)
-                result.assets.size == 1 -> qr = result.assets.first()
+            error?.let { err ->
+                io.github.composefluent.component.InfoBar(
+                    title = { Text(text = err.display()) },
+                    message = { Text(text = "") },
+                    closeAction = { onClearError() },
+                )
             }
-        })
-        if (qr.encoded.isNotBlank()) {
-            Box(
-                modifier = Modifier.padding(vertical = 8.dp)
-                    .fillMaxWidth()
-                    .background(FluentTheme.colors.background.solid.base),
-                contentAlignment = Alignment.Center,
-            ) {
-                Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
+
+            // —— Incorporación del QR con previsualización real ——
+            QrImportControls(onResult = { result ->
+                when {
+                    result.assets.size > 1 -> onImportMany(result.assets)
+                    result.assets.size == 1 -> qr = result.assets.first()
+                }
+            })
+            if (qr.encoded.isNotBlank()) {
+                SurfaceContainer(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        QrAssetPreview(qr = qr, size = 160.dp)
+                        Text(
+                            text = qr.content?.takeIf { it.isNotBlank() } ?: AppStrings.Qr,
+                            style = FluentTheme.typography.caption,
+                            color = FluentTheme.colors.text.text.secondary,
+                            maxLines = 2,
+                        )
+                    }
                 }
             }
-        } else if (qrError) {
-            Text(text = AppStrings.FaltaElCodigoQrUsa, style = FluentTheme.typography.caption)
-        }
 
-        TextField(
-            header = { Text(text = AppStrings.LabelNombre) },
-            value = name,
-            onValueChange = { name = it },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        TextField(
-            header = { Text(text = AppStrings.Categoria) },
-            value = category,
-            onValueChange = { category = it },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(imageVector = Icons.Regular.AppFolder, contentDescription = null)
-            Text(
-                text = selection.contextId?.let { id ->
-                    AppStrings.ParaContextoElegido +
-                        (contexts.firstOrNull { it.id == id }?.name ?: AppStrings.ContextoGenerico)
-                } ?: AppStrings.ParaElegirContexto,
+            // —— Nombre ——
+            TextField(
+                header = { Text(text = AppStrings.LabelNombre) },
+                value = name,
+                onValueChange = { name = it },
+                modifier = Modifier.fillMaxWidth(),
             )
-        }
-        TextField(
-            header = { Text(text = AppStrings.LabelNota) },
-            value = note,
-            onValueChange = { note = it },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
-        )
-        CheckBox(
-            checked = favorite,
-            label = AppStrings.MarcarComoFavorito,
-            onCheckStateChange = { newValue -> favorite = newValue },
-        )
+            if (nameError) {
+                Text(
+                    text = AppStrings.ElNombreEsObligatorio,
+                    style = FluentTheme.typography.caption,
+                    color = FluentTheme.colors.system.critical,
+                )
+            }
 
-      }
+            // —— Categoría ——
+            TextField(
+                header = { Text(text = AppStrings.Categoria) },
+                value = category,
+                onValueChange = { category = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            // —— Contexto (valor seleccionado reconocible) ——
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(imageVector = Icons.Regular.AppFolder, contentDescription = null, modifier = Modifier.size(16.dp))
+                Text(
+                    text = selection.contextId?.let { id ->
+                        AppStrings.ParaContextoElegido +
+                            (contexts.firstOrNull { it.id == id }?.name ?: AppStrings.ContextoGenerico)
+                    } ?: AppStrings.ParaElegirContexto,
+                    modifier = Modifier.weight(1f).padding(start = 8.dp),
+                )
+            }
+
+            // —— Nota ——
+            TextField(
+                header = { Text(text = AppStrings.LabelNota) },
+                value = note,
+                onValueChange = { note = it },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 100.dp),
+            )
+
+            // —— Favorito ——
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CheckBox(
+                    checked = favorite,
+                    label = AppStrings.MarcarComoFavorito,
+                    enabled = true,
+                    onCheckStateChange = { newValue -> favorite = newValue },
+                )
+            }
+
+            if (qrError) {
+                Text(
+                    text = AppStrings.FaltaElCodigoQrUsa,
+                    style = FluentTheme.typography.caption,
+                    color = FluentTheme.colors.system.critical,
+                )
+            }
+            if (overLimits && !nameError && !qrError) {
+                Text(
+                    text = AppStrings.Limpiar,
+                    style = FluentTheme.typography.caption,
+                    color = FluentTheme.colors.system.critical,
+                )
+            }
+        }
+
+        // —— Guardado (acción primaria, anclada abajo) ——
         Button(
             onClick = {
                 submitted = true

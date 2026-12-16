@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
@@ -35,8 +36,8 @@ internal fun OperationCurrencySelector(
     onCurrencyChange: (String) -> Unit,
     onCustomOpenChange: (Boolean) -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = AppStrings.LabelMoneda, style = FluentTheme.typography.title)
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeading(text = AppStrings.LabelMoneda)
         io.github.composefluent.component.SegmentedControl(
             modifier = Modifier.fillMaxWidth(),
             content = {
@@ -85,8 +86,8 @@ internal fun OperationDetailsSection(
     contextSelection: ContextSelection,
     onOpenContextPicker: () -> Unit,
 ) {
-    Text(text = AppStrings.DetallesDeLaActividad, style = FluentTheme.typography.title)
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeading(text = AppStrings.DetallesDeLaActividad)
         io.github.composefluent.component.TextField(
             header = { Text(text = AppStrings.LabelPersonaOEntidad) },
             value = person,
@@ -113,11 +114,12 @@ internal fun OperationDetailsSection(
             modifier = Modifier.padding(vertical = 4.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
+            Icon(imageVector = Icons.Regular.QrCode, contentDescription = null, modifier = Modifier.size(16.dp))
             Text(
                 text = contextSelection.contextId?.let { id ->
                     AppStrings.ParaContextoElegido + (contexts.firstOrNull { it.id == id }?.name ?: AppStrings.ContextoGenerico)
                 } ?: AppStrings.ParaElegirContexto,
+                modifier = Modifier.weight(1f).padding(start = 8.dp),
             )
         }
     }
