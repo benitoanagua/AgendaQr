@@ -60,6 +60,9 @@ tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     val capture = providers.gradleProperty("agendaqr.capture").orNull == "true"
     systemProperty("agendaqr.capture", capture.toString())
     if (capture) {
+        // Solo LayoutReferenceTest produce la galería estricta (ADR-0007):
+        // acotar la ejecución evita arrastrar el resto de la suite.
+        filter { includeTestsMatching("com.agendaqr.destinations.presentation.LayoutReferenceTest") }
         systemProperty("roborazzi.test.record", "true")
         // Regeneración explícita: con el flag la suite corre siempre fresca
         // (los PNG son efectos laterales que Gradle no rastrea) y tras
@@ -87,6 +90,15 @@ tasks.register("cleanCaptureGalleries") {
         layout.projectDirectory.dir("build/captures/gallery").asFile
             .listFiles()?.forEach { if (it.isFile) it.delete() }
     }
+}
+
+// Solo LayoutReferenceTest produce la galería estricta (ADR-0007): acotar
+// la ejecución evita arrastrar el resto de la suite al generar capturas.
+tasks.register<org.gradle.api.tasks.testing.Test>("captureLayoutReferenceTest") {
+    val testSourceSet = sourceSets.getByName("androidUnitTest")
+    testClassesDirs = testSourceSet.output.classesDirs
+    classpath = testSourceSet.runtimeClasspath
+    filter { includeTestsMatching("com.agendaqr.destinations.presentation.LayoutReferenceTest") }
 }
 
 tasks.register("captureScreenshots") {

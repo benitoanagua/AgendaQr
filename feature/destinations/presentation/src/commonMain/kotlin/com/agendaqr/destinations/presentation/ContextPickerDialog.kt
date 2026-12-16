@@ -19,10 +19,14 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.background
+import io.github.composefluent.FluentTheme
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Context
 import com.agendaqr.destinations.domain.FieldLimits
-import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.Icon
@@ -74,7 +78,8 @@ internal fun ContextPickerDialog(
     var note by remember { mutableStateOf("") }
     var showCreateFields by remember { mutableStateOf(false) }
 
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Column(modifier = Modifier.fillMaxWidth(0.9f).testTag("aq-modal-pane").background(FluentTheme.colors.background.solid.base).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(text = AppStrings.SeleccionarContexto)
         if (contexts.isNotEmpty()) {
             Text(text = AppStrings.ContextosExistentes)
@@ -118,5 +123,6 @@ internal fun ContextPickerDialog(
         Button(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
             Text(text = AppStrings.Cancelar)
         }
+    }
     }
 }

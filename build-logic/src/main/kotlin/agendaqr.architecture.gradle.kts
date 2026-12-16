@@ -255,6 +255,106 @@ tasks.register("generateScreenContractDoc") {
     }
 }
 
+val captureManifestPath = "build/captures/manifest.json"
+
+val captureSourceTest =
+    "feature/destinations/presentation/src/androidUnitTest/kotlin/com/agendaqr/destinations/presentation/LayoutReferenceTest.kt"
+
+private fun jsonString(value: String): String =
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+fun renderCaptureManifest(artifacts: List<CaptureArtifact>, screens: List<ScreenContract>): String {
+    val bySurface = screens.associateBy { it.surface }
+    val entries = artifacts.sortedBy { it.relPath }.map { artifact ->
+        val name = artifact.name
+        val screen = bySurface[name.surface]
+        val required = screen != null && name.state in screen.captureStates
+        val density = "%.2f".format(artifact.widthPx.toDouble() / captureWidthDp)
+        val scenarioId = artifact.relPath.substringAfterLast('/').removeSuffix(".png")
+        val inclusion = if (required) "estado declarado en el contrato" else "revision adicional"
+        val fields = listOf(
+            "scenarioId" to jsonString(scenarioId),
+            "screen" to jsonString(screen?.id ?: ""),
+            "surface" to jsonString(name.surface),
+            "state" to jsonString(name.state),
+            "theme" to jsonString(name.theme),
+            "widthDp" to captureWidthDp.toString(),
+            "density" to density,
+            "widthPx" to artifact.widthPx.toString(),
+            "heightPx" to artifact.heightPx.toString(),
+            "sha256" to jsonString(artifact.sha256),
+            "required" to required.toString(),
+            "inclusionReason" to jsonString(inclusion),
+            "sourceTest" to jsonString(captureSourceTest),
+        )
+        val body = fields.joinToString(",\n") { (key, value) -> "      \"$key\": $value" }
+        "    {\n$body\n    }"
+    }
+    val configs = requiredCaptureConfigs.joinToString(", ") { jsonString(it) }
+    return buildString {
+        appendLine("{")
+        appendLine("  \"schema\": \"agendaqr.captures/6\",")
+        appendLine("  \"requiredConfigs\": [$configs],")
+        appendLine("  \"entryCount\": ${artifacts.size},")
+        appendLine("  \"entries\": [")
+        appendLine(entries.joinToString(",\n"))
+        appendLine("  ]")
+        appendLine("}")
+    }
+}
+
+tasks.register("generateCaptureManifest") {
+    group = "verification"
+    description = "Writes the on-demand capture manifest (build/captures/manifest.json) from existing PNGs."
+    doLast {
+        val (artifacts, malformed) = collectCaptureArtifacts()
+        malformed.forEach { logger.warn("generateCaptureManifest: artefacto malformado: $it") }
+        val target = file(captureManifestPath)
+        target.parentFile.mkdirs()
+        target.writeText(renderCaptureManifest(artifacts, ScreenContracts().all))
+        logger.lifecycle(
+            "generateCaptureManifest: wrote $captureManifestPath (${artifacts.size} capturas)",
+        )
+    }
+}
+
+tasks.named("generateCaptureManifest") {
+    mustRunAfter(":feature:destinations:presentation:captureScreenshots")
+}
+
+/**
+ * Galería estricta en un solo comando (ADR-0007): produce las capturas
+ * (tests con `-Pagendaqr.capture=true`), su manifiesto y el índice.
+ * Requiere el flag explícito; nada se versiona.
+ */
+tasks.register("captureGallery") {
+    group = "verification"
+    description = "Produces the strict per-surface gallery plus its manifest on demand (requires -Pagendaqr.capture=true)."
+    dependsOn(":feature:destinations:presentation:captureScreenshots", ":generateCaptureManifest")
+    doLast {
+        val (artifacts, malformed) = collectCaptureArtifacts()
+        malformed.forEach { logger.warn("captureGallery: artefacto malformado: $it") }
+        val byWidth = artifacts.groupBy { captureWidthDp }
+            .entries.sortedBy { it.key }
+            .joinToString { "${it.value.size} a ${it.key}dp" }
+        val byTheme = artifacts.groupBy { it.name.theme }
+            .entries.sortedBy { it.key }
+            .joinToString { "${it.value.size} en ${it.key}" }
+        logger.lifecycle(
+            "captureGallery: ${artifacts.size} capturas estrictas ($byWidth; $byTheme); " +
+                "manifiesto en $captureManifestPath",
+        )
+        val incomplete = captureViolations(artifacts, ScreenContracts().all)
+            .filter { it.startsWith("galeria-") || it.startsWith("captura-") || it.startsWith("galería-") }
+        if (incomplete.isNotEmpty()) {
+            throw GradleException(
+                "captureGallery: galería incompleta o inválida (${incomplete.size}):\n" +
+                    incomplete.take(40).joinToString("\n") { "  $it" },
+            )
+        }
+    }
+}
+
 tasks.register("verifyAgendaQrArchitecture") {
     group = "verification"
     dependsOn(

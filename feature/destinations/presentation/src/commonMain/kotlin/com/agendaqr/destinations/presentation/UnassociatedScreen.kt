@@ -49,7 +49,7 @@ internal fun UnassociatedScreen(
     var confirmarEliminarRecibo by remember { mutableStateOf(false) }
     val selectionMode = selectedReceiptIds.isNotEmpty()
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(FluentTheme.colors.background.solid.base)) {
         Text(text = AppStrings.ComprobantesSinAsociar, style = FluentTheme.typography.title)
         if (selectionMode) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

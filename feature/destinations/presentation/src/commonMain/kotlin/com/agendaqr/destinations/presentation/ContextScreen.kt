@@ -81,7 +81,7 @@ private fun ContextList(
     onBack: () -> Unit,
     onCreateContext: () -> Unit = {},
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(FluentTheme.colors.background.solid.base)) {
         state.error?.let { err ->
             InfoBar(
                 title = { Text(text = err.dataStatus) },
@@ -143,7 +143,7 @@ private fun ContextDetail(
     onOpenOperations: () -> Unit,
 ) {
     val contents = state.contents
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(FluentTheme.colors.background.solid.base)) {
         BackButton(AppStrings.Volver) { onAction(ContextAction.Back) }
         state.error?.let { err ->
             InfoBar(

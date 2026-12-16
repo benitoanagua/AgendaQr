@@ -15,6 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.resolveContextIconKey
 import io.github.composefluent.FluentTheme
@@ -46,7 +48,8 @@ internal fun ContextCreationDialog(
     var note by remember { mutableStateOf("") }
     var selectedIconKey by remember { mutableStateOf("folder") }
 
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Column(modifier = Modifier.fillMaxWidth(0.9f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TextField(
             header = { Text(text = AppStrings.Nombre) },
             value = name,
@@ -86,5 +89,6 @@ internal fun ContextCreationDialog(
                 Text(text = AppStrings.Crear)
             }
         }
+    }
     }
 }
