@@ -40,7 +40,6 @@ import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
-import io.github.composefluent.icons.regular.ChevronRight
 import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.SearchSquare
 import io.github.composefluent.icons.regular.StarEdit
@@ -184,7 +183,7 @@ private fun ContextRow(
             }
         }
         Icon(
-            imageVector = io.github.composefluent.icons.Icons.Regular.ChevronRight,
+            imageVector = Icons.Regular.ChevronRight,
             contentDescription = null,
             modifier = Modifier.size(20.dp),
         )
