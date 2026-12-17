@@ -50,7 +50,7 @@ fun ImportReviewScreen(
                 severity = io.github.composefluent.component.InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
                 action = {
-                    Button(onClick = onSaveAll) { Text(text = AppStrings.ErrorReintentar) }
+                    Button(onClick = onRetryError) { Text(text = AppStrings.ErrorReintentar) }
                 },
                 closeAction = {
                     Button(onClick = onClearError) { Text(text = AppStrings.Cerrar) }
