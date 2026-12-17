@@ -127,6 +127,7 @@ private fun ContextList(
                     title = AppStrings.SinContextos,
                     primaryAction = onCreateContext,
                     primaryLabel = AppStrings.CrearContexto,
+                    modifier = Modifier.weight(1f),
                 )
             }
             else -> {
