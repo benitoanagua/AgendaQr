@@ -1,7 +1,7 @@
 # ADR-0058 — Pull-to-refresh en Inicio (S01)
 
 **Estado:** ACEPTADO — 2026-12-08
-**Relacionado:** ADR-0016, ADR-0056, ADR-0063.
+**Relacionado:** ADR-0016, ADR-0056.
 
 ## Contexto
 

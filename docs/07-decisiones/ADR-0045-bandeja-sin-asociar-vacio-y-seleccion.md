@@ -1,7 +1,7 @@
 # ADR-0045 — Bandeja «sin asociar»: explicación del vacío y entrada al modo selección
 
 **Estado:** ACEPTADO — 2026-11-23 (decisión delegada: opción más convencional)
-**Relacionado:** ADR-0034, ADR-0063.
+**Relacionado:** ADR-0034.
 
 ## Contexto
 

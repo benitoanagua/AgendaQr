@@ -1,9 +1,9 @@
 # Agenda QR — Especificación UX/UI V1 congelada
 
-**Estado:** FROZEN — contrato funcional; dirección visual vigente en el Design System spec-first (ADR-0063)
+**Estado:** FROZEN — contrato funcional; dirección visual vigente en Compose Fluent UI.
 **Alcance:** contrato UX/UI conceptual; no es implementación Compose.
 
-**Alcance:** la composición de pantallas y la dirección visual se rigen por el contrato normativo vigente (ADR-0063). La intención, el modelo mental (§2), las reglas (§3), las reglas de negocio, el orden de los flujos, la navegación conceptual y su back stack, el contrato local-first, el copy funcional, la guía de voz (ADR-0008) y la accesibilidad (§11) permanecen congelados.
+**Alcance:** la composición de pantallas y la dirección visual se rigen por Compose Fluent UI (única autoridad visual) y el contrato normativo vigente. La intención, el modelo mental (§2), las reglas (§3), las reglas de negocio, el orden de los flujos, la navegación conceptual y su back stack, el contrato local-first, el copy funcional, la guía de voz (ADR-0008) y la accesibilidad (§11) permanecen congelados.
 
 ## 1. Contrato principal
 
@@ -285,12 +285,22 @@ Reglas vigentes:
   automática; el soporte hasta 200 % se conserva y se revisa manualmente
   (ADR-0007).
 
-## 12. Contrato visual — Design System spec-first (ADR-0063)
+## 12. Contrato visual — Compose Fluent UI
 
-> La intención, los flujos, el orden de navegación, el copy funcional y la recuperación permanecen congelados en esta especificación. Esta sección no define tokens ni anatomía visual.
+La dirección visual completa se rige por Compose Fluent UI (`io.github.compose-fluent:fluent:v0.1.0`, única autoridad visual). `FluentTheme` es el tema raíz y las pantallas componen directamente sus componentes oficiales. No se permiten estilos locales, `AqTheme`, `MaterialTheme`, componentes Material, wrappers genéricos ni valores visuales inventados.
 
-La dirección visual completa se rige por Compose Fluent UI (única autoridad visual): `FluentTheme` es el tema raíz y las pantallas componen directamente sus componentes oficiales. No se permiten estilos locales, componentes Material ni valores visuales inventados. Los campos que eligen una opción usan los controles de Fluent (p. ej. `ComboBox`).
+Ajustes móviles aplicados sobre Fluent (documentados en el código):
+
+- **Tema raíz:** `AgendaQrFluentRoot` envuelve la aplicación, resuelve claro/oscuro según el sistema, pinta el fondo del tema (`background.solid.base`) y aplica los insets seguros (`screenInsetsPadding`, `WindowInsets.safeDrawing`). Usa `compactMode = false` (densidad táctil, no de escritorio). Producción y la galería de capturas comparten esta raíz.
+- **Márgenes de pantalla:** 16 dp horizontales en las superficies; el encabezado `ScreenHeader` aplica su propio margen cuando la pantalla no lo hace (`padded = false` cuando el contenedor ya margina).
+- **Tipografía:** `title` (28 sp) solo para el título de la pantalla. Tarjetas y filas usan `bodyStrong` / `subtitle` (14–20 sp); texto secundario usa `caption` con `text.text.secondary`.
+- **Jerarquía de botones:** una sola acción principal visible por pantalla con variante de acento (`AccentButton`: Guardar / Guardar cambios, Crear, Crear contexto, Traer un QR en inicio vacío). `BackButton`, Cancelar, Ver Qr, Reintentar y descarte usan estilo sutil (`SubtleButton`). Las acciones destructivas (Eliminar) no usan acento principal y se distinguen en el diálogo de confirmación.
+- **Navegación inferior:** barra propia en las superficies raíz, con indicador de selección inequívoco (fondo de acento en la pestaña activa), `semantics { selected = ...; role = Role.Tab }` y objetivo táctil ≥ 48 dp.
+- **InfoBar:** severidad `Critical` para errores, `Success` y `Warning` según el caso, con título y descripción reales y margen horizontal de 16 dp.
+- **Divisores:** trazo `FluentTheme.colors.stroke.divider.default` (1 dp), nunca `Spacer` sin color.
+
+Los campos de selección usan los controles de Fluent (p. ej. `ComboBox`, `SegmentedControl`).
 
 La navegación, el back stack, las acciones y la intención por pantalla permanecen invariantes. Los cambios funcionales requieren una decisión UX explícita y actualización coordinada del contrato, el código y las pruebas.
 
-**UX/UI V1: FROZEN** para el contrato funcional. La autoridad visual es el Design System spec-first y puede perfeccionarse sin alterar intención, navegación ni reglas de producto.
+**UX/UI V1: FROZEN** para el contrato funcional. La autoridad visual es Compose Fluent UI y puede perfeccionarse sin alterar intención, navegación ni reglas de producto.

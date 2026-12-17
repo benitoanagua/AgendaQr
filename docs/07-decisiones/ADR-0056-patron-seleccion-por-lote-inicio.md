@@ -1,7 +1,7 @@
 # ADR-0056 — Patrón de selección por lote en Inicio (S01)
 
 **Estado:** ACEPTADO — 2026-12-08
-**Relacionado:** ADR-0034, ADR-0045, ADR-0063.
+**Relacionado:** ADR-0034, ADR-0045.
 
 ## Contexto
 

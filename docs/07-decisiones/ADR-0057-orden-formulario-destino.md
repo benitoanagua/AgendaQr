@@ -1,7 +1,7 @@
 # ADR-0057 — Orden del formulario de destino
 
 **Estado:** ACEPTADO — 2026-12-08
-**Relacionado:** ADR-0033, ADR-0056, ADR-0063.
+**Relacionado:** ADR-0033, ADR-0056.
 
 ## Contexto
 

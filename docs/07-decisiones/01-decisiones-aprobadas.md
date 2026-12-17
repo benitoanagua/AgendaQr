@@ -86,6 +86,6 @@ La implementación debe adaptarse al contrato UX/UI; un fallo de implementación
 
 La especificación UX/UI vigente define las composiciones autorizadas. Cualquier cambio de intención, navegación, jerarquía de acciones, back stack o gestos requiere una decisión de producto documentada y actualización coordinada del contrato, el código y las pruebas.
 
-## D-18 — Design System spec-first como sistema visual único
+## D-18 — Compose Fluent UI como sistema visual único
 
-El Design System spec-first es la autoridad de tokens, componentes, anatomía, geometría, estados, movimiento, iconografía y accesibilidad visual. La implementación es un puerto Kotlin/Compose en `core/ui`; Inter es la única sustitución por licencia. Las fuentes activas son `docs/05-design-system/README.md`, `TOKENS.md` y `COMPONENTS.md`. No se mantienen especificaciones visuales paralelas.
+Compose Fluent UI (`io.github.compose-fluent:fluent:v0.1.0`) es la autoridad visual única de Agenda QR: tokens, componentes, anatomía, geometría, estados, movimiento, iconografía y accesibilidad visual. Las pantallas componen directamente los componentes oficiales de `io.github.composefluent.component.*`. No existe un Design System propio, ni `AqTheme`, ni `MaterialTheme`, ni wrappers genéricos, ni Component Lab ni galería propia. La única envoltura documentada es `AgendaQrFluentRoot` (tema raíz, fondo e insets). No se mantienen especificaciones visuales paralelas.

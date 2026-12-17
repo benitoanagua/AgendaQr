@@ -1,7 +1,7 @@
 # ADR-0043 — Geometría del spec y contrato de layout
 
 **Estado:** ACEPTADO
-**Relacionado:** ADR-0063.
+**Relacionado:** contrato normativo §4 (geometría y escala).
 
 ## Contexto
 

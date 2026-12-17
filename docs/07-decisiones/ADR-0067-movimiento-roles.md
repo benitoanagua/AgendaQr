@@ -1,7 +1,7 @@
 # ADR-0067 — Roles de movimiento: entrada y salida
 
 **Estado:** ACEPTADO — 2026-12-09  
-**Relacionado:** ADR-0063, contrato normativo §4 (movimiento).
+**Relacionado:** contrato normativo §4 (movimiento).
 
 ## 1. Contexto
 

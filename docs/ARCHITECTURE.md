@@ -218,5 +218,5 @@ los hosts solo proporcionan capacidades nativas.
 - [ADR-0016](07-decisiones/ADR-0016-identidad-local-sin-cuenta.md): conserva las
   decisiones de perfil local y PIN; sus secciones de cuenta/nube quedaron
   supersedidas por ADR-0069.
-- [ADR-0063](07-decisiones/ADR-0063-diseno-sistema-spec-first.md): Design System
-  spec-first.
+- La dirección visual es Compose Fluent UI (única autoridad visual); no hay un
+  Design System propio ni tokens legacy.

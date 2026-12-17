@@ -45,25 +45,14 @@
 | [`07-decisiones/ADR-0037-capacidad-share-extension.md`](07-decisiones/ADR-0037-capacidad-share-extension.md) | Capacidad de plataforma para Share Extension |
 | [`07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md`](07-decisiones/ADR-0043-escala-espaciado-y-gate-de-geometria.md) | Geometría del spec y contrato de layout |
 | [`07-decisiones/ADR-0045-bandeja-sin-asociar-vacio-y-seleccion.md`](07-decisiones/ADR-0045-bandeja-sin-asociar-vacio-y-seleccion.md) | Bandeja sin asociar: vacío y pulsación larga |
-| [`07-decisiones/ADR-0049-component-lab-web-wasm.md`](07-decisiones/ADR-0049-component-lab-web-wasm.md) | Component Lab web (wasmJs) y `AqComponentRegistry` — **RETIRADO** |
-| [`07-decisiones/ADR-0051-switch-sin-halo-e-iconos-phosphor.md`](07-decisiones/ADR-0051-switch-sin-halo-e-iconos-phosphor.md) | Switch sin halo; Check/X Phosphor por defecto — **RETIRADO** |
-| [`07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md`](07-decisiones/ADR-0052-phosphor-catalogo-unico-de-iconos.md) | Phosphor como catálogo único de iconos — **RETIRADO** |
-| [`07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md`](07-decisiones/ADR-0053-configuracion-unica-componentes-lab-produccion.md) | Una configuración de componentes para Lab, galería y producción — **RETIRADO** |
-| [`07-decisiones/ADR-0054-switch-rectangulo-redondeado.md`](07-decisiones/ADR-0054-switch-rectangulo-redondeado.md) | `AqSwitch` rectangular redondeado (radio = alto/4) — **RETIRADO** |
-| [`07-decisiones/ADR-0055-switch-colores-segun-spec.md`](07-decisiones/ADR-0055-switch-colores-segun-spec.md) | Colores de `AqSwitch` según el spec y desviación de contraste — **RETIRADO** |
 | [`07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md`](07-decisiones/ADR-0056-patron-seleccion-por-lote-inicio.md) | Selección por lote en Inicio |
 | [`07-decisiones/ADR-0057-orden-formulario-destino.md`](07-decisiones/ADR-0057-orden-formulario-destino.md) | Orden del formulario de destino y foco al primer error |
 | [`07-decisiones/ADR-0058-pull-to-refresh-inicio.md`](07-decisiones/ADR-0058-pull-to-refresh-inicio.md) | Pull-to-refresh en Inicio recarga datos locales |
-| [`07-decisiones/ADR-0060-contraste-y-divisores.md`](07-decisiones/ADR-0060-contraste-y-divisores.md) | Contraste de texto y divisores — **RETIRADO** |
-| [`07-decisiones/ADR-0062-sombra-plana-ui-kit.md`](07-decisiones/ADR-0062-sombra-plana-ui-kit.md) | Sombras del UI kit: corrección, estilo plano y borde oscuro en flotantes — **RETIRADO** |
-| [`07-decisiones/ADR-0063-diseno-sistema-spec-first.md`](07-decisiones/ADR-0063-diseno-sistema-spec-first.md) | Design System spec-first — **SUPERSeded por Compose Fluent UI** |
-| [`07-decisiones/ADR-0064-bordes-funcionales-controles.md`](07-decisiones/ADR-0064-bordes-funcionales-controles.md) | Bordes funcionales (≥ 3:1) en controles de entrada y acción — **RETIRADO** |
-| [`07-decisiones/ADR-0065-chip-48dp-touch-target.md`](07-decisiones/ADR-0065-chip-48dp-touch-target.md) | ADR: Área táctil de 48 dp en `AqChip` — **RETIRADO** |
 | [`07-decisiones/ADR-0066-layout-responsivo.md`](07-decisiones/ADR-0066-layout-responsivo.md) | ADR: Layout responsive con clases de ventana |
 | [`07-decisiones/ADR-0067-movimiento-roles.md`](07-decisiones/ADR-0067-movimiento-roles.md) | ADR: Roles de movimiento: entrada y salida |
 | [`07-decisiones/ADR-0068-operaciones-superficie-editorial.md`](07-decisiones/ADR-0068-operaciones-superficie-editorial.md) | ADR: Operaciones como superficie raíz editorial con agrupación por fecha |
 | [`07-decisiones/ADR-0069-purga-supabase-modo-offline.md`](07-decisiones/ADR-0069-purga-supabase-modo-offline.md) | ADR: Purga de Supabase, sincronización y cuenta; modo offline |
-| [`07-decisiones/ADR-0070-superficie-unificada-aqsurface.md`](07-decisiones/ADR-0070-superficie-unificada-aqsurface.md) | ADR: Superficie unificada AqSurface para evitar halos en esquinas squircle — **RETIRADO** |
+| [`07-decisiones/ADR-0071-fluent-definitivo-v1.md`](07-decisiones/ADR-0071-fluent-definitivo-v1.md) | ADR: Compose Fluent UI definitivo para V1 y ajustes móviles |
 
 ## Cómo se mantiene
 

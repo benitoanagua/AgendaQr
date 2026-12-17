@@ -1,7 +1,7 @@
-# ADR-0065 — Layout responsive con clases de ventana
+# ADR-0066 — Layout responsive con clases de ventana
 
 **Estado:** ACEPTADO — 2026-12-09  
-**Relacionado:** ADR-0063, contrato normativo §4 (D-12).
+**Relacionado:** contrato normativo §4 (D-12).
 
 ## 1. Contexto
 
