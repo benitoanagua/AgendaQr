@@ -163,9 +163,10 @@ internal fun EmptyState(
     primaryAccent: Boolean = false,
     secondaryAction: (() -> Unit)? = null,
     secondaryLabel: String? = null,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 180.dp)
             .padding(horizontal = 16.dp, vertical = 24.dp),
