@@ -100,7 +100,7 @@ open class LayoutReferenceTest {
     val compose = createComposeRule()
 
     private fun verifyLayout(name: String, dark: Boolean, content: @androidx.compose.runtime.Composable () -> Unit) {
-        compose.setContent { FluentTheme(colors = if (dark) darkColors() else lightColors()) { content() } }
+        compose.setContent { AgendaQrFluentRoot(darkTheme = dark) { content() } }
         compose.waitForIdle()
         assertLayoutHolds(name)
         captureStrict(name, dark)
@@ -274,10 +274,32 @@ open class LayoutReferenceTest {
         val TEST_QR_BASE64: String = QrTestFixture.base64Png
     }
 
+    private val homeNavDestinations = listOf(
+        NavDestinationItem(AppRoute.Home, AppStrings.Inicio),
+        NavDestinationItem(AppRoute.Search, AppStrings.Buscar),
+        NavDestinationItem(AppRoute.Operations, AppStrings.Operaciones),
+        NavDestinationItem(AppRoute.Contexts, AppStrings.Contextos),
+    )
+
+    @Composable
+    private fun HomeWithBottomNav(
+        state: DestinationsUiState,
+        onAction: (DestinationAction) -> Unit,
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            DestinationsScreen(state = state, onAction = onAction)
+            BottomNav(
+                destinations = homeNavDestinations,
+                selectedId = appRouteNameOf(AppRoute.Home),
+                onSelect = {},
+            )
+        }
+    }
+
     @Test
     @org.robolectric.annotation.Config(qualifiers = "w360dp-h1100dp")
     fun s01_light() = verifyLayout("s01-light", dark = false) {
-        DestinationsScreen(
+        HomeWithBottomNav(
             state = DestinationsUiState(
                 destinations = listOf(
                     com.agendaqr.destinations.domain.Destination(
@@ -289,15 +311,13 @@ open class LayoutReferenceTest {
                 isLoading = false,
             ),
             onAction = {},
-            // La captura de referencia incluye el chrome de producción: la
-            // barra inferior aparece en las superficies raíz autenticadas.
         )
     }
 
     @Test
     @org.robolectric.annotation.Config(qualifiers = "w360dp-h1100dp")
     fun s01_dark() = verifyLayout("s01-dark", dark = true) {
-        DestinationsScreen(
+        HomeWithBottomNav(
             state = DestinationsUiState(
                 destinations = listOf(
                     com.agendaqr.destinations.domain.Destination(
