@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun AgendaQrApp() {
-    FluentTheme {
+    AgendaQrFluentRoot {
         val profile = remember {
             val repository = createLocalProfileRepository()
             val created = repository.getOrCreate()
