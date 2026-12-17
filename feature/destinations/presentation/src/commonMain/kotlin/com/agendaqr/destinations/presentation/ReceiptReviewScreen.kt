@@ -156,6 +156,16 @@ internal fun ReceiptReviewScreen(
                     }
                 }
             }
+
+            item {
+                SubtleButton(
+                    onClick = { viewModel.onAction(OperationAction.CreateOperationFromIncoming) },
+                    disabled = saving || duplicates.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) {
+                    Text(text = AppStrings.createOperationFromThis)
+                }
+            }
         }
 
         Column(
@@ -166,7 +176,7 @@ internal fun ReceiptReviewScreen(
                 onClick = {
                     selectedOperation?.let { viewModel.onAction(OperationAction.AssociateIncoming(it.id)) }
                 },
-                disabled = selectedOperation == null || saving,
+                disabled = selectedOperation == null || saving || duplicates.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).primaryButtonSemantics(),
             ) {
                 if (saving) {
@@ -175,11 +185,21 @@ internal fun ReceiptReviewScreen(
                 Text(text = "Asociar comprobante")
             }
             SubtleButton(
-                onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false)) },
-                disabled = saving || duplicates.isNotEmpty(),
+                onClick = {
+                    viewModel.onAction(
+                        OperationAction.SaveIncoming(
+                            openInbox = false,
+                            allowDuplicate = duplicates.isNotEmpty(),
+                        ),
+                    )
+                },
+                disabled = saving,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Text(text = AppStrings.GuardarSinAsociar)
+                Text(
+                    text = if (duplicates.isNotEmpty()) AppStrings.GuardarDeTodosModos
+                    else AppStrings.GuardarSinAsociar,
+                )
             }
         }
     }
