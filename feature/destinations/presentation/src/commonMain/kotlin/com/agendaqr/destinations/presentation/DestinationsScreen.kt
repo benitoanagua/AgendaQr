@@ -192,7 +192,6 @@ fun DestinationsScreen(
                         label = AppStrings.TraerQr,
                         onClick = onScanQr,
                         modifier = Modifier.weight(1f),
-                        accent = true,
                     )
                     QuickAction(
                         label = AppStrings.RegistrarOperacion,
