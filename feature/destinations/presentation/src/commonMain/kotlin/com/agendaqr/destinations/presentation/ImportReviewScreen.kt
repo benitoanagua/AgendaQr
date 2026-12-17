@@ -60,6 +60,7 @@ fun ImportReviewScreen(
             EmptyState(
                 imageVector = Icons.Regular.QrCode,
                 title = AppStrings.SinElementosParaRevisar,
+                modifier = Modifier.weight(1f),
             )
         } else {
             // —— Contador ——
