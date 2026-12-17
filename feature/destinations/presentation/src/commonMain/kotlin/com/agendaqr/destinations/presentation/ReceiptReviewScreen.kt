@@ -199,6 +199,13 @@ internal fun ReceiptReviewScreen(
                     else AppStrings.GuardarSinAsociar,
                 )
             }
+            SubtleButton(
+                onClick = { viewModel.onAction(OperationAction.ClearIncoming) },
+                disabled = saving,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text(text = AppStrings.Cancelar)
+            }
         }
     }
 }
