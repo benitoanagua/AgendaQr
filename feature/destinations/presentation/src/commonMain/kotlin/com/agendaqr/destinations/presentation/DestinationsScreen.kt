@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -453,13 +454,21 @@ private fun DestinationFavoriteCard(
     modifier: Modifier = Modifier,
 ) {
     SurfaceContainer(
-        modifier = modifier,
+        modifier = modifier.combinedClickable(
+            onClick = onClick,
+            role = androidx.compose.ui.semantics.Role.Button,
+        ),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Icon(
+                imageVector = Icons.Regular.QrCode,
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+            )
+            Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
                 Text(
                     text = destination.name.ifBlank { AppStrings.SinNombre },
                     style = FluentTheme.typography.subtitle,
