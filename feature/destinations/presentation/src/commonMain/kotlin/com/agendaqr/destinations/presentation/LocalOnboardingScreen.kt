@@ -151,8 +151,6 @@ internal fun LocalOnboardingScreen(
         }
     }
 
-    LaunchedEffect(state.lockSequence, state.biometricAvailability) {
-    }
 }
 
 private fun LocalAccessError.toMessage(): String = when (this) {
