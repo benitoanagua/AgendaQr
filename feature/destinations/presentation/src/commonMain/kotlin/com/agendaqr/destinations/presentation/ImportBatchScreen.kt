@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,7 +28,7 @@ import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
-import io.github.composefluent.component.ProgressBar
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.QrCode
 
@@ -46,15 +45,6 @@ fun ImportBatchScreen(
     existing: ExistingImportPreview? = null,
     appHosts: AppHosts? = null,
 ) {
-    var savedEvent by remember { mutableStateOf<Any?>(null) }
-    var wasSaving by remember { mutableStateOf(false) }
-    LaunchedEffect(state) {
-        val savingNow = state is ImportBatchUiState.Saving
-        if (wasSaving && state is ImportBatchUiState.Saved) {
-            savedEvent = Any()
-        }
-        wasSaving = state is ImportBatchUiState.Saving || state is ImportBatchUiState.Saved
-    }
     val currentBatch = when (state) {
         is ImportBatchUiState.Result -> state.batch
         is ImportBatchUiState.Review -> state.batch
@@ -95,15 +85,12 @@ fun ImportBatchScreen(
                         Text(text = AppStrings.batchSavedKeepReviewNotice, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
                     }
                     if (state.batch.pendingItems().isNotEmpty()) {
-                        Button(
+                        SubtleButton(
                             onClick = { onAction(ImportBatchAction.ReviewPending) },
                             modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Text(text = reviewPendingLabel(state.batch))
                         }
-                    }
-                    Button(onClick = {}) {
-                        Text(text = AppStrings.Cerrar)
                     }
                 }
             }
@@ -124,7 +111,10 @@ fun ImportBatchScreen(
             }
         }
 
-        if (currentBatch?.canSaveRecognized() == true) {
+        if (state !is ImportBatchUiState.Saved &&
+            state !is ImportBatchUiState.Saving &&
+            currentBatch?.canSaveRecognized() == true
+        ) {
             AccentButton(
                 onClick = { onAction(ImportBatchAction.SaveRecognized) },
                 disabled = state is ImportBatchUiState.Saving,
