@@ -67,7 +67,7 @@ internal fun ScreenTitle(text: String) {
     Text(
         text = text,
         style = FluentTheme.typography.title,
-        modifier = Modifier.semantics { heading() },
+        modifier = Modifier.padding(top = 12.dp, bottom = 8.dp).semantics { heading() },
     )
 }
 
