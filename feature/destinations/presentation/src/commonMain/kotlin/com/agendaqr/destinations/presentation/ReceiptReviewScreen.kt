@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,7 +37,7 @@ internal fun ReceiptReviewScreen(
 ) {
     val incoming = state.pendingIncoming ?: return
     val duplicates = state.pendingDuplicates
-    var selectedOperationId by rememberSaveable(incoming.fileName) { mutableStateOf<String?>(null) }
+    var selectedOperationId by remember(incoming.bytes) { mutableStateOf<String?>(null) }
     val saving = state.isSavingReceipt || state.isSavingOperation
     val selectedOperation = state.operations.firstOrNull { it.id == selectedOperationId }
 
@@ -141,7 +142,7 @@ internal fun ReceiptReviewScreen(
                                 Text(
                                     text = "Seleccionada",
                                     style = FluentTheme.typography.caption,
-                                    color = FluentTheme.colors.accent,
+                                    color = FluentTheme.colors.text.text.primary,
                                 )
                             } else {
                                 SubtleButton(
