@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -412,10 +413,10 @@ private fun QuickAction(
     modifier: Modifier = Modifier,
     accent: Boolean = false,
 ) {
-    val base = modifier.heightIn(min = 48.dp).primaryButtonSemantics()
+    val base = modifier.heightIn(min = 56.dp).primaryButtonSemantics()
     if (accent) {
         AccentButton(onClick = onClick, modifier = base) {
-            Text(text = label, style = FluentTheme.typography.body, maxLines = 1)
+            Text(text = label, style = FluentTheme.typography.body, textAlign = TextAlign.Center, maxLines = 2)
         }
     } else {
         SubtleButton(onClick = onClick, modifier = base) {
