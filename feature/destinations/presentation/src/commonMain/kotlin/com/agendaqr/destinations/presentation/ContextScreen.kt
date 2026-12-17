@@ -40,6 +40,7 @@ import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
+import io.github.composefluent.icons.regular.ChevronRight
 import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.SearchSquare
 import io.github.composefluent.icons.regular.StarEdit
@@ -182,10 +183,10 @@ private fun ContextRow(
                 Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
             }
         }
-        Text(
-            text = AppStrings.VerQr,
-            style = FluentTheme.typography.caption,
-            color = FluentTheme.colors.text.text.secondary,
+        Icon(
+            imageVector = io.github.composefluent.icons.Icons.Regular.ChevronRight,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
         )
     }
     if (showDivider) {
