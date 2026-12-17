@@ -1,6 +1,7 @@
 package com.agendaqr.destinations.presentation
 import io.github.composefluent.icons.Icons
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.DialogSize
@@ -81,7 +81,13 @@ internal fun ContextPickerDialog(
         visible = true,
         size = DialogSize.Standard,
     ) {
-        Column(modifier = Modifier.testTag("aq-modal-pane").padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            modifier = Modifier
+                .testTag("aq-modal-pane")
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Text(text = AppStrings.SeleccionarContexto)
             if (contexts.isNotEmpty()) {
                 Text(text = AppStrings.ContextosExistentes)
