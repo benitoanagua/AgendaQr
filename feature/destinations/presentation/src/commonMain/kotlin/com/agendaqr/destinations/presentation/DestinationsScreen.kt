@@ -1,6 +1,7 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -66,18 +68,20 @@ fun DestinationsScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         // —— Navbar: título centrado + overflow "…" → Action-sheet "Bloquear" ——
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         ) {
             Text(
                 text = AppStrings.Inicio,
                 style = FluentTheme.typography.title,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.align(Alignment.Center).semantics { heading() },
             )
-            Button(
+            SubtleButton(
                 onClick = { showOverflow = true },
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(48.dp)
+                    .semantics { contentDescription = "Más opciones" },
             ) {
                 Text(text = "…", style = FluentTheme.typography.body)
             }
@@ -138,8 +142,18 @@ fun DestinationsScreen(
                     text = "${selectedIds.size} ${AppStrings.Seleccionados}",
                     style = FluentTheme.typography.bodyStrong,
                 )
-                Button(onClick = { /* selectedIds cleared by ViewModel via action */ }) {
+                SubtleButton(
+                    onClick = { selectedIds = emptySet() },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
                     Text(text = AppStrings.CerrarSeleccion)
+                }
+                SubtleButton(
+                    onClick = { confirmarEliminarLote = true },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    disabled = selectedIds.isEmpty(),
+                ) {
+                    Text(text = AppStrings.Eliminar)
                 }
             }
         }
