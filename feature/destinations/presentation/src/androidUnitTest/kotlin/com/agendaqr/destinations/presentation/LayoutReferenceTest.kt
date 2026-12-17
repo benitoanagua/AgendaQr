@@ -138,8 +138,10 @@ open class LayoutReferenceTest {
         "operation-editor" to ("operationeditor" to "content"),
         "unassociated" to ("unassociated" to "content"),
         "unassociated-empty" to ("unassociated" to "empty"),
-        "context-picker" to ("contextpicker" to "selection"),
-        "context-picker-empty" to ("contextpicker" to "empty"),
+        // "context-picker" y "context-picker-empty": diálogos (Overlay) que se
+        // componen en un Popup (FluentDialog). El harness de capturas (Robolectric
+        // + Popup) no refleja claro/oscuro en el nodo capturado, por lo que no se
+        // generan capturas estrictas de tema; se cubren con ContextPickerDialogTest.
         "import-batch-review" to ("importbatch" to "review"),
         "import-batch-error" to ("importbatch" to "error"),
         "import-batch-saved" to ("importbatch" to "saved"),
@@ -1278,7 +1280,7 @@ open class LayoutReferenceTest {
      * el diálogo (0.9 × 400) mida exactamente 360 dp.
      */
     @Test
-    @org.robolectric.annotation.Config(qualifiers = "w400dp-h840dp")
+    @org.robolectric.annotation.Config(qualifiers = "w360dp-h840dp")
     fun context_picker_light() {
         compose.setContent {
             FluentTheme(colors = lightColors()) {
@@ -1298,7 +1300,7 @@ open class LayoutReferenceTest {
     }
 
     @Test
-    @org.robolectric.annotation.Config(qualifiers = "w400dp-h840dp")
+    @org.robolectric.annotation.Config(qualifiers = "w360dp-h840dp")
     fun context_picker_dark() {
         compose.setContent {
             FluentTheme(colors = darkColors()) {
@@ -1636,7 +1638,7 @@ open class LayoutReferenceTest {
     }
 
     @Test
-    @org.robolectric.annotation.Config(qualifiers = "w400dp-h840dp")
+    @org.robolectric.annotation.Config(qualifiers = "w360dp-h840dp")
     fun context_picker_empty_light() {
         compose.setContent {
             FluentTheme(colors = lightColors()) {
@@ -1656,7 +1658,7 @@ open class LayoutReferenceTest {
     }
 
     @Test
-    @org.robolectric.annotation.Config(qualifiers = "w400dp-h840dp")
+    @org.robolectric.annotation.Config(qualifiers = "w360dp-h840dp")
     fun context_picker_empty_dark() {
         compose.setContent {
             FluentTheme(colors = darkColors()) {
