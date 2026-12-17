@@ -2,6 +2,7 @@ package com.agendaqr.destinations.presentation
 import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,13 +24,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextAlign
 import com.agendaqr.destinations.domain.BiometricAvailability
 import com.agendaqr.destinations.domain.PinPolicy
 import com.agendaqr.destinations.presentation.LocalAccessUiState
 import com.agendaqr.destinations.presentation.LocalAccessViewModel
 import com.agendaqr.destinations.presentation.LocalAccessError
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
@@ -74,7 +77,23 @@ internal fun LocalOnboardingScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = if (creating.value) AppStrings.ConfiguraTuPin else AppStrings.ConfirmaElPin, style = FluentTheme.typography.title)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = if (creating.value) AppStrings.ConfiguraTuPin else AppStrings.ConfirmaElPin,
+                style = FluentTheme.typography.title,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = if (creating.value) AppStrings.ConfiguraTuPinDescripcion else AppStrings.LabelConfirmarPin,
+                style = FluentTheme.typography.body,
+                color = FluentTheme.colors.text.text.secondary,
+                textAlign = TextAlign.Center,
+            )
+        }
 
         state.error?.let { err ->
             InfoBar(
@@ -86,25 +105,21 @@ internal fun LocalOnboardingScreen(
             )
         }
 
-        if (!creating.value) {
-            Text(text = AppStrings.ConfirmaElPin, style = FluentTheme.typography.body)
-        }
-
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            ProgressRing(modifier = Modifier.size(24.dp))
-            Row(modifier = Modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 repeat(maxOf(PinPolicy.MIN_LENGTH, activeValue.length)) { i ->
                     Box(
-                        modifier = Modifier.size(8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (i < activeValue.length) {
-                            Icon(
-                                imageVector = Icons.Regular.CheckmarkCircle,
-                                contentDescription = null,
-                            )
-                        }
-                    }
+                        modifier = Modifier
+                            .size(12.dp)
+                            .background(
+                                color = if (i < activeValue.length) FluentTheme.colors.text.text.primary
+                                else FluentTheme.colors.subtleFill.secondary,
+                                shape = CircleShape,
+                            ),
+                    )
                 }
             }
         }
