@@ -158,12 +158,12 @@ internal fun OperationEditorScreen(
         SurfaceContainer(
             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 io.github.composefluent.component.TextField(
                     placeholder = { Text(text = AppStrings.LabelMonto) },
                     value = amount,
                     onValueChange = { amount = it; amountEdited = true },
-                    modifier = Modifier.fillMaxWidth().height(40.dp).testTag("aq-amount-input-visual"),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("aq-amount-input-visual"),
                     trailing = {
                         Text(
                             text = currency.takeIf { it.isNotBlank() } ?: AppStrings.MonedaBob,
@@ -212,8 +212,9 @@ internal fun OperationEditorScreen(
             ) {
                 SectionHeading(text = AppStrings.Notas)
                 if (existing != null || concept.isNotBlank() || note.isNotBlank()) {
-                    Button(
+                    SubtleButton(
                         onClick = { showDetails = !showDetails },
+                        modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Text(text = if (showDetails) AppStrings.VerMenos else AppStrings.MasDetalles)
                     }
@@ -242,9 +243,9 @@ internal fun OperationEditorScreen(
         }
 
         if (existing != null) {
-            Button(
+            SubtleButton(
                 onClick = { showDeleteConfirm = true },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.EliminarOperacion)
             }
