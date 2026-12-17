@@ -98,9 +98,19 @@ fun ImportReviewScreen(
 
 /** Identificador legible de un activo importado (no el payload técnico). */
 private fun importItemLabel(asset: QrAsset): String {
-    return asset.content?.takeIf { it.isNotBlank() }?.let { content ->
-        if (content.length <= 60) content else content.substring(0, 60) + "..."
-    } ?: AppStrings.QrSinNombre
+    val content = asset.content?.trim()?.takeIf { it.isNotBlank() }
+        ?: return AppStrings.QrSinNombre
+    if (content.startsWith("https://", ignoreCase = true) ||
+        content.startsWith("http://", ignoreCase = true)
+    ) {
+        return content.substringAfter("://")
+            .substringBefore('/')
+            .substringBefore('?')
+            .substringBefore('#')
+            .take(48)
+            .ifBlank { AppStrings.Qr }
+    }
+    return AppStrings.Qr
 }
 
 /** Fila de un elemento de importación a revisar: QR real + resumen legible.
@@ -120,7 +130,12 @@ private fun ImportReviewItem(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            QrAssetPreview(qr = asset, size = 56.dp)
+            QrPreview(
+                encodedQr = asset.encoded,
+                modifier = Modifier.size(56.dp),
+                size = 56.dp,
+                unavailableMessage = AppStrings.QrNoSePudoMostrar,
+            )
             Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(
                     text = importItemLabel(asset),
