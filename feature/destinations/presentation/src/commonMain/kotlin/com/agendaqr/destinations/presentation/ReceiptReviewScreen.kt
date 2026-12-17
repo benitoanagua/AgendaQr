@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.icons.regular.SearchSquare
 import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.InfoBarSeverity
