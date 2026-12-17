@@ -129,6 +129,7 @@ internal fun OperationListScreen(
                 description = AppStrings.tryAnotherSearchHint,
                 primaryAction = { viewModel.onAction(OperationAction.New) },
                 primaryLabel = AppStrings.RegistrarOperacion,
+                primaryAccent = true,
                 modifier = Modifier.weight(1f),
             )
         } else {
