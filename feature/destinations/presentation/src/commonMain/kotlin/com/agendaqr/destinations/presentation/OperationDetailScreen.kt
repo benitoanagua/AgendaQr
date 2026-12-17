@@ -104,7 +104,7 @@ internal fun OperationDetailScreen(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            SectionHeading(text = AppStrings.Detalles)
+            SectionHeading(text = AppStrings.DetallesDeLaActividad)
             DetailField(
                 icon = {
                     Icon(imageVector = Icons.Regular.Wallet, contentDescription = null, modifier = Modifier.size(18.dp))
