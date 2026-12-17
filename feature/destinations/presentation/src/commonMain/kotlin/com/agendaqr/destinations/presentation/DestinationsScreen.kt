@@ -433,7 +433,12 @@ private fun QuickAction(
         }
     } else {
         SubtleButton(onClick = onClick, modifier = base) {
-            Text(text = label, style = FluentTheme.typography.body, maxLines = 1)
+            Text(
+                text = label,
+                style = FluentTheme.typography.body,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+            )
         }
     }
 }
