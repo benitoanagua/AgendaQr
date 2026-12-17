@@ -362,6 +362,12 @@ private fun ContextDetail(
                     }
                 }
             }
-        } ?: ProgressRing(modifier = Modifier.size(24.dp))
+        } ?: Row(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ProgressRing(modifier = Modifier.size(24.dp))
+        }
     }
 }
