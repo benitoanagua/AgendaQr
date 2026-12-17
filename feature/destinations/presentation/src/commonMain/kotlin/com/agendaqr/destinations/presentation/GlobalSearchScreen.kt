@@ -84,6 +84,7 @@ fun GlobalSearchScreen(
                 description = AppStrings.PruebaConOtraPalabraO,
                 primaryAction = { onAction(GlobalSearchAction.QueryChanged("")) },
                 primaryLabel = AppStrings.LimpiarBusqueda,
+                modifier = Modifier.weight(1f),
             )
         } else {
             val types = state.results.map { it.type }.distinct()
