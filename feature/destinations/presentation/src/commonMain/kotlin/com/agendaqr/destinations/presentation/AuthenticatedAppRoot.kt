@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,9 +27,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agendaqr.destinations.domain.AgendaSearchResultType
-import io.github.composefluent.FluentTheme
-import io.github.composefluent.component.Button
-import io.github.composefluent.component.Text
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -106,8 +104,9 @@ internal fun AuthenticatedAppRoot(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
         AnimatedContent(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
             targetState = top,
             transitionSpec = {
                 androidx.compose.animation.fadeIn(animationSpec = androidx.compose.animation.core.tween(150))
@@ -207,49 +206,18 @@ internal fun AuthenticatedAppRoot(
                         onDetailBack = ::backFromDestinationDetail,
                     )
                 }
-                BottomNav(
-                    destinations = navDestinations,
-                    selectedId = appRouteNameOf(top),
-                    onSelect = { name ->
-                        val destination = appRouteForName(name) ?: return@BottomNav
-                        searchAutoFocus = false
-                        nav.popToRoot()
-                        if (destination != AppRoute.Home) nav.push(destination)
-                    },
-                )
             }
         }
-    }
-}
-
-private data class NavDestinationItem(val route: AppRoute, val label: String)
-
-@Composable
-private fun BottomNav(
-    destinations: List<NavDestinationItem>,
-    selectedId: String,
-    onSelect: (String) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        destinations.forEach { item ->
-            val selected = appRouteNameOf(item.route) == selectedId
-            Button(
-                onClick = { onSelect(appRouteNameOf(item.route)) },
-                modifier = Modifier.weight(1f),
-                contentArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-            ) {
-                Text(
-                    text = item.label,
-                    color = if (selected) FluentTheme.colors.text.onAccent.primary else FluentTheme.colors.text.text.secondary,
-                )
-            }
-        }
+        BottomNav(
+            destinations = navDestinations,
+            selectedId = appRouteNameOf(top),
+            onSelect = { name ->
+                val destination = appRouteForName(name) ?: return@BottomNav
+                searchAutoFocus = false
+                nav.popToRoot()
+                if (destination != AppRoute.Home) nav.push(destination)
+            },
+        )
     }
 }
 

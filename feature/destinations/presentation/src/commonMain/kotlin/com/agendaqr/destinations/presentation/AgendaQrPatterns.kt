@@ -4,9 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -14,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -22,13 +27,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.QrAsset
+import io.github.composefluent.ExperimentalFluentApi
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
+import io.github.composefluent.component.DialogSize
+import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.filled.StarEmphasis
 import io.github.composefluent.icons.regular.ArrowLeft
-import io.github.composefluent.icons.regular.StarEdit
+import io.github.composefluent.icons.regular.StarEmphasis
 import io.github.composefluent.shape.FluentRoundedCornerShape
 
 /**
@@ -86,13 +97,19 @@ internal fun ScreenHeader(
     title: String,
     leadIn: String? = null,
     onBack: (() -> Unit)? = null,
+    /** `false` cuando la pantalla ya aplica su margen horizontal al contenedor. */
+    padded: Boolean = true,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (padded) Modifier.padding(horizontal = 16.dp, vertical = 8.dp) else Modifier),
+    ) {
         onBack?.let { BackButton(AppStrings.Volver, it) }
         Text(
             text = title,
             style = FluentTheme.typography.title,
-            modifier = Modifier.semantics { heading() },
+            modifier = Modifier.padding(top = 4.dp).semantics { heading() },
         )
         leadIn?.let {
             Text(
@@ -130,7 +147,7 @@ internal fun SurfaceContainer(
     )
 }
 
-/** Estado vacío centrado: explica la ausencia y ofrece una acción principal. */
+/** Estado vacío centrado: explica la ausencia y ofrece una acción principal (opcionalmente de acento). */
 @Composable
 internal fun EmptyState(
     imageVector: ImageVector,
@@ -138,11 +155,13 @@ internal fun EmptyState(
     description: String? = null,
     primaryAction: (() -> Unit)? = null,
     primaryLabel: String? = null,
+    /** Cuando la acción principal es la acción principal de la pantalla, se renderiza con variante de acento. */
+    primaryAccent: Boolean = false,
     secondaryAction: (() -> Unit)? = null,
     secondaryLabel: String? = null,
 ) {
     Column(
-        modifier = Modifier,
+        modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -157,11 +176,20 @@ internal fun EmptyState(
             )
         }
         if (primaryAction != null && primaryLabel != null) {
-            Button(
-                onClick = primaryAction,
-                modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
-            ) {
-                Text(text = primaryLabel)
+            if (primaryAccent) {
+                AccentButton(
+                    onClick = primaryAction,
+                    modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
+                ) {
+                    Text(text = primaryLabel)
+                }
+            } else {
+                Button(
+                    onClick = primaryAction,
+                    modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
+                ) {
+                    Text(text = primaryLabel)
+                }
             }
         }
         if (secondaryAction != null && secondaryLabel != null) {
@@ -175,18 +203,100 @@ internal fun EmptyState(
     }
 }
 
-/** Tarjeta compacta de favorito: ícono estrella. */
+/** Marca de favorito: estrella rellena/vacía de Fluent, realmente clicable con objetivo táctil ≥ 48 dp. */
 @Composable
 internal fun FavoriteBadge(
     isFavorite: Boolean,
     onClick: (() -> Unit)? = null,
 ) {
-    Icon(
-        imageVector = Icons.Regular.StarEdit,
-        contentDescription = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito,
-        modifier = Modifier.size(20.dp).padding(horizontal = 4.dp),
+    val enabled = onClick != null
+    SubtleButton(
+        onClick = { onClick?.invoke() },
+        disabled = !enabled,
+        iconOnly = true,
+        modifier = Modifier
+            .size(48.dp)
+            .semantics {
+                contentDescription = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito
+                if (enabled) role = Role.Button
+                selected = isFavorite
+            },
+    ) {
+        Icon(
+            imageVector = if (isFavorite) Icons.Filled.StarEmphasis else Icons.Regular.StarEmphasis,
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+        )
+    }
+}
+
+/** Línea divisoria decorativa con el trazo de Fluent (visible en ambos temas). */
+@Composable
+internal fun Divider(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .height(1.dp)
+            .background(FluentTheme.colors.stroke.divider.default),
     )
 }
+
+/** Barra de navegación inferior para las superficies raíz. Un solo indicador de selección
+ * (fondo de acento en la pestaña activa), semántica de pestaña y objetivo táctil ≥ 48 dp. */
+@OptIn(ExperimentalFluentApi::class)
+@Composable
+internal fun BottomNav(
+    destinations: List<NavDestinationItem>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        destinations.forEach { item ->
+            val isSelected = appRouteNameOf(item.route) == selectedId
+            val label = item.label
+            val onClick = { onSelect(appRouteNameOf(item.route)) }
+            val tabSemantics = Modifier.semantics(mergeDescendants = true) {
+                selected = isSelected
+                role = Role.Tab
+            }
+            if (isSelected) {
+                AccentButton(
+                    onClick = onClick,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).then(tabSemantics),
+                    contentArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = FluentTheme.typography.bodyStrong,
+                        color = FluentTheme.colors.text.onAccent.primary,
+                        maxLines = 1,
+                    )
+                }
+            } else {
+                SubtleButton(
+                    onClick = onClick,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).then(tabSemantics),
+                    contentArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                ) {
+                    Text(
+                        text = label,
+                        style = FluentTheme.typography.body,
+                        color = FluentTheme.colors.text.text.secondary,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Elemento de destino de la barra inferior. */
+internal data class NavDestinationItem(val route: AppRoute, val label: String)
 
 /** Lugar donde mostrar el QR real decodificado (se reutiliza en varios flujos). */
 @Composable
