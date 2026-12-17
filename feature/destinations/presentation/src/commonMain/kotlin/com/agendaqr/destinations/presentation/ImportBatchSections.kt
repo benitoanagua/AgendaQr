@@ -158,7 +158,7 @@ internal fun PendingItemCell(
                 },
         ) {
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = pendingItemName(candidate, index), style = FluentTheme.typography.title)
+                Text(text = pendingItemName(candidate, index), style = FluentTheme.typography.bodyStrong)
                 Text(
                     text = if (isDuplicate) AppStrings.PosibleDuplicado else AppStrings.PendienteDeRevision,
                     style = FluentTheme.typography.body,

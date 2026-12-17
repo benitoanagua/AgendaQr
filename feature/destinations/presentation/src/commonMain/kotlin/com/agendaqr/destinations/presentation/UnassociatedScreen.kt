@@ -35,9 +35,11 @@ import com.agendaqr.destinations.presentation.OperationsViewModel
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.Text
+import io.github.composefluent.icons.regular.AttachText
 import io.github.composefluent.icons.regular.ChevronRight
 import io.github.composefluent.icons.regular.QrCode
 
@@ -194,7 +196,7 @@ internal fun UnassociatedScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        Button(onClick = { confirmarEliminarRecibo = false }) {
+                        SubtleButton(onClick = { confirmarEliminarRecibo = false }) {
                             Text(text = AppStrings.Cancelar)
                         }
                         Button(onClick = {
@@ -246,13 +248,13 @@ private fun UnassociatedItem(
         } else {
             val contentDesc = if (isPdf) AppStrings.PdfAdjuntoSinVistaPrevia else AppStrings.VistaPreviaNoDisponible
             Icon(
-                imageVector = Icons.Regular.QrCode,
+                imageVector = if (isPdf) Icons.Regular.AttachText else Icons.Regular.QrCode,
                 contentDescription = contentDesc,
                 modifier = Modifier.size(24.dp),
             )
         }
         Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(text = receipt.file.takeIf { it.isNotBlank() } ?: AppStrings.ElementoImportado, style = FluentTheme.typography.title)
+            Text(text = receipt.file.takeIf { it.isNotBlank() } ?: AppStrings.ElementoImportado, style = FluentTheme.typography.bodyStrong)
             Text(
                 text = if (isPdf) AppStrings.PdfAdjuntoSinVistaPrevia else AppStrings.VistaPreviaNoDisponible,
                 style = FluentTheme.typography.caption,
@@ -261,9 +263,7 @@ private fun UnassociatedItem(
         }
     }
     if (index < total - 1) {
-        androidx.compose.foundation.layout.Spacer(
-            modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
-        )
+        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }
     // —— Acción primaria de la fila (fuera de selección) ——
     if (!selectionMode) {

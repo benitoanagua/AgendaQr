@@ -8,9 +8,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -20,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -27,7 +30,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Icon
 import io.github.composefluent.component.Text
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.AttachText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
@@ -107,9 +113,9 @@ actual fun ComprobantePreview(bytes: ByteArray, mimeType: String?, modifier: Mod
         runCatching { android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull()
     }
     Box(
-        modifier = modifier.fillMaxWidth().heightIn(min = 240.dp)
+        modifier = modifier.fillMaxWidth().heightIn(min = 160.dp, max = 200.dp)
             .background(FluentTheme.colors.background.solid.base),
-        contentAlignment = androidx.compose.ui.Alignment.Center,
+        contentAlignment = Alignment.Center,
     ) {
         if (bitmap != null) {
             Image(
@@ -119,7 +125,21 @@ actual fun ComprobantePreview(bytes: ByteArray, mimeType: String?, modifier: Mod
                 contentScale = ContentScale.Fit,
             )
         } else {
-            Text(text = AppStrings.VistaPreviaNoDisponible, style = FluentTheme.typography.caption)
+            Column(
+                modifier = Modifier,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Icon(
+                    imageVector = Icons.Regular.AttachText,
+                    contentDescription = null,
+                    modifier = Modifier.size(32.dp),
+                )
+                Text(
+                    text = AppStrings.VistaPreviaNoDisponible,
+                    style = FluentTheme.typography.caption,
+                    color = FluentTheme.colors.text.text.secondary,
+                )
+            }
         }
     }
 }

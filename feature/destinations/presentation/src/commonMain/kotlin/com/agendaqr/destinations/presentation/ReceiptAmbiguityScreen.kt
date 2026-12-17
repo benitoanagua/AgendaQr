@@ -22,8 +22,10 @@ import com.agendaqr.destinations.domain.Operation
 import com.agendaqr.destinations.presentation.OperationAction
 import com.agendaqr.destinations.presentation.OperationsViewModel
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
 
@@ -46,21 +48,11 @@ internal fun ReceiptAmbiguityScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         // —— Encabezado ——
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BackButton(AppStrings.Volver, onBack)
-            Text(
-                text = AppStrings.ACualCorresponde,
-                style = FluentTheme.typography.title,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
+        ScreenHeader(title = AppStrings.ACualCorresponde, onBack = onBack)
 
         // —— Vista previa del comprobante ——
         SurfaceContainer(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -96,24 +88,24 @@ internal fun ReceiptAmbiguityScreen(
                 }
             }
 
-            Button(
+            AccentButton(
                 onClick = { selectedOperationId?.let { id -> viewModel.onAction(OperationAction.AssociateIncoming(id)) } },
                 disabled = !canContinue,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).primaryButtonSemantics(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).primaryButtonSemantics(),
             ) {
                 Text(text = AppStrings.Continuar)
             }
 
             Button(
                 onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false)) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.GuardarSinAsociar)
             }
 
-            Button(
+            SubtleButton(
                 onClick = { viewModel.onAction(OperationAction.ClearIncoming) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.Cancelar)
             }

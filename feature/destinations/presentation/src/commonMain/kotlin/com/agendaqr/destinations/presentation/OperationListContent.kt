@@ -243,7 +243,7 @@ private fun OperationRow(
             )
         }
         Column(modifier = Modifier) {
-            Text(text = operationTitle(operation), style = FluentTheme.typography.title)
+            Text(text = operationTitle(operation), style = FluentTheme.typography.bodyStrong)
             Row(
                 modifier = Modifier,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),

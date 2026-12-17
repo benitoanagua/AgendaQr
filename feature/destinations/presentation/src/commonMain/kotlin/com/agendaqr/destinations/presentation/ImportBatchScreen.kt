@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.ImportBatch
 import com.agendaqr.destinations.presentation.ImportBatchUiState
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
@@ -70,17 +71,7 @@ fun ImportBatchScreen(
 
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         // —— Encabezado ——
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            onBack?.let { BackButton(AppStrings.Volver, it) }
-            Text(
-                text = AppStrings.ResultadoDeImportacion,
-                style = FluentTheme.typography.title,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
+        ScreenHeader(title = AppStrings.ResultadoDeImportacion, onBack = onBack, padded = false)
 
         when (state) {
             ImportBatchUiState.Idle -> {
@@ -100,13 +91,13 @@ fun ImportBatchScreen(
                         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(text = AppStrings.GuardadoOk, style = FluentTheme.typography.title)
+                        Text(text = AppStrings.GuardadoOk, style = FluentTheme.typography.bodyStrong)
                         Text(text = AppStrings.batchSavedKeepReviewNotice, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
                     }
                     if (state.batch.pendingItems().isNotEmpty()) {
                         Button(
                             onClick = { onAction(ImportBatchAction.ReviewPending) },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                            modifier = Modifier.heightIn(min = 48.dp),
                         ) {
                             Text(text = reviewPendingLabel(state.batch))
                         }
@@ -134,7 +125,7 @@ fun ImportBatchScreen(
         }
 
         if (currentBatch?.canSaveRecognized() == true) {
-            Button(
+            AccentButton(
                 onClick = { onAction(ImportBatchAction.SaveRecognized) },
                 disabled = state is ImportBatchUiState.Saving,
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp).primaryButtonSemantics(),

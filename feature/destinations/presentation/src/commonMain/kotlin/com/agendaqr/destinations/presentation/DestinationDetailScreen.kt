@@ -28,9 +28,11 @@ import com.agendaqr.destinations.presentation.operationAmountText
 import com.agendaqr.destinations.presentation.operationTitle
 import com.agendaqr.destinations.presentation.operationTypeIcon
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.StarEdit
@@ -59,12 +61,13 @@ fun DestinationDetailScreen(
     val recentActivities = operations.take(RECENT_ACTIVITIES_LIMIT)
     val hasMoreActivities = operations.size > RECENT_ACTIVITIES_LIMIT
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
         // —— Encabezado: identidad del destino + regreso ——
         ScreenHeader(
             title = destination.name.ifBlank { AppStrings.SinNombre },
             leadIn = humanMeta.takeIf { it.isNotBlank() },
             onBack = onBack,
+            padded = false,
         )
 
         // —— QR con protagonismo (representación real, no solo ícono) ——
@@ -102,9 +105,9 @@ fun DestinationDetailScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Button(
+            AccentButton(
                 onClick = onShowQr,
-                modifier = Modifier.weight(1f).heightIn(min = 44.dp).primaryButtonSemantics(),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).primaryButtonSemantics(),
             ) {
                 Text(text = AppStrings.MostrarQr)
             }
@@ -172,9 +175,7 @@ fun DestinationDetailScreen(
                         Text(text = amountText ?: "", color = amountColor, style = FluentTheme.typography.bodyStrong)
                     }
                     if (index < recentActivities.lastIndex) {
-                        androidx.compose.foundation.layout.Spacer(
-                            modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
-                        )
+                        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                     }
                 }
                 if (hasMoreActivities) {
@@ -201,7 +202,7 @@ fun DestinationDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        Button(onClick = { showDeleteConfirm = false }) {
+                        SubtleButton(onClick = { showDeleteConfirm = false }) {
                             Text(text = AppStrings.Cancelar)
                         }
                         Button(

@@ -34,6 +34,7 @@ import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
+import io.github.composefluent.component.InfoBarSeverity
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.CheckmarkCircle
@@ -69,13 +70,18 @@ internal fun LocalOnboardingScreen(
     }
     val onFinishCreating = { creating.value = false }
 
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Text(text = if (creating.value) AppStrings.ConfiguraTuPin else AppStrings.ConfirmaElPin, style = FluentTheme.typography.title)
 
         state.error?.let { err ->
             InfoBar(
                 title = { Text(text = err.toMessage()) },
                 message = { Text(text = "") },
+                severity = InfoBarSeverity.Critical,
+                modifier = Modifier.padding(horizontal = 16.dp),
                 closeAction = { viewModel?.clearError() },
             )
         }
@@ -172,13 +178,18 @@ internal fun LocalLockScreen(
         if (showBiometric) onBiometric()
     }
 
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         Text(text = AppStrings.DesbloqueaAgendaQr, style = FluentTheme.typography.title)
 
         state.error?.let { err ->
             InfoBar(
                 title = { Text(text = err.toMessage()) },
                 message = { Text(text = "") },
+                severity = InfoBarSeverity.Critical,
+                modifier = Modifier.padding(horizontal = 16.dp),
                 closeAction = { viewModel?.clearError() },
             )
         }

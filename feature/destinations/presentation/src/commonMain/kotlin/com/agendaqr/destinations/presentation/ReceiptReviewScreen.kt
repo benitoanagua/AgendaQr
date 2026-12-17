@@ -19,6 +19,7 @@ import com.agendaqr.destinations.domain.Operation
 import com.agendaqr.destinations.presentation.OperationAction
 import com.agendaqr.destinations.presentation.OperationsViewModel
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.Text
 
@@ -34,21 +35,11 @@ internal fun ReceiptReviewScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         // —— Encabezado ——
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BackButton(AppStrings.Volver, onBack)
-            Text(
-                text = AppStrings.receiptReceivedTitle,
-                style = FluentTheme.typography.title,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
+        ScreenHeader(title = AppStrings.receiptReceivedTitle, onBack = onBack)
 
         // —— Vista previa del comprobante ——
         SurfaceContainer(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -64,8 +55,12 @@ internal fun ReceiptReviewScreen(
             }
         }
 
-        // —— Acciones ——
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // —— Acciones (envuelven su ancho; la primaria destaca con acento) ——
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             if (duplicates.isNotEmpty()) {
                 SectionHeading(text = AppStrings.PosiblesDuplicados)
                 duplicates.forEach { duplicate ->
@@ -76,7 +71,7 @@ internal fun ReceiptReviewScreen(
                 }
                 Button(
                     onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = true)) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                    modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(text = AppStrings.GuardarDeTodosModos)
                 }
@@ -85,29 +80,29 @@ internal fun ReceiptReviewScreen(
             SectionHeading(text = AppStrings.associateToExistingOperation)
             Button(
                 onClick = { viewModel.onAction(OperationAction.CreateOperationFromIncoming) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.createOperationFromThis)
             }
 
-            Button(
+            AccentButton(
                 onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false)) },
                 disabled = duplicates.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).primaryButtonSemantics(),
+                modifier = Modifier.heightIn(min = 48.dp).primaryButtonSemantics(),
             ) {
                 Text(text = AppStrings.Guardar)
             }
 
             Button(
                 onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false)) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.GuardarSinAsociar)
             }
 
             Button(
                 onClick = { viewModel.onAction(OperationAction.ClearIncoming) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                modifier = Modifier.heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.Cancelar)
             }

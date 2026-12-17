@@ -29,6 +29,7 @@ import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
+import io.github.composefluent.component.InfoBarSeverity
 import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
@@ -52,11 +53,12 @@ fun GlobalSearchScreen(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // —— Encabezado ——
         ScreenHeader(
             title = AppStrings.Buscar,
             onBack = null,
+            padded = false,
         )
 
         // —— Campo de búsqueda prominente ——
@@ -116,7 +118,7 @@ fun GlobalSearchScreen(
             val groupedResults = visibleResults.groupBy { it.type }
             val orderedTypes = visibleResults.map { it.type }.distinct().sortedBy { it.ordinal }
             Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 4.dp),
             ) {
                 orderedTypes.forEach { type ->
                     val typeResults = groupedResults[type] ?: emptyList()
@@ -134,8 +136,10 @@ fun GlobalSearchScreen(
 
         state.error?.let { err ->
             InfoBar(
-                title = { Text(text = err.dataStatus) },
-                message = { Text(text = "") },
+                title = { Text(text = err.what) },
+                message = { Text(text = err.dataStatus) },
+                severity = InfoBarSeverity.Critical,
+                modifier = Modifier.padding(horizontal = 16.dp),
                 closeAction = { onAction(GlobalSearchAction.ClearError) },
             )
         }
@@ -162,16 +166,14 @@ private fun SearchResultRow(
     ) {
         Icon(imageVector = icon, contentDescription = "", modifier = Modifier.size(24.dp))
         Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(text = result.title, style = FluentTheme.typography.title)
+            Text(text = result.title, style = FluentTheme.typography.bodyStrong)
             result.subtitle?.let {
                 Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
             }
         }
     }
     if (showDivider) {
-        androidx.compose.foundation.layout.Spacer(
-            modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
-        )
+        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }
 }
 

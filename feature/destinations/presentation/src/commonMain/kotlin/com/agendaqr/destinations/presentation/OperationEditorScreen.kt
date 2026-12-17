@@ -27,10 +27,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.*
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
+import io.github.composefluent.component.InfoBarSeverity
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
 import io.github.composefluent.icons.regular.ArrowTrendingDown
@@ -129,7 +132,10 @@ internal fun OperationEditorScreen(
         contextId = contextSelection.contextId,
     )
 
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         // —— Encabezado ——
         BackButton(AppStrings.Volver) { viewModel.onAction(OperationAction.Back) }
         Text(
@@ -140,8 +146,10 @@ internal fun OperationEditorScreen(
 
         state.error?.let { err ->
             InfoBar(
-                title = { Text(text = err.display()) },
-                message = { Text(text = "") },
+                title = { Text(text = err.what) },
+                message = { Text(text = err.dataStatus) },
+                severity = InfoBarSeverity.Critical,
+                modifier = Modifier.padding(horizontal = 16.dp),
                 closeAction = { viewModel.onAction(OperationAction.ClearError) },
             )
         }
@@ -151,22 +159,18 @@ internal fun OperationEditorScreen(
             modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    io.github.composefluent.component.TextField(
-                        placeholder = { Text(text = AppStrings.LabelMonto) },
-                        value = amount,
-                        onValueChange = { amount = it; amountEdited = true },
-                        modifier = Modifier.weight(1f).height(40.dp).testTag("aq-amount-input-visual"),
-                    )
-                    Text(
-                        text = currency.takeIf { it.isNotBlank() } ?: AppStrings.MonedaBob,
-                        style = FluentTheme.typography.bodyStrong,
-                    )
-                }
+                io.github.composefluent.component.TextField(
+                    placeholder = { Text(text = AppStrings.LabelMonto) },
+                    value = amount,
+                    onValueChange = { amount = it; amountEdited = true },
+                    modifier = Modifier.fillMaxWidth().height(40.dp).testTag("aq-amount-input-visual"),
+                    trailing = {
+                        Text(
+                            text = currency.takeIf { it.isNotBlank() } ?: AppStrings.MonedaBob,
+                            style = FluentTheme.typography.bodyStrong,
+                        )
+                    },
+                )
                 if (amountInvalid) {
                     Text(
                         text = AppStrings.ImporteInvalido,
@@ -247,7 +251,7 @@ internal fun OperationEditorScreen(
         }
 
         // —— Guardado: acción primaria ——
-        Button(
+        AccentButton(
             onClick = {
                 if (isValidAmount(amount) && amount.length <= FieldLimits.Importe
                     && person.length <= FieldLimits.PersonaOEntidad
@@ -286,7 +290,7 @@ internal fun OperationEditorScreen(
                     Text(text = AppStrings.DescartarCambios)
                     Text(text = AppStrings.DescartarCambiosMensaje, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        Button(onClick = { viewModel.onAction(OperationAction.DismissDiscardPrompt) }) {
+                        SubtleButton(onClick = { viewModel.onAction(OperationAction.DismissDiscardPrompt) }) {
                             Text(text = AppStrings.SeguirEditando)
                         }
                         Button(onClick = { viewModel.onAction(OperationAction.DiscardEditor) }) {
@@ -318,7 +322,7 @@ internal fun OperationEditorScreen(
                     Text(text = AppStrings.EliminarOperacion)
                     Text(text = AppStrings.irreversibleActionWarning, style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        Button(onClick = { showDeleteConfirm = false }) { Text(text = AppStrings.Cancelar) }
+                        SubtleButton(onClick = { showDeleteConfirm = false }) { Text(text = AppStrings.Cancelar) }
                         Button(
                             onClick = {
                                 showDeleteConfirm = false
@@ -341,7 +345,7 @@ internal fun OperationEditorScreen(
                     Text(text = AppStrings.changeOperationWithReceipts)
                     Text(text = AppStrings.sensitiveChangeWarning, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        Button(onClick = { showSensitiveConfirm = false }) { Text(text = AppStrings.Cancelar) }
+                        SubtleButton(onClick = { showSensitiveConfirm = false }) { Text(text = AppStrings.Cancelar) }
                         Button(
                             onClick = {
                                 showSensitiveConfirm = false

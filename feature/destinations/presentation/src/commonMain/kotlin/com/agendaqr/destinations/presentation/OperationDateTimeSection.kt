@@ -1,5 +1,6 @@
 package com.agendaqr.destinations.presentation
 
+import com.agendaqr.destinations.domain.nowMillis
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,11 +35,15 @@ internal fun OperationDateTimeSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = selected.toLocalDateTime(TimeZone.currentSystemDefault()).toString(),
+                text = formatDateTime(selected.toEpochMilliseconds()),
                 style = FluentTheme.typography.body,
             )
             Button(
-                onClick = { onChange(selected.toEpochMilliseconds()) },
+                onClick = {
+                    val now = nowMillis()
+                    selected = Instant.fromEpochMilliseconds(now)
+                    onChange(now)
+                },
             ) {
                 Text(text = AppStrings.Ahora)
             }

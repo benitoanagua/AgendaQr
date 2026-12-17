@@ -27,12 +27,15 @@ import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Context
 import com.agendaqr.destinations.domain.OperationType
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
+import io.github.composefluent.component.InfoBarSeverity
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SegmentedControl
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.SearchSquare
@@ -96,8 +99,10 @@ private fun ContextList(
 
         state.error?.let { err ->
             InfoBar(
-                title = { Text(text = err.dataStatus) },
-                message = { Text(text = "") },
+                title = { Text(text = err.what) },
+                message = { Text(text = err.dataStatus) },
+                severity = InfoBarSeverity.Critical,
+                modifier = Modifier.padding(horizontal = 16.dp),
                 closeAction = { onAction(ContextAction.ClearError) },
             )
         }
@@ -137,9 +142,9 @@ private fun ContextList(
             }
         }
         if (state.contexts.isNotEmpty()) {
-            Button(
+            AccentButton(
                 onClick = onCreateContext,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).height(44.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.CrearContexto)
             }
@@ -164,22 +169,20 @@ private fun ContextRow(
             modifier = Modifier.size(24.dp),
         )
         Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(text = context.name, style = FluentTheme.typography.title)
+            Text(text = context.name, style = FluentTheme.typography.bodyStrong)
             context.note?.takeIf { it.isNotBlank() }?.let {
                 Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
             }
         }
     }
     if (showDivider) {
-        androidx.compose.foundation.layout.Spacer(
-            modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
-        )
+        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.End,
     ) {
-        Button(onClick = onClick) {
+        SubtleButton(onClick = onClick) {
             Text(text = AppStrings.VerQr)
         }
     }
@@ -205,8 +208,10 @@ private fun ContextDetail(
         )
         state.error?.let { err ->
             InfoBar(
-                title = { Text(text = err.dataStatus) },
-                message = { Text(text = "") },
+                title = { Text(text = err.what) },
+                message = { Text(text = err.dataStatus) },
+                severity = InfoBarSeverity.Critical,
+                modifier = Modifier.padding(horizontal = 16.dp),
                 closeAction = { onAction(ContextAction.ClearError) },
             )
         }
@@ -259,14 +264,12 @@ private fun ContextDetail(
                                     Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                                         Text(
                                             text = destination.name.ifBlank { AppStrings.SinNombre },
-                                            style = FluentTheme.typography.title,
+                                            style = FluentTheme.typography.bodyStrong,
                                         )
                                     }
                                 }
                                 if (index < data.destinations.lastIndex) {
-                                    androidx.compose.foundation.layout.Spacer(
-                                        modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
-                                    )
+                                    Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                                 }
                             }
                         }
@@ -300,9 +303,7 @@ private fun ContextDetail(
                                     )
                                 }
                                 if (index < 4) {
-                                    androidx.compose.foundation.layout.Spacer(
-                                        modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
-                                    )
+                                    Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                                 }
                             }
                             if (data.operations.size > 5) {
@@ -331,9 +332,7 @@ private fun ContextDetail(
                                     )
                                 }
                                 if (index < data.comprobantes.lastIndex) {
-                                    androidx.compose.foundation.layout.Spacer(
-                                        modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
-                                    )
+                                    Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                                 }
                             }
                         }

@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.QrAsset
 import com.agendaqr.destinations.presentation.UserFacingError
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.Text
@@ -38,22 +39,14 @@ fun ImportReviewScreen(
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         // —— Encabezado ——
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BackButton(AppStrings.Volver, onBack)
-            Text(
-                text = AppStrings.RevisarImportacion,
-                style = FluentTheme.typography.title,
-                modifier = Modifier.semantics { heading() },
-            )
-        }
+        ScreenHeader(title = AppStrings.RevisarImportacion, onBack = onBack)
 
         if (error != null) {
             io.github.composefluent.component.InfoBar(
-                title = { Text(text = error.display()) },
-                message = { Text(text = "") },
+                title = { Text(text = error.what) },
+                message = { Text(text = error.dataStatus) },
+                severity = io.github.composefluent.component.InfoBarSeverity.Critical,
+                modifier = Modifier.padding(horizontal = 16.dp),
                 action = {
                     Button(onClick = onSaveAll) { Text(text = AppStrings.ErrorReintentar) }
                 },
@@ -89,7 +82,7 @@ fun ImportReviewScreen(
         }
 
         if (error == null && assets.isNotEmpty()) {
-            Button(
+            AccentButton(
                 onClick = onSaveAll,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).heightIn(min = 48.dp).primaryButtonSemantics(),
             ) {
@@ -116,7 +109,7 @@ private fun ImportReviewItem(
             Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(
                     text = asset.content?.takeIf { it.isNotBlank() } ?: AppStrings.QrSinNombre,
-                    style = FluentTheme.typography.title,
+                    style = FluentTheme.typography.subtitle,
                 )
                 Text(
                     text = AppStrings.Qr,
@@ -127,8 +120,6 @@ private fun ImportReviewItem(
         }
     }
     if (showDivider) {
-        androidx.compose.foundation.layout.Spacer(
-            modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
-        )
+        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }
 }

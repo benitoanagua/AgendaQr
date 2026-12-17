@@ -62,7 +62,7 @@ internal fun OperationCurrencySelector(
                     onCheckedChanged = {
                         onCustomOpenChange(true)
                     },
-                    text = { Text(text = if (customOpen && currency.isNotBlank()) currency.trim().uppercase() else AppStrings.MonedaOtra) },
+                    text = { Text(text = AppStrings.MonedaOtra) },
                 )
             },
         )

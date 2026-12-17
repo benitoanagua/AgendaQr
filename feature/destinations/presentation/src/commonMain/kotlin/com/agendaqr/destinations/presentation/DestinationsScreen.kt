@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Destination
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.FluentDialog
@@ -34,6 +35,7 @@ import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SegmentedControl
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.QrCode
@@ -77,8 +79,10 @@ fun DestinationsScreen(
                 onClear = { onAction(DestinationAction.ClearError) },
             )
             io.github.composefluent.component.InfoBar(
-                title = { Text(text = error.display()) },
-                message = { Text(text = "") },
+                title = { Text(text = error.what) },
+                message = { Text(text = error.dataStatus) },
+                severity = io.github.composefluent.component.InfoBarSeverity.Critical,
+                modifier = Modifier.padding(horizontal = 16.dp),
                 action = {
                     bannerAction?.let { act ->
                         Button(onClick = act.onClick) { Text(text = act.label) }
@@ -118,7 +122,7 @@ fun DestinationsScreen(
             item {
                 Button(
                     onClick = onOpenSearch,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).primaryButtonSemantics(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp).primaryButtonSemantics(),
                 ) {
                     Row(
                         modifier = Modifier,
@@ -133,25 +137,31 @@ fun DestinationsScreen(
 
             // —— Acciones rápidas organizadas y compactas ——
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     QuickAction(
                         label = AppStrings.TraerQr,
                         onClick = onScanQr,
-                        fraction = 1f / 3f,
+                        modifier = Modifier.fillMaxWidth(),
+                        accent = true,
                     )
-                    QuickAction(
-                        label = AppStrings.RegistrarOperacion,
-                        onClick = onRegisterOperation,
-                        fraction = 1f / 3f,
-                    )
-                    QuickAction(
-                        label = AppStrings.CrearContexto,
-                        onClick = { showCreateContext = true },
-                        fraction = 1f / 3f,
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        QuickAction(
+                            label = AppStrings.RegistrarOperacion,
+                            onClick = onRegisterOperation,
+                            modifier = Modifier.weight(1f),
+                        )
+                        QuickAction(
+                            label = AppStrings.CrearContexto,
+                            onClick = { showCreateContext = true },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
 
@@ -212,6 +222,7 @@ fun DestinationsScreen(
                             description = AppStrings.emptyDestinationsHint,
                             primaryAction = onScanQr,
                             primaryLabel = AppStrings.TraerQr,
+                            primaryAccent = true,
                         )
                     }
                 } else if (state.visibleDestinations.isEmpty()) {
@@ -293,7 +304,7 @@ fun DestinationsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        Button(onClick = { destinationToDelete = null }) {
+                        SubtleButton(onClick = { destinationToDelete = null }) {
                             Text(text = AppStrings.Cancelar)
                         }
                         Button(
@@ -320,7 +331,7 @@ fun DestinationsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        Button(onClick = { confirmarEliminarLote = false }) {
+                        SubtleButton(onClick = { confirmarEliminarLote = false }) {
                             Text(text = AppStrings.Cancelar)
                         }
                         Button(
@@ -339,22 +350,23 @@ fun DestinationsScreen(
     }
 }
 
-/** Acción rápida compacta: botón de texto directo (clic por etiqueta) distribuido por fracción. */
+/** Acción rápida: botón de ancho completo; el llamador decide el reparto (fila completa o `weight`).
+ * `accent` marca la acción principal de la pantalla (variante de acento). */
 @Composable
 private fun QuickAction(
     label: String,
     onClick: () -> Unit,
-    fraction: Float,
+    modifier: Modifier = Modifier,
+    accent: Boolean = false,
 ) {
-    Box(
-        modifier = Modifier.fillMaxWidth(fraction),
-        contentAlignment = Alignment.Center,
-    ) {
-        Button(
-            onClick = onClick,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).primaryButtonSemantics(),
-        ) {
-            Text(text = label, style = FluentTheme.typography.body)
+    val base = modifier.heightIn(min = 48.dp).primaryButtonSemantics()
+    if (accent) {
+        AccentButton(onClick = onClick, modifier = base) {
+            Text(text = label, style = FluentTheme.typography.body, maxLines = 1)
+        }
+    } else {
+        SubtleButton(onClick = onClick, modifier = base) {
+            Text(text = label, style = FluentTheme.typography.body, maxLines = 1)
         }
     }
 }
@@ -377,7 +389,7 @@ private fun DestinationFavoriteCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = destination.name.ifBlank { AppStrings.SinNombre },
-                    style = FluentTheme.typography.title,
+                    style = FluentTheme.typography.subtitle,
                 )
                 destinationSubtitle(destination)?.let {
                     Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)

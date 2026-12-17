@@ -228,10 +228,22 @@ internal fun operationTitle(operation: Operation): String =
  * ([operationTypeTone]); el signo acompaña. Es solo presentación: no
  * cambia el valor registrado. Devuelve null sin monto.
  */
+/** Formato de presentación del importe con separador de miles (p. ej. "4.850").
+ * Solo afecta a la visualización: el formato almacenado ([canonizeAmount]) no cambia. */
+internal fun formatAmountDisplay(amount: String): String {
+    val text = amount.trim()
+    if (text.isEmpty()) return ""
+    val parts = text.split('.')
+    val integer = parts[0]
+    val fraction = if (parts.size > 1) "." + parts[1] else ""
+    return integer.reversed().chunked(3).joinToString(".").reversed() + fraction
+}
+
 internal fun operationAmountText(operation: Operation): String? {
     val amount = operation.amount?.takeIf { it.isNotBlank() } ?: return null
     val sign = if (operation.type == OperationType.COBRO) AppStrings.SignoCobro else AppStrings.SignoPago
-    return sign + listOfNotNull(amount, operation.currency?.takeIf { it.isNotBlank() }).joinToString(" ")
+    val currencyPart = operation.currency?.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""
+    return sign + formatAmountDisplay(amount) + currencyPart
 }
 
 /** Icono direccional de la actividad (decorativo; el texto comunica). */

@@ -32,6 +32,7 @@ import com.agendaqr.destinations.domain.newEntityId
 import com.agendaqr.destinations.domain.nowMillis
 import com.agendaqr.destinations.presentation.UserFacingError
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.FluentDialog
@@ -78,18 +79,24 @@ fun DestinationEditorScreen(
         note.length > FieldLimits.Nota
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+        Column(
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             // —— Encabezado ——
             ScreenHeader(
                 title = if (isNew) AppStrings.CrearDestino else AppStrings.EditarDestino,
                 leadIn = if (isNew) AppStrings.EditaElDestinoParaImportar else AppStrings.IntegridadHistorica,
                 onBack = onBack,
+                padded = false,
             )
 
             error?.let { err ->
                 io.github.composefluent.component.InfoBar(
-                    title = { Text(text = err.display()) },
-                    message = { Text(text = "") },
+                    title = { Text(text = err.what) },
+                    message = { Text(text = err.dataStatus) },
+                    severity = io.github.composefluent.component.InfoBarSeverity.Critical,
+                    modifier = Modifier.padding(horizontal = 16.dp),
                     closeAction = { onClearError() },
                 )
             }
@@ -196,7 +203,7 @@ fun DestinationEditorScreen(
         }
 
         // —— Guardado (acción primaria, anclada abajo) ——
-        Button(
+        AccentButton(
             onClick = {
                 submitted = true
                 val errors = mutableSetOf<String>()
@@ -235,7 +242,7 @@ fun DestinationEditorScreen(
                 }
             },
             disabled = isSaving,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).primaryButtonSemantics(),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 48.dp).primaryButtonSemantics(),
         ) {
             Text(text = if (isSaving) AppStrings.Guardando else if (isNew) AppStrings.Guardar else AppStrings.GuardarCambios)
         }

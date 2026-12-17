@@ -76,7 +76,7 @@ internal fun DestinationRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = destination.name.ifBlank { AppStrings.SinNombre },
-                    style = FluentTheme.typography.title,
+                    style = FluentTheme.typography.bodyStrong,
                 )
                 destinationSubtitle(destination)?.let {
                     Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
@@ -98,9 +98,7 @@ internal fun DestinationRow(
     rowContent()
 
     if (showDivider) {
-        androidx.compose.foundation.layout.Spacer(
-            modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
-        )
+        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }
 }
 

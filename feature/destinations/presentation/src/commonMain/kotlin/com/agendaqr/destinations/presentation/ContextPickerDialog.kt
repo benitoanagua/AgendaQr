@@ -4,7 +4,6 @@ import io.github.composefluent.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -20,19 +19,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.foundation.background
-import io.github.composefluent.FluentTheme
-import androidx.compose.ui.unit.dp
-import com.agendaqr.destinations.domain.Context
-import com.agendaqr.destinations.domain.FieldLimits
+import io.github.composefluent.component.AccentButton
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
+import io.github.composefluent.component.DialogSize
+import io.github.composefluent.component.FluentDialog
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
+import com.agendaqr.destinations.domain.Context
 import io.github.composefluent.icons.regular.Search
+import androidx.compose.ui.unit.dp
 
 internal data class ContextSelection(
     val contextId: String? = null,
@@ -78,51 +77,54 @@ internal fun ContextPickerDialog(
     var note by remember { mutableStateOf("") }
     var showCreateFields by remember { mutableStateOf(false) }
 
-    Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-    Column(modifier = Modifier.fillMaxWidth(0.9f).testTag("aq-modal-pane").background(FluentTheme.colors.background.solid.base).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(text = AppStrings.SeleccionarContexto)
-        if (contexts.isNotEmpty()) {
-            Text(text = AppStrings.ContextosExistentes)
-            contexts.forEach { ctx ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(imageVector = Icons.Regular.Search, contentDescription = null)
-                    Text(text = ctx.name, modifier = Modifier.weight(1f))
-                    if (selection.contextId == ctx.id) {
-                        io.github.composefluent.component.CheckBox(checked = true, label = "", onCheckStateChange = {})
+    FluentDialog(
+        visible = true,
+        size = DialogSize.Standard,
+    ) {
+        Column(modifier = Modifier.testTag("aq-modal-pane").padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(text = AppStrings.SeleccionarContexto)
+            if (contexts.isNotEmpty()) {
+                Text(text = AppStrings.ContextosExistentes)
+                contexts.forEach { ctx ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(imageVector = Icons.Regular.Search, contentDescription = null)
+                        Text(text = ctx.name, modifier = Modifier.weight(1f))
+                        if (selection.contextId == ctx.id) {
+                            io.github.composefluent.component.CheckBox(checked = true, label = "", onCheckStateChange = {})
+                        }
                     }
                 }
             }
-        }
-        if (selection.canRemove) {
-            Button(onClick = { onRemove() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(text = AppStrings.QuitarContexto)
+            if (selection.canRemove) {
+                Button(onClick = { onRemove() }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(text = AppStrings.QuitarContexto)
+                }
+            }
+            Text(text = AppStrings.CrearContexto)
+            TextField(
+                header = { Text(text = AppStrings.LabelNombre) },
+                value = name,
+                onValueChange = { name = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TextField(
+                header = { Text(text = AppStrings.LabelNota) },
+                value = note,
+                onValueChange = { note = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            AccentButton(
+                onClick = { onCreateCtx(name, note, null) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
+                Text(text = AppStrings.Crear)
+            }
+            SubtleButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                Text(text = AppStrings.Cancelar)
             }
         }
-        Text(text = AppStrings.CrearContexto)
-        TextField(
-            header = { Text(text = AppStrings.LabelNombre) },
-            value = name,
-            onValueChange = { name = it },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        TextField(
-            header = { Text(text = AppStrings.LabelNota) },
-            value = note,
-            onValueChange = { note = it },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Button(
-            onClick = { onCreateCtx(name, note, null) },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) {
-            Text(text = AppStrings.Crear)
-        }
-        Button(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
-            Text(text = AppStrings.Cancelar)
-        }
-    }
     }
 }
