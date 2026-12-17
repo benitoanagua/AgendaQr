@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.PaddingValues
@@ -160,7 +163,11 @@ private fun ContextRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -174,9 +181,11 @@ private fun ContextRow(
                 Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
             }
         }
-        SubtleButton(onClick = onClick) {
-            Text(text = AppStrings.VerQr)
-        }
+        Text(
+            text = AppStrings.VerQr,
+            style = FluentTheme.typography.caption,
+            color = FluentTheme.colors.text.text.secondary,
+        )
     }
     if (showDivider) {
         Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
@@ -194,7 +203,7 @@ private fun ContextDetail(
     onOpenOperations: () -> Unit,
 ) {
     val contents = state.contents
-    var pivotSection by remember { mutableStateOf(0) }
+    var pivotSection by remember(contents?.context?.id) { mutableStateOf(0) }
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenHeader(
             title = contents?.context?.name ?: AppStrings.Contexto,
@@ -239,7 +248,13 @@ private fun ContextDetail(
                     )
                 },
             )
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
                 when (pivotSection) {
                     0 -> {
                         if (data.destinations.isEmpty()) {
@@ -248,12 +263,16 @@ private fun ContextDetail(
                             SectionHeading(text = AppStrings.Qr)
                             data.destinations.forEachIndexed { index, destination ->
                                 Row(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 56.dp)
+                                        .clickable { onOpenDestination(destination.id) }
+                                        .padding(vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(
                                         imageVector = Icons.Regular.QrCode,
-                                        contentDescription = "",
+                                        contentDescription = null,
                                         modifier = Modifier.size(24.dp),
                                     )
                                     Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
@@ -276,12 +295,16 @@ private fun ContextDetail(
                             SectionHeading(text = AppStrings.Operaciones)
                             data.operations.take(5).forEachIndexed { index, operation ->
                                 Row(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 56.dp)
+                                        .clickable { onOpenOperation(operation.id) }
+                                        .padding(vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(
                                         imageVector = operationTypeIcon(operation.type),
-                                        contentDescription = "",
+                                        contentDescription = null,
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
@@ -318,7 +341,11 @@ private fun ContextDetail(
                             SectionHeading(text = AppStrings.Comprobantes)
                             data.comprobantes.forEachIndexed { index, receipt ->
                                 Row(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 56.dp)
+                                        .clickable { onOpenComprobante(receipt.id) }
+                                        .padding(vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
