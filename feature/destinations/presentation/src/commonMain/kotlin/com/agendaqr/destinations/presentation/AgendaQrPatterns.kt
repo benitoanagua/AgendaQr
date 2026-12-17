@@ -131,7 +131,7 @@ internal fun SectionHeading(text: String) {
     Text(
         text = text,
         style = FluentTheme.typography.subtitle,
-        modifier = Modifier.semantics { heading() },
+        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() },
     )
 }
 
@@ -198,7 +198,7 @@ internal fun EmptyState(
                     Text(text = primaryLabel)
                 }
             } else {
-                Button(
+                SubtleButton(
                     onClick = primaryAction,
                     modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
                 ) {
@@ -207,9 +207,9 @@ internal fun EmptyState(
             }
         }
         if (secondaryAction != null && secondaryLabel != null) {
-            Button(
+            SubtleButton(
                 onClick = secondaryAction,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp),
             ) {
                 Text(text = secondaryLabel)
             }
