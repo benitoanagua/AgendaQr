@@ -55,8 +55,11 @@ import io.github.composefluent.shape.FluentRoundedCornerShape
 /** Botón de regreso de pantalla (ícono + etiquada, estilo secundario). */
 @Composable
 internal fun BackButton(label: String, onBack: () -> Unit) {
-    Button(onClick = onBack, modifier = Modifier) {
-        Icon(imageVector = Icons.Regular.ArrowLeft, contentDescription = label)
+    SubtleButton(
+        onClick = onBack,
+        modifier = Modifier.heightIn(min = 48.dp),
+    ) {
+        Icon(imageVector = Icons.Regular.ArrowLeft, contentDescription = null)
         Text(text = label)
     }
 }
