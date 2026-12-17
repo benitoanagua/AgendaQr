@@ -160,12 +160,12 @@ private fun ContextRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = Icons.Regular.SearchSquare,
-            contentDescription = "",
+            contentDescription = null,
             modifier = Modifier.size(24.dp),
         )
         Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
@@ -174,17 +174,12 @@ private fun ContextRow(
                 Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
             }
         }
-    }
-    if (showDivider) {
-        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-    ) {
         SubtleButton(onClick = onClick) {
             Text(text = AppStrings.VerQr)
         }
+    }
+    if (showDivider) {
+        Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }
 }
 
