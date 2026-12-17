@@ -1,5 +1,4 @@
 package com.agendaqr.destinations.presentation
-import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
@@ -35,12 +34,9 @@ import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.FluentDialog
-import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.InfoBarSeverity
-import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.Text
-import io.github.composefluent.icons.regular.CheckmarkCircle
 
 @Composable
 internal fun LocalOnboardingScreen(
@@ -127,7 +123,7 @@ internal fun LocalOnboardingScreen(
         PinKeypad(onDigit = onDigit, onBackspace = onBackspace, backspaceDescription = AppStrings.BorrarDigito)
 
         if (creating.value) {
-            Button(
+            AccentButton(
                 onClick = onFinishCreating,
                 disabled = !readyToContinue,
                 modifier = Modifier.fillMaxWidth(),
@@ -135,7 +131,7 @@ internal fun LocalOnboardingScreen(
                 Text(text = AppStrings.Continuar)
             }
         } else {
-            Button(
+            AccentButton(
                 onClick = {
                     if (viewModel != null) viewModel.submitOnboarding() else onSubmit(pin)
                 },
@@ -146,7 +142,7 @@ internal fun LocalOnboardingScreen(
             }
         }
 
-        Button(
+        SubtleButton(
             onClick = onExploreDemo,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -197,7 +193,23 @@ internal fun LocalLockScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = AppStrings.DesbloqueaAgendaQr, style = FluentTheme.typography.title)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = AppStrings.DesbloqueaAgendaQr,
+                style = FluentTheme.typography.title,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = AppStrings.DesbloqueaAgendaQrDescripcion,
+                style = FluentTheme.typography.body,
+                color = FluentTheme.colors.text.text.secondary,
+                textAlign = TextAlign.Center,
+            )
+        }
 
         state.error?.let { err ->
             InfoBar(
@@ -209,20 +221,21 @@ internal fun LocalLockScreen(
             )
         }
 
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(modifier = Modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 repeat(maxOf(PinPolicy.MIN_LENGTH, pin.length)) { i ->
                     Box(
-                        modifier = Modifier.size(8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (i < pin.length) {
-                            Icon(
-                                imageVector = Icons.Regular.CheckmarkCircle,
-                                contentDescription = null,
-                            )
-                        }
-                    }
+                        modifier = Modifier
+                            .size(12.dp)
+                            .background(
+                                color = if (i < pin.length) FluentTheme.colors.text.text.primary
+                                else FluentTheme.colors.subtleFill.secondary,
+                                shape = CircleShape,
+                            ),
+                    )
                 }
             }
         }
@@ -230,17 +243,17 @@ internal fun LocalLockScreen(
         PinKeypad(onDigit = onDigitLock, onBackspace = onBackspaceLock, backspaceDescription = AppStrings.BorrarDigito)
 
         if (showBiometric) {
-            Button(onClick = onBiometric, modifier = Modifier.fillMaxWidth()) {
+            SubtleButton(onClick = onBiometric, modifier = Modifier.fillMaxWidth()) {
                 Text(text = AppStrings.UsarBiometria)
             }
         }
         if (!showBiometric) {
-            Button(onClick = onExploreDemo, modifier = Modifier.fillMaxWidth()) {
+            SubtleButton(onClick = onExploreDemo, modifier = Modifier.fillMaxWidth()) {
                 Text(text = AppStrings.ExplorarDemostracion)
             }
         }
 
-        Button(
+        AccentButton(
             onClick = {
                 if (viewModel != null) viewModel.submitUnlock() else onSubmit(pin)
             },
@@ -250,7 +263,7 @@ internal fun LocalLockScreen(
             Text(text = AppStrings.Desbloquear)
         }
 
-        Button(onClick = { if (viewModel != null) viewModel.lock() else onCancel() }, modifier = Modifier.fillMaxWidth()) {
+        SubtleButton(onClick = { if (viewModel != null) viewModel.lock() else onCancel() }, modifier = Modifier.fillMaxWidth()) {
             Text(text = AppStrings.Cancelar)
         }
     }
@@ -258,7 +271,7 @@ internal fun LocalLockScreen(
 
 @Composable
 private fun PinKeypad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, backspaceDescription: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             DigitKey('1', onDigit, Modifier.weight(1f))
             DigitKey('2', onDigit, Modifier.weight(1f))
@@ -279,7 +292,7 @@ private fun PinKeypad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, backspac
             DigitKey('0', onDigit, Modifier.weight(1f))
             Button(
                 onClick = onBackspace,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                modifier = Modifier.weight(1f).heightIn(min = 56.dp)
                     .semantics(mergeDescendants = true) { contentDescription = backspaceDescription },
             ) {
                 Text(text = backspaceDescription)
