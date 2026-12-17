@@ -21,6 +21,7 @@ import com.agendaqr.destinations.presentation.OperationsViewModel
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 
 @Composable
@@ -55,7 +56,7 @@ internal fun ReceiptReviewScreen(
             }
         }
 
-        // —— Acciones (envuelven su ancho; la primaria destaca con acento) ——
+        // —— Acciones: una primaria + una secundaria por pantalla (S10) ——
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -69,9 +70,9 @@ internal fun ReceiptReviewScreen(
                         style = FluentTheme.typography.body,
                     )
                 }
-                Button(
+                AccentButton(
                     onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = true)) },
-                    modifier = Modifier.heightIn(min = 48.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).primaryButtonSemantics(),
                 ) {
                     Text(text = AppStrings.GuardarDeTodosModos)
                 }
@@ -80,29 +81,31 @@ internal fun ReceiptReviewScreen(
             SectionHeading(text = AppStrings.associateToExistingOperation)
             Button(
                 onClick = { viewModel.onAction(OperationAction.CreateOperationFromIncoming) },
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.createOperationFromThis)
             }
 
+            // Primaria de la pantalla: guardar el comprobante.
             AccentButton(
                 onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false)) },
                 disabled = duplicates.isNotEmpty(),
-                modifier = Modifier.heightIn(min = 48.dp).primaryButtonSemantics(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).primaryButtonSemantics(),
             ) {
                 Text(text = AppStrings.Guardar)
             }
 
-            Button(
+            // Secundaria: guardar sin asociar.
+            SubtleButton(
                 onClick = { viewModel.onAction(OperationAction.SaveIncoming(openInbox = false, allowDuplicate = false)) },
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.GuardarSinAsociar)
             }
 
             Button(
                 onClick = { viewModel.onAction(OperationAction.ClearIncoming) },
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Text(text = AppStrings.Cancelar)
             }

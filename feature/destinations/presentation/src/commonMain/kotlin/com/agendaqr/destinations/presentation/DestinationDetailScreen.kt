@@ -1,7 +1,9 @@
 package com.agendaqr.destinations.presentation
 import io.github.composefluent.icons.Icons
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +37,7 @@ import io.github.composefluent.component.Icon
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.QrCode
+import io.github.composefluent.icons.regular.ArrowUpload
 import io.github.composefluent.icons.regular.StarEdit
 
 private const val RECENT_ACTIVITIES_LIMIT = 3
@@ -54,6 +57,7 @@ fun DestinationDetailScreen(
     appHosts: AppHosts? = null,
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showOverflow by remember { mutableStateOf(false) }
     val humanMeta = listOfNotNull(
         destination.category?.takeIf { it.isNotBlank() },
         destination.note?.takeIf { it.isNotBlank() },
@@ -70,9 +74,62 @@ fun DestinationDetailScreen(
             padded = false,
         )
 
+        if (showOverflow) {
+            FluentDialog(
+                visible = true,
+                content = {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    ) {
+                        SubtleButton(
+                            onClick = { onEdit(); showOverflow = false },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(imageVector = Icons.Regular.StarEdit, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Text(text = AppStrings.EditarMetadatosReemplazarQr)
+                            }
+                        }
+                        SubtleButton(
+                            onClick = { onRegisterOperation(); showOverflow = false },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(imageVector = Icons.Regular.ArrowUpload, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Text(text = AppStrings.RegistrarOperacion)
+                            }
+                        }
+                        Button(
+                            onClick = { showDeleteConfirm = true; showOverflow = false },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            Text(text = AppStrings.EliminarDestino)
+                        }
+                    }
+                },
+            )
+        }
+
         // —— QR con protagonismo (representación real, no solo ícono) ——
+        // La tarjeta del QR es tocable: abre la pantalla completa (misma acción que "Mostrar QR").
+        @OptIn(ExperimentalFoundationApi::class)
         SurfaceContainer(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp)
+                .combinedClickable(
+                    onClick = onShowQr,
+                    onLongClick = null,
+                ),
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -100,7 +157,7 @@ fun DestinationDetailScreen(
             }
         }
 
-        // —— Acciones principales ——
+        // —— Acciones principales: Mostrar QR (primaria) y Compartir (secundaria) ——
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -111,9 +168,9 @@ fun DestinationDetailScreen(
             ) {
                 Text(text = AppStrings.MostrarQr)
             }
-            Button(
+            SubtleButton(
                 onClick = onShare,
-                modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
             ) {
                 Row(
                     modifier = Modifier,
@@ -123,6 +180,18 @@ fun DestinationDetailScreen(
                     Icon(imageVector = Icons.Regular.QrCode, contentDescription = null)
                     Text(text = AppStrings.Compartir)
                 }
+            }
+        }
+
+        // —— Overflow "…": Editar, Registrar actividad, Eliminar ——
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            SubtleButton(
+                onClick = { showOverflow = true },
+            ) {
+                Text(text = "…")
             }
         }
 

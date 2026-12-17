@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -18,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.QrAsset
 import com.agendaqr.destinations.presentation.UserFacingError
@@ -25,6 +25,7 @@ import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.Icon
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.QrCode
 
@@ -36,6 +37,7 @@ fun ImportReviewScreen(
     error: UserFacingError? = null,
     onClearError: () -> Unit = {},
     onRetryError: () -> Unit = {},
+    onInspectContent: (() -> Unit)? = null,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         // —— Encabezado ——
@@ -76,6 +78,7 @@ fun ImportReviewScreen(
                     ImportReviewItem(
                         asset = asset,
                         showDivider = index < assets.lastIndex,
+                        onInspectContent = onInspectContent,
                     )
                 }
             }
@@ -86,17 +89,28 @@ fun ImportReviewScreen(
                 onClick = onSaveAll,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).heightIn(min = 48.dp).primaryButtonSemantics(),
             ) {
-                Text(text = if (assets.size == 1) AppStrings.UnQrListoParaGuardar else "${assets.size} ${AppStrings.QrListosParaGuardarSufijo}")
+                Text(text = AppStrings.Guardar)
             }
         }
     }
 }
 
-/** Fila de un elemento de importación a revisar: QR real + contenido. */
+/** Identificador legible de un activo importado (no el payload técnico). */
+private fun importItemLabel(asset: QrAsset): String {
+    return asset.content?.takeIf { it.isNotBlank() }?.let { content ->
+        if (content.length <= 60) content else content.substring(0, 60) + "..."
+    } ?: AppStrings.QrSinNombre
+}
+
+/** Fila de un elemento de importación a revisar: QR real + resumen legible.
+ * El payload técnico nunca se expone como título: se muestra un nombre
+ * legible, una etiqueta de tipo y una acción secundaria para inspeccionar.
+ */
 @Composable
 private fun ImportReviewItem(
     asset: QrAsset,
     showDivider: Boolean,
+    onInspectContent: (() -> Unit)? = null,
 ) {
     SurfaceContainer(
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -108,14 +122,34 @@ private fun ImportReviewItem(
             QrAssetPreview(qr = asset, size = 56.dp)
             Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(
-                    text = asset.content?.takeIf { it.isNotBlank() } ?: AppStrings.QrSinNombre,
+                    text = importItemLabel(asset),
                     style = FluentTheme.typography.subtitle,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = AppStrings.Qr,
-                    style = FluentTheme.typography.caption,
-                    color = FluentTheme.colors.text.text.secondary,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = AppStrings.Qr,
+                        style = FluentTheme.typography.caption,
+                        color = FluentTheme.colors.text.text.secondary,
+                    )
+                    if (asset.content?.isNotBlank() == true && onInspectContent != null) {
+                        SubtleButton(
+                            onClick = onInspectContent,
+                            modifier = Modifier.padding(top = 2.dp),
+                        ) {
+                            Text(
+                                text = AppStrings.VerContenido,
+                                style = FluentTheme.typography.caption,
+                                color = FluentTheme.colors.text.text.secondary,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

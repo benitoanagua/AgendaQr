@@ -30,6 +30,7 @@ import com.agendaqr.destinations.domain.ImportKind
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.ProgressBar
 import io.github.composefluent.component.Text
@@ -185,52 +186,43 @@ internal fun PendingItemCell(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
+                    // Acción principal de la celda (ver existente / reintentar).
                     if (isDuplicate) {
                         Button(
                             onClick = { onAction(ImportBatchAction.ViewExisting(candidate.id)) },
-                            modifier = Modifier.heightIn(min = 48.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         ) {
-                            Text(text = AppStrings.VerExistente)
+                            Text(text = AppStrings.VerExistente, maxLines = 1)
                         }
                     } else {
                         Button(
                             onClick = { onAction(ImportBatchAction.RetryCandidate(candidate.id)) },
-                            modifier = Modifier.heightIn(min = 48.dp),
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         ) {
-                            Text(text = AppStrings.ReintentarClasificacion)
+                            Text(text = AppStrings.ReintentarClasificacion, maxLines = 1)
                         }
                     }
-                    Button(
-                        onClick = {
-                            if (isDuplicate) {
-                                onAction(ImportBatchAction.SaveDuplicateAnyway(candidate.id))
-                            } else {
-                                showDiscardConfirm = true
-                            }
-                        },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Text(text = AppStrings.GuardarDeTodosModos)
+                    // «Guardar de todos modos» solo para duplicados (sin clasificar no lo expone).
+                    if (isDuplicate) {
+                        SubtleButton(
+                            onClick = { onAction(ImportBatchAction.SaveDuplicateAnyway(candidate.id)) },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        ) {
+                            Text(text = AppStrings.GuardarDeTodosModos, maxLines = 1)
+                        }
                     }
-                    Button(
-                        onClick = {
-                            if (isDuplicate) {
-                                onAction(ImportBatchAction.DiscardCandidate(candidate.id))
-                            } else {
-                                showDiscardConfirm = true
-                            }
-                        },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                    // Acción de descarte: siempre secundaria, texto.
+                    SubtleButton(
+                        onClick = { showDiscardConfirm = true },
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
-                        Text(text = AppStrings.Descartar)
+                        Text(text = AppStrings.Descartar, maxLines = 1)
                     }
                 }
             }
         }
         if (showDivider) {
-            androidx.compose.foundation.layout.Spacer(
-                modifier = Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 16.dp),
-            )
+            Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
         }
     }
 

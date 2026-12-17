@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,13 +14,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.resolveContextIconKey
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
+import io.github.composefluent.component.DialogSize
+import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
 import io.github.composefluent.icons.regular.SearchSquare
@@ -48,47 +49,52 @@ internal fun ContextCreationDialog(
     var note by remember { mutableStateOf("") }
     var selectedIconKey by remember { mutableStateOf("folder") }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-    Column(modifier = Modifier.fillMaxWidth(0.9f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        TextField(
-            header = { Text(text = AppStrings.Nombre) },
-            value = name,
-            onValueChange = { name = it },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        TextField(
-            header = { Text(text = AppStrings.Nota) },
-            value = note,
-            onValueChange = { note = it },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Text(text = AppStrings.Icono)
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            CONTEXT_ICON_KEYS.forEach { key ->
-                val selected = selectedIconKey == key
-                Button(
-                    onClick = { selectedIconKey = key },
+    FluentDialog(
+        visible = true,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(0.9f).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            TextField(
+                header = { Text(text = AppStrings.Nombre) },
+                value = name,
+                onValueChange = { name = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TextField(
+                header = { Text(text = AppStrings.Nota) },
+                value = note,
+                onValueChange = { note = it },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(text = AppStrings.Icono)
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                CONTEXT_ICON_KEYS.forEach { key ->
+                    val selected = selectedIconKey == key
+                    Button(
+                        onClick = { selectedIconKey = key },
+                        modifier = Modifier,
+                    ) {
+                        Icon(
+                            imageVector = contextIconVector(key),
+                            contentDescription = null,
+                        )
+                        Text(text = contextIconLabel(key))
+                    }
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                SubtleButton(onClick = onDismiss) {
+                    Text(text = AppStrings.Cancelar)
+                }
+                AccentButton(
+                    onClick = { onConfirmCreate(name, note.takeIf { it.isNotBlank() }, selectedIconKey.takeIf { it.isNotBlank() }) },
                     modifier = Modifier,
                 ) {
-                    Icon(
-                        imageVector = contextIconVector(key),
-                        contentDescription = null,
-                    )
-                    Text(text = contextIconLabel(key))
+                    Text(text = AppStrings.Crear)
                 }
             }
         }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Button(onClick = onDismiss) {
-                Text(text = AppStrings.Cancelar)
-            }
-            Button(
-                onClick = { onConfirmCreate(name, note.takeIf { it.isNotBlank() }, selectedIconKey.takeIf { it.isNotBlank() }) },
-                modifier = Modifier,
-            ) {
-                Text(text = AppStrings.Crear)
-            }
-        }
-    }
     }
 }

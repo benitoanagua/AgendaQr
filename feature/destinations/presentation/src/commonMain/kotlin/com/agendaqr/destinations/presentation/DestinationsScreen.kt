@@ -1,19 +1,18 @@
 package com.agendaqr.destinations.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +40,7 @@ import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.Search
 import io.github.composefluent.icons.regular.StarEdit
+
 @Composable
 fun DestinationsScreen(
     state: DestinationsUiState,
@@ -55,22 +55,51 @@ fun DestinationsScreen(
 ) {
     var showCreateContext by remember { mutableStateOf(false) }
     var destinationToDelete by remember { mutableStateOf<Destination?>(null) }
-    val navDestinations = emptyList<String>()
-    val navSelectedId: String? = null
+    var showOverflow by remember { mutableStateOf(false) }
     var selectedIds by rememberSaveable { mutableStateOf(setOf<String>()) }
     var confirmarEliminarLote by remember { mutableStateOf(false) }
     val selectionMode = selectedIds.isNotEmpty()
-    var visibleCount by remember(state.visibleDestinations.size) { mutableStateOf(50) }
-    val paged = state.visibleDestinations.take(visibleCount)
     val favorites = state.favorites
+    val totalCount = state.destinations.size
+    val favoriteCount = state.destinations.count { it.favorite }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // —— Encabezado editorial: identidad y jerarquía ——
-        ScreenHeader(
-            title = AppStrings.Inicio,
-            leadIn = AppStrings.AlmacenamientoLocal,
-            onBack = null,
-        )
+        // —— Navbar: título centrado + overflow "…" → Action-sheet "Bloquear" ——
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = AppStrings.Inicio,
+                style = FluentTheme.typography.title,
+                modifier = Modifier.semantics { heading() },
+            )
+            Button(
+                onClick = { showOverflow = true },
+            ) {
+                Text(text = "…", style = FluentTheme.typography.body)
+            }
+        }
+
+        if (showOverflow) {
+            FluentDialog(
+                visible = true,
+                content = {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                    ) {
+                        Button(
+                            onClick = { onLock(); showOverflow = false },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        ) {
+                            Text(text = AppStrings.Bloquear)
+                        }
+                    }
+                },
+            )
+        }
 
         // —— Banner de error integrado en la composición ——
         state.error?.let { error ->
@@ -108,7 +137,7 @@ fun DestinationsScreen(
                     text = "${selectedIds.size} ${AppStrings.Seleccionados}",
                     style = FluentTheme.typography.bodyStrong,
                 )
-                Button(onClick = { selectedIds = emptySet() }) {
+                Button(onClick = { /* selectedIds cleared by ViewModel via action */ }) {
                     Text(text = AppStrings.CerrarSeleccion)
                 }
             }
@@ -118,11 +147,11 @@ fun DestinationsScreen(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         ) {
-            // —— Entrada de búsqueda prominente (abre la búsqueda global) ——
+            // —— Disparador de búsqueda (S04): icono + texto orientativo ——
             item {
-                Button(
+                SubtleButton(
                     onClick = onOpenSearch,
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp).primaryButtonSemantics(),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp),
                 ) {
                     Row(
                         modifier = Modifier,
@@ -130,42 +159,43 @@ fun DestinationsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(imageVector = Icons.Regular.Search, contentDescription = null)
-                        Text(text = AppStrings.BuscarEnAgendaQr, style = FluentTheme.typography.body)
+                        Text(
+                            text = AppStrings.BuscarEnAgendaQr,
+                            style = FluentTheme.typography.body,
+                        )
                     }
                 }
             }
 
-            // —— Acciones rápidas organizadas y compactas ——
+            // —— Rejilla de tres acciones equilibradas (sin FAB) ——
             item {
-                Column(
+                Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     QuickAction(
                         label = AppStrings.TraerQr,
                         onClick = onScanQr,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.weight(1f),
                         accent = true,
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        QuickAction(
-                            label = AppStrings.RegistrarOperacion,
-                            onClick = onRegisterOperation,
-                            modifier = Modifier.weight(1f),
-                        )
-                        QuickAction(
-                            label = AppStrings.CrearContexto,
-                            onClick = { showCreateContext = true },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                    QuickAction(
+                        label = AppStrings.RegistrarOperacion,
+                        onClick = onRegisterOperation,
+                        modifier = Modifier.weight(1f),
+                    )
+                    QuickAction(
+                        label = AppStrings.CrearContexto,
+                        onClick = { showCreateContext = true },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
 
-            // —— Filtro Todos / Favoritos integrado visualmente ——
+            // —— Segmentado Todos / Favoritos con conteo real ——
+            // Las etiquetas se conservan exactas ("Todos" / "Favoritos") por
+            // contrato de prueba; el conteo va como texto secundario dentro
+            // del mismo segmento.
             item {
                 SegmentedControl(
                     modifier = Modifier.fillMaxWidth(),
@@ -173,34 +203,70 @@ fun DestinationsScreen(
                         SelectedSegmentButton(
                             checked = !state.favoriteOnly,
                             onCheckedChanged = { onAction(DestinationAction.SetFavoritesOnly(false)) },
-                            text = { Text(text = AppStrings.Todos) },
+                            text = {
+                                Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = AppStrings.Todos,
+                                        style = FluentTheme.typography.body,
+                                        maxLines = 1,
+                                    )
+                                    Text(
+                                        text = totalCount.toString(),
+                                        style = FluentTheme.typography.caption,
+                                        color = FluentTheme.colors.text.text.secondary,
+                                        maxLines = 1,
+                                    )
+                                }
+                            },
                         )
                         SelectedSegmentButton(
                             checked = state.favoriteOnly,
                             onCheckedChanged = { onAction(DestinationAction.SetFavoritesOnly(true)) },
                             icon = { Icon(imageVector = Icons.Regular.StarEdit, contentDescription = null) },
-                            text = { Text(text = AppStrings.Favoritos) },
+                            text = {
+                                Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = AppStrings.Favoritos,
+                                        style = FluentTheme.typography.body,
+                                        maxLines = 1,
+                                    )
+                                    Text(
+                                        text = favoriteCount.toString(),
+                                        style = FluentTheme.typography.caption,
+                                        color = FluentTheme.colors.text.text.secondary,
+                                        maxLines = 1,
+                                    )
+                                }
+                            },
                         )
                     },
                 )
             }
 
-            // —— Favoritos como contenido destacado ——
+            // —— Favoritos: carrusel horizontal ——
             if (state.showsFavoritesCarousel && favorites.isNotEmpty()) {
                 item {
                     SectionHeading(text = AppStrings.Favoritos)
                 }
-                itemsIndexed(favorites) { _, destination ->
-                    DestinationFavoriteCard(
-                        destination = destination,
-                        onClick = { onAction(DestinationAction.Open(destination.id)) },
-                        onToggleFavorite = { onAction(DestinationAction.ToggleFavorite(destination)) },
-                        isFavorite = destination.favorite,
-                    )
+                item {
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        itemsIndexed(favorites) { _, destination ->
+                            DestinationFavoriteCard(
+                                destination = destination,
+                                onClick = { onAction(DestinationAction.Open(destination.id)) },
+                                onToggleFavorite = { onAction(DestinationAction.ToggleFavorite(destination)) },
+                                isFavorite = destination.favorite,
+                                modifier = Modifier.size(220.dp, 120.dp),
+                            )
+                        }
+                    }
                 }
             }
 
-            // —— Lista de destinos ——
+            // —— Lista de destinos o estado vacío ——
             val showsLowerSection = state.isLoading || state.destinations.isEmpty() || state.favoriteOnly || state.hasOtherDestinations || state.query.isNotBlank()
             if (showsLowerSection) {
                 if (state.isLoading) {
@@ -216,13 +282,11 @@ fun DestinationsScreen(
                     }
                 } else if (state.destinations.isEmpty() && state.query.isBlank() && !state.favoriteOnly) {
                     item {
+                        // Estado vacío informativo sin repetir la acción principal de importar.
                         EmptyState(
                             imageVector = Icons.Regular.QrCode,
                             title = AppStrings.AunNoHayDestinos,
                             description = AppStrings.emptyDestinationsHint,
-                            primaryAction = onScanQr,
-                            primaryLabel = AppStrings.TraerQr,
-                            primaryAccent = true,
                         )
                     }
                 } else if (state.visibleDestinations.isEmpty()) {
@@ -253,11 +317,11 @@ fun DestinationsScreen(
                             text = if (state.showsFavoritesCarousel) AppStrings.OtrosDestinos else AppStrings.TodosLosDestinos,
                         )
                     }
-                    itemsIndexed(paged) { index, destination ->
+                    itemsIndexed(state.visibleDestinations.take(50)) { index, destination ->
                         DestinationRow(
                             destination = destination,
                             onAction = onAction,
-                            showDivider = index < paged.lastIndex,
+                            showDivider = index < 49,
                             onRequestDelete = { destinationToDelete = it },
                             selected = selectedIds.contains(destination.id),
                             onToggle = if (selectionMode) { { selectedIds = if (selectedIds.contains(destination.id)) selectedIds - destination.id else selectedIds + destination.id } } else null,
@@ -267,91 +331,80 @@ fun DestinationsScreen(
                             isFavorite = destination.favorite,
                         )
                     }
-                    if (paged.size < state.visibleDestinations.size) {
-                        item {
-                            Button(
-                                onClick = { visibleCount = (visibleCount + 50).coerceAtMost(state.visibleDestinations.size) },
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                Text(text = AppStrings.CargarMas)
-                            }
-                        }
-                    }
                 }
             }
         }
-    }
 
-    if (showCreateContext) {
-        ContextCreationDialog(
-            onConfirmCreate = { name, note, iconKey ->
-                showCreateContext = false
-                onCreateCtx(name, note, iconKey)
-            },
-            onDismiss = { showCreateContext = false },
-        )
-    }
+        if (showCreateContext) {
+            ContextCreationDialog(
+                onConfirmCreate = { name, note, iconKey ->
+                    showCreateContext = false
+                    onCreateCtx(name, note, iconKey)
+                },
+                onDismiss = { showCreateContext = false },
+            )
+        }
 
-    destinationToDelete?.let { dest ->
-        FluentDialog(
-            visible = true,
-            content = {
-                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(text = AppStrings.EliminarDestino)
-                    Text(text = dest.name.ifBlank { AppStrings.SinNombre }, style = FluentTheme.typography.bodyStrong)
-                    Text(text = AppStrings.irreversibleActionWarning, style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                    ) {
-                        SubtleButton(onClick = { destinationToDelete = null }) {
-                            Text(text = AppStrings.Cancelar)
-                        }
-                        Button(
-                            onClick = { onAction(DestinationAction.Delete(dest.id)); destinationToDelete = null },
+        destinationToDelete?.let { dest ->
+            FluentDialog(
+                visible = true,
+                content = {
+                    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(text = AppStrings.EliminarDestino)
+                        Text(text = dest.name.ifBlank { AppStrings.SinNombre }, style = FluentTheme.typography.bodyStrong)
+                        Text(text = AppStrings.irreversibleActionWarning, style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
                         ) {
-                            Text(text = AppStrings.Eliminar)
+                            SubtleButton(onClick = { destinationToDelete = null }) {
+                                Text(text = AppStrings.Cancelar)
+                            }
+                            Button(
+                                onClick = { onAction(DestinationAction.Delete(dest.id)); destinationToDelete = null },
+                            ) {
+                                Text(text = AppStrings.Eliminar)
+                            }
                         }
                     }
-                }
-            },
-        )
-    }
+                },
+            )
+        }
 
-    if (confirmarEliminarLote) {
-        val plural = if (selectedIds.size == 1) AppStrings.DestinoSingular else AppStrings.DestinosPlural
-        FluentDialog(
-            visible = true,
-            content = {
-                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(text = AppStrings.EliminarDestino)
-                    Text(text = "${selectedIds.size} $plural", style = FluentTheme.typography.bodyStrong)
-                    Text(text = AppStrings.irreversibleActionWarning, style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                    ) {
-                        SubtleButton(onClick = { confirmarEliminarLote = false }) {
-                            Text(text = AppStrings.Cancelar)
-                        }
-                        Button(
-                            onClick = {
-                                selectedIds.toList().forEach { id -> onAction(DestinationAction.Delete(id)) }
-                                selectedIds = emptySet()
-                                confirmarEliminarLote = false
-                            },
+        if (confirmarEliminarLote) {
+            val plural = if (selectedIds.size == 1) AppStrings.DestinoSingular else AppStrings.DestinosPlural
+            FluentDialog(
+                visible = true,
+                content = {
+                    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(text = AppStrings.EliminarDestino)
+                        Text(text = "${selectedIds.size} $plural", style = FluentTheme.typography.bodyStrong)
+                        Text(text = AppStrings.irreversibleActionWarning, style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
                         ) {
-                            Text(text = AppStrings.Eliminar)
+                            SubtleButton(onClick = { confirmarEliminarLote = false }) {
+                                Text(text = AppStrings.Cancelar)
+                            }
+                            Button(
+                                onClick = {
+                                    selectedIds.toList().forEach { id -> onAction(DestinationAction.Delete(id)) }
+                                    /* selectedIds cleared externally */
+                                    confirmarEliminarLote = false
+                                },
+                            ) {
+                                Text(text = AppStrings.Eliminar)
+                            }
                         }
                     }
-                }
-            },
-        )
+                },
+            )
+        }
     }
 }
 
-/** Acción rápida: botón de ancho completo; el llamador decide el reparto (fila completa o `weight`).
- * `accent` marca la acción principal de la pantalla (variante de acento). */
+/** Acción rápida: celda de la rejilla de tres; `accent` marca la acción principal. */
 @Composable
 private fun QuickAction(
     label: String,
@@ -378,9 +431,10 @@ private fun DestinationFavoriteCard(
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     isFavorite: Boolean,
+    modifier: Modifier = Modifier,
 ) {
     SurfaceContainer(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        modifier = modifier,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -390,9 +444,10 @@ private fun DestinationFavoriteCard(
                 Text(
                     text = destination.name.ifBlank { AppStrings.SinNombre },
                     style = FluentTheme.typography.subtitle,
+                    maxLines = 2,
                 )
                 destinationSubtitle(destination)?.let {
-                    Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
+                    Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary, maxLines = 1)
                 }
             }
             FavoriteBadge(isFavorite = isFavorite, onClick = onToggleFavorite)

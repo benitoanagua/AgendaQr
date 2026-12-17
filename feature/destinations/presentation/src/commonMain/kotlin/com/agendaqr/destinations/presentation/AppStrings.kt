@@ -397,6 +397,7 @@ internal object AppStrings {
     /** Acción que sale del filtro Favoritos vacío hacia la lista completa. */
     val VerTodos = "Ver todos"
     val VerQr = "Ver QR"
+    val VerContenido = "Ver contenido"
     val AnadirDestino = "Añadir destino"
     val AlmacenamientoLocal = "Almacenamiento 100% local"
     val DatosNuncaSalen = "Tus datos nunca salen de tu teléfono"

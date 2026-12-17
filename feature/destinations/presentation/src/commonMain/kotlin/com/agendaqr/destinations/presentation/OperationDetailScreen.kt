@@ -7,14 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Operation
 import com.agendaqr.destinations.domain.OperationType
@@ -25,6 +23,7 @@ import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.StarEdit
@@ -67,37 +66,38 @@ internal fun OperationDetailScreen(
                     color = FluentTheme.colors.text.text.secondary,
                 )
             }
-            Button(
+            // Regreso solo una vez (en el encabezado); no se duplica al pie.
+            SubtleButton(
                 onClick = { viewModel.onAction(OperationAction.Back) },
             ) {
                 Text(text = AppStrings.Volver)
             }
         }
 
-        // —— Importe (prioridad visual) ——
-        Text(
-            text = amountText ?: AppStrings.SinMonto,
-            style = FluentTheme.typography.display,
-            color = amountColor,
-            modifier = Modifier.padding(top = 8.dp),
-            textAlign = TextAlign.Center,
-        )
+        // —— Importe con moneda y fecha en una misma línea jerárquica ——
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
         ) {
+            Text(
+                text = amountText ?: AppStrings.SinMonto,
+                style = FluentTheme.typography.subtitle,
+                color = amountColor,
+                modifier = Modifier.weight(1f),
+            )
             Text(
                 text = operation.currency?.takeIf { it.isNotBlank() } ?: AppStrings.MonedaBob,
                 style = FluentTheme.typography.bodyStrong,
-            )
-            Text(
-                text = formatDate(operation.occurredAt),
-                style = FluentTheme.typography.body,
-                color = FluentTheme.colors.text.text.secondary,
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
+        Text(
+            text = formatDate(operation.occurredAt),
+            style = FluentTheme.typography.caption,
+            color = FluentTheme.colors.text.text.secondary,
+            modifier = Modifier.padding(top = 4.dp),
+        )
 
         SurfaceContainer(
             modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
@@ -169,19 +169,6 @@ internal fun OperationDetailScreen(
                         )
                     }
                 }
-            }
-        }
-
-        // —— Acciones ——
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Button(
-                onClick = { viewModel.onAction(OperationAction.Back) },
-                modifier = Modifier.weight(1f).heightIn(min = 44.dp),
-            ) {
-                Text(text = AppStrings.Volver)
             }
         }
     }
