@@ -165,18 +165,27 @@ internal fun EmptyState(
     secondaryLabel: String? = null,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 180.dp)
+            .padding(horizontal = 16.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     ) {
-        Icon(imageVector = imageVector, contentDescription = null, modifier = Modifier.size(48.dp))
-        Text(text = title, style = FluentTheme.typography.title)
+        Icon(imageVector = imageVector, contentDescription = null, modifier = Modifier.size(40.dp))
+        Text(
+            text = title,
+            style = FluentTheme.typography.subtitle,
+            modifier = Modifier.semantics { heading() },
+            textAlign = TextAlign.Center,
+        )
         description?.let {
             Text(
                 text = it,
                 style = FluentTheme.typography.body,
                 color = FluentTheme.colors.text.text.secondary,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                textAlign = TextAlign.Center,
             )
         }
         if (primaryAction != null && primaryLabel != null) {
