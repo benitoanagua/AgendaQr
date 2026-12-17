@@ -31,6 +31,7 @@ import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
 import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.CheckmarkCircle
 
 internal data class ContextSelection(
     val contextId: String? = null,
