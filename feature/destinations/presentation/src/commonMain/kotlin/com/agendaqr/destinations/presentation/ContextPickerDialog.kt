@@ -109,13 +109,13 @@ internal fun ContextPickerDialog(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     contexts.forEach { context ->
-                        val selected = selection.contextId == context.id
+                        val isSelected = selection.contextId == context.id
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)
                                 .clickable(role = Role.RadioButton) { onSelect(context.id) }
-                                .semantics(mergeDescendants = true) { selected = selected || justCreatedContextId == context.id }
+                                .semantics(mergeDescendants = true) { selected = isSelected || justCreatedContextId == context.id }
                                 .padding(horizontal = 8.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -124,7 +124,7 @@ internal fun ContextPickerDialog(
                                 style = io.github.composefluent.FluentTheme.typography.bodyStrong,
                                 modifier = Modifier.weight(1f),
                             )
-                            if (selected) {
+                            if (isSelected) {
                                 Icon(
                                     imageVector = Icons.Regular.CheckmarkCircle,
                                     contentDescription = null,
