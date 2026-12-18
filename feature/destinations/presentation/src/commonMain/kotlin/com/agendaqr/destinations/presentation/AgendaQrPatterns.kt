@@ -57,7 +57,12 @@ import io.github.composefluent.shape.FluentRoundedCornerShape
 internal fun BackButton(label: String, onBack: () -> Unit) {
     SubtleButton(
         onClick = onBack,
-        modifier = Modifier.heightIn(min = 48.dp),
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = label
+                role = Role.Button
+            },
     ) {
         Icon(imageVector = Icons.Regular.ArrowLeft, contentDescription = null)
         Text(text = label)
