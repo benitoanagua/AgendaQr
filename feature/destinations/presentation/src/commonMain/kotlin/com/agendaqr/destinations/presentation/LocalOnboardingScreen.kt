@@ -1,6 +1,7 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -143,12 +145,7 @@ internal fun LocalOnboardingScreen(
             }
         }
 
-        Button(
-            onClick = onExploreDemo,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) {
-            Text(text = AppStrings.ExplorarDemostracion)
-        }
+        ExploreDemoAction(onClick = onExploreDemo)
     }
 
 }
@@ -247,12 +244,7 @@ internal fun LocalLockScreen(
             }
         }
         if (!showBiometric) {
-            Button(
-                onClick = onExploreDemo,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) {
-                Text(text = AppStrings.ExplorarDemostracion)
-            }
+            ExploreDemoAction(onClick = onExploreDemo)
         }
 
         AccentButton(
@@ -307,5 +299,26 @@ private fun PinKeypad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, backspac
 private fun DigitKey(digit: Char, onDigit: (Char) -> Unit, modifier: Modifier = Modifier) {
     Button(onClick = { onDigit(digit) }, modifier = modifier.heightIn(min = 48.dp)) {
         Text(text = digit.toString())
+    }
+}
+
+
+@Composable
+private fun ExploreDemoAction(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .background(
+                color = FluentTheme.colors.subtleFill.secondary,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+            )
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {
+                contentDescription = AppStrings.ExplorarDemostracion
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = AppStrings.ExplorarDemostracion, style = FluentTheme.typography.bodyStrong)
     }
 }
