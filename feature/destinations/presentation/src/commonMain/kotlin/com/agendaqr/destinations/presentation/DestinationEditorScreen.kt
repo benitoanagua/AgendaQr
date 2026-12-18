@@ -97,7 +97,14 @@ fun DestinationEditorScreen(
                     message = { Text(text = err.dataStatus) },
                     severity = io.github.composefluent.component.InfoBarSeverity.Critical,
                     modifier = Modifier.padding(horizontal = 16.dp),
-                    closeAction = { onClearError() },
+                    closeAction = {
+                        Button(
+                            onClick = onClearError,
+                            modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = onClearError),
+                        ) {
+                            Text(text = AppStrings.Cerrar)
+                        }
+                    },
                 )
             }
 
@@ -203,6 +210,7 @@ fun DestinationEditorScreen(
         }
 
         // —— Guardado (acción primaria, anclada abajo) ——
+        val saveEditorLabel = if (isSaving) AppStrings.Guardando else if (isNew) AppStrings.Guardar else AppStrings.GuardarCambios
         AccentButton(
             onClick = {
                 submitted = true
@@ -242,9 +250,49 @@ fun DestinationEditorScreen(
                 }
             },
             disabled = isSaving,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 48.dp).primaryButtonSemantics(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .heightIn(min = 48.dp)
+                .buttonSemantics(saveEditorLabel, onClick = {
+                    submitted = true
+                    val errors = mutableSetOf<String>()
+                    if (name.isBlank()) errors += "nombre"
+                    if (qr.encoded.isBlank()) errors += "qr"
+                    if (name.length > FieldLimits.Nombre) errors += "nombre"
+                    if (category.length > FieldLimits.Categoria) errors += "categoria"
+                    if (note.length > FieldLimits.Nota) errors += "nota"
+                    if (errors.isEmpty()) {
+                        val now = nowMillis()
+                        val base = existing
+                        val updated = if (base != null) {
+                            base.copy(
+                                name = name.trim(),
+                                category = category.trim().ifBlank { null },
+                                note = note.trim().ifBlank { null },
+                                favorite = favorite,
+                                qr = qr,
+                                contextId = selection.contextId,
+                                updatedAt = now,
+                            )
+                        } else {
+                            Destination(
+                                id = newEntityId("destination"),
+                                name = name.trim(),
+                                qr = qr,
+                                category = category.trim().ifBlank { null },
+                                note = note.trim().ifBlank { null },
+                                favorite = favorite,
+                                contextId = selection.contextId,
+                                createdAt = now,
+                                updatedAt = now,
+                            )
+                        }
+                        onSave(updated)
+                    }
+                }, enabled = !isSaving),
         ) {
-            Text(text = if (isSaving) AppStrings.Guardando else if (isNew) AppStrings.Guardar else AppStrings.GuardarCambios)
+            Text(text = saveEditorLabel)
         }
     }
 

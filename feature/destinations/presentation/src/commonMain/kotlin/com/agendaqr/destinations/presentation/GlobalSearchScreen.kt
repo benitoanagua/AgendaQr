@@ -1,6 +1,7 @@
 package com.agendaqr.destinations.presentation
 import io.github.composefluent.icons.Icons
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -67,7 +69,11 @@ fun GlobalSearchScreen(
             value = state.query,
             onValueChange = { onAction(GlobalSearchAction.QueryChanged(it)) },
             leadingIcon = { Icon(imageVector = Icons.Regular.Search, contentDescription = "") },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).focusRequester(focusRequester),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .focusRequester(focusRequester)
+                .semantics { contentDescription = AppStrings.BuscarEnAgendaQr },
         )
 
         if (state.query.isBlank()) {
@@ -84,6 +90,7 @@ fun GlobalSearchScreen(
                 description = AppStrings.PruebaConOtraPalabraO,
                 primaryAction = { onAction(GlobalSearchAction.QueryChanged("")) },
                 primaryLabel = AppStrings.LimpiarBusqueda,
+                modifier = Modifier.weight(1f),
             )
         } else {
             val types = state.results.map { it.type }.distinct()
@@ -107,6 +114,7 @@ fun GlobalSearchScreen(
                             SelectedSegmentButton(
                                 checked = selectedFilter == type,
                                 onCheckedChanged = { selectedFilter = type },
+                                label = if (type == null) AppStrings.Todos else typeDisplayName(type),
                                 text = { Text(text = if (type == null) AppStrings.Todos else typeDisplayName(type)) },
                             )
                         }
@@ -140,7 +148,14 @@ fun GlobalSearchScreen(
                 message = { Text(text = err.dataStatus) },
                 severity = InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                closeAction = { onAction(GlobalSearchAction.ClearError) },
+                closeAction = {
+                    Button(
+                        onClick = { onAction(GlobalSearchAction.ClearError) },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { onAction(GlobalSearchAction.ClearError) }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
     }
@@ -158,13 +173,25 @@ private fun SearchResultRow(
         AgendaSearchResultType.COMPROBANTE -> Icons.Regular.SearchSquare
         AgendaSearchResultType.CONTEXT -> Icons.Regular.SearchSquare
     }
+    val label = result.title.ifBlank { AppStrings.SinNombre }
+    val description = result.subtitle?.takeIf { it.isNotBlank() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp),
+            .padding(vertical = 10.dp)
+            .heightIn(min = 48.dp)
+            // Un único nodo accesible clicable por resultado (nombre + subtítulo
+            // como descripción), con el clic real en un `clickable` interno.
+            .clickable(onClick = onClick)
+            .accessibleClickable(
+                label = label,
+                onClick = onClick,
+                description = description,
+                role = androidx.compose.ui.semantics.Role.Button,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(imageVector = icon, contentDescription = "", modifier = Modifier.size(24.dp))
+        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(24.dp))
         Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
             Text(text = result.title, style = FluentTheme.typography.bodyStrong)
             result.subtitle?.let {

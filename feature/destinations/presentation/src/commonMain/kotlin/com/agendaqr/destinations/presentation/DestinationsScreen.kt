@@ -1,6 +1,7 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +23,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -65,18 +70,20 @@ fun DestinationsScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         // —— Navbar: título centrado + overflow "…" → Action-sheet "Bloquear" ——
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+        Box(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         ) {
             Text(
                 text = AppStrings.Inicio,
                 style = FluentTheme.typography.title,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.align(Alignment.Center).semantics { heading() },
             )
-            Button(
+            SubtleButton(
                 onClick = { showOverflow = true },
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(48.dp)
+                    .buttonSemantics("Más opciones", onClick = { showOverflow = true }),
             ) {
                 Text(text = "…", style = FluentTheme.typography.body)
             }
@@ -92,7 +99,10 @@ fun DestinationsScreen(
                     ) {
                         Button(
                             onClick = { onLock(); showOverflow = false },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .buttonSemantics(AppStrings.Bloquear, onClick = { onLock(); showOverflow = false }),
                         ) {
                             Text(text = AppStrings.Bloquear)
                         }
@@ -114,15 +124,31 @@ fun DestinationsScreen(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 action = {
                     bannerAction?.let { act ->
-                        Button(onClick = act.onClick) { Text(text = act.label) }
+                        Button(
+                            onClick = act.onClick,
+                            modifier = Modifier.buttonSemantics(act.label, onClick = act.onClick),
+                        ) { Text(text = act.label) }
                     }
                 },
                 closeAction = {
                     val dismiss = bannerDismiss
                     if (dismiss != null) {
-                        Button(onClick = dismiss.onClick) { Text(text = dismiss.label) }
+                        Button(
+                            onClick = dismiss.onClick,
+                            modifier = Modifier.buttonSemantics(dismiss.label, onClick = dismiss.onClick),
+                        ) { Text(text = dismiss.label) }
                     }
                 },
+            )
+        }
+
+        // —— Retroceso de borrado confirmado (mensaje visible en pantalla) ——
+        state.deletedFeedback?.let { feedback ->
+            Text(
+                text = feedback,
+                style = FluentTheme.typography.body,
+                color = FluentTheme.colors.text.text.secondary,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
 
@@ -137,21 +163,43 @@ fun DestinationsScreen(
                     text = "${selectedIds.size} ${AppStrings.Seleccionados}",
                     style = FluentTheme.typography.bodyStrong,
                 )
-                Button(onClick = { /* selectedIds cleared by ViewModel via action */ }) {
+                SubtleButton(
+                    onClick = { selectedIds = emptySet() },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .buttonSemantics(AppStrings.CerrarSeleccion, onClick = { selectedIds = emptySet() }),
+                ) {
                     Text(text = AppStrings.CerrarSeleccion)
+                }
+                SubtleButton(
+                    onClick = { confirmarEliminarLote = true },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .buttonSemantics(
+                            AppStrings.Eliminar,
+                            onClick = { confirmarEliminarLote = true },
+                            enabled = selectedIds.isNotEmpty(),
+                        ),
+                    disabled = selectedIds.isEmpty(),
+                ) {
+                    Text(text = AppStrings.Eliminar)
                 }
             }
         }
 
         LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxWidth().testTag("aq-destinations-list"),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         ) {
             // —— Disparador de búsqueda (S04): icono + texto orientativo ——
             item {
                 SubtleButton(
                     onClick = onOpenSearch,
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 48.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                        .heightIn(min = 48.dp)
+                        .buttonSemantics(AppStrings.BuscarEnAgendaQr, onClick = onOpenSearch),
                 ) {
                     Row(
                         modifier = Modifier,
@@ -177,7 +225,6 @@ fun DestinationsScreen(
                         label = AppStrings.TraerQr,
                         onClick = onScanQr,
                         modifier = Modifier.weight(1f),
-                        accent = true,
                     )
                     QuickAction(
                         label = AppStrings.RegistrarOperacion,
@@ -203,6 +250,7 @@ fun DestinationsScreen(
                         SelectedSegmentButton(
                             checked = !state.favoriteOnly,
                             onCheckedChanged = { onAction(DestinationAction.SetFavoritesOnly(false)) },
+                            label = AppStrings.Todos,
                             text = {
                                 Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
@@ -222,6 +270,7 @@ fun DestinationsScreen(
                         SelectedSegmentButton(
                             checked = state.favoriteOnly,
                             onCheckedChanged = { onAction(DestinationAction.SetFavoritesOnly(true)) },
+                            label = AppStrings.Favoritos,
                             icon = { Icon(imageVector = Icons.Regular.StarEdit, contentDescription = null) },
                             text = {
                                 Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -357,11 +406,18 @@ fun DestinationsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End,
                         ) {
-                            SubtleButton(onClick = { destinationToDelete = null }) {
+                            SubtleButton(
+                                onClick = { destinationToDelete = null },
+                                modifier = Modifier.buttonSemantics(AppStrings.Cancelar, onClick = { destinationToDelete = null }),
+                            ) {
                                 Text(text = AppStrings.Cancelar)
                             }
                             Button(
                                 onClick = { onAction(DestinationAction.Delete(dest.id)); destinationToDelete = null },
+                                modifier = Modifier.buttonSemantics(
+                                    AppStrings.Eliminar,
+                                    onClick = { onAction(DestinationAction.Delete(dest.id)); destinationToDelete = null },
+                                ),
                             ) {
                                 Text(text = AppStrings.Eliminar)
                             }
@@ -384,7 +440,10 @@ fun DestinationsScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.End,
                         ) {
-                            SubtleButton(onClick = { confirmarEliminarLote = false }) {
+                            SubtleButton(
+                                onClick = { confirmarEliminarLote = false },
+                                modifier = Modifier.buttonSemantics(AppStrings.Cancelar, onClick = { confirmarEliminarLote = false }),
+                            ) {
                                 Text(text = AppStrings.Cancelar)
                             }
                             Button(
@@ -393,6 +452,13 @@ fun DestinationsScreen(
                                     /* selectedIds cleared externally */
                                     confirmarEliminarLote = false
                                 },
+                                modifier = Modifier.buttonSemantics(
+                                    AppStrings.Eliminar,
+                                    onClick = {
+                                        selectedIds.toList().forEach { id -> onAction(DestinationAction.Delete(id)) }
+                                        confirmarEliminarLote = false
+                                    },
+                                ),
                             ) {
                                 Text(text = AppStrings.Eliminar)
                             }
@@ -412,14 +478,19 @@ private fun QuickAction(
     modifier: Modifier = Modifier,
     accent: Boolean = false,
 ) {
-    val base = modifier.heightIn(min = 48.dp).primaryButtonSemantics()
+    val base = modifier.heightIn(min = 56.dp).buttonSemantics(label, onClick = onClick)
     if (accent) {
         AccentButton(onClick = onClick, modifier = base) {
-            Text(text = label, style = FluentTheme.typography.body, maxLines = 1)
+            Text(text = label, style = FluentTheme.typography.body, textAlign = TextAlign.Center, maxLines = 2)
         }
     } else {
         SubtleButton(onClick = onClick, modifier = base) {
-            Text(text = label, style = FluentTheme.typography.body, maxLines = 1)
+            Text(
+                text = label,
+                style = FluentTheme.typography.body,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+            )
         }
     }
 }
@@ -434,13 +505,32 @@ private fun DestinationFavoriteCard(
     modifier: Modifier = Modifier,
 ) {
     SurfaceContainer(
-        modifier = modifier,
+        modifier = modifier
+            .combinedClickable(
+                onClick = onClick,
+                role = androidx.compose.ui.semantics.Role.Button,
+            )
+            .accessibleClickable(
+                label = destination.name.ifBlank { AppStrings.SinNombre },
+                onClick = onClick,
+                role = androidx.compose.ui.semantics.Role.Button,
+                customActions = listOf(
+                    androidx.compose.ui.semantics.CustomAccessibilityAction(
+                        if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito,
+                    ) { onToggleFavorite(); true },
+                ),
+            ),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Icon(
+                imageVector = Icons.Regular.QrCode,
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+            )
+            Column(modifier = Modifier.weight(1f).padding(start = 10.dp)) {
                 Text(
                     text = destination.name.ifBlank { AppStrings.SinNombre },
                     style = FluentTheme.typography.subtitle,

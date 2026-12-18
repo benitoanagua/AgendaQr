@@ -107,6 +107,7 @@ class DestinationEditorContractTest {
     @Test
     fun save_increments_call_count_once_per_click() {
         render()
-                assertEquals(1, saveCalls)
+        compose.onNodeWithText(AppStrings.GuardarCambios).performClick()
+        assertEquals(1, saveCalls)
     }
 }

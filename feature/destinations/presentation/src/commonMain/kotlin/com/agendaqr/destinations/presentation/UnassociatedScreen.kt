@@ -88,6 +88,7 @@ internal fun UnassociatedScreen(
                 imageVector = Icons.Regular.QrCode,
                 title = AppStrings.noUnassociatedReceipts,
                 description = AppStrings.shareFromAnotherAppHint,
+                modifier = Modifier.weight(1f),
             )
         } else {
             LazyColumn(

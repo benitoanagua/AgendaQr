@@ -1,7 +1,8 @@
 package com.agendaqr.destinations.presentation
-import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,23 +22,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import com.agendaqr.destinations.domain.BiometricAvailability
 import com.agendaqr.destinations.domain.PinPolicy
 import com.agendaqr.destinations.presentation.LocalAccessUiState
 import com.agendaqr.destinations.presentation.LocalAccessViewModel
 import com.agendaqr.destinations.presentation.LocalAccessError
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.FluentDialog
-import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.InfoBarSeverity
-import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.Text
-import io.github.composefluent.icons.regular.CheckmarkCircle
 
 @Composable
 internal fun LocalOnboardingScreen(
@@ -74,7 +77,23 @@ internal fun LocalOnboardingScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = if (creating.value) AppStrings.ConfiguraTuPin else AppStrings.ConfirmaElPin, style = FluentTheme.typography.title)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = if (creating.value) AppStrings.ConfiguraTuPin else AppStrings.ConfirmaElPin,
+                style = FluentTheme.typography.title,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = if (creating.value) AppStrings.ConfiguraTuPinDescripcion else AppStrings.LabelConfirmarPin,
+                style = FluentTheme.typography.body,
+                color = FluentTheme.colors.text.text.secondary,
+                textAlign = TextAlign.Center,
+            )
+        }
 
         state.error?.let { err ->
             InfoBar(
@@ -82,29 +101,32 @@ internal fun LocalOnboardingScreen(
                 message = { Text(text = "") },
                 severity = InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                closeAction = { viewModel?.clearError() },
+                closeAction = {
+                    Button(
+                        onClick = { viewModel?.clearError() },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { viewModel?.clearError() }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
 
-        if (!creating.value) {
-            Text(text = AppStrings.ConfirmaElPin, style = FluentTheme.typography.body)
-        }
-
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            ProgressRing(modifier = Modifier.size(24.dp))
-            Row(modifier = Modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 repeat(maxOf(PinPolicy.MIN_LENGTH, activeValue.length)) { i ->
                     Box(
-                        modifier = Modifier.size(8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (i < activeValue.length) {
-                            Icon(
-                                imageVector = Icons.Regular.CheckmarkCircle,
-                                contentDescription = null,
-                            )
-                        }
-                    }
+                        modifier = Modifier
+                            .size(12.dp)
+                            .background(
+                                color = if (i < activeValue.length) FluentTheme.colors.text.text.primary
+                                else FluentTheme.colors.subtleFill.secondary,
+                                shape = CircleShape,
+                            ),
+                    )
                 }
             }
         }
@@ -112,7 +134,7 @@ internal fun LocalOnboardingScreen(
         PinKeypad(onDigit = onDigit, onBackspace = onBackspace, backspaceDescription = AppStrings.BorrarDigito)
 
         if (creating.value) {
-            Button(
+            AccentButton(
                 onClick = onFinishCreating,
                 disabled = !readyToContinue,
                 modifier = Modifier.fillMaxWidth(),
@@ -120,7 +142,7 @@ internal fun LocalOnboardingScreen(
                 Text(text = AppStrings.Continuar)
             }
         } else {
-            Button(
+            AccentButton(
                 onClick = {
                     if (viewModel != null) viewModel.submitOnboarding() else onSubmit(pin)
                 },
@@ -131,16 +153,9 @@ internal fun LocalOnboardingScreen(
             }
         }
 
-        Button(
-            onClick = onExploreDemo,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(text = AppStrings.ExplorarDemostracion)
-        }
+        ExploreDemoAction(onClick = onExploreDemo)
     }
 
-    LaunchedEffect(state.lockSequence, state.biometricAvailability) {
-    }
 }
 
 private fun LocalAccessError.toMessage(): String = when (this) {
@@ -182,7 +197,23 @@ internal fun LocalLockScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(text = AppStrings.DesbloqueaAgendaQr, style = FluentTheme.typography.title)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = AppStrings.DesbloqueaAgendaQr,
+                style = FluentTheme.typography.title,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = AppStrings.DesbloqueaAgendaQrDescripcion,
+                style = FluentTheme.typography.body,
+                color = FluentTheme.colors.text.text.secondary,
+                textAlign = TextAlign.Center,
+            )
+        }
 
         state.error?.let { err ->
             InfoBar(
@@ -190,24 +221,32 @@ internal fun LocalLockScreen(
                 message = { Text(text = "") },
                 severity = InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                closeAction = { viewModel?.clearError() },
+                closeAction = {
+                    Button(
+                        onClick = { viewModel?.clearError() },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { viewModel?.clearError() }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
 
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(modifier = Modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 repeat(maxOf(PinPolicy.MIN_LENGTH, pin.length)) { i ->
                     Box(
-                        modifier = Modifier.size(8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        if (i < pin.length) {
-                            Icon(
-                                imageVector = Icons.Regular.CheckmarkCircle,
-                                contentDescription = null,
-                            )
-                        }
-                    }
+                        modifier = Modifier
+                            .size(12.dp)
+                            .background(
+                                color = if (i < pin.length) FluentTheme.colors.text.text.primary
+                                else FluentTheme.colors.subtleFill.secondary,
+                                shape = CircleShape,
+                            ),
+                    )
                 }
             }
         }
@@ -215,17 +254,15 @@ internal fun LocalLockScreen(
         PinKeypad(onDigit = onDigitLock, onBackspace = onBackspaceLock, backspaceDescription = AppStrings.BorrarDigito)
 
         if (showBiometric) {
-            Button(onClick = onBiometric, modifier = Modifier.fillMaxWidth()) {
+            SubtleButton(onClick = onBiometric, modifier = Modifier.fillMaxWidth()) {
                 Text(text = AppStrings.UsarBiometria)
             }
         }
         if (!showBiometric) {
-            Button(onClick = onExploreDemo, modifier = Modifier.fillMaxWidth()) {
-                Text(text = AppStrings.ExplorarDemostracion)
-            }
+            ExploreDemoAction(onClick = onExploreDemo)
         }
 
-        Button(
+        AccentButton(
             onClick = {
                 if (viewModel != null) viewModel.submitUnlock() else onSubmit(pin)
             },
@@ -235,7 +272,7 @@ internal fun LocalLockScreen(
             Text(text = AppStrings.Desbloquear)
         }
 
-        Button(onClick = { if (viewModel != null) viewModel.lock() else onCancel() }, modifier = Modifier.fillMaxWidth()) {
+        SubtleButton(onClick = { if (viewModel != null) viewModel.lock() else onCancel() }, modifier = Modifier.fillMaxWidth()) {
             Text(text = AppStrings.Cancelar)
         }
     }
@@ -243,7 +280,7 @@ internal fun LocalLockScreen(
 
 @Composable
 private fun PinKeypad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, backspaceDescription: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             DigitKey('1', onDigit, Modifier.weight(1f))
             DigitKey('2', onDigit, Modifier.weight(1f))
@@ -264,8 +301,10 @@ private fun PinKeypad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, backspac
             DigitKey('0', onDigit, Modifier.weight(1f))
             Button(
                 onClick = onBackspace,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                    .semantics(mergeDescendants = true) { contentDescription = backspaceDescription },
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 56.dp)
+                    .buttonSemantics(backspaceDescription, onClick = onBackspace),
             ) {
                 Text(text = backspaceDescription)
             }
@@ -277,5 +316,31 @@ private fun PinKeypad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, backspac
 private fun DigitKey(digit: Char, onDigit: (Char) -> Unit, modifier: Modifier = Modifier) {
     Button(onClick = { onDigit(digit) }, modifier = modifier.heightIn(min = 48.dp)) {
         Text(text = digit.toString())
+    }
+}
+
+
+@Composable
+private fun ExploreDemoAction(onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .background(
+                color = FluentTheme.colors.subtleFill.secondary,
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+            )
+            // `clickable` interno (tacto); `accessibleClickable` exterior
+            // (clearAndSetSemantics) limpia sus semántica y el texto del
+            // `Text` hijo (suprimido más abajo).
+            .clickable(onClick = onClick)
+            .accessibleClickable(label = AppStrings.ExplorarDemostracion, onClick = onClick, role = Role.Button),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = AppStrings.ExplorarDemostracion,
+            style = FluentTheme.typography.bodyStrong,
+            modifier = Modifier.semantics { text = AnnotatedString("") },
+        )
     }
 }

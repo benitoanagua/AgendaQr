@@ -17,7 +17,11 @@ import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +47,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -142,7 +147,7 @@ internal fun CameraQrCaptureOverlay(
                 ) {
                     Button(
                         onClick = onDismiss,
-                        modifier = Modifier,
+                        modifier = Modifier.buttonSemantics(AppStrings.Volver, onClick = onDismiss),
                     ) {
                         Text(text = AppStrings.Volver)
                     }
@@ -296,7 +301,22 @@ internal fun CameraQrEntry(
             InfoBar(
                 title = { Text(text = error.what + "\n" + error.dataStatus) },
                 message = { Text(text = "") },
-                closeAction = onAction,
+                action = {
+                    Button(
+                        onClick = onAction,
+                        modifier = Modifier.buttonSemantics(actionLabel, onClick = onAction),
+                    ) {
+                        Text(text = actionLabel)
+                    }
+                },
+                closeAction = {
+                    Button(
+                        onClick = { permissionError = null },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { permissionError = null }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
         val requestCamera = {
@@ -308,9 +328,19 @@ internal fun CameraQrEntry(
         }
         if (cellPresentation) {
             Row(
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .semantics(mergeDescendants = true) { contentDescription = AppStrings.Camara }
-                    .clickable(onClick = requestCamera),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clickable(onClick = requestCamera)
+                    .semantics {
+                        contentDescription = AppStrings.Camara
+                        text = AnnotatedString(AppStrings.Camara)
+                        role = Role.Button
+                        onClick(label = AppStrings.Camara) {
+                            requestCamera()
+                            true
+                        }
+                    },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(imageVector = Icons.Regular.Camera, contentDescription = null)

@@ -15,7 +15,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -180,7 +183,7 @@ class ScreensA11yCoverageTest {
         // Quitar contexto solo con selección previa; Cancelar nunca destruye.
         compose.onNodeWithText("Quitar contexto").assertHeightIsAtLeast(48.dp)
         // «Cancelar» es la acción de texto Small del diálogo (32 dp).
-        compose.onNodeWithText("Cancelar").assertHeightIsEqualTo(32.dp)
+        compose.onNodeWithText("Cancelar").assertHeightIsAtLeast(48.dp)
         compose.onNodeWithText("Crear contexto").assertExists()
     }
 
@@ -276,6 +279,8 @@ class ScreensA11yCoverageTest {
         // el no favorito SOLO en la lista de "Todos los destinos".
         val favNodes = compose.onAllNodesWithText("Carniceria Don Bife").fetchSemanticsNodes()
         assert(favNodes.size == 1) { "S01: el favorito va solo en el carrusel" }
+        compose.onNodeWithTag("aq-destinations-list")
+            .performScrollToNode(hasText("Verduleria El Sol"))
         val listNodes = compose.onAllNodesWithText("Verduleria El Sol").fetchSemanticsNodes()
         assert(listNodes.size == 1) { "S01: el no favorito va solo en la lista" }
         // El favorito de la fila se expone como customAction del contenedor de

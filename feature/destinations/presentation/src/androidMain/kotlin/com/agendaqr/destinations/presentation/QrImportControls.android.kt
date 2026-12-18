@@ -17,8 +17,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.QrAsset
@@ -54,9 +59,19 @@ actual fun QrGalleryControls(
         AgendaQrAndroidImportLauncher.results.collect(onResult)
     }
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .semantics(mergeDescendants = true) { contentDescription = AppStrings.ElegirDeLaGaleria }
-            .clickable(onClick = AgendaQrAndroidImportLauncher::gallery),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClick = AgendaQrAndroidImportLauncher::gallery)
+            .semantics {
+                contentDescription = AppStrings.ElegirDeLaGaleria
+                text = AnnotatedString(AppStrings.ElegirDeLaGaleria)
+                role = Role.Button
+                onClick(label = AppStrings.ElegirDeLaGaleria) {
+                    AgendaQrAndroidImportLauncher.gallery()
+                    true
+                }
+            },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -82,9 +97,19 @@ actual fun QrCameraEntryControl(
 @Composable
 actual fun QrPdfPickerControl(showDivider: Boolean) {
     Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .semantics(mergeDescendants = true) { contentDescription = AppStrings.ElegirArchivoPdf }
-            .clickable(onClick = AgendaQrAndroidImportLauncher::pdf),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClick = AgendaQrAndroidImportLauncher::pdf)
+            .semantics {
+                contentDescription = AppStrings.ElegirArchivoPdf
+                text = AnnotatedString(AppStrings.ElegirArchivoPdf)
+                role = Role.Button
+                onClick(label = AppStrings.ElegirArchivoPdf) {
+                    AgendaQrAndroidImportLauncher.pdf()
+                    true
+                }
+            },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

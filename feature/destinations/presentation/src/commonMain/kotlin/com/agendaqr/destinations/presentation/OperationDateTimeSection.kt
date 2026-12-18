@@ -44,6 +44,11 @@ internal fun OperationDateTimeSection(
                     selected = Instant.fromEpochMilliseconds(now)
                     onChange(now)
                 },
+                modifier = Modifier.buttonSemantics(AppStrings.Ahora, onClick = {
+                    val now = nowMillis()
+                    selected = Instant.fromEpochMilliseconds(now)
+                    onChange(now)
+                }),
             ) {
                 Text(text = AppStrings.Ahora)
             }

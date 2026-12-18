@@ -74,7 +74,8 @@ internal fun ContextCreationDialog(
                     val selected = selectedIconKey == key
                     Button(
                         onClick = { selectedIconKey = key },
-                        modifier = Modifier,
+                        modifier = Modifier
+                            .buttonSemantics(contextIconLabel(key), onClick = { selectedIconKey = key }),
                     ) {
                         Icon(
                             imageVector = contextIconVector(key),
@@ -85,12 +86,15 @@ internal fun ContextCreationDialog(
                 }
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                SubtleButton(onClick = onDismiss) {
+                SubtleButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.buttonSemantics(AppStrings.Cancelar, onClick = onDismiss),
+                ) {
                     Text(text = AppStrings.Cancelar)
                 }
                 AccentButton(
                     onClick = { onConfirmCreate(name, note.takeIf { it.isNotBlank() }, selectedIconKey.takeIf { it.isNotBlank() }) },
-                    modifier = Modifier,
+                    modifier = Modifier.buttonSemantics(AppStrings.Crear, onClick = { onConfirmCreate(name, note.takeIf { it.isNotBlank() }, selectedIconKey.takeIf { it.isNotBlank() }) }),
                 ) {
                     Text(text = AppStrings.Crear)
                 }

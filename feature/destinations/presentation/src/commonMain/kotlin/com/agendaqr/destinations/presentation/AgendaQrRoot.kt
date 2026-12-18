@@ -5,9 +5,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import io.github.composefluent.ExperimentalFluentApi
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.LocalContentColor
 import io.github.composefluent.darkColors
 import io.github.composefluent.lightColors
 
@@ -38,7 +40,10 @@ internal fun AgendaQrFluentRoot(
                 .background(FluentTheme.colors.background.solid.base)
                 .screenInsetsPadding(),
         ) {
-            content()
+            CompositionLocalProvider(
+                LocalContentColor provides FluentTheme.colors.text.text.primary,
+                content = content,
+            )
         }
     }
 }

@@ -55,8 +55,13 @@ import io.github.composefluent.shape.FluentRoundedCornerShape
 /** Botón de regreso de pantalla (ícono + etiquada, estilo secundario). */
 @Composable
 internal fun BackButton(label: String, onBack: () -> Unit) {
-    Button(onClick = onBack, modifier = Modifier) {
-        Icon(imageVector = Icons.Regular.ArrowLeft, contentDescription = label)
+    SubtleButton(
+        onClick = onBack,
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .accessibleClickable(label = label, onClick = onBack),
+    ) {
+        Icon(imageVector = Icons.Regular.ArrowLeft, contentDescription = null)
         Text(text = label)
     }
 }
@@ -67,7 +72,7 @@ internal fun ScreenTitle(text: String) {
     Text(
         text = text,
         style = FluentTheme.typography.title,
-        modifier = Modifier.semantics { heading() },
+        modifier = Modifier.padding(top = 12.dp, bottom = 8.dp).semantics { heading() },
     )
 }
 
@@ -80,6 +85,7 @@ internal fun Modifier.primaryButtonSemantics(): Modifier =
 internal fun SelectedSegmentButton(
     checked: Boolean,
     onCheckedChanged: (Boolean) -> Unit,
+    label: String,
     icon: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
 ) {
@@ -88,7 +94,12 @@ internal fun SelectedSegmentButton(
         onCheckedChanged = onCheckedChanged,
         icon = icon,
         text = text,
-        modifier = Modifier.semantics(mergeDescendants = true) { selected = checked; role = androidx.compose.ui.semantics.Role.RadioButton },
+        modifier = Modifier.buttonSemantics(
+            label = label,
+            onClick = { onCheckedChanged(!checked) },
+            role = Role.RadioButton,
+            selected = checked,
+        ),
     )
 }
 
@@ -128,7 +139,7 @@ internal fun SectionHeading(text: String) {
     Text(
         text = text,
         style = FluentTheme.typography.subtitle,
-        modifier = Modifier.semantics { heading() },
+        modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() },
     )
 }
 
@@ -160,43 +171,62 @@ internal fun EmptyState(
     primaryAccent: Boolean = false,
     secondaryAction: (() -> Unit)? = null,
     secondaryLabel: String? = null,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 180.dp)
+            .padding(horizontal = 16.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     ) {
-        Icon(imageVector = imageVector, contentDescription = null, modifier = Modifier.size(48.dp))
-        Text(text = title, style = FluentTheme.typography.title)
+        Icon(imageVector = imageVector, contentDescription = null, modifier = Modifier.size(40.dp))
+        Text(
+            text = title,
+            style = FluentTheme.typography.subtitle,
+            modifier = Modifier.semantics { heading() },
+            textAlign = TextAlign.Center,
+        )
         description?.let {
             Text(
                 text = it,
                 style = FluentTheme.typography.body,
                 color = FluentTheme.colors.text.text.secondary,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                textAlign = TextAlign.Center,
             )
         }
         if (primaryAction != null && primaryLabel != null) {
             if (primaryAccent) {
                 AccentButton(
                     onClick = primaryAction,
-                    modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
+                    modifier = Modifier
+                        .padding(top = 16.dp)
+                        .heightIn(min = 48.dp)
+                        .buttonSemantics(primaryLabel, onClick = primaryAction),
                 ) {
                     Text(text = primaryLabel)
                 }
             } else {
-                Button(
+                SubtleButton(
                     onClick = primaryAction,
-                    modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
+                    modifier = Modifier
+                        .padding(top = 16.dp)
+                        .heightIn(min = 48.dp)
+                        .buttonSemantics(primaryLabel, onClick = primaryAction),
                 ) {
                     Text(text = primaryLabel)
                 }
             }
         }
         if (secondaryAction != null && secondaryLabel != null) {
-            Button(
+            SubtleButton(
                 onClick = secondaryAction,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(secondaryLabel, onClick = secondaryAction),
             ) {
                 Text(text = secondaryLabel)
             }
@@ -211,17 +241,19 @@ internal fun FavoriteBadge(
     onClick: (() -> Unit)? = null,
 ) {
     val enabled = onClick != null
+    val label = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito
     SubtleButton(
         onClick = { onClick?.invoke() },
         disabled = !enabled,
         iconOnly = true,
         modifier = Modifier
             .size(48.dp)
-            .semantics {
-                contentDescription = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito
-                if (enabled) role = Role.Button
-                selected = isFavorite
-            },
+            .buttonSemantics(
+                label = label,
+                onClick = { onClick?.invoke() },
+                enabled = enabled,
+                selected = isFavorite,
+            ),
     ) {
         Icon(
             imageVector = if (isFavorite) Icons.Filled.StarEmphasis else Icons.Regular.StarEmphasis,
@@ -261,10 +293,12 @@ internal fun BottomNav(
             val isSelected = appRouteNameOf(item.route) == selectedId
             val label = item.label
             val onClick = { onSelect(appRouteNameOf(item.route)) }
-            val tabSemantics = Modifier.semantics(mergeDescendants = true) {
-                selected = isSelected
-                role = Role.Tab
-            }
+            val tabSemantics = Modifier.buttonSemantics(
+                label = label,
+                onClick = onClick,
+                role = Role.Tab,
+                selected = isSelected,
+            )
             if (isSelected) {
                 AccentButton(
                     onClick = onClick,

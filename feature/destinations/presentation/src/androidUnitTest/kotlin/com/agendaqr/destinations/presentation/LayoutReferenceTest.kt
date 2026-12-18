@@ -1504,16 +1504,15 @@ open class LayoutReferenceTest {
             "$label: «Detalles de la actividad» debe ir tras «Fecha y hora»",
             detalles.top.value > fechaYHora.bottom.value,
         )
-        // La caja visual md (40 dp) es el campo completo: ya no hay
-        // wrapper táctil separado (ADR-0063).
+        // El campo de importe es el objetivo táctil completo: la
+        // especificación UX (§11) exige targets interactivos ≥ 48 dp.
         val amountVisual = compose
             .onNodeWithTag("aq-amount-input-visual", useUnmergedTree = true)
             .getUnclippedBoundsInRoot()
-        assertEquals(
-            "$label: caja visual del importe debe conservar 40 dp",
-            40f,
-            amountVisual.bottom.value - amountVisual.top.value,
-            1f,
+        val amountHeight = amountVisual.bottom.value - amountVisual.top.value
+        assertTrue(
+            "$label: campo de importe debe cumplir el objetivo táctil de 48 dp (medido $amountHeight)",
+            amountHeight >= 48f - 1f,
         )
         // Sin superficie de tarjeta duplicada sobre el campo de importe:
         // se verificó estáticamente que OperationEditorScreen no usa AqCard.

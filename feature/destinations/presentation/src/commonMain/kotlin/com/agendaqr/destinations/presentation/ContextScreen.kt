@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Context
@@ -37,6 +41,7 @@ import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
+import io.github.composefluent.icons.regular.ChevronRight
 import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.SearchSquare
 import io.github.composefluent.icons.regular.StarEdit
@@ -103,7 +108,14 @@ private fun ContextList(
                 message = { Text(text = err.dataStatus) },
                 severity = InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                closeAction = { onAction(ContextAction.ClearError) },
+                closeAction = {
+                    Button(
+                        onClick = { onAction(ContextAction.ClearError) },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { onAction(ContextAction.ClearError) }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
 
@@ -124,6 +136,7 @@ private fun ContextList(
                     title = AppStrings.SinContextos,
                     primaryAction = onCreateContext,
                     primaryLabel = AppStrings.CrearContexto,
+                    modifier = Modifier.weight(1f),
                 )
             }
             else -> {
@@ -144,7 +157,11 @@ private fun ContextList(
         if (state.contexts.isNotEmpty()) {
             AccentButton(
                 onClick = onCreateContext,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).heightIn(min = 48.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(AppStrings.CrearContexto, onClick = onCreateContext),
             ) {
                 Text(text = AppStrings.CrearContexto)
             }
@@ -160,12 +177,17 @@ private fun ContextRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clickable(onClick = onClick)
+            .accessibleClickable(label = context.name, onClick = onClick, role = Role.Button)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = Icons.Regular.SearchSquare,
-            contentDescription = "",
+            contentDescription = null,
             modifier = Modifier.size(24.dp),
         )
         Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
@@ -174,17 +196,14 @@ private fun ContextRow(
                 Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
             }
         }
+        Icon(
+            imageVector = Icons.Regular.ChevronRight,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+        )
     }
     if (showDivider) {
         Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-    ) {
-        SubtleButton(onClick = onClick) {
-            Text(text = AppStrings.VerQr)
-        }
     }
 }
 
@@ -199,7 +218,7 @@ private fun ContextDetail(
     onOpenOperations: () -> Unit,
 ) {
     val contents = state.contents
-    var pivotSection by remember { mutableStateOf(0) }
+    var pivotSection by remember(contents?.context?.id) { mutableStateOf(0) }
     Column(modifier = Modifier.fillMaxSize()) {
         ScreenHeader(
             title = contents?.context?.name ?: AppStrings.Contexto,
@@ -212,7 +231,14 @@ private fun ContextDetail(
                 message = { Text(text = err.dataStatus) },
                 severity = InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                closeAction = { onAction(ContextAction.ClearError) },
+                closeAction = {
+                    Button(
+                        onClick = { onAction(ContextAction.ClearError) },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { onAction(ContextAction.ClearError) }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
         contents?.let { data ->
@@ -230,21 +256,30 @@ private fun ContextDetail(
                     SelectedSegmentButton(
                         checked = pivotSection == 0,
                         onCheckedChanged = { pivotSection = 0 },
+                        label = AppStrings.Qr,
                         text = { Text(text = AppStrings.Qr) },
                     )
                     SelectedSegmentButton(
                         checked = pivotSection == 1,
                         onCheckedChanged = { pivotSection = 1 },
+                        label = AppStrings.Operaciones,
                         text = { Text(text = AppStrings.Operaciones) },
                     )
                     SelectedSegmentButton(
                         checked = pivotSection == 2,
                         onCheckedChanged = { pivotSection = 2 },
+                        label = AppStrings.Comprobantes,
                         text = { Text(text = AppStrings.Comprobantes) },
                     )
                 },
             )
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
                 when (pivotSection) {
                     0 -> {
                         if (data.destinations.isEmpty()) {
@@ -252,18 +287,28 @@ private fun ContextDetail(
                         } else {
                             SectionHeading(text = AppStrings.Qr)
                             data.destinations.forEachIndexed { index, destination ->
+                                val destLabel = destination.name.ifBlank { AppStrings.SinNombre }
                                 Row(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 56.dp)
+                                        .clickable(onClick = { onOpenDestination(destination.id) })
+                                        .accessibleClickable(
+                                            label = destLabel,
+                                            onClick = { onOpenDestination(destination.id) },
+                                            role = Role.Button,
+                                        )
+                                        .padding(vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(
                                         imageVector = Icons.Regular.QrCode,
-                                        contentDescription = "",
+                                        contentDescription = null,
                                         modifier = Modifier.size(24.dp),
                                     )
                                     Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                                         Text(
-                                            text = destination.name.ifBlank { AppStrings.SinNombre },
+                                            text = destLabel,
                                             style = FluentTheme.typography.bodyStrong,
                                         )
                                     }
@@ -280,13 +325,23 @@ private fun ContextDetail(
                         } else {
                             SectionHeading(text = AppStrings.Operaciones)
                             data.operations.take(5).forEachIndexed { index, operation ->
+                                val opLabel = operationTitle(operation)
                                 Row(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 56.dp)
+                                        .clickable(onClick = { onOpenOperation(operation.id) })
+                                        .accessibleClickable(
+                                            label = opLabel,
+                                            onClick = { onOpenOperation(operation.id) },
+                                            role = Role.Button,
+                                        )
+                                        .padding(vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(
                                         imageVector = operationTypeIcon(operation.type),
-                                        contentDescription = "",
+                                        contentDescription = null,
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
@@ -309,7 +364,10 @@ private fun ContextDetail(
                             if (data.operations.size > 5) {
                                 Button(
                                     onClick = onOpenOperations,
-                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 8.dp)
+                                        .buttonSemantics(AppStrings.VerMas, onClick = onOpenOperations),
                                 ) {
                                     Text(text = AppStrings.VerMas)
                                 }
@@ -322,12 +380,22 @@ private fun ContextDetail(
                         } else {
                             SectionHeading(text = AppStrings.Comprobantes)
                             data.comprobantes.forEachIndexed { index, receipt ->
+                                val recLabel = AppStrings.Comprobante2 + receiptProvenanceLabel(receipt.provenance)
                                 Row(
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 56.dp)
+                                        .clickable(onClick = { onOpenComprobante(receipt.id) })
+                                        .accessibleClickable(
+                                            label = recLabel,
+                                            onClick = { onOpenComprobante(receipt.id) },
+                                            role = Role.Button,
+                                        )
+                                        .padding(vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        text = AppStrings.Comprobante2 + receiptProvenanceLabel(receipt.provenance),
+                                        text = recLabel,
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
@@ -339,6 +407,12 @@ private fun ContextDetail(
                     }
                 }
             }
-        } ?: ProgressRing(modifier = Modifier.size(24.dp))
+        } ?: Row(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ProgressRing(modifier = Modifier.size(24.dp))
+        }
     }
 }

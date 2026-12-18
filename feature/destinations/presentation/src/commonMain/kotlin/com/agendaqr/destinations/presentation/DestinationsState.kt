@@ -32,6 +32,8 @@ data class DestinationsUiState(
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val error: UserFacingError? = null,
+    /** Mensaje de retroceso visible tras un borrado confirmado (p. ej. "Eliminado"). */
+    val deletedFeedback: String? = null,
 ) {
     /** Filtro de texto compartido por la lista y el carrusel. */
     private fun Destination.matchesQuery(): Boolean =
@@ -114,6 +116,9 @@ class DestinationsViewModel(
         // Un reintento consume el bloque; cualquier otra acción lo invalida
         // (una intención nueva reemplaza a la fallida).
         if (action != DestinationAction.RetryFailed) retryBlock = null
+        if (action !is DestinationAction.Delete) {
+            _state.update { it.copy(deletedFeedback = null) }
+        }
         when (action) {
             is DestinationAction.Search -> _state.update { it.copy(query = action.value) }
             is DestinationAction.SetFavoritesOnly -> _state.update { it.copy(favoriteOnly = action.value) }
@@ -129,7 +134,7 @@ class DestinationsViewModel(
             is DestinationAction.Save -> { if (!state.value.isSaving) scope.launch { _state.update { it.copy(isSaving = true, error = null) }; retryBlock = { onAction(action) }; runCatching { save(action.destination) }.onFailure { showError(it, ErrorFlow.SaveQr) }.onSuccess { retryBlock = null; back() }; _state.update { it.copy(isSaving = false) } } }
             is DestinationAction.ImportAssets -> { importedAssets = action.assets; _state.update { it.copy(route = DestinationRoute.ImportReview, error = null) } }
             is DestinationAction.Update -> { if (!state.value.isSaving) scope.launch { _state.update { it.copy(isSaving = true, error = null) }; retryBlock = { onAction(action) }; runCatching { update(action.destination) }.onFailure { showError(it, ErrorFlow.SaveQr) }.onSuccess { retryBlock = null; back() }; _state.update { it.copy(isSaving = false) } } }
-            is DestinationAction.Delete -> scope.launch { retryBlock = { onAction(action) }; runCatching { delete(action.id) }.onFailure { showError(it, ErrorFlow.DeleteQr) }.onSuccess { retryBlock = null; back() } }
+            is DestinationAction.Delete -> scope.launch { retryBlock = { onAction(action) }; runCatching { delete(action.id) }.onFailure { showError(it, ErrorFlow.DeleteQr) }.onSuccess { retryBlock = null; _state.update { it.copy(deletedFeedback = AppStrings.Eliminado) }; back() } }
             is DestinationAction.ToggleFavorite -> scope.launch { retryBlock = { onAction(action) }; runCatching { toggleFavorite(action.destination) }.onFailure { showError(it, ErrorFlow.SaveQr) }.onSuccess { retryBlock = null } }
             DestinationAction.Back -> back()
             DestinationAction.ClearError -> _state.update { it.copy(error = null) }
