@@ -143,9 +143,9 @@ internal fun LocalOnboardingScreen(
             }
         }
 
-        SubtleButton(
+        Button(
             onClick = onExploreDemo,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) {
             Text(text = AppStrings.ExplorarDemostracion)
         }
@@ -247,7 +247,10 @@ internal fun LocalLockScreen(
             }
         }
         if (!showBiometric) {
-            SubtleButton(onClick = onExploreDemo, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = onExploreDemo,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            ) {
                 Text(text = AppStrings.ExplorarDemostracion)
             }
         }
