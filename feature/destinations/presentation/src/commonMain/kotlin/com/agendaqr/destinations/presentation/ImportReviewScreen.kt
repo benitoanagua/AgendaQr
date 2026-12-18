@@ -36,7 +36,7 @@ fun ImportReviewScreen(
     onBack: () -> Unit = {},
     error: UserFacingError? = null,
     onClearError: () -> Unit = {},
-    onRetryError: () -> Unit = {},
+    onRetryError: () -> Unit = onSaveAll,
     onInspectContent: (() -> Unit)? = null,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
