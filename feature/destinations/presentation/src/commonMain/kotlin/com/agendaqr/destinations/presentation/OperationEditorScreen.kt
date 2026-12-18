@@ -2,6 +2,7 @@ package com.agendaqr.destinations.presentation
 import io.github.composefluent.icons.Icons
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -52,12 +54,14 @@ internal fun OperationTypeSelector(
             SelectedSegmentButton(
                 checked = type == OperationType.PAGO,
                 onCheckedChanged = { onSelect(OperationType.PAGO) },
+                label = AppStrings.Pago,
                 icon = { Icon(imageVector = Icons.Regular.ArrowTrendingDown, contentDescription = null) },
                 text = { Text(text = AppStrings.Pago) },
             )
             SelectedSegmentButton(
                 checked = type == OperationType.COBRO,
                 onCheckedChanged = { onSelect(OperationType.COBRO) },
+                label = AppStrings.Cobro,
                 icon = { Icon(imageVector = Icons.Regular.ArrowUpload, contentDescription = null) },
                 text = { Text(text = AppStrings.Cobro) },
             )
@@ -150,7 +154,14 @@ internal fun OperationEditorScreen(
                 message = { Text(text = err.dataStatus) },
                 severity = InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                closeAction = { viewModel.onAction(OperationAction.ClearError) },
+                closeAction = {
+                    Button(
+                        onClick = { viewModel.onAction(OperationAction.ClearError) },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { viewModel.onAction(OperationAction.ClearError) }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
 
@@ -163,7 +174,12 @@ internal fun OperationEditorScreen(
                     placeholder = { Text(text = AppStrings.LabelMonto) },
                     value = amount,
                     onValueChange = { amount = it; amountEdited = true },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("aq-amount-input-visual"),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("aq-amount-input-visual")
+                        .clickable(onClick = {})
+                        .semantics { contentDescription = AppStrings.LabelMonto },
                     trailing = {
                         Text(
                             text = currency.takeIf { it.isNotBlank() } ?: AppStrings.MonedaBob,
@@ -212,11 +228,14 @@ internal fun OperationEditorScreen(
             ) {
                 SectionHeading(text = AppStrings.Notas)
                 if (existing != null || concept.isNotBlank() || note.isNotBlank()) {
+                    val detailsLabel = if (showDetails) AppStrings.VerMenos else AppStrings.MasDetalles
                     SubtleButton(
                         onClick = { showDetails = !showDetails },
-                        modifier = Modifier.heightIn(min = 48.dp),
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .buttonSemantics(detailsLabel, onClick = { showDetails = !showDetails }),
                     ) {
-                        Text(text = if (showDetails) AppStrings.VerMenos else AppStrings.MasDetalles)
+                        Text(text = detailsLabel)
                     }
                 }
             }
@@ -245,13 +264,17 @@ internal fun OperationEditorScreen(
         if (existing != null) {
             SubtleButton(
                 onClick = { showDeleteConfirm = true },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(AppStrings.EliminarOperacion, onClick = { showDeleteConfirm = true }),
             ) {
                 Text(text = AppStrings.EliminarOperacion)
             }
         }
 
         // —— Guardado: acción primaria ——
+        val saveButtonLabel = if (saving) AppStrings.Guardando else if (existing == null) AppStrings.Guardar else AppStrings.GuardarCambios
         AccentButton(
             onClick = {
                 if (isValidAmount(amount) && amount.length <= FieldLimits.Importe
@@ -277,9 +300,34 @@ internal fun OperationEditorScreen(
                 }
             },
             disabled = saving,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).primaryButtonSemantics(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .buttonSemantics(saveButtonLabel, onClick = {
+                    if (isValidAmount(amount) && amount.length <= FieldLimits.Importe
+                        && person.length <= FieldLimits.PersonaOEntidad
+                        && concept.length <= FieldLimits.Concepto
+                        && note.length <= FieldLimits.Nota) {
+                        amountEdited = false
+                        val at = occurredAtMillis
+                        val candidate = buildCandidate(at)
+                        if (existing == null) {
+                            viewModel.onAction(
+                                OperationAction.SaveNew(
+                                    type, at, canonizeAmount(amount), currency, person, null, concept, note, contextSelection.contextId, candidate.id,
+                                ),
+                            )
+                        } else if (candidate.hasSensitiveChangesComparedTo(existing) && state.operationComprobantes.isNotEmpty()) {
+                            showSensitiveConfirm = true
+                        } else {
+                            viewModel.onAction(OperationAction.Update(candidate))
+                        }
+                    } else {
+                        amountEdited = true
+                    }
+                }, enabled = !saving),
         ) {
-            Text(text = if (saving) AppStrings.Guardando else if (existing == null) AppStrings.Guardar else AppStrings.GuardarCambios)
+            Text(text = saveButtonLabel)
         }
     }
 
@@ -291,10 +339,16 @@ internal fun OperationEditorScreen(
                     Text(text = AppStrings.DescartarCambios)
                     Text(text = AppStrings.DescartarCambiosMensaje, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        SubtleButton(onClick = { viewModel.onAction(OperationAction.DismissDiscardPrompt) }) {
+                        SubtleButton(
+                            onClick = { viewModel.onAction(OperationAction.DismissDiscardPrompt) },
+                            modifier = Modifier.buttonSemantics(AppStrings.SeguirEditando, onClick = { viewModel.onAction(OperationAction.DismissDiscardPrompt) }),
+                        ) {
                             Text(text = AppStrings.SeguirEditando)
                         }
-                        Button(onClick = { viewModel.onAction(OperationAction.DiscardEditor) }) {
+                        Button(
+                            onClick = { viewModel.onAction(OperationAction.DiscardEditor) },
+                            modifier = Modifier.buttonSemantics(AppStrings.Descartar, onClick = { viewModel.onAction(OperationAction.DiscardEditor) }),
+                        ) {
                             Text(text = AppStrings.Descartar)
                         }
                     }
@@ -323,12 +377,22 @@ internal fun OperationEditorScreen(
                     Text(text = AppStrings.EliminarOperacion)
                     Text(text = AppStrings.irreversibleActionWarning, style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        SubtleButton(onClick = { showDeleteConfirm = false }) { Text(text = AppStrings.Cancelar) }
+                        SubtleButton(
+                            onClick = { showDeleteConfirm = false },
+                            modifier = Modifier.buttonSemantics(AppStrings.Cancelar, onClick = { showDeleteConfirm = false }),
+                        ) { Text(text = AppStrings.Cancelar) }
                         Button(
                             onClick = {
                                 showDeleteConfirm = false
                                 viewModel.onAction(OperationAction.Delete(existing.id))
                             },
+                            modifier = Modifier.buttonSemantics(
+                                AppStrings.Eliminar,
+                                onClick = {
+                                    showDeleteConfirm = false
+                                    viewModel.onAction(OperationAction.Delete(existing.id))
+                                },
+                            ),
                         ) {
                             Text(text = AppStrings.Eliminar)
                         }
@@ -346,7 +410,10 @@ internal fun OperationEditorScreen(
                     Text(text = AppStrings.changeOperationWithReceipts)
                     Text(text = AppStrings.sensitiveChangeWarning, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        SubtleButton(onClick = { showSensitiveConfirm = false }) { Text(text = AppStrings.Cancelar) }
+                        SubtleButton(
+                            onClick = { showSensitiveConfirm = false },
+                            modifier = Modifier.buttonSemantics(AppStrings.Cancelar, onClick = { showSensitiveConfirm = false }),
+                        ) { Text(text = AppStrings.Cancelar) }
                         Button(
                             onClick = {
                                 showSensitiveConfirm = false
@@ -357,6 +424,18 @@ internal fun OperationEditorScreen(
                                     ),
                                 )
                             },
+                            modifier = Modifier.buttonSemantics(
+                                AppStrings.GuardarCambio,
+                                onClick = {
+                                    showSensitiveConfirm = false
+                                    viewModel.onAction(
+                                        OperationAction.Update(
+                                            buildCandidate(occurredAtMillis),
+                                            confirmedSensitiveChange = true,
+                                        ),
+                                    )
+                                },
+                            ),
                         ) {
                             Text(text = AppStrings.GuardarCambio)
                         }

@@ -59,10 +59,7 @@ internal fun BackButton(label: String, onBack: () -> Unit) {
         onClick = onBack,
         modifier = Modifier
             .heightIn(min = 48.dp)
-            .semantics(mergeDescendants = true) {
-                contentDescription = label
-                role = Role.Button
-            },
+            .accessibleClickable(label = label, onClick = onBack),
     ) {
         Icon(imageVector = Icons.Regular.ArrowLeft, contentDescription = null)
         Text(text = label)
@@ -88,6 +85,7 @@ internal fun Modifier.primaryButtonSemantics(): Modifier =
 internal fun SelectedSegmentButton(
     checked: Boolean,
     onCheckedChanged: (Boolean) -> Unit,
+    label: String,
     icon: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
 ) {
@@ -96,7 +94,12 @@ internal fun SelectedSegmentButton(
         onCheckedChanged = onCheckedChanged,
         icon = icon,
         text = text,
-        modifier = Modifier.semantics(mergeDescendants = true) { selected = checked; role = androidx.compose.ui.semantics.Role.RadioButton },
+        modifier = Modifier.buttonSemantics(
+            label = label,
+            onClick = { onCheckedChanged(!checked) },
+            role = Role.RadioButton,
+            selected = checked,
+        ),
     )
 }
 
@@ -198,14 +201,20 @@ internal fun EmptyState(
             if (primaryAccent) {
                 AccentButton(
                     onClick = primaryAction,
-                    modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
+                    modifier = Modifier
+                        .padding(top = 16.dp)
+                        .heightIn(min = 48.dp)
+                        .buttonSemantics(primaryLabel, onClick = primaryAction),
                 ) {
                     Text(text = primaryLabel)
                 }
             } else {
                 SubtleButton(
                     onClick = primaryAction,
-                    modifier = Modifier.padding(top = 16.dp).heightIn(min = 48.dp),
+                    modifier = Modifier
+                        .padding(top = 16.dp)
+                        .heightIn(min = 48.dp)
+                        .buttonSemantics(primaryLabel, onClick = primaryAction),
                 ) {
                     Text(text = primaryLabel)
                 }
@@ -214,7 +223,10 @@ internal fun EmptyState(
         if (secondaryAction != null && secondaryLabel != null) {
             SubtleButton(
                 onClick = secondaryAction,
-                modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp),
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(secondaryLabel, onClick = secondaryAction),
             ) {
                 Text(text = secondaryLabel)
             }
@@ -229,17 +241,19 @@ internal fun FavoriteBadge(
     onClick: (() -> Unit)? = null,
 ) {
     val enabled = onClick != null
+    val label = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito
     SubtleButton(
         onClick = { onClick?.invoke() },
         disabled = !enabled,
         iconOnly = true,
         modifier = Modifier
             .size(48.dp)
-            .semantics {
-                contentDescription = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito
-                if (enabled) role = Role.Button
-                selected = isFavorite
-            },
+            .buttonSemantics(
+                label = label,
+                onClick = { onClick?.invoke() },
+                enabled = enabled,
+                selected = isFavorite,
+            ),
     ) {
         Icon(
             imageVector = if (isFavorite) Icons.Filled.StarEmphasis else Icons.Regular.StarEmphasis,
@@ -279,10 +293,12 @@ internal fun BottomNav(
             val isSelected = appRouteNameOf(item.route) == selectedId
             val label = item.label
             val onClick = { onSelect(appRouteNameOf(item.route)) }
-            val tabSemantics = Modifier.semantics(mergeDescendants = true) {
-                selected = isSelected
-                role = Role.Tab
-            }
+            val tabSemantics = Modifier.buttonSemantics(
+                label = label,
+                onClick = onClick,
+                role = Role.Tab,
+                selected = isSelected,
+            )
             if (isSelected) {
                 AccentButton(
                     onClick = onClick,

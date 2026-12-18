@@ -14,10 +14,14 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.agendaqr.destinations.data.DemoSeeder
 import com.agendaqr.destinations.data.LocalProfileScope
 import com.agendaqr.destinations.data.createLocalProfileRepository
 import com.agendaqr.destinations.data.createLocalProtectionRepository
@@ -71,6 +75,9 @@ fun AgendaQrApp() {
         var demoReady by remember { mutableStateOf(false) }
         LaunchedEffect(demoActive) {
             if (demoActive) {
+                LocalProfileScope.activate(DEMO_PROFILE_ID)
+                runCatching { DemoSeeder().seedIfEmpty() }
+                LocalProfileScope.activate(DEMO_PROFILE_ID)
                 demoReady = true
             } else {
                 demoReady = false
@@ -182,8 +189,17 @@ internal fun InfoBar(
         title = title,
         message = message,
         closeAction = {
-            io.github.composefluent.component.Button(onClick = closeAction) {
-                Text(text = closeLabel)
+            io.github.composefluent.component.Button(
+                onClick = closeAction,
+                modifier = Modifier.accessibleClickable(
+                    label = closeLabel,
+                    onClick = closeAction,
+                ),
+            ) {
+                Text(
+                    text = closeLabel,
+                    modifier = Modifier.semantics { text = AnnotatedString("") },
+                )
             }
         },
     )

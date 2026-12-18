@@ -114,8 +114,13 @@ internal fun ContextPickerDialog(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)
-                                .clickable(role = Role.RadioButton) { onSelect(context.id) }
-                                .semantics(mergeDescendants = true) { selected = isSelected || justCreatedContextId == context.id }
+                                .clickable(onClick = { onSelect(context.id) })
+                                .accessibleClickable(
+                                    label = context.name,
+                                    onClick = { onSelect(context.id) },
+                                    role = Role.RadioButton,
+                                    selected = isSelected || justCreatedContextId == context.id,
+                                )
                                 .padding(horizontal = 8.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -139,7 +144,10 @@ internal fun ContextPickerDialog(
             if (selection.canRemove) {
                 SubtleButton(
                     onClick = onRemove,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .buttonSemantics(AppStrings.QuitarContexto, onClick = onRemove),
                 ) {
                     Text(text = AppStrings.QuitarContexto)
                 }
@@ -147,7 +155,13 @@ internal fun ContextPickerDialog(
 
             SubtleButton(
                 onClick = { showCreateFields = !showCreateFields },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(
+                        if (showCreateFields) AppStrings.Ocultar else AppStrings.CrearContexto,
+                        onClick = { showCreateFields = !showCreateFields },
+                    ),
             ) {
                 Text(text = if (showCreateFields) AppStrings.Ocultar else AppStrings.CrearContexto)
             }
@@ -169,14 +183,23 @@ internal fun ContextPickerDialog(
                     AccentButton(
                         onClick = { onCreateCtx(name.trim(), note.trim().takeIf { it.isNotBlank() }, null) },
                         disabled = name.isBlank(),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .buttonSemantics(AppStrings.Crear, onClick = { onCreateCtx(name.trim(), note.trim().takeIf { it.isNotBlank() }, null) }, enabled = !name.isBlank()),
                     ) {
                         Text(text = AppStrings.Crear)
                     }
                 }
             }
 
-            SubtleButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            SubtleButton(
+                onClick = onCancel,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(AppStrings.Cancelar, onClick = onCancel),
+            ) {
                 Text(text = AppStrings.Cancelar)
             }
         }

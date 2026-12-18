@@ -95,17 +95,20 @@ internal fun OperationListScreen(
                 SelectedSegmentButton(
                     checked = typeFilter == 0,
                     onCheckedChanged = { typeFilter = 0 },
+                    label = AppStrings.Todas,
                     text = { Text(text = AppStrings.Todas, style = FluentTheme.typography.body) },
                 )
                 SelectedSegmentButton(
                     checked = typeFilter == 1,
                     onCheckedChanged = { typeFilter = 1 },
+                    label = AppStrings.Pago,
                     icon = { Icon(imageVector = Icons.Regular.ArrowTrendingDown, contentDescription = "", modifier = Modifier) },
                     text = { Text(text = AppStrings.Pago, style = FluentTheme.typography.body) },
                 )
                 SelectedSegmentButton(
                     checked = typeFilter == 2,
                     onCheckedChanged = { typeFilter = 2 },
+                    label = AppStrings.Cobro,
                     icon = { Icon(imageVector = Icons.Regular.ArrowUpload, contentDescription = "", modifier = Modifier) },
                     text = { Text(text = AppStrings.Cobro, style = FluentTheme.typography.body) },
                 )

@@ -50,10 +50,20 @@ fun ImportReviewScreen(
                 severity = io.github.composefluent.component.InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
                 action = {
-                    Button(onClick = onRetryError) { Text(text = AppStrings.ErrorReintentar) }
+                    Button(
+                        onClick = onRetryError,
+                        modifier = Modifier.buttonSemantics(AppStrings.ErrorReintentar, onClick = onRetryError),
+                    ) {
+                        Text(text = AppStrings.ErrorReintentar)
+                    }
                 },
                 closeAction = {
-                    Button(onClick = onClearError) { Text(text = AppStrings.Cerrar) }
+                    Button(
+                        onClick = onClearError,
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = onClearError),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
                 },
             )
         } else if (assets.isEmpty()) {
@@ -88,7 +98,11 @@ fun ImportReviewScreen(
         if (error == null && assets.isNotEmpty()) {
             AccentButton(
                 onClick = onSaveAll,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).heightIn(min = 48.dp).primaryButtonSemantics(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp)
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(AppStrings.Guardar, onClick = onSaveAll),
             ) {
                 Text(text = AppStrings.Guardar)
             }
@@ -156,7 +170,9 @@ private fun ImportReviewItem(
                     if (asset.content?.isNotBlank() == true && onInspectContent != null) {
                         SubtleButton(
                             onClick = onInspectContent,
-                            modifier = Modifier.padding(top = 2.dp),
+                            modifier = Modifier
+                                .padding(top = 2.dp)
+                                .buttonSemantics(AppStrings.VerContenido, onClick = onInspectContent),
                         ) {
                             Text(
                                 text = AppStrings.VerContenido,

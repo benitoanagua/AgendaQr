@@ -22,9 +22,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import com.agendaqr.destinations.domain.Destination
 import com.agendaqr.destinations.domain.Operation
 import com.agendaqr.destinations.domain.OperationType
@@ -55,6 +57,7 @@ fun DestinationDetailScreen(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     var showOverflow by remember { mutableStateOf(false) }
     var showDecodedContent by remember(destination.id) { mutableStateOf(false) }
+    val hapticFeedback = LocalHapticFeedback.current
     val humanMeta = listOfNotNull(
         destination.category?.takeIf { it.isNotBlank() },
         destination.note?.takeIf { it.isNotBlank() },
@@ -92,7 +95,9 @@ fun DestinationDetailScreen(
             }
             SubtleButton(
                 onClick = { showOverflow = true },
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier
+                    .size(48.dp)
+                    .buttonSemantics(AppStrings.Mas, onClick = { showOverflow = true }),
             ) {
                 Text(text = "…")
             }
@@ -108,19 +113,28 @@ fun DestinationDetailScreen(
                     ) {
                         SubtleButton(
                             onClick = { onEdit(); showOverflow = false },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .buttonSemantics(AppStrings.EditarMetadatosReemplazarQr, onClick = { onEdit(); showOverflow = false }),
                         ) {
                             Text(text = AppStrings.EditarMetadatosReemplazarQr)
                         }
                         SubtleButton(
                             onClick = { onRegisterOperation(); showOverflow = false },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .buttonSemantics(AppStrings.RegistrarOperacion, onClick = { onRegisterOperation(); showOverflow = false }),
                         ) {
                             Text(text = AppStrings.RegistrarOperacion)
                         }
                         Button(
                             onClick = { showDeleteConfirm = true; showOverflow = false },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .buttonSemantics(AppStrings.EliminarDestino, onClick = { showDeleteConfirm = true; showOverflow = false }),
                         ) {
                             Text(text = AppStrings.EliminarDestino)
                         }
@@ -164,13 +178,19 @@ fun DestinationDetailScreen(
         ) {
             AccentButton(
                 onClick = onShowQr,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).primaryButtonSemantics(),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(AppStrings.MostrarQr, onClick = onShowQr),
             ) {
                 Text(text = AppStrings.MostrarQr)
             }
             SubtleButton(
                 onClick = onShare,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(AppStrings.Compartir, onClick = onShare),
             ) {
                 Text(text = AppStrings.Compartir)
             }
@@ -179,7 +199,13 @@ fun DestinationDetailScreen(
         if (decodedContent != null) {
             SubtleButton(
                 onClick = { showDecodedContent = !showDecodedContent },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(
+                        if (showDecodedContent) AppStrings.Ocultar else AppStrings.VerContenido,
+                        onClick = { showDecodedContent = !showDecodedContent },
+                    ),
             ) {
                 Text(text = if (showDecodedContent) AppStrings.Ocultar else AppStrings.VerContenido)
             }
@@ -252,11 +278,26 @@ fun DestinationDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        SubtleButton(onClick = { showDeleteConfirm = false }) {
+                        SubtleButton(
+                            onClick = { showDeleteConfirm = false },
+                            modifier = Modifier.buttonSemantics(AppStrings.Cancelar, onClick = { showDeleteConfirm = false }),
+                        ) {
                             Text(text = AppStrings.Cancelar)
                         }
                         Button(
-                            onClick = { showDeleteConfirm = false; onDelete() },
+                            onClick = {
+                                showDeleteConfirm = false
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onDelete()
+                            },
+                            modifier = Modifier.buttonSemantics(
+                                AppStrings.Eliminar,
+                                onClick = {
+                                    showDeleteConfirm = false
+                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    onDelete()
+                                },
+                            ),
                         ) {
                             Text(text = AppStrings.Eliminar)
                         }

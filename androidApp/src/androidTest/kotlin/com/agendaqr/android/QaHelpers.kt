@@ -18,43 +18,62 @@ object Qa {
         device.executeShellCommand(
             "am start -n com.agendaqr.app/com.agendaqr.android.MainActivity",
         )
-        device.waitForIdle(2_000)
+        device.waitForIdle(5_000)
 
-        // Espera a que aparezca alguna pantalla reconocible del arranque.
-        // Puede ser: modo demo, inicio, pantalla de PIN, o desbloqueo.
+        // Intentar entrar al modo demostración haciendo clic en "Explorar demostración".
+        // Se escanean nodos clicables directamente (evita problemas con By.text/By.desc
+        // en nodos de Compose durante el arranque).
+        val demoButton = waitForClickableText("Explorar demostración", 30_000)
+        if (demoButton != null) {
+            demoButton.click()
+            waitFor(15_000) { hasText("Traer un QR") }
+            return
+        }
+
+        // Si no hay modo demostración, esperar a la pantalla de Inicio o PIN.
         waitFor(30_000) {
-            hasText("Explorar demostración") ||
-                hasText("Traer un QR") ||
-                hasText("Inicio") ||
-                hasText("Volver") ||
+            hasText("Traer un QR") ||
                 hasText("Configura tu PIN") ||
                 hasText("Desbloquea Agenda QR") ||
                 hasText("Ingresa tu PIN")
         }
 
-        // Si hay modo demostración, entrar para tener datos demo disponibles.
-        if (hasText("Explorar demostración")) {
-            tapText("Explorar demostración", timeoutMs = 15_000)
-            waitFor(15_000) { hasText("Traer un QR") }
-        }
+        // Si hay modo demostración (pantalla de inicio con datos demo).
+        if (hasText("Traer un QR")) return
 
-        // Si hay PIN configurado, no podemos desbloquear sin conocerlo;
-        // el flujo de pruebas asume dispositivo sin PIN.
+        // Si la pantalla pide configurar el PIN (dispositivo limpio), continuar sin completar.
         if (hasText("Configura tu PIN") || hasText("Desbloquea Agenda QR")) {
-            // No hay PIN en dispositivo de prueba limpio; continuar.
+            // No hay PIN conocido; continuar sin desbloquear.
         }
 
         // Navegar a la pantalla principal (Inicio) si no estamos ya.
         repeat(5) {
             if (hasText("Traer un QR")) return
             if (hasText("Inicio")) {
-                tapText("Inicio", timeoutMs = 10_000)
+                device.waitForIdle(1_000)
             } else {
                 device.pressBack()
             }
             device.waitForIdle(1_000)
         }
         waitFor(15_000) { hasText("Traer un QR") }
+    }
+
+    /** Espera hasta encontrar un nodo clicable cuyo texto o descripción coincida exactamente. */
+    private fun waitForClickableText(
+        text: String,
+        timeoutMs: Long,
+    ): androidx.test.uiautomator.UiObject2? {
+        val start = System.currentTimeMillis()
+        while (System.currentTimeMillis() - start < timeoutMs) {
+            for (c in device.findObjects(By.clickable(true))) {
+                if ((c.text ?: "") == text || (c.contentDescription ?: "") == text) {
+                    return c
+                }
+            }
+            Thread.sleep(250)
+        }
+        return null
     }
 
     /** Espera por condición con tope (nada de sleeps fijos; regla 7). */
@@ -121,7 +140,13 @@ object Qa {
         fail("nodo no clickable: $text")
     }
 
-    fun hasText(text: String): Boolean = textVisible(text) || descVisible(text)
+    fun hasText(text: String): Boolean {
+    if (textVisible(text) || descVisible(text)) return true
+    // Fallback: escanear todos los nodos clicables por texto o descripción.
+    return device.findObjects(By.clickable(true)).any { c ->
+        (c.text ?: "") == text || (c.contentDescription ?: "") == text
+    }
+}
 
     /** Captura en almacenamiento compartido del emulador, fuera del repositorio. */
     fun screenshot(name: String) {

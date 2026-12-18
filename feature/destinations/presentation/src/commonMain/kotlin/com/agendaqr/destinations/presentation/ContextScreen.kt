@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Context
@@ -107,7 +108,14 @@ private fun ContextList(
                 message = { Text(text = err.dataStatus) },
                 severity = InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                closeAction = { onAction(ContextAction.ClearError) },
+                closeAction = {
+                    Button(
+                        onClick = { onAction(ContextAction.ClearError) },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { onAction(ContextAction.ClearError) }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
 
@@ -149,7 +157,11 @@ private fun ContextList(
         if (state.contexts.isNotEmpty()) {
             AccentButton(
                 onClick = onCreateContext,
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).heightIn(min = 48.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp)
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(AppStrings.CrearContexto, onClick = onCreateContext),
             ) {
                 Text(text = AppStrings.CrearContexto)
             }
@@ -169,6 +181,7 @@ private fun ContextRow(
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .clickable(onClick = onClick)
+            .accessibleClickable(label = context.name, onClick = onClick, role = Role.Button)
             .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -218,7 +231,14 @@ private fun ContextDetail(
                 message = { Text(text = err.dataStatus) },
                 severity = InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                closeAction = { onAction(ContextAction.ClearError) },
+                closeAction = {
+                    Button(
+                        onClick = { onAction(ContextAction.ClearError) },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { onAction(ContextAction.ClearError) }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
         contents?.let { data ->
@@ -236,16 +256,19 @@ private fun ContextDetail(
                     SelectedSegmentButton(
                         checked = pivotSection == 0,
                         onCheckedChanged = { pivotSection = 0 },
+                        label = AppStrings.Qr,
                         text = { Text(text = AppStrings.Qr) },
                     )
                     SelectedSegmentButton(
                         checked = pivotSection == 1,
                         onCheckedChanged = { pivotSection = 1 },
+                        label = AppStrings.Operaciones,
                         text = { Text(text = AppStrings.Operaciones) },
                     )
                     SelectedSegmentButton(
                         checked = pivotSection == 2,
                         onCheckedChanged = { pivotSection = 2 },
+                        label = AppStrings.Comprobantes,
                         text = { Text(text = AppStrings.Comprobantes) },
                     )
                 },
@@ -264,11 +287,17 @@ private fun ContextDetail(
                         } else {
                             SectionHeading(text = AppStrings.Qr)
                             data.destinations.forEachIndexed { index, destination ->
+                                val destLabel = destination.name.ifBlank { AppStrings.SinNombre }
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 56.dp)
-                                        .clickable { onOpenDestination(destination.id) }
+                                        .clickable(onClick = { onOpenDestination(destination.id) })
+                                        .accessibleClickable(
+                                            label = destLabel,
+                                            onClick = { onOpenDestination(destination.id) },
+                                            role = Role.Button,
+                                        )
                                         .padding(vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -279,7 +308,7 @@ private fun ContextDetail(
                                     )
                                     Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
                                         Text(
-                                            text = destination.name.ifBlank { AppStrings.SinNombre },
+                                            text = destLabel,
                                             style = FluentTheme.typography.bodyStrong,
                                         )
                                     }
@@ -296,11 +325,17 @@ private fun ContextDetail(
                         } else {
                             SectionHeading(text = AppStrings.Operaciones)
                             data.operations.take(5).forEachIndexed { index, operation ->
+                                val opLabel = operationTitle(operation)
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 56.dp)
-                                        .clickable { onOpenOperation(operation.id) }
+                                        .clickable(onClick = { onOpenOperation(operation.id) })
+                                        .accessibleClickable(
+                                            label = opLabel,
+                                            onClick = { onOpenOperation(operation.id) },
+                                            role = Role.Button,
+                                        )
                                         .padding(vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -329,7 +364,10 @@ private fun ContextDetail(
                             if (data.operations.size > 5) {
                                 Button(
                                     onClick = onOpenOperations,
-                                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 8.dp)
+                                        .buttonSemantics(AppStrings.VerMas, onClick = onOpenOperations),
                                 ) {
                                     Text(text = AppStrings.VerMas)
                                 }
@@ -342,16 +380,22 @@ private fun ContextDetail(
                         } else {
                             SectionHeading(text = AppStrings.Comprobantes)
                             data.comprobantes.forEachIndexed { index, receipt ->
+                                val recLabel = AppStrings.Comprobante2 + receiptProvenanceLabel(receipt.provenance)
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 56.dp)
-                                        .clickable { onOpenComprobante(receipt.id) }
+                                        .clickable(onClick = { onOpenComprobante(receipt.id) })
+                                        .accessibleClickable(
+                                            label = recLabel,
+                                            onClick = { onOpenComprobante(receipt.id) },
+                                            role = Role.Button,
+                                        )
                                         .padding(vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        text = AppStrings.Comprobante2 + receiptProvenanceLabel(receipt.provenance),
+                                        text = recLabel,
                                         modifier = Modifier.weight(1f),
                                     )
                                 }

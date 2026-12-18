@@ -23,9 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import com.agendaqr.destinations.domain.BiometricAvailability
 import com.agendaqr.destinations.domain.PinPolicy
@@ -100,7 +101,14 @@ internal fun LocalOnboardingScreen(
                 message = { Text(text = "") },
                 severity = InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                closeAction = { viewModel?.clearError() },
+                closeAction = {
+                    Button(
+                        onClick = { viewModel?.clearError() },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { viewModel?.clearError() }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
 
@@ -213,7 +221,14 @@ internal fun LocalLockScreen(
                 message = { Text(text = "") },
                 severity = InfoBarSeverity.Critical,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                closeAction = { viewModel?.clearError() },
+                closeAction = {
+                    Button(
+                        onClick = { viewModel?.clearError() },
+                        modifier = Modifier.buttonSemantics(AppStrings.Cerrar, onClick = { viewModel?.clearError() }),
+                    ) {
+                        Text(text = AppStrings.Cerrar)
+                    }
+                },
             )
         }
 
@@ -286,8 +301,10 @@ private fun PinKeypad(onDigit: (Char) -> Unit, onBackspace: () -> Unit, backspac
             DigitKey('0', onDigit, Modifier.weight(1f))
             Button(
                 onClick = onBackspace,
-                modifier = Modifier.weight(1f).heightIn(min = 56.dp)
-                    .semantics(mergeDescendants = true) { contentDescription = backspaceDescription },
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 56.dp)
+                    .buttonSemantics(backspaceDescription, onClick = onBackspace),
             ) {
                 Text(text = backspaceDescription)
             }
@@ -313,12 +330,17 @@ private fun ExploreDemoAction(onClick: () -> Unit) {
                 color = FluentTheme.colors.subtleFill.secondary,
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
             )
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics(mergeDescendants = true) {
-                contentDescription = AppStrings.ExplorarDemostracion
-            },
+            // `clickable` interno (tacto); `accessibleClickable` exterior
+            // (clearAndSetSemantics) limpia sus semántica y el texto del
+            // `Text` hijo (suprimido más abajo).
+            .clickable(onClick = onClick)
+            .accessibleClickable(label = AppStrings.ExplorarDemostracion, onClick = onClick, role = Role.Button),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text = AppStrings.ExplorarDemostracion, style = FluentTheme.typography.bodyStrong)
+        Text(
+            text = AppStrings.ExplorarDemostracion,
+            style = FluentTheme.typography.bodyStrong,
+            modifier = Modifier.semantics { text = AnnotatedString("") },
+        )
     }
 }

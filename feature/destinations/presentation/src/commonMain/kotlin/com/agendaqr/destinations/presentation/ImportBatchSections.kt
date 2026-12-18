@@ -78,11 +78,15 @@ internal fun BatchResultContent(
             }
         }
         if (batch.pendingItems().isNotEmpty()) {
+            val pendingLabel = reviewPendingLabel(batch)
             Button(
                 onClick = { onAction(ImportBatchAction.ReviewPending) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(pendingLabel, onClick = { onAction(ImportBatchAction.ReviewPending) }),
             ) {
-                Text(text = reviewPendingLabel(batch))
+                Text(text = pendingLabel)
             }
         }
     }
@@ -111,16 +115,19 @@ internal fun BatchReviewContent(
                 SelectedSegmentButton(
                     checked = filterIndex == 0,
                     onCheckedChanged = { filterIndex = 0 },
+                    label = AppStrings.Todos,
                     text = { Text(text = AppStrings.Todos) },
                 )
                 SelectedSegmentButton(
                     checked = filterIndex == 1,
                     onCheckedChanged = { filterIndex = 1 },
+                    label = AppStrings.PosiblesDuplicados,
                     text = { Text(text = AppStrings.PosiblesDuplicados) },
                 )
                 SelectedSegmentButton(
                     checked = filterIndex == 2,
                     onCheckedChanged = { filterIndex = 2 },
+                    label = AppStrings.PendientesDeRevision,
                     text = { Text(text = AppStrings.PendientesDeRevision) },
                 )
             }
@@ -190,14 +197,20 @@ internal fun PendingItemCell(
                     if (isDuplicate) {
                         Button(
                             onClick = { onAction(ImportBatchAction.ViewExisting(candidate.id)) },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .buttonSemantics(AppStrings.VerExistente, onClick = { onAction(ImportBatchAction.ViewExisting(candidate.id)) }),
                         ) {
                             Text(text = AppStrings.VerExistente, maxLines = 1)
                         }
                     } else {
                         Button(
                             onClick = { onAction(ImportBatchAction.RetryCandidate(candidate.id)) },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .buttonSemantics(AppStrings.ReintentarClasificacion, onClick = { onAction(ImportBatchAction.RetryCandidate(candidate.id)) }),
                         ) {
                             Text(text = AppStrings.ReintentarClasificacion, maxLines = 1)
                         }
@@ -206,7 +219,10 @@ internal fun PendingItemCell(
                     if (isDuplicate) {
                         SubtleButton(
                             onClick = { onAction(ImportBatchAction.SaveDuplicateAnyway(candidate.id)) },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .buttonSemantics(AppStrings.GuardarDeTodosModos, onClick = { onAction(ImportBatchAction.SaveDuplicateAnyway(candidate.id)) }),
                         ) {
                             Text(text = AppStrings.GuardarDeTodosModos, maxLines = 1)
                         }
@@ -214,7 +230,10 @@ internal fun PendingItemCell(
                     // Acción de descarte: siempre secundaria, texto.
                     SubtleButton(
                         onClick = { showDiscardConfirm = true },
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .buttonSemantics(AppStrings.Descartar, onClick = { showDiscardConfirm = true }),
                     ) {
                         Text(text = AppStrings.Descartar, maxLines = 1)
                     }
@@ -233,13 +252,25 @@ internal fun PendingItemCell(
                 Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(text = AppStrings.descartarElementoWarning)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        Button(onClick = { showDiscardConfirm = false }) {
+                        Button(
+                            onClick = { showDiscardConfirm = false },
+                            modifier = Modifier.buttonSemantics(AppStrings.Cancelar, onClick = { showDiscardConfirm = false }),
+                        ) {
                             Text(text = AppStrings.Cancelar)
                         }
-                        Button(onClick = {
-                            showDiscardConfirm = false
-                            onAction(ImportBatchAction.DiscardCandidate(candidate.id))
-                        }) {
+                        Button(
+                            onClick = {
+                                showDiscardConfirm = false
+                                onAction(ImportBatchAction.DiscardCandidate(candidate.id))
+                            },
+                            modifier = Modifier.buttonSemantics(
+                                AppStrings.descartarElementoConfirmar,
+                                onClick = {
+                                    showDiscardConfirm = false
+                                    onAction(ImportBatchAction.DiscardCandidate(candidate.id))
+                                },
+                            ),
+                        ) {
                             Text(text = AppStrings.descartarElementoConfirmar)
                         }
                     }

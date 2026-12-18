@@ -33,8 +33,8 @@ class RotationRestorationTest {
     fun s07_form_keeps_data_after_rotation() {
         Qa.launchApp()
         Qa.tapText("Registrar actividad", timeoutMs = 15_000)
-        // El importe opcional permanece en el borrador durante la rotación.
-        Qa.tapText("Monto (opcional)")
+        // El importe permanece en el borrador durante la rotación.
+        Qa.tapText("Monto")
         Qa.device.pressKeyCode(54) // '3'
         Qa.waitFor(2_000) { Qa.hasText("3") }
         settings.apply(userRotation = 1) {

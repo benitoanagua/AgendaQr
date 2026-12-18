@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -78,7 +79,10 @@ fun ImportBatchScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                        modifier = Modifier.fillMaxWidth().semantics {
+                            contentDescription = AppStrings.GuardadoOk
+                            liveRegion = LiveRegionMode.Polite
+                        },
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(text = AppStrings.GuardadoOk, style = FluentTheme.typography.bodyStrong)
@@ -115,12 +119,17 @@ fun ImportBatchScreen(
             state !is ImportBatchUiState.Saving &&
             currentBatch?.canSaveRecognized() == true
         ) {
+            val saveLabel = if (state is ImportBatchUiState.Error) AppStrings.reintentarGuardado else AppStrings.GuardarReconocidos
             AccentButton(
                 onClick = { onAction(ImportBatchAction.SaveRecognized) },
                 disabled = state is ImportBatchUiState.Saving,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp).primaryButtonSemantics(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp)
+                    .heightIn(min = 48.dp)
+                    .buttonSemantics(saveLabel, onClick = { onAction(ImportBatchAction.SaveRecognized) }, enabled = !(state is ImportBatchUiState.Saving)),
             ) {
-                Text(text = if (state is ImportBatchUiState.Error) AppStrings.reintentarGuardado else AppStrings.GuardarReconocidos)
+                Text(text = saveLabel)
             }
         }
     }

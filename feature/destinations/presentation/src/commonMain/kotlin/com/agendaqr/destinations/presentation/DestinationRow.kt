@@ -15,9 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Destination
 import io.github.composefluent.FluentTheme
@@ -41,22 +38,32 @@ internal fun DestinationRow(
     isFavorite: Boolean = false,
 ) {
     val rowContent = @Composable {
+        val label = destination.name.ifBlank { AppStrings.SinNombre }
+        val click = { if (onToggle != null) onToggle() else onAction(DestinationAction.Open(destination.id)) }
         @OptIn(ExperimentalFoundationApi::class)
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                // `combinedClickable` interno (tacto); `accessibleClickable`
+                // exterior (clearAndSetSemantics) limpia sus semántica y
+                // expone un único nodo con nombre, rol y acción de clic.
                 .combinedClickable(
-                    onClick = { if (onToggle != null) onToggle() else onAction(DestinationAction.Open(destination.id)) },
+                    onClick = click,
                     onLongClick = onLongClick,
                     onLongClickLabel = onLongClickLabel,
                 )
-                .semantics(mergeDescendants = true) {
-                    contentDescription = destination.name.ifBlank { AppStrings.SinNombre }
+                .accessibleClickable(
+                    label = label,
+                    onClick = click,
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    selected = if (selected) true else null,
+                    onLongClick = onLongClick,
+                    onLongClickLabel = onLongClickLabel,
                     customActions = listOf(
                         CustomAccessibilityAction(if (destination.favorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito) {
                             onAction(DestinationAction.ToggleFavorite(destination)); true
                         },
-                    )
-                },
+                    ),
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (selected) {
