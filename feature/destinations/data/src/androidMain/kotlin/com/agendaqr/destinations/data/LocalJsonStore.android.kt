@@ -1,6 +1,7 @@
 package com.agendaqr.destinations.data
 
 import java.io.File
+import kotlin.io.path.createTempDirectory
 
 private const val JSON_DIR_NAME = "local/json"
 
@@ -11,7 +12,7 @@ actual fun platformLocalJsonStore(): LocalJsonStore = object : LocalJsonStore {
         val filesDir = try {
             AgendaQrAndroidStorage.requireFilesDir().filesDir
         } catch (_: IllegalStateException) {
-            File(createTempDir(), "agendaqr-json-fallback")
+            File(createTempDirectory().toFile(), "agendaqr-json-fallback")
         }
         File(filesDir, JSON_DIR_NAME).apply { mkdirs() }
     }

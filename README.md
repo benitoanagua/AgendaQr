@@ -12,7 +12,7 @@ sincronización (ADR-0069). La persistencia local está en revisión; consulta
 
 1. **Agenda QR** define producto, dominio, requisitos, alcance y reglas de negocio.
 2. **UX/UI V1** (`docs/04-ux/02-especificacion-ux-ui-v1.md`) conserva el contrato funcional: intención, flujos, navegación conceptual, copy y recuperación.
-3. **Compose Fluent UI** (`io.github.compose-fluent:fluent:v0.1.0`) es la
+3. **Compose Fluent UI** (`dev.nucleusframework.composefluent:fluent:1.1.2`) es la
    autoridad visual y de componentes: tema (FluentTheme), paletas de colores,
    tipografía, formas, componentes (botones, campos, diálogos, navegación,
    tarjetas, indicadores) e iconografía.

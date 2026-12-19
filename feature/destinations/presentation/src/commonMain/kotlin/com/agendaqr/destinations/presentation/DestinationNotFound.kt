@@ -21,7 +21,7 @@ internal fun DestinationNotFound(
     onBack: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(text = AppStrings.DestinoNoEncontrado, style = FluentTheme.typography.title)
+        ScreenHeader(title = AppStrings.DestinoNoEncontrado, onBack = onBack, padded = false)
         Box(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                 .background(FluentTheme.colors.background.solid.base),

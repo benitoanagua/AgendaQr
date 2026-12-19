@@ -12,7 +12,7 @@
 
 ## Design System (Compose Fluent UI)
 
-Compose Fluent UI (`io.github.compose-fluent:fluent:v0.1.0`) es la única
+Compose Fluent UI (`dev.nucleusframework.composefluent:fluent:1.1.2`) es la única
 autoridad visual de Agenda QR. No existe un Design System propio, no existe
 AqTheme, no existe MaterialTheme como sistema visual alternativo, no existe
 capa de wrappers genéricos, no existe Component Lab ni galería propia.

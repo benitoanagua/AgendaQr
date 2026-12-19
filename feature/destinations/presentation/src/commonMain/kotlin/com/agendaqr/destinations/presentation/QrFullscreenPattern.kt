@@ -24,8 +24,7 @@ fun QrFullscreenPattern(
         modifier = Modifier.fillMaxSize().background(FluentTheme.colors.background.solid.base).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        BackButton(AppStrings.Volver, onBack)
-        Text(text = AppStrings.PantallaCompleta, style = FluentTheme.typography.title)
+        ScreenHeader(title = AppStrings.PantallaCompleta, onBack = onBack, padded = false)
         QrPreview(
             encodedQr = encodedQr,
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),

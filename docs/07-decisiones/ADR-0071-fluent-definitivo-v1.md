@@ -9,7 +9,7 @@ El parche `agendaqr-fluent-fidelity` migró la presentación a Compose Fluent UI
 
 ## 2. Decisión
 
-Compose Fluent UI v0.1.0 es el sistema visual definitivo para V1. No se crea `AqTheme`, ni tokens propios, ni `MaterialTheme`, ni wrappers genéricos, ni Component Lab ni galería propia. Las pantallas componen directamente los componentes oficiales de `io.github.composefluent.component.*`.
+Compose Fluent UI es el sistema visual definitivo para V1 (versión vigente: 1.1.2, fork activo `dev.nucleusframework.composefluent`; la librería original `io.github.compose-fluent` dejó de mantenerse; los paquetes de código no cambian). No se crea `AqTheme`, ni tokens propios, ni `MaterialTheme`, ni wrappers genéricos, ni Component Lab ni galería propia. Las pantallas componen directamente los componentes oficiales de `io.github.composefluent.component.*`.
 
 La única envoltura documentada es `AgendaQrFluentRoot` (tema raíz: claro/oscuro según sistema, fondo del tema e insets seguros), con `compactMode = false` (densidad táctil). Producción y la galería de capturas comparten esta raíz.
 

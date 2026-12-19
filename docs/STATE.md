@@ -80,4 +80,4 @@ No se declaran PASS. Requieren Xcode o dispositivo físico.
 
 - Los componentes de Compose Fluent UI se usan directamente; no se crean wrappers `AqMoon*` ni se reintroducen símbolos visuales legacy.
 - No existe `core:ui-lab`, no existe Component Lab ni galería propia de componentes.
-- La fuente de autoridad visual es Compose Fluent UI (`io.github.compose-fluent:fluent:v0.1.0`); el historial de decisiones anteriores se conserva en Git.
+- La fuente de autoridad visual es Compose Fluent UI (`dev.nucleusframework.composefluent:fluent:1.1.2`); el historial de decisiones anteriores se conserva en Git.

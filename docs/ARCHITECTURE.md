@@ -46,7 +46,7 @@ ejecución real con Xcode.
 2. **Compose Fluent UI — única autoridad visual.** Define paleta, superficies,
    texto, estados, radios, densidad, controles, iconografía y feedback a partir
    de la biblioteca oficial publicada en Maven Central
-   (`io.github.compose-fluent:fluent:v0.1.0`). `FluentTheme` es el tema raíz de
+   (`dev.nucleusframework.composefluent:fluent:1.1.2`). `FluentTheme` es el tema raíz de
    la aplicación. No existe AqTheme, no existe MaterialTheme como sistema visual
    alternativo, no existe capa de wrappers genéricos.
 3. **WaraWerse — referencia técnica.** Solo para Kotlin Multiplatform, Compose,

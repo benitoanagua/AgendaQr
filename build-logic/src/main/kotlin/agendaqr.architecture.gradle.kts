@@ -469,7 +469,7 @@ class ScreenContracts {
             id = "S08", surface = "contextpicker", title = "Seleccionar contexto", kind = SurfaceKind.Overlay,
             covers = emptyList(),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextPickerDialog.kt",
-            captureStates = listOf("selection", "empty"),
+            captureStates = emptyList(),
         ),
         ScreenContract(
             id = "S10", surface = "receipt-review", title = "Revisar comprobante recibido", kind = SurfaceKind.Overlay,

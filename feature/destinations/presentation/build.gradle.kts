@@ -16,7 +16,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":feature:destinations:domain"))
             implementation(project(":feature:destinations:data"))
-            // Compose Fluent UI — única autoridad visual (v0.1.0, Maven Central).
+            // Compose Fluent UI — única autoridad visual (1.1.2, Maven Central).
             implementation(libs.fluent)
             implementation(libs.fluentIconsExtended)
             implementation(compose.animation)

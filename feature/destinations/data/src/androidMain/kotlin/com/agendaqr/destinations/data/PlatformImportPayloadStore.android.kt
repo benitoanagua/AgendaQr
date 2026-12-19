@@ -2,7 +2,7 @@ package com.agendaqr.destinations.data
 
 import com.agendaqr.destinations.domain.ImportPayloadStore
 import java.io.File
-import kotlin.io.createTempDir
+import kotlin.io.path.createTempDirectory
 
 private const val IMPORTS_DIR_NAME = "local/imports"
 
@@ -11,7 +11,7 @@ private object AndroidImportPayloadStore : ImportPayloadStore {
         val filesDir = try {
             AgendaQrAndroidStorage.requireFilesDir().filesDir
         } catch (_: IllegalStateException) {
-            File(createTempDir(), "agendaqr-imports-fallback")
+            File(createTempDirectory().toFile(), "agendaqr-imports-fallback")
         }
         File(filesDir, IMPORTS_DIR_NAME).apply { mkdirs() }
     }

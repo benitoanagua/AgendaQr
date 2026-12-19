@@ -140,10 +140,8 @@ open class LayoutReferenceTest {
         "operation-editor" to ("operationeditor" to "content"),
         "unassociated" to ("unassociated" to "content"),
         "unassociated-empty" to ("unassociated" to "empty"),
-        // "context-picker" y "context-picker-empty": diálogos (Overlay) que se
-        // componen en un Popup (FluentDialog). El harness de capturas (Robolectric
-        // + Popup) no refleja claro/oscuro en el nodo capturado, por lo que no se
-        // generan capturas estrictas de tema; se cubren con ContextPickerDialogTest.
+        "local-onboarding" to ("localaccess" to "onboarding"),
+        "local-lock-biometric" to ("localaccess" to "locked"),
         "import-batch-review" to ("importbatch" to "review"),
         "import-batch-error" to ("importbatch" to "error"),
         "import-batch-saved" to ("importbatch" to "saved"),
