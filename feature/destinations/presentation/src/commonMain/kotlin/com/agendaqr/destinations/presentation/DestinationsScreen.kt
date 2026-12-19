@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.contentDescription
@@ -29,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import com.agendaqr.destinations.domain.Destination
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.AccentButton
@@ -70,6 +73,14 @@ fun DestinationsScreen(
     val favorites = state.favorites
     val totalCount = state.destinations.size
     val favoriteCount = state.destinations.count { it.favorite }
+    val hapticFeedback = LocalHapticFeedback.current
+
+    // Háptica al entrar en modo selección.
+    LaunchedEffect(selectionMode) {
+        if (selectionMode) {
+            hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         // —— Cabecera de raíz: título a la izquierda + menú ⋯ (MenuFlyout) ——

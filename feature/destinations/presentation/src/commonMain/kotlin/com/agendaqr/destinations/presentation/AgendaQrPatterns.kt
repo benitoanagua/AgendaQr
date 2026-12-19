@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import com.agendaqr.destinations.domain.QrAsset
 import io.github.composefluent.ExperimentalFluentApi
 import io.github.composefluent.FluentTheme
@@ -276,9 +278,13 @@ internal fun FavoriteBadge(
 ) {
     val enabled = onClick != null
     val label = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito
+    val hapticFeedback = LocalHapticFeedback.current
     ToggleButton(
         checked = isFavorite,
-        onCheckedChanged = { onClick?.invoke() },
+        onCheckedChanged = {
+            hapticFeedback.performHapticFeedback(HapticFeedbackType.VirtualKey)
+            onClick?.invoke()
+        },
         disabled = !enabled,
         iconOnly = true,
         modifier = Modifier
