@@ -2,6 +2,7 @@ package com.agendaqr.destinations.presentation
 
 import io.github.composefluent.icons.Icons
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,14 +12,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -159,7 +163,29 @@ internal fun OperationListScreen(
                 modifier = Modifier.weight(1f),
             )
         } else {
+            val lazyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
+            var loadMoreRequested by remember { mutableStateOf(false) }
+
+            // Carga progresiva automática al acercarse al final.
+            // Mantiene el botón "Cargar más" como alternativa accesible.
+            LaunchedEffect(lazyListState) {
+                snapshotFlow {
+                    lazyListState.layoutInfo.visibleItemsInfo.any { it.index >= filtered.size - 5 }
+                }
+                .collect { reachingEnd ->
+                    if (reachingEnd && !loadMoreRequested && paged.size < filtered.size) {
+                        loadMoreRequested = true
+                        visibleCount = (visibleCount + 50).coerceAtMost(filtered.size)
+                    }
+                }
+            }
+            // Rearma la bandera cuando visibleCount cambie (incluye el botón manual).
+            LaunchedEffect(visibleCount) {
+                loadMoreRequested = false
+            }
+
             LazyColumn(
+                state = lazyListState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             ) {
@@ -167,7 +193,15 @@ internal fun OperationListScreen(
                 filtered.forEachIndexed { index, operation ->
                     val day = formatDate(operation.occurredAt)
                     if (day != previousDay) {
-                        item { SectionHeading(text = day) }
+                        stickyHeader {
+                            androidx.compose.foundation.layout.Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(FluentTheme.colors.background.solid.base),
+                            ) {
+                                SectionHeading(text = day)
+                            }
+                        }
                         previousDay = day
                     }
                     item {
