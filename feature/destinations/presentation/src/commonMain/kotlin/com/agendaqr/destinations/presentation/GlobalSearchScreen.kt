@@ -1,16 +1,17 @@
 package com.agendaqr.destinations.presentation
 import io.github.composefluent.icons.Icons
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.AgendaSearchResult
@@ -32,6 +34,7 @@ import io.github.composefluent.component.Button
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.InfoBarSeverity
+import io.github.composefluent.component.ListItem
 import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
@@ -178,30 +181,32 @@ private fun SearchResultRow(
     }
     val label = result.title.ifBlank { AppStrings.SinNombre }
     val description = result.subtitle?.takeIf { it.isNotBlank() }
-    Row(
+
+    ListItem(
+        onClick = onClick,
+        text = {
+            Column {
+                Text(text = result.title, style = FluentTheme.typography.bodyStrong)
+                result.subtitle?.let {
+                    Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
+                }
+            }
+        },
+        icon = {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(24.dp))
+        },
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 10.dp)
             .heightIn(min = 48.dp)
-            // Un único nodo accesible clicable por resultado (nombre + subtítulo
-            // como descripción), con el clic real en un `clickable` interno.
-            .clickable(onClick = onClick)
             .accessibleClickable(
                 label = label,
                 onClick = onClick,
                 description = description,
-                role = androidx.compose.ui.semantics.Role.Button,
+                role = Role.Button,
             ),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(24.dp))
-        Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(text = result.title, style = FluentTheme.typography.bodyStrong)
-            result.subtitle?.let {
-                Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
-            }
-        }
-    }
+    )
+
     if (showDivider) {
         Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }
