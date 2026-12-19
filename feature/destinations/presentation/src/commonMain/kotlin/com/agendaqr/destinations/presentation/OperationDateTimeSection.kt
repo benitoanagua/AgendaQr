@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +45,7 @@ internal fun OperationDateTimeSection(
                     selected = Instant.fromEpochMilliseconds(now)
                     onChange(now)
                 },
-                modifier = Modifier.buttonSemantics(AppStrings.Ahora, onClick = {
+                modifier = Modifier.heightIn(min = 48.dp).buttonSemantics(AppStrings.Ahora, onClick = {
                     val now = nowMillis()
                     selected = Instant.fromEpochMilliseconds(now)
                     onChange(now)

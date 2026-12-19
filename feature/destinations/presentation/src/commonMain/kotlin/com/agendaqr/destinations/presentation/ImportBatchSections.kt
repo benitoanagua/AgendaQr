@@ -4,6 +4,7 @@ import io.github.composefluent.icons.regular.Info
 import io.github.composefluent.icons.regular.CheckmarkCircle
 import io.github.composefluent.icons.regular.AlertUrgent
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -111,7 +112,13 @@ internal fun BatchReviewContent(
 
     Column(modifier = Modifier.fillMaxWidth()) {
         if (showFilter) {
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(androidx.compose.foundation.rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 SelectedSegmentButton(
                     checked = filterIndex == 0,
                     onCheckedChanged = { filterIndex = 0 },
@@ -189,30 +196,30 @@ internal fun PendingItemCell(
                     style = FluentTheme.typography.caption,
                     color = FluentTheme.colors.text.text.secondary,
                 )
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     // Acción principal de la celda (ver existente / reintentar).
                     if (isDuplicate) {
                         Button(
                             onClick = { onAction(ImportBatchAction.ViewExisting(candidate.id)) },
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .buttonSemantics(AppStrings.VerExistente, onClick = { onAction(ImportBatchAction.ViewExisting(candidate.id)) }),
                         ) {
-                            Text(text = AppStrings.VerExistente, maxLines = 1)
+                            Text(text = AppStrings.VerExistente)
                         }
                     } else {
                         Button(
                             onClick = { onAction(ImportBatchAction.RetryCandidate(candidate.id)) },
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .buttonSemantics(AppStrings.ReintentarClasificacion, onClick = { onAction(ImportBatchAction.RetryCandidate(candidate.id)) }),
                         ) {
-                            Text(text = AppStrings.ReintentarClasificacion, maxLines = 1)
+                            Text(text = AppStrings.ReintentarClasificacion)
                         }
                     }
                     // «Guardar de todos modos» solo para duplicados (sin clasificar no lo expone).
@@ -220,22 +227,22 @@ internal fun PendingItemCell(
                         SubtleButton(
                             onClick = { onAction(ImportBatchAction.SaveDuplicateAnyway(candidate.id)) },
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .buttonSemantics(AppStrings.GuardarDeTodosModos, onClick = { onAction(ImportBatchAction.SaveDuplicateAnyway(candidate.id)) }),
                         ) {
-                            Text(text = AppStrings.GuardarDeTodosModos, maxLines = 1)
+                            Text(text = AppStrings.GuardarDeTodosModos)
                         }
                     }
                     // Acción de descarte: siempre secundaria, texto.
                     SubtleButton(
                         onClick = { showDiscardConfirm = true },
                         modifier = Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .buttonSemantics(AppStrings.Descartar, onClick = { showDiscardConfirm = true }),
                     ) {
-                        Text(text = AppStrings.Descartar, maxLines = 1)
+                        Text(text = AppStrings.Descartar)
                     }
                 }
             }

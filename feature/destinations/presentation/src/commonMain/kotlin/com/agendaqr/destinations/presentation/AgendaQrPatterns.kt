@@ -94,7 +94,7 @@ internal fun SelectedSegmentButton(
         onCheckedChanged = onCheckedChanged,
         icon = icon,
         text = text,
-        modifier = Modifier.buttonSemantics(
+        modifier = Modifier.heightIn(min = 48.dp).buttonSemantics(
             label = label,
             onClick = { onCheckedChanged(!checked) },
             role = Role.RadioButton,

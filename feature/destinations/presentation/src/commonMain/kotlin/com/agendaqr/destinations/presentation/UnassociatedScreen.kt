@@ -149,7 +149,7 @@ internal fun UnassociatedScreen(
                                             text = operationTypeLabel(operation.type) + " · " + formatDate(operation.occurredAt),
                                             modifier = Modifier.weight(1f),
                                         )
-                                        Button(onClick = {
+                                        Button(modifier = Modifier.heightIn(min = 48.dp), onClick = {
                                             selectedReceipt = null
                                             viewModel.onAction(OperationAction.Associate(receipt.id, operation.id))
                                         }) {
@@ -171,7 +171,7 @@ internal fun UnassociatedScreen(
                                         text = operationTypeLabel(operation.type) + " · " + formatDate(operation.occurredAt),
                                         modifier = Modifier.weight(1f),
                                     )
-                                    Button(onClick = {
+                                    Button(modifier = Modifier.heightIn(min = 48.dp), onClick = {
                                         selectedReceipt = null
                                         viewModel.onAction(OperationAction.Associate(receipt.id, operation.id))
                                     }) {
@@ -270,7 +270,7 @@ private fun UnassociatedItem(
     if (!selectionMode) {
         Button(
             onClick = onClick,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp).heightIn(min = 48.dp),
         ) {
             Text(text = AppStrings.createOperationFromThis)
         }

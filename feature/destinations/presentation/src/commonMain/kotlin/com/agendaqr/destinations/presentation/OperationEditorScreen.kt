@@ -136,8 +136,9 @@ internal fun OperationEditorScreen(
         contextId = contextSelection.contextId,
     )
 
+    Column(modifier = Modifier.fillMaxSize()) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // —— Encabezado ——
@@ -273,7 +274,9 @@ internal fun OperationEditorScreen(
             }
         }
 
-        // —— Guardado: acción primaria ——
+    }
+
+        // —— Guardado: acción primaria (fija al pie, fuera del scroll) ——
         val saveButtonLabel = if (saving) AppStrings.Guardando else if (existing == null) AppStrings.Guardar else AppStrings.GuardarCambios
         AccentButton(
             onClick = {
@@ -302,6 +305,7 @@ internal fun OperationEditorScreen(
             disabled = saving,
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
                 .heightIn(min = 48.dp)
                 .buttonSemantics(saveButtonLabel, onClick = {
                     if (isValidAmount(amount) && amount.length <= FieldLimits.Importe
