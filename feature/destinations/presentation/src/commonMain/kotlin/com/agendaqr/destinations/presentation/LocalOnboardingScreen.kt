@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.style.TextAlign
 import com.agendaqr.destinations.domain.BiometricAvailability
 import com.agendaqr.destinations.domain.PinPolicy
 import com.agendaqr.destinations.presentation.LocalAccessUiState
@@ -77,23 +76,12 @@ internal fun LocalOnboardingScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = if (creating.value) AppStrings.ConfiguraTuPin else AppStrings.ConfirmaElPin,
-                style = FluentTheme.typography.title,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = if (creating.value) AppStrings.ConfiguraTuPinDescripcion else AppStrings.LabelConfirmarPin,
-                style = FluentTheme.typography.body,
-                color = FluentTheme.colors.text.text.secondary,
-                textAlign = TextAlign.Center,
-            )
-        }
+        ScreenHeader(
+            title = if (creating.value) AppStrings.ConfiguraTuPin else AppStrings.ConfirmaElPin,
+            leadIn = if (creating.value) AppStrings.ConfiguraTuPinDescripcion else AppStrings.LabelConfirmarPin,
+            onBack = null,
+            padded = false,
+        )
 
         state.error?.let { err ->
             InfoBar(
@@ -197,23 +185,12 @@ internal fun LocalLockScreen(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = AppStrings.DesbloqueaAgendaQr,
-                style = FluentTheme.typography.title,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = AppStrings.DesbloqueaAgendaQrDescripcion,
-                style = FluentTheme.typography.body,
-                color = FluentTheme.colors.text.text.secondary,
-                textAlign = TextAlign.Center,
-            )
-        }
+        ScreenHeader(
+            title = AppStrings.DesbloqueaAgendaQr,
+            leadIn = AppStrings.DesbloqueaAgendaQrDescripcion,
+            onBack = null,
+            padded = false,
+        )
 
         state.error?.let { err ->
             InfoBar(

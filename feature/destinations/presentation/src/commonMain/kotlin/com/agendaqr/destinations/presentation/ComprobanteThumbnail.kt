@@ -21,7 +21,7 @@ import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Icon
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.AttachText
-import io.github.composefluent.icons.regular.QrCode
+import io.github.composefluent.icons.regular.ImageMultiple
 
 /** Decodifica una miniatura desde un archivo (file://), null si no es posible. */
 expect suspend fun decodeThumbnailBitmap(file: String): ImageBitmap?
@@ -51,7 +51,7 @@ fun ComprobanteThumbnail(
         } else if (loaded) {
             val isPdf = mimeType?.contains("pdf", ignoreCase = true) == true
             Icon(
-                imageVector = if (isPdf) Icons.Regular.AttachText else Icons.Regular.QrCode,
+                imageVector = if (isPdf) Icons.Regular.AttachText else Icons.Regular.ImageMultiple,
                 contentDescription = contentDescription,
             )
         }
