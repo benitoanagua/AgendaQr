@@ -54,6 +54,8 @@ import io.github.composefluent.component.TextField
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.CalendarDay
 import io.github.composefluent.icons.regular.QrCode
+import com.agendaqr.destinations.domain.AgendaSearchResult
+import com.agendaqr.destinations.domain.AgendaSearchResultType
 import com.agendaqr.destinations.domain.Operation
 import com.agendaqr.destinations.domain.OperationType
 import com.agendaqr.destinations.domain.BiometricAvailability
@@ -298,6 +300,64 @@ open class LayoutReferenceTest {
         }
     }
 
+    @Composable
+    private fun SearchWithBottomNav(
+        state: GlobalSearchUiState,
+        onAction: (GlobalSearchAction) -> Unit,
+        onSelect: (AgendaSearchResult) -> Unit,
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            GlobalSearchScreen(
+                state = state,
+                onAction = onAction,
+                onSelect = onSelect,
+            )
+            BottomNav(
+                destinations = homeNavDestinations,
+                selectedId = appRouteNameOf(AppRoute.Search),
+                onSelect = {},
+            )
+        }
+    }
+
+    @Composable
+    private fun OperationsWithBottomNav(
+        state: OperationsUiState,
+        viewModel: OperationsViewModel,
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            OperationListScreen(
+                state = state,
+                viewModel = viewModel,
+            )
+            BottomNav(
+                destinations = homeNavDestinations,
+                selectedId = appRouteNameOf(AppRoute.Operations),
+                onSelect = {},
+            )
+        }
+    }
+
+    @Composable
+    private fun ContextsWithBottomNav(
+        state: ContextsUiState,
+        onAction: (ContextAction) -> Unit,
+        onBack: () -> Unit,
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            ContextsScreen(
+                state = state,
+                onAction = onAction,
+                onBack = onBack,
+            )
+            BottomNav(
+                destinations = homeNavDestinations,
+                selectedId = appRouteNameOf(AppRoute.Contexts),
+                onSelect = {},
+            )
+        }
+    }
+
     @Test
     @org.robolectric.annotation.Config(qualifiers = "w360dp-h1100dp")
     fun s01_light() = verifyLayout("s01-light", dark = false) {
@@ -390,7 +450,7 @@ open class LayoutReferenceTest {
     )
 
     @Test fun s04_search_light() = verifyLayout("s04-search-light", dark = false) {
-        GlobalSearchScreen(
+        SearchWithBottomNav(
             state = searchFixture(),
             onAction = {},
             onSelect = {},
@@ -398,7 +458,7 @@ open class LayoutReferenceTest {
     }
 
     @Test fun s04_search_dark() = verifyLayout("s04-search-dark", dark = true) {
-        GlobalSearchScreen(
+        SearchWithBottomNav(
             state = searchFixture(),
             onAction = {},
             onSelect = {},
@@ -419,7 +479,7 @@ open class LayoutReferenceTest {
     )
 
     @Test fun s06_contexts_light() = verifyLayout("s06-contexts-light", dark = false) {
-        ContextsScreen(
+        ContextsWithBottomNav(
             state = contextsFixture(),
             onAction = {},
             onBack = {},
@@ -427,7 +487,7 @@ open class LayoutReferenceTest {
     }
 
     @Test fun s06_contexts_dark() = verifyLayout("s06-contexts-dark", dark = true) {
-        ContextsScreen(
+        ContextsWithBottomNav(
             state = contextsFixture(),
             onAction = {},
             onBack = {},
@@ -849,7 +909,7 @@ open class LayoutReferenceTest {
 
     // S06 vacío: sin contextos, con guía de creación.
     @Test fun s06_contexts_empty_light() = verifyLayout("s06-contexts-empty-light", dark = false) {
-        ContextsScreen(
+        ContextsWithBottomNav(
             state = ContextsUiState(contexts = emptyList(), isLoading = false),
             onAction = {},
             onBack = {},
@@ -857,7 +917,7 @@ open class LayoutReferenceTest {
     }
 
     @Test fun s06_contexts_empty_dark() = verifyLayout("s06-contexts-empty-dark", dark = true) {
-        ContextsScreen(
+        ContextsWithBottomNav(
             state = ContextsUiState(contexts = emptyList(), isLoading = false),
             onAction = {},
             onBack = {},
@@ -1441,7 +1501,7 @@ open class LayoutReferenceTest {
 
     @Test fun s07_list_light() = verifyLayout("s07-list-light", dark = false) {
         val vm = operationsViewModel(operations = listOf(operationFixture("op-1"), operationFixture("op-2")))
-        OperationListScreen(
+        OperationsWithBottomNav(
             state = vm.state.value,
             viewModel = vm,
         )
@@ -1449,7 +1509,7 @@ open class LayoutReferenceTest {
 
     @Test fun s07_list_dark() = verifyLayout("s07-list-dark", dark = true) {
         val vm = operationsViewModel(operations = listOf(operationFixture("op-1"), operationFixture("op-2")))
-        OperationListScreen(
+        OperationsWithBottomNav(
             state = vm.state.value,
             viewModel = vm,
         )
@@ -1457,7 +1517,7 @@ open class LayoutReferenceTest {
 
     @Test fun s07_list_empty_light() = verifyLayout("s07-list-empty-light", dark = false) {
         val vm = operationsViewModel()
-        OperationListScreen(
+        OperationsWithBottomNav(
             state = vm.state.value,
             viewModel = vm,
         )
@@ -1465,7 +1525,7 @@ open class LayoutReferenceTest {
 
     @Test fun s07_list_empty_dark() = verifyLayout("s07-list-empty-dark", dark = true) {
         val vm = operationsViewModel()
-        OperationListScreen(
+        OperationsWithBottomNav(
             state = vm.state.value,
             viewModel = vm,
         )
@@ -1605,7 +1665,7 @@ open class LayoutReferenceTest {
     }
 
     @Test fun s06_contexts_loading_light() = verifyLayout("s06-contexts-loading-light", dark = false) {
-        ContextsScreen(
+        ContextsWithBottomNav(
             state = ContextsUiState(contexts = emptyList(), isLoading = true),
             onAction = {},
             onBack = {},
@@ -1613,7 +1673,7 @@ open class LayoutReferenceTest {
     }
 
     @Test fun s06_contexts_loading_dark() = verifyLayout("s06-contexts-loading-dark", dark = true) {
-        ContextsScreen(
+        ContextsWithBottomNav(
             state = ContextsUiState(contexts = emptyList(), isLoading = true),
             onAction = {},
             onBack = {},
