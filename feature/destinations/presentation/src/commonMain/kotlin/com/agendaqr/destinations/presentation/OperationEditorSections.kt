@@ -40,36 +40,27 @@ internal fun OperationCurrencySelector(
 ) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionHeading(text = AppStrings.LabelMoneda)
-        io.github.composefluent.component.SegmentedControl(
-            modifier = Modifier.fillMaxWidth(),
-            content = {
-                SelectedSegmentButton(
-                    checked = currency == AppStrings.MonedaBob,
-                    onCheckedChanged = {
-                        onCurrencyChange(AppStrings.MonedaBob)
-                        onCustomOpenChange(false)
-                    },
-                    label = AppStrings.MonedaBob,
-                    text = { Text(text = AppStrings.MonedaBob) },
-                )
-                SelectedSegmentButton(
-                    checked = currency == AppStrings.MonedaUsd,
-                    onCheckedChanged = {
-                        onCurrencyChange(AppStrings.MonedaUsd)
-                        onCustomOpenChange(false)
-                    },
-                    label = AppStrings.MonedaUsd,
-                    text = { Text(text = AppStrings.MonedaUsd) },
-                )
-                SelectedSegmentButton(
-                    checked = customOpen,
-                    onCheckedChanged = { onCustomOpenChange(true) },
-                    label = AppStrings.MonedaOtra,
-                    text = { Text(text = AppStrings.MonedaOtra) },
-                )
+        val currencyItems = listOf(AppStrings.MonedaBob, AppStrings.MonedaUsd, AppStrings.MonedaOtra)
+        val currencyIndex = when (currency) {
+            AppStrings.MonedaBob -> 0
+            AppStrings.MonedaUsd -> 1
+            AppStrings.MonedaOtra -> 2
+            else -> null
+        }
+        io.github.composefluent.component.ComboBox(
+            header = AppStrings.LabelMoneda,
+            placeholder = if (currencyIndex == null) currency else null,
+            items = currencyItems,
+            selected = currencyIndex,
+            onSelectionChange = { index, _ ->
+                when (index) {
+                    0 -> { onCurrencyChange(AppStrings.MonedaBob); onCustomOpenChange(false) }
+                    1 -> { onCurrencyChange(AppStrings.MonedaUsd); onCustomOpenChange(false) }
+                    2 -> onCustomOpenChange(true)
+                }
             },
         )
-        if (customOpen) {
+        if (customOpen || currencyIndex == null) {
             TextField(
                 header = { Text(text = AppStrings.CodigoMoneda) },
                 value = currency,
