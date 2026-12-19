@@ -349,8 +349,8 @@ class ScreensA11yCoverageTest {
             }
         }
         compose.waitForIdle()
-        compose.onNodeWithText("Pago").assertHeightIsEqualTo(32.dp).assertIsSelected()
-        compose.onNodeWithText("Cobro").assertHeightIsEqualTo(32.dp)
+        compose.onNodeWithText("Pago").assertHeightIsEqualTo(48.dp).assertIsSelected()
+        compose.onNodeWithText("Cobro").assertHeightIsEqualTo(48.dp)
         // Cambiar el tipo mueve la selección (semántica, no dos primarios).
         compose.onNodeWithText("Cobro").performClick()
         compose.waitForIdle()

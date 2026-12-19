@@ -121,7 +121,7 @@ class ActionHierarchyTest {
         val discardBounds = compose.onNodeWithText(AppStrings.Descartar)
             .getUnclippedBoundsInRoot()
         assertTrue("Las acciones de una tarjeta pendiente deben tener espacio visible entre ellas") {
-            discardBounds.left > saveBounds.right
+            discardBounds.top > saveBounds.bottom
         }
 
         // Nivel 4 sobre duplicado: descartar directo (el original existe;
