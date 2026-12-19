@@ -1,7 +1,6 @@
 package com.agendaqr.destinations.presentation
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,24 +68,20 @@ fun DestinationsScreen(
     val favoriteCount = state.destinations.count { it.favorite }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // —— Navbar: título centrado + overflow "…" → Action-sheet "Bloquear" ——
-        Box(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        // —— Cabecera de raíz: título a la izquierda + overflow "…" (48 dp) ——
+        ScreenHeader(
+            title = AppStrings.Inicio,
+            leadIn = AppStrings.emptyDestinationsHint,
+            onBack = null,
+        )
+        SubtleButton(
+            onClick = { showOverflow = true },
+            modifier = Modifier
+                .align(Alignment.End)
+                .size(48.dp)
+                .buttonSemantics("Más opciones", onClick = { showOverflow = true }),
         ) {
-            Text(
-                text = AppStrings.Inicio,
-                style = FluentTheme.typography.title,
-                modifier = Modifier.align(Alignment.Center).semantics { heading() },
-            )
-            SubtleButton(
-                onClick = { showOverflow = true },
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .size(48.dp)
-                    .buttonSemantics("Más opciones", onClick = { showOverflow = true }),
-            ) {
-                Text(text = "…", style = FluentTheme.typography.body)
-            }
+            Text(text = "…", style = FluentTheme.typography.body)
         }
 
         if (showOverflow) {

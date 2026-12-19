@@ -72,35 +72,18 @@ fun DestinationDetailScreen(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
+        ScreenHeader(
+            title = destination.name.ifBlank { AppStrings.SinNombre },
+            leadIn = humanMeta.takeIf { it.isNotBlank() },
+            onBack = onBack,
+        )
+        SubtleButton(
+            onClick = { showOverflow = true },
+            modifier = Modifier
+                .size(48.dp)
+                .buttonSemantics(AppStrings.Mas, onClick = { showOverflow = true }),
         ) {
-            BackButton(label = AppStrings.Volver, onBack = onBack)
-            Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
-                Text(
-                    text = destination.name.ifBlank { AppStrings.SinNombre },
-                    style = FluentTheme.typography.title,
-                    modifier = Modifier.semantics { heading() },
-                    maxLines = 2,
-                )
-                if (humanMeta.isNotBlank()) {
-                    Text(
-                        text = humanMeta,
-                        style = FluentTheme.typography.caption,
-                        color = FluentTheme.colors.text.text.secondary,
-                        maxLines = 2,
-                    )
-                }
-            }
-            SubtleButton(
-                onClick = { showOverflow = true },
-                modifier = Modifier
-                    .size(48.dp)
-                    .buttonSemantics(AppStrings.Mas, onClick = { showOverflow = true }),
-            ) {
-                Text(text = "…")
-            }
+            Text(text = "…")
         }
 
         if (showOverflow) {

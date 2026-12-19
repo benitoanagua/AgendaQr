@@ -1,5 +1,6 @@
 package com.agendaqr.destinations.presentation
 import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.AlertUrgent
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -103,7 +104,7 @@ fun ImportBatchScreen(
                     modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(imageVector = Icons.Regular.QrCode, contentDescription = "", modifier = Modifier.size(40.dp))
+                    Icon(imageVector = Icons.Regular.AlertUrgent, contentDescription = "", modifier = Modifier.size(40.dp))
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(text = state.error.what, style = FluentTheme.typography.subtitle, modifier = Modifier.semantics { heading() })
                         if (state.error.dataStatus.isNotBlank()) {

@@ -175,8 +175,7 @@ internal fun EmptyState(
 ) {
     Column(
         modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 180.dp)
+            .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),

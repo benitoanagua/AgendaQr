@@ -137,19 +137,16 @@ internal fun OperationEditorScreen(
     )
 
     Column(modifier = Modifier.fillMaxSize()) {
-    Column(
-        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        // —— Encabezado ——
-        BackButton(AppStrings.Volver) { viewModel.onAction(OperationAction.Back) }
-        Text(
-            text = if (existing == null) AppStrings.RegistrarOperacion else AppStrings.EditarOperacion,
-            style = FluentTheme.typography.title,
-            modifier = Modifier.semantics { heading() },
+        ScreenHeader(
+            title = if (existing == null) AppStrings.RegistrarOperacion else AppStrings.EditarOperacion,
+            leadIn = null,
+            onBack = { viewModel.onAction(OperationAction.Back) },
         )
-
-        state.error?.let { err ->
+        Column(
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            state.error?.let { err ->
             InfoBar(
                 title = { Text(text = err.what) },
                 message = { Text(text = err.dataStatus) },
