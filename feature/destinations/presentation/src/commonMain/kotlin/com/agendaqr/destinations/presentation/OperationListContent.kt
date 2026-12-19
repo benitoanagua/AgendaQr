@@ -36,6 +36,8 @@ import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
+import io.github.composefluent.component.ListItem
+import io.github.composefluent.component.ListItemSelectionType
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.Text
@@ -234,39 +236,67 @@ private fun OperationRow(
     } else {
         FluentTheme.colors.system.critical
     }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        if (selected) {
-            CheckBox(checked = selected, label = "", enabled = onToggle != null, onCheckStateChange = { onToggle?.invoke() })
-        } else {
-            Icon(
-                imageVector = operationTypeIcon(operation.type),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
+    val subtitle = listOfNotNull(operation.currency, formatDate(operation.occurredAt)).joinToString(" · ")
+        .let { s -> operation.personOrEntity?.takeIf { it.isNotBlank() }?.let { "$s · $it" } ?: s }
+
+    val content = @Composable {
+        Column {
+            Text(text = operationTitle(operation), style = FluentTheme.typography.bodyStrong)
+            Text(
+                text = subtitle,
+                style = FluentTheme.typography.caption,
+                color = FluentTheme.colors.text.text.secondary,
             )
         }
-        Column(modifier = Modifier) {
-            Text(text = operationTitle(operation), style = FluentTheme.typography.bodyStrong)
-            Row(
-                modifier = Modifier,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = listOfNotNull(operation.currency, formatDate(operation.occurredAt)).joinToString(" · "),
-                    style = FluentTheme.typography.caption,
-                    color = FluentTheme.colors.text.text.secondary,
+    }
+
+    val toggle = onToggle
+
+    if (toggle != null) {
+        // Modo selección: ítem verificable con marca de selección (check).
+        ListItem(
+            selected = selected,
+            onSelectedChanged = { _ -> toggle!!() },
+            selectionType = ListItemSelectionType.Check,
+            text = content,
+            icon = {
+                Icon(
+                    imageVector = operationTypeIcon(operation.type),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
                 )
-                operation.personOrEntity?.takeIf { it.isNotBlank() }?.let {
-                    Text(text = "· $it", style = FluentTheme.typography.caption, color = FluentTheme.colors.text.text.secondary)
-                }
-            }
-        }
-        Text(text = amountText ?: AppStrings.SinMontoCorto, color = amountColor, style = FluentTheme.typography.bodyStrong, textAlign = TextAlign.End)
+            },
+            trailing = {
+                Text(
+                    text = amountText ?: AppStrings.SinMontoCorto,
+                    color = amountColor,
+                    style = FluentTheme.typography.bodyStrong,
+                    textAlign = TextAlign.End,
+                )
+            },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        )
+    } else {
+        val open = onClick!!
+        ListItem(
+            onClick = open,
+            text = content,
+            icon = {
+                Icon(
+                    imageVector = operationTypeIcon(operation.type),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+            },
+            trailing = {
+                Text(
+                    text = amountText ?: AppStrings.SinMontoCorto,
+                    color = amountColor,
+                    style = FluentTheme.typography.bodyStrong,
+                    textAlign = TextAlign.End,
+                )
+            },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        )
     }
 }
