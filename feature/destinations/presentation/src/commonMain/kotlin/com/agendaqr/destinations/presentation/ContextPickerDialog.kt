@@ -172,12 +172,18 @@ internal fun ContextPickerDialog(
                         header = { Text(text = AppStrings.LabelNombre) },
                         value = name,
                         onValueChange = { name = it },
+                        singleLine = true,
+                        keyboardOptions = nameKeyboard(),
+                        keyboardActions = fieldKeyboardActions(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     TextField(
                         header = { Text(text = AppStrings.LabelNota) },
                         value = note,
                         onValueChange = { note = it },
+                        singleLine = true,
+                        keyboardOptions = textKeyboard(last = true),
+                        keyboardActions = fieldKeyboardActions(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     AccentButton(

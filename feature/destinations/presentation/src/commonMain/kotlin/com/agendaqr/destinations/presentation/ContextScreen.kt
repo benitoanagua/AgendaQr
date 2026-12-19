@@ -37,6 +37,7 @@ import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.InfoBarSeverity
+import io.github.composefluent.component.ListItem
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.SubtleButton
@@ -176,32 +177,37 @@ private fun ContextRow(
     showDivider: Boolean,
     onClick: () -> Unit,
 ) {
-    Row(
+    ListItem(
+        onClick = onClick,
+        text = {
+            Column {
+                Text(text = context.name, style = FluentTheme.typography.bodyStrong)
+                context.note?.takeIf { it.isNotBlank() }?.let {
+                    Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
+                }
+            }
+        },
+        icon = {
+            Icon(
+                imageVector = Icons.Regular.SearchSquare,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+            )
+        },
+        trailing = {
+            Icon(
+                imageVector = Icons.Regular.ChevronRight,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+        },
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .clickable(onClick = onClick)
-            .accessibleClickable(label = context.name, onClick = onClick, role = Role.Button)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = Icons.Regular.SearchSquare,
-            contentDescription = null,
-            modifier = Modifier.size(24.dp),
-        )
-        Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(text = context.name, style = FluentTheme.typography.bodyStrong)
-            context.note?.takeIf { it.isNotBlank() }?.let {
-                Text(text = it, style = FluentTheme.typography.body, color = FluentTheme.colors.text.text.secondary)
-            }
-        }
-        Icon(
-            imageVector = Icons.Regular.ChevronRight,
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-        )
-    }
+            .padding(horizontal = 8.dp, vertical = 10.dp)
+            .accessibleClickable(label = context.name, onClick = onClick, role = Role.Button),
+    )
+
     if (showDivider) {
         Divider(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }

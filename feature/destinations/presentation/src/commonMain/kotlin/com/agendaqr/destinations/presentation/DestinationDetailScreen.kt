@@ -1,6 +1,9 @@
 package com.agendaqr.destinations.presentation
 
 import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Delete
+import io.github.composefluent.icons.regular.Edit
+import io.github.composefluent.icons.regular.ReceiptAdd
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -35,6 +38,8 @@ import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
+import io.github.composefluent.component.MenuFlyoutItem
+import io.github.composefluent.component.MenuFlyoutSeparator
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 
@@ -55,7 +60,6 @@ fun DestinationDetailScreen(
     appHosts: AppHosts? = null,
 ) {
     var showDeleteConfirm by remember { mutableStateOf(false) }
-    var showOverflow by remember { mutableStateOf(false) }
     var showDecodedContent by remember(destination.id) { mutableStateOf(false) }
     val hapticFeedback = LocalHapticFeedback.current
     val humanMeta = listOfNotNull(
@@ -76,55 +80,29 @@ fun DestinationDetailScreen(
             title = destination.name.ifBlank { AppStrings.SinNombre },
             leadIn = humanMeta.takeIf { it.isNotBlank() },
             onBack = onBack,
+            // La columna ya aplica el margen horizontal: sin padding propio (antes se duplicaba).
+            padded = false,
+            trailing = {
+                OverflowMenu(label = AppStrings.Mas) {
+                    MenuFlyoutItem(
+                        onClick = { isFlyoutVisible = false; onEdit() },
+                        text = { Text(text = AppStrings.EditarMetadatosReemplazarQr) },
+                        icon = { Icon(imageVector = Icons.Regular.Edit, contentDescription = null) },
+                    )
+                    MenuFlyoutItem(
+                        onClick = { isFlyoutVisible = false; onRegisterOperation() },
+                        text = { Text(text = AppStrings.RegistrarOperacion) },
+                        icon = { Icon(imageVector = Icons.Regular.ReceiptAdd, contentDescription = null) },
+                    )
+                    MenuFlyoutSeparator()
+                    MenuFlyoutItem(
+                        onClick = { isFlyoutVisible = false; showDeleteConfirm = true },
+                        text = { Text(text = AppStrings.EliminarDestino) },
+                        icon = { Icon(imageVector = Icons.Regular.Delete, contentDescription = null) },
+                    )
+                }
+            },
         )
-        SubtleButton(
-            onClick = { showOverflow = true },
-            modifier = Modifier
-                .size(48.dp)
-                .buttonSemantics(AppStrings.Mas, onClick = { showOverflow = true }),
-        ) {
-            Text(text = "…")
-        }
-
-        if (showOverflow) {
-            FluentDialog(
-                visible = true,
-                content = {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        SubtleButton(
-                            onClick = { onEdit(); showOverflow = false },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .buttonSemantics(AppStrings.EditarMetadatosReemplazarQr, onClick = { onEdit(); showOverflow = false }),
-                        ) {
-                            Text(text = AppStrings.EditarMetadatosReemplazarQr)
-                        }
-                        SubtleButton(
-                            onClick = { onRegisterOperation(); showOverflow = false },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .buttonSemantics(AppStrings.RegistrarOperacion, onClick = { onRegisterOperation(); showOverflow = false }),
-                        ) {
-                            Text(text = AppStrings.RegistrarOperacion)
-                        }
-                        Button(
-                            onClick = { showDeleteConfirm = true; showOverflow = false },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .buttonSemantics(AppStrings.EliminarDestino, onClick = { showDeleteConfirm = true; showOverflow = false }),
-                        ) {
-                            Text(text = AppStrings.EliminarDestino)
-                        }
-                    }
-                },
-            )
-        }
 
         @OptIn(ExperimentalFoundationApi::class)
         SurfaceContainer(

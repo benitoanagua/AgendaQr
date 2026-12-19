@@ -68,6 +68,9 @@ fun GlobalSearchScreen(
             placeholder = { Text(text = AppStrings.BuscarEnAgendaQr) },
             value = state.query,
             onValueChange = { onAction(GlobalSearchAction.QueryChanged(it)) },
+            singleLine = true,
+            keyboardOptions = searchKeyboard(),
+            keyboardActions = fieldKeyboardActions(),
             leadingIcon = { Icon(imageVector = Icons.Regular.Search, contentDescription = "") },
             modifier = Modifier
                 .fillMaxWidth()

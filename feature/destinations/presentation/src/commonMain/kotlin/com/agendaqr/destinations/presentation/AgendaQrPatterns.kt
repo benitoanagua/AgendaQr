@@ -35,11 +35,14 @@ import io.github.composefluent.component.Button
 import io.github.composefluent.component.DialogSize
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
+import io.github.composefluent.component.MenuFlyoutContainer
+import io.github.composefluent.component.MenuFlyoutContainerScope
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.filled.StarEmphasis
 import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.MoreHorizontal
 import io.github.composefluent.icons.regular.StarEmphasis
 
 /**
@@ -110,26 +113,58 @@ internal fun ScreenHeader(
     onBack: (() -> Unit)? = null,
     /** `false` cuando la pantalla ya aplica su margen horizontal al contenedor. */
     padded: Boolean = true,
+    /** Acciones al final de la cabecera (p. ej. [OverflowMenu]); alineadas con la fila del botón Volver. */
+    trailing: (@Composable () -> Unit)? = null,
 ) {
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (padded) Modifier.padding(horizontal = 16.dp, vertical = 8.dp) else Modifier),
+        verticalAlignment = Alignment.Top,
     ) {
-        onBack?.let { BackButton(AppStrings.Volver, it) }
-        Text(
-            text = title,
-            style = FluentTheme.typography.title,
-            modifier = Modifier.padding(top = 4.dp).semantics { heading() },
-        )
-        leadIn?.let {
+        Column(modifier = Modifier.weight(1f)) {
+            onBack?.let { BackButton(AppStrings.Volver, it) }
             Text(
-                text = it,
-                style = FluentTheme.typography.body,
-                color = FluentTheme.colors.text.text.secondary,
+                text = title,
+                style = FluentTheme.typography.title,
+                modifier = Modifier.padding(top = 4.dp).semantics { heading() },
             )
+            leadIn?.let {
+                Text(
+                    text = it,
+                    style = FluentTheme.typography.body,
+                    color = FluentTheme.colors.text.text.secondary,
+                )
+            }
         }
+        trailing?.invoke()
     }
+}
+
+/**
+ * Menú de desbordamiento (⋯) con el `MenuFlyout` de Fluent, anclado al botón.
+ * Sustituye al diálogo modal con botones apilados: las acciones secundarias
+ * se eligen en contexto, sin tapar la pantalla. Las opciones se declaran con
+ * `MenuFlyoutItem` y cierran el menú con `isFlyoutVisible = false`.
+ */
+@Composable
+internal fun OverflowMenu(
+    label: String,
+    flyout: @Composable MenuFlyoutContainerScope.() -> Unit,
+) {
+    MenuFlyoutContainer(
+        flyout = flyout,
+        content = {
+            SubtleButton(
+                onClick = { isFlyoutVisible = !isFlyoutVisible },
+                modifier = Modifier
+                    .size(48.dp)
+                    .buttonSemantics(label, onClick = { isFlyoutVisible = !isFlyoutVisible }),
+            ) {
+                Icon(imageVector = Icons.Regular.MoreHorizontal, contentDescription = null)
+            }
+        },
+    )
 }
 
 /** Título de sección dentro de una pantalla. */

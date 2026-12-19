@@ -84,6 +84,9 @@ internal fun OperationListScreen(
             placeholder = { Text(text = AppStrings.BuscarOperaciones) },
             value = state.query,
             onValueChange = { viewModel.onAction(OperationAction.Search(it)) },
+            singleLine = true,
+            keyboardOptions = searchKeyboard(),
+            keyboardActions = fieldKeyboardActions(),
             leadingIcon = { Icon(imageVector = Icons.Regular.Search, contentDescription = "", modifier = Modifier) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
         )

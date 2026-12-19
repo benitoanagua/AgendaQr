@@ -139,6 +139,9 @@ fun DestinationEditorScreen(
                 header = { Text(text = AppStrings.LabelNombre) },
                 value = name,
                 onValueChange = { name = it },
+                singleLine = true,
+                keyboardOptions = nameKeyboard(),
+                keyboardActions = fieldKeyboardActions(),
                 modifier = Modifier.fillMaxWidth(),
             )
             if (nameError) {
@@ -154,6 +157,9 @@ fun DestinationEditorScreen(
                 header = { Text(text = AppStrings.Categoria) },
                 value = category,
                 onValueChange = { category = it },
+                singleLine = true,
+                keyboardOptions = nameKeyboard(),
+                keyboardActions = fieldKeyboardActions(),
                 modifier = Modifier.fillMaxWidth(),
             )
 

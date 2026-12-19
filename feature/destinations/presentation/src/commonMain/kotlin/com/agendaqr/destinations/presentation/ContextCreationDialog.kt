@@ -60,12 +60,18 @@ internal fun ContextCreationDialog(
                 header = { Text(text = AppStrings.Nombre) },
                 value = name,
                 onValueChange = { name = it },
+                singleLine = true,
+                keyboardOptions = nameKeyboard(),
+                keyboardActions = fieldKeyboardActions(),
                 modifier = Modifier.fillMaxWidth(),
             )
             TextField(
                 header = { Text(text = AppStrings.Nota) },
                 value = note,
                 onValueChange = { note = it },
+                singleLine = true,
+                keyboardOptions = textKeyboard(last = true),
+                keyboardActions = fieldKeyboardActions(),
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(text = AppStrings.Icono)

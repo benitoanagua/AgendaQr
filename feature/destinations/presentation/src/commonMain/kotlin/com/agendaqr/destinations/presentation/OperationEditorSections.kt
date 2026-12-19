@@ -74,6 +74,9 @@ internal fun OperationCurrencySelector(
                 header = { Text(text = AppStrings.CodigoMoneda) },
                 value = currency,
                 onValueChange = onCurrencyChange,
+                singleLine = true,
+                keyboardOptions = codeKeyboard(),
+                keyboardActions = fieldKeyboardActions(),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -95,6 +98,9 @@ internal fun OperationDetailsSection(
             header = { Text(text = AppStrings.LabelPersonaOEntidad) },
             value = person,
             onValueChange = onPersonChange,
+            singleLine = true,
+            keyboardOptions = nameKeyboard(),
+            keyboardActions = fieldKeyboardActions(),
             modifier = Modifier.fillMaxWidth(),
         )
         val counterparts = remember(operations) { recentCounterparts(operations) }

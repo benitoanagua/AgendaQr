@@ -173,9 +173,8 @@ internal fun OperationEditorScreen(
                     value = amount,
                     onValueChange = { amount = it; amountEdited = true },
                     singleLine = true,
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
-                    ),
+                    keyboardOptions = amountKeyboard(),
+                    keyboardActions = fieldKeyboardActions(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -250,6 +249,9 @@ internal fun OperationEditorScreen(
                             header = { Text(text = AppStrings.LabelConcepto) },
                             value = concept,
                             onValueChange = { concept = it },
+                            singleLine = true,
+                            keyboardOptions = textKeyboard(),
+                            keyboardActions = fieldKeyboardActions(),
                             modifier = Modifier.fillMaxWidth(),
                         )
                         io.github.composefluent.component.TextField(
