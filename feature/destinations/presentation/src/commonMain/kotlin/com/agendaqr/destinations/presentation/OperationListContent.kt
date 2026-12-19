@@ -38,8 +38,9 @@ import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.ListItem
 import io.github.composefluent.component.ListItemSelectionType
+import io.github.composefluent.component.LiteFilter
+import io.github.composefluent.component.PillButton
 import io.github.composefluent.component.ProgressRing
-import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.Search
 import io.github.composefluent.icons.regular.Search
@@ -58,10 +59,10 @@ internal fun OperationListScreen(
     var selectedIds by rememberSaveable { mutableStateOf(setOf<String>()) }
     var confirmarEliminarLote by remember { mutableStateOf(false) }
     val selectionMode = selectedIds.isNotEmpty()
-    var typeFilter by rememberSaveable { mutableStateOf(0) }
+    var typeFilter by rememberSaveable { mutableStateOf(AppStrings.Todas) }
     val filtered = when (typeFilter) {
-        1 -> operations.filter { it.type == OperationType.PAGO }
-        2 -> operations.filter { it.type == OperationType.COBRO }
+        AppStrings.Pago -> operations.filter { it.type == OperationType.PAGO }
+        AppStrings.Cobro -> operations.filter { it.type == OperationType.COBRO }
         else -> operations
     }
     val paged = filtered.take(visibleCount)
@@ -94,31 +95,48 @@ internal fun OperationListScreen(
         )
 
         // —— Filtro por tipo ——
-        SegmentedControl(
+        LiteFilter(
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            content = {
-                SelectedSegmentButton(
-                    checked = typeFilter == 0,
-                    onCheckedChanged = { typeFilter = 0 },
-                    label = AppStrings.Todas,
-                    text = { Text(text = AppStrings.Todas, style = FluentTheme.typography.body) },
-                )
-                SelectedSegmentButton(
-                    checked = typeFilter == 1,
-                    onCheckedChanged = { typeFilter = 1 },
-                    label = AppStrings.Pago,
-                    icon = { Icon(imageVector = Icons.Regular.ArrowTrendingDown, contentDescription = "", modifier = Modifier) },
-                    text = { Text(text = AppStrings.Pago, style = FluentTheme.typography.body) },
-                )
-                SelectedSegmentButton(
-                    checked = typeFilter == 2,
-                    onCheckedChanged = { typeFilter = 2 },
-                    label = AppStrings.Cobro,
-                    icon = { Icon(imageVector = Icons.Regular.ArrowUpload, contentDescription = "", modifier = Modifier) },
-                    text = { Text(text = AppStrings.Cobro, style = FluentTheme.typography.body) },
-                )
-            },
-        )
+        ) {
+            PillButton(
+                selected = typeFilter == AppStrings.Todas,
+                onSelectedChanged = { selected -> if (selected) typeFilter = AppStrings.Todas },
+            ) {
+                Text(text = AppStrings.Todas, style = FluentTheme.typography.body)
+            }
+            PillButton(
+                selected = typeFilter == AppStrings.Pago,
+                onSelectedChanged = { selected -> if (selected) typeFilter = AppStrings.Pago },
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Regular.ArrowTrendingDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(text = AppStrings.Pago, style = FluentTheme.typography.body)
+                }
+            }
+            PillButton(
+                selected = typeFilter == AppStrings.Cobro,
+                onSelectedChanged = { selected -> if (selected) typeFilter = AppStrings.Cobro },
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Regular.ArrowUpload,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(text = AppStrings.Cobro, style = FluentTheme.typography.body)
+                }
+            }
+        }
 
         // —— Contenido ——
         if (state.isLoadingOperations) {
