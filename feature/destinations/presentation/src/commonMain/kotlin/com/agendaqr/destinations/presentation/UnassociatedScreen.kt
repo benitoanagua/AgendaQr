@@ -35,8 +35,9 @@ import com.agendaqr.destinations.presentation.OperationsViewModel
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
-import io.github.composefluent.component.SubtleButton
+import io.github.composefluent.component.CommandBar
 import io.github.composefluent.component.FluentDialog
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.AttachText
@@ -62,22 +63,38 @@ internal fun UnassociatedScreen(
         )
 
         if (selectionMode) {
-            Row(
+            CommandBar(
+                expanded = false,
+                onExpandedChanged = {},
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = "${selectedReceiptIds.size} ${AppStrings.Seleccionados}",
-                    style = FluentTheme.typography.bodyStrong,
-                )
-                Button(onClick = {
-                    selectedReceiptIds = if (selectedReceiptIds.size == state.unassociated.size) emptySet() else state.unassociated.map { it.id }.toSet()
-                }) {
-                    Text(text = if (selectedReceiptIds.size == state.unassociated.size) AppStrings.SeleccionarNinguno else AppStrings.SeleccionarTodo)
-                }
-                Button(onClick = { selectedReceiptIds = emptySet() }) {
-                    Text(text = AppStrings.CerrarSeleccion)
+                items(3) { index ->
+                    when (index) {
+                        0 -> {
+                            Text(
+                                text = "${selectedReceiptIds.size} ${AppStrings.Seleccionados}",
+                                style = FluentTheme.typography.bodyStrong,
+                            )
+                        }
+                        1 -> {
+                            Button(
+                                onClick = {
+                                    selectedReceiptIds = if (selectedReceiptIds.size == state.unassociated.size) emptySet() else state.unassociated.map { it.id }.toSet()
+                                },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text(text = if (selectedReceiptIds.size == state.unassociated.size) AppStrings.SeleccionarNinguno else AppStrings.SeleccionarTodo)
+                            }
+                        }
+                        else -> {
+                            Button(
+                                onClick = { selectedReceiptIds = emptySet() },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) {
+                                Text(text = AppStrings.CerrarSeleccion)
+                            }
+                        }
+                    }
                 }
             }
         }

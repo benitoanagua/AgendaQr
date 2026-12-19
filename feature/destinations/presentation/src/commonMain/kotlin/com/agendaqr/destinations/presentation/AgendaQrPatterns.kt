@@ -39,6 +39,7 @@ import io.github.composefluent.component.MenuFlyoutContainer
 import io.github.composefluent.component.MenuFlyoutContainerScope
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
+import io.github.composefluent.component.ToggleButton
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.filled.StarEmphasis
 import io.github.composefluent.icons.regular.ArrowLeft
@@ -267,7 +268,7 @@ internal fun EmptyState(
     }
 }
 
-/** Marca de favorito: estrella rellena/vacía de Fluent, realmente clicable con objetivo táctil ≥ 48 dp. */
+/** Marca de favorito: estrella de Fluent como ToggleButton (check), objetivo táctil ≥ 48 dp. */
 @Composable
 internal fun FavoriteBadge(
     isFavorite: Boolean,
@@ -275,8 +276,9 @@ internal fun FavoriteBadge(
 ) {
     val enabled = onClick != null
     val label = if (isFavorite) AppStrings.QuitarFavorito else AppStrings.MarcarFavorito
-    SubtleButton(
-        onClick = { onClick?.invoke() },
+    ToggleButton(
+        checked = isFavorite,
+        onCheckedChanged = { onClick?.invoke() },
         disabled = !enabled,
         iconOnly = true,
         modifier = Modifier
