@@ -41,7 +41,6 @@ import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.filled.StarEmphasis
 import io.github.composefluent.icons.regular.ArrowLeft
 import io.github.composefluent.icons.regular.StarEmphasis
-import io.github.composefluent.shape.FluentRoundedCornerShape
 
 /**
  * Patrones de presentación compartidos de Agenda QR.
@@ -153,7 +152,7 @@ internal fun SurfaceContainer(
         modifier = modifier
             .background(
                 color = FluentTheme.colors.subtleFill.secondary,
-                shape = FluentRoundedCornerShape(FluentTheme.cornerRadius.control),
+                shape = FluentTheme.shapes.control,
             ),
         content = content,
     )

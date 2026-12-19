@@ -1,14 +1,17 @@
 [versions]
-agp = "8.11.1"
-kotlin = "2.2.20"
-compose = "1.8.2"
+agp = "8.13.2"
+kotlin = "2.4.10"
+compose = "1.11.1"
+# Compose Fluent UI (fork activo NucleusFramework). Exige Kotlin 2.4.10, CMP 1.11.1, Gradle 9.5.1.
+fluent = "1.1.2"
 serialization = "1.9.0"
 coroutines = "1.10.2"
 activity = "1.10.1"
 zxing = "3.5.3"
 camerax = "1.4.2"
-# androidx.compose.ui alineado con CMP 1.8.2 (ui-test-junit4 para Robolectric).
-androidx-compose = "1.8.2"
+# androidx.compose.ui alineado con CMP (ui-test-junit4 para Robolectric).
+# TODO(verificar): confirmar que 1.11.1 es la versión androidx.compose.ui que corresponde a CMP 1.11.1.
+androidx-compose = "1.11.1"
 robolectric = "4.14.1"
 # Capturas de referencia bajo demanda (Roborazzi, Apache 2.0). NO se
 # versionan imágenes (ADR-0007): solo se usan para generar la galería en
@@ -25,7 +28,7 @@ androidxFragment = "1.8.6"
 # artifact androidx.lifecycle:lifecycle-runtime-compose es SOLO Android
 # (verificado contra su .module: sin variantes ios/wasm). Se usa la
 # publicación KMP de JetBrains (org.jetbrains.androidx), 2.9.4 estable,
-# con variantes android/ios/wasm — compat con CMP 1.8.2 verificada por
+# con variantes android/ios/wasm — compat con CMP verificada (re-verificar con CMP 1.11.1) por
 # compilación de los tres targets.
 lifecycle = "2.9.4"
 
@@ -62,6 +65,7 @@ lifecycle-runtime-compose = { group = "org.jetbrains.androidx.lifecycle", name =
 # la captura se activa desde el propio harness de tests.
 roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
-# Compose Fluent UI — única autoridad visual (v0.1.0 publicada en Maven Central).
-fluent = { group = "io.github.compose-fluent", name = "fluent", version = "v0.1.0" }
-fluentIconsExtended = { group = "io.github.compose-fluent", name = "fluent-icons-extended", version = "v0.1.0" }
+# Compose Fluent UI — única autoridad visual (fork activo, Maven Central).
+# Los paquetes de código siguen siendo io.github.composefluent.*
+fluent = { group = "dev.nucleusframework.composefluent", name = "fluent", version.ref = "fluent" }
+fluentIconsExtended = { group = "dev.nucleusframework.composefluent", name = "fluent-icons-extended", version.ref = "fluent" }

@@ -172,6 +172,10 @@ internal fun OperationEditorScreen(
                     placeholder = { Text(text = AppStrings.LabelMonto) },
                     value = amount,
                     onValueChange = { amount = it; amountEdited = true },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)

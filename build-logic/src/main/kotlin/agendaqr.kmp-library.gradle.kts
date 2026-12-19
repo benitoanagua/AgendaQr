@@ -5,7 +5,7 @@ plugins {
 
 kotlin {
     androidTarget()
-    iosX64()
+    // iosX64 eliminado: Compose Multiplatform 1.11 ya no publica artefactos iosx64.
     iosArm64()
     iosSimulatorArm64()
 

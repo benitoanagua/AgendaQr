@@ -50,23 +50,12 @@ internal fun OperationDetailScreen(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        BackButton(
-            label = AppStrings.Volver,
+        ScreenHeader(
+            title = operationTitle(operation),
+            leadIn = if (isIncome) AppStrings.Cobro else AppStrings.Pago,
             onBack = { viewModel.onAction(OperationAction.Back) },
+            padded = false,
         )
-
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = operationTitle(operation),
-                style = FluentTheme.typography.title,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = if (isIncome) AppStrings.Cobro else AppStrings.Pago,
-                style = FluentTheme.typography.body,
-                color = FluentTheme.colors.text.text.secondary,
-            )
-        }
 
         SurfaceContainer(modifier = Modifier.fillMaxWidth()) {
             Column(

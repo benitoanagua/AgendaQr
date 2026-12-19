@@ -287,7 +287,7 @@ Reglas vigentes:
 
 ## 12. Contrato visual — Compose Fluent UI
 
-La dirección visual completa se rige por Compose Fluent UI (`io.github.compose-fluent:fluent:v0.1.0`, única autoridad visual). `FluentTheme` es el tema raíz y las pantallas componen directamente sus componentes oficiales. No se permiten estilos locales, `AqTheme`, `MaterialTheme`, componentes Material, wrappers genéricos ni valores visuales inventados.
+La dirección visual completa se rige por Compose Fluent UI (`dev.nucleusframework.composefluent:fluent:1.1.2`, única autoridad visual). `FluentTheme` es el tema raíz y las pantallas componen directamente sus componentes oficiales. No se permiten estilos locales, `AqTheme`, `MaterialTheme`, componentes Material, wrappers genéricos ni valores visuales inventados.
 
 Ajustes móviles aplicados sobre Fluent (documentados en el código):
 

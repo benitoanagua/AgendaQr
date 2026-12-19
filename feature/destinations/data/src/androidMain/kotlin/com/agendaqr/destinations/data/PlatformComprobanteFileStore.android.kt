@@ -2,7 +2,7 @@ package com.agendaqr.destinations.data
 
 import com.agendaqr.destinations.domain.ComprobanteFileStore
 import java.io.File
-import kotlin.io.createTempDir
+import kotlin.io.path.createTempDirectory
 
 private const val COMPROBANTES_DIR_NAME = "comprobantes"
 
@@ -11,7 +11,7 @@ private object AndroidComprobanteFileStore : ComprobanteFileStore {
         val filesDir = try {
             AgendaQrAndroidStorage.requireFilesDir().filesDir
         } catch (_: IllegalStateException) {
-            File(createTempDir(), "agendaqr-comprobantes-fallback")
+            File(createTempDirectory().toFile(), "agendaqr-comprobantes-fallback")
         }
         File(filesDir, COMPROBANTES_DIR_NAME).apply { mkdirs() }
     }

@@ -1,5 +1,4 @@
-import org.jetbrains.kotlin.gradle.targets.js.binaryen.BinaryenExtension
-import org.jetbrains.kotlin.gradle.targets.js.binaryen.BinaryenRootPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenExtension
 import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsRootExtension
 import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootExtension
 import java.io.File
@@ -61,17 +60,17 @@ gradle.projectsEvaluated {
     }
 }
 
-// Binaryen: mismo mecanismo; `agendaqr.wasm.binaryen` apunta al binario
-// `wasm-opt` local (p. ej. el del paquete npm `binaryen`, que es la misma
-// versión compilada a WebAssembly y corre con el node del sistema).
-project.plugins.withType(BinaryenRootPlugin::class.java) {
-    val binaryenPath = wasmToolchainSetting("binaryen")
-    if (binaryenPath != null && File(binaryenPath).exists()) {
-        val extension = project.extensions.getByType(BinaryenExtension::class.java)
-        javaSetter(extension, "setDownload", false)
-        javaSetter(extension, "setCommand", binaryenPath)
-    }
-}
+// Binaryen: el plugin BinaryenRootPlugin fue retirado en Kotlin 2.4.10;
+// BinaryenExtension vive ahora en targets.wasm.binaryen. Como ningún módulo
+// aplica este precompiled script plugin, se deja el bloque comentado.
+// project.plugins.withType(BinaryenRootPlugin::class.java) {
+//     val binaryenPath = wasmToolchainSetting("binaryen")
+//     if (binaryenPath != null && File(binaryenPath).exists()) {
+//         val extension = project.extensions.getByType(BinaryenExtension::class.java)
+//         javaSetter(extension, "setDownload", false)
+//         javaSetter(extension, "setCommand", binaryenPath)
+//     }
+// }
 
 // App wasmJs browser (Component Lab). A diferencia de
 // `agendaqr.kmp-library`, declara SOLO el target web: el lab no compila
