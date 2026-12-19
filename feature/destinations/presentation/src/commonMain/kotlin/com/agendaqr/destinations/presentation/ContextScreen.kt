@@ -39,9 +39,12 @@ import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.InfoBarSeverity
 import io.github.composefluent.component.ListItem
 import io.github.composefluent.component.ProgressRing
+import io.github.composefluent.component.SelectorBar
+import io.github.composefluent.component.SelectorBarItem
 import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
+import io.github.composefluent.icons.regular.AttachText
 import io.github.composefluent.icons.regular.ChevronRight
 import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.SearchSquare
@@ -256,29 +259,28 @@ private fun ContextDetail(
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
                 )
             }
-            SegmentedControl(
+            SelectorBar(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                content = {
-                    SelectedSegmentButton(
-                        checked = pivotSection == 0,
-                        onCheckedChanged = { pivotSection = 0 },
-                        label = AppStrings.Qr,
-                        text = { Text(text = AppStrings.Qr) },
-                    )
-                    SelectedSegmentButton(
-                        checked = pivotSection == 1,
-                        onCheckedChanged = { pivotSection = 1 },
-                        label = AppStrings.Operaciones,
-                        text = { Text(text = AppStrings.Operaciones) },
-                    )
-                    SelectedSegmentButton(
-                        checked = pivotSection == 2,
-                        onCheckedChanged = { pivotSection = 2 },
-                        label = AppStrings.Comprobantes,
-                        text = { Text(text = AppStrings.Comprobantes) },
-                    )
-                },
-            )
+            ) {
+                SelectorBarItem(
+                    selected = pivotSection == 0,
+                    onSelectedChange = { pivotSection = 0 },
+                    text = { Text(text = AppStrings.Qr) },
+                    icon = { Icon(imageVector = Icons.Regular.QrCode, contentDescription = null) },
+                )
+                SelectorBarItem(
+                    selected = pivotSection == 1,
+                    onSelectedChange = { pivotSection = 1 },
+                    text = { Text(text = AppStrings.Operaciones) },
+                    icon = { Icon(imageVector = Icons.Regular.SearchSquare, contentDescription = null) },
+                )
+                SelectorBarItem(
+                    selected = pivotSection == 2,
+                    onSelectedChange = { pivotSection = 2 },
+                    text = { Text(text = AppStrings.Comprobantes) },
+                    icon = { Icon(imageVector = Icons.Regular.AttachText, contentDescription = null) },
+                )
+            }
             Column(
                 modifier = Modifier
                     .weight(1f)
