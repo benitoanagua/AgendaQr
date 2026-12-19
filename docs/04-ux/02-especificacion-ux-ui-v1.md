@@ -76,7 +76,7 @@ Composición:
     [navbar "Inicio" centrada, overflow "…" → Action-sheet ("Bloquear")]
     [Search como disparador hacia S04]
     [rejilla existente: Traer un QR / Registrar actividad / Crear contexto]
-    [Segmented: Todos · Favoritos, con conteo real]
+    [LiteFilter: Todos · Favoritos, con conteo real]
     [Favoritos: carrusel horizontal]
     [Todos los destinos: Cell-group con tile QR, título, descripción y favorito]
     [Empty informativo sin repetir "Traer un QR"]
@@ -137,9 +137,9 @@ Composición: navbar con título y atrás; Tabs QR · Actividades · Comprobante
 ### S07 — Registrar
 Intención: registrar una actividad. El contexto ayuda pero no bloquea el registro. Captura rápida con divulgación progresiva: Tipo · Importe+Moneda · Persona o entidad · Fecha y hora · Contexto · Más detalles (plegado salvo que existan) · Guardar fijo abajo.
 
-- Formulario en celdas: Tipo con Segmented; Importe y moneda en Input; entidad con sugerencias; fecha/hora en selector dentro de `AqDialog` con atajos Hoy/Ayer como Tags; Contexto como celda navegable hacia S08; Más detalles como Collapse. Guardar conserva su posición fija.
+- Formulario en celdas: Tipo con SelectorBar; Importe y moneda en ComboBox; entidad con sugerencias; fecha/hora en DatePicker y TimePicker con atajos Hoy/Ayer; Contexto como celda navegable hacia S08; Más detalles como Expander. Guardar conserva su posición fija.
 - Importe opcional con validación real (dígitos y un separador decimal, máx. 2 decimales); moneda BOB/USD/Otra (por defecto, la última usada); persona con sugerencias de contrapartes recientes.
-- Fecha y hora con selectores (sin texto libre) y atajos Hoy/Ayer; por defecto, ahora con hora.
+- Fecha y hora con DatePicker y TimePicker (sin texto libre) y atajos Hoy/Ayer; por defecto, ahora con hora.
 - Salir con cambios pide "¿Descartar cambios?"; sin cambios sale de inmediato. El Back del sistema sigue el mismo camino.
 
 ### S08 — Seleccionar contexto
@@ -299,7 +299,7 @@ Ajustes móviles aplicados sobre Fluent (documentados en el código):
 - **InfoBar:** severidad `Critical` para errores, `Success` y `Warning` según el caso, con título y descripción reales y margen horizontal de 16 dp.
 - **Divisores:** trazo `FluentTheme.colors.stroke.divider.default` (1 dp), nunca `Spacer` sin color.
 
-Los campos de selección usan los controles de Fluent (p. ej. `ComboBox`, `SegmentedControl`).
+Los campos de selección usan los controles de Fluent (p. ej. `ComboBox`, `SelectorBar`).
 
 La navegación, el back stack, las acciones y la intención por pantalla permanecen invariantes. Los cambios funcionales requieren una decisión UX explícita y actualización coordinada del contrato, el código y las pruebas.
 
