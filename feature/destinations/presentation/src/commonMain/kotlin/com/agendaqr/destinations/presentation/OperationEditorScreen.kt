@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.*
@@ -35,6 +36,8 @@ import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.InfoBarSeverity
+import io.github.composefluent.component.SelectorBar
+import io.github.composefluent.component.SelectorBarItem
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
@@ -48,25 +51,28 @@ internal fun OperationTypeSelector(
     onSelect: (OperationType) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    io.github.composefluent.component.SegmentedControl(
+    SelectorBar(
         modifier = modifier,
-        content = {
-            SelectedSegmentButton(
-                checked = type == OperationType.PAGO,
-                onCheckedChanged = { onSelect(OperationType.PAGO) },
-                label = AppStrings.Pago,
-                icon = { Icon(imageVector = Icons.Regular.ArrowTrendingDown, contentDescription = null) },
-                text = { Text(text = AppStrings.Pago) },
-            )
-            SelectedSegmentButton(
-                checked = type == OperationType.COBRO,
-                onCheckedChanged = { onSelect(OperationType.COBRO) },
-                label = AppStrings.Cobro,
-                icon = { Icon(imageVector = Icons.Regular.ArrowUpload, contentDescription = null) },
-                text = { Text(text = AppStrings.Cobro) },
-            )
-        },
-    )
+    ) {
+        SelectorBarItem(
+            selected = type == OperationType.PAGO,
+            onSelectedChange = { onSelect(OperationType.PAGO) },
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .semantics { selected = type == OperationType.PAGO },
+            text = { Text(text = AppStrings.Pago) },
+            icon = { Icon(imageVector = Icons.Regular.ArrowTrendingDown, contentDescription = null) },
+        )
+        SelectorBarItem(
+            selected = type == OperationType.COBRO,
+            onSelectedChange = { onSelect(OperationType.COBRO) },
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .semantics { selected = type == OperationType.COBRO },
+            text = { Text(text = AppStrings.Cobro) },
+            icon = { Icon(imageVector = Icons.Regular.ArrowUpload, contentDescription = null) },
+        )
+    }
 }
 
 @Composable
