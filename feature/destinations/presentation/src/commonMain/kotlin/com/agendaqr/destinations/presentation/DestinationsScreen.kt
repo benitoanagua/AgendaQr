@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.agendaqr.destinations.domain.Destination
@@ -35,10 +36,11 @@ import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
-import io.github.composefluent.component.MenuFlyoutItem
 import io.github.composefluent.component.InfoBar
+import io.github.composefluent.component.LiteFilter
+import io.github.composefluent.component.MenuFlyoutItem
+import io.github.composefluent.component.PillButton
 import io.github.composefluent.component.ProgressRing
-import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.Icons
@@ -213,57 +215,71 @@ fun DestinationsScreen(
                 }
             }
 
-            // —— Segmentado Todos / Favoritos con conteo real ——
+            // —— Filtro Todos / Favoritos con LiteFilter ——
             // Las etiquetas se conservan exactas ("Todos" / "Favoritos") por
-            // contrato de prueba; el conteo va como texto secundario dentro
-            // del mismo segmento.
+            // contrato de prueba; el conteo va dentro de la misma píldora.
             item {
-                SegmentedControl(
-                    modifier = Modifier.fillMaxWidth(),
-                    content = {
-                        SelectedSegmentButton(
-                            checked = !state.favoriteOnly,
-                            onCheckedChanged = { onAction(DestinationAction.SetFavoritesOnly(false)) },
+                LiteFilter {
+                    PillButton(
+                        selected = !state.favoriteOnly,
+                        onSelectedChanged = { onAction(DestinationAction.SetFavoritesOnly(false)) },
+                        modifier = Modifier.buttonSemantics(
                             label = AppStrings.Todos,
-                            text = {
-                                Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(
-                                        text = AppStrings.Todos,
-                                        style = FluentTheme.typography.body,
-                                        maxLines = 1,
-                                    )
-                                    Text(
-                                        text = totalCount.toString(),
-                                        style = FluentTheme.typography.caption,
-                                        color = FluentTheme.colors.text.text.secondary,
-                                        maxLines = 1,
-                                    )
-                                }
-                            },
-                        )
-                        SelectedSegmentButton(
-                            checked = state.favoriteOnly,
-                            onCheckedChanged = { onAction(DestinationAction.SetFavoritesOnly(true)) },
+                            role = Role.RadioButton,
+                            selected = !state.favoriteOnly,
+                            onClick = { onAction(DestinationAction.SetFavoritesOnly(false)) },
+                        ),
+                    ) {
+                        Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = AppStrings.Todos,
+                                style = FluentTheme.typography.body,
+                                maxLines = 1,
+                            )
+                            Text(
+                                text = totalCount.toString(),
+                                style = FluentTheme.typography.caption,
+                                color = FluentTheme.colors.text.text.secondary,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                    PillButton(
+                        selected = state.favoriteOnly,
+                        onSelectedChanged = { onAction(DestinationAction.SetFavoritesOnly(true)) },
+                        modifier = Modifier.buttonSemantics(
                             label = AppStrings.Favoritos,
-                            icon = { Icon(imageVector = Icons.Regular.StarEdit, contentDescription = null) },
-                            text = {
-                                Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(
-                                        text = AppStrings.Favoritos,
-                                        style = FluentTheme.typography.body,
-                                        maxLines = 1,
-                                    )
-                                    Text(
-                                        text = favoriteCount.toString(),
-                                        style = FluentTheme.typography.caption,
-                                        color = FluentTheme.colors.text.text.secondary,
-                                        maxLines = 1,
-                                    )
-                                }
-                            },
-                        )
-                    },
-                )
+                            role = Role.RadioButton,
+                            selected = state.favoriteOnly,
+                            onClick = { onAction(DestinationAction.SetFavoritesOnly(true)) },
+                        ),
+                    ) {
+                        Column(modifier = Modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+                            Row(
+                                modifier = Modifier,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = AppStrings.Favoritos,
+                                    style = FluentTheme.typography.body,
+                                    maxLines = 1,
+                                )
+                                Icon(
+                                    imageVector = Icons.Regular.StarEdit,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                            Text(
+                                text = favoriteCount.toString(),
+                                style = FluentTheme.typography.caption,
+                                color = FluentTheme.colors.text.text.secondary,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
             }
 
             // —— Favoritos: carrusel horizontal ——
