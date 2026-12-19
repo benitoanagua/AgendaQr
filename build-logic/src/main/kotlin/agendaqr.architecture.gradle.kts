@@ -469,7 +469,7 @@ class ScreenContracts {
             id = "S08", surface = "contextpicker", title = "Seleccionar contexto", kind = SurfaceKind.Overlay,
             covers = emptyList(),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/ContextPickerDialog.kt",
-            captureStates = emptyList(),
+            captureStates = listOf("selection", "empty"),
         ),
         ScreenContract(
             id = "S10", surface = "receipt-review", title = "Revisar comprobante recibido", kind = SurfaceKind.Overlay,
@@ -493,7 +493,7 @@ class ScreenContracts {
             id = "S00", surface = "localaccess", title = "Acceso local", kind = SurfaceKind.Platform,
             covers = emptyList(),
             source = "$PRESENTATION/commonMain/kotlin/com/agendaqr/destinations/presentation/LocalOnboardingScreen.kt",
-            captureStates = emptyList(),
+            captureStates = listOf("onboarding", "locked"),
         ),
         ScreenContract(
             id = "S03", surface = "camera", title = "Cámara", kind = SurfaceKind.Platform,
