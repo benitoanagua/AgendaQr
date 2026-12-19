@@ -32,6 +32,7 @@ import com.agendaqr.destinations.domain.*
 import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
+import io.github.composefluent.component.Expander
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
@@ -227,48 +228,26 @@ internal fun OperationEditorScreen(
         )
 
         // —— Notas (divulgación progresiva) ——
-        Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
+        Expander(
+            expanded = showDetails,
+            onExpandedChanged = { showDetails = it },
+            heading = { Text(text = AppStrings.Notas) },
+        ) {
+            io.github.composefluent.component.TextField(
+                header = { Text(text = AppStrings.LabelConcepto) },
+                value = concept,
+                onValueChange = { concept = it },
+                singleLine = true,
+                keyboardOptions = textKeyboard(),
+                keyboardActions = fieldKeyboardActions(),
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                SectionHeading(text = AppStrings.Notas)
-                if (existing != null || concept.isNotBlank() || note.isNotBlank()) {
-                    val detailsLabel = if (showDetails) AppStrings.VerMenos else AppStrings.MasDetalles
-                    SubtleButton(
-                        onClick = { showDetails = !showDetails },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .buttonSemantics(detailsLabel, onClick = { showDetails = !showDetails }),
-                    ) {
-                        Text(text = detailsLabel)
-                    }
-                }
-            }
-            if (showDetails) {
-                SurfaceContainer(
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        io.github.composefluent.component.TextField(
-                            header = { Text(text = AppStrings.LabelConcepto) },
-                            value = concept,
-                            onValueChange = { concept = it },
-                            singleLine = true,
-                            keyboardOptions = textKeyboard(),
-                            keyboardActions = fieldKeyboardActions(),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        io.github.composefluent.component.TextField(
-                            header = { Text(text = AppStrings.LabelNota) },
-                            value = note,
-                            onValueChange = { note = it },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
-                        )
-                    }
-                }
-            }
+            )
+            io.github.composefluent.component.TextField(
+                header = { Text(text = AppStrings.LabelNota) },
+                value = note,
+                onValueChange = { note = it },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
+            )
         }
 
         if (existing != null) {
