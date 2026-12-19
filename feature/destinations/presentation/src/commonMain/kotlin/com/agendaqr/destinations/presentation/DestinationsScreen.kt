@@ -35,12 +35,14 @@ import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
+import io.github.composefluent.component.MenuFlyoutItem
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.ProgressRing
 import io.github.composefluent.component.SegmentedControl
 import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.LockClosed
 import io.github.composefluent.icons.regular.QrCode
 import io.github.composefluent.icons.regular.Search
 import io.github.composefluent.icons.regular.StarEdit
@@ -59,7 +61,6 @@ fun DestinationsScreen(
 ) {
     var showCreateContext by remember { mutableStateOf(false) }
     var destinationToDelete by remember { mutableStateOf<Destination?>(null) }
-    var showOverflow by remember { mutableStateOf(false) }
     var selectedIds by rememberSaveable { mutableStateOf(setOf<String>()) }
     var confirmarEliminarLote by remember { mutableStateOf(false) }
     val selectionMode = selectedIds.isNotEmpty()
@@ -68,43 +69,21 @@ fun DestinationsScreen(
     val favoriteCount = state.destinations.count { it.favorite }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // —— Cabecera de raíz: título a la izquierda + overflow "…" (48 dp) ——
+        // —— Cabecera de raíz: título a la izquierda + menú ⋯ (MenuFlyout) ——
         ScreenHeader(
             title = AppStrings.Inicio,
             leadIn = AppStrings.emptyDestinationsHint,
             onBack = null,
+            trailing = {
+                OverflowMenu(label = "Más opciones") {
+                    MenuFlyoutItem(
+                        onClick = { isFlyoutVisible = false; onLock() },
+                        text = { Text(text = AppStrings.Bloquear) },
+                        icon = { Icon(imageVector = Icons.Regular.LockClosed, contentDescription = null) },
+                    )
+                }
+            },
         )
-        SubtleButton(
-            onClick = { showOverflow = true },
-            modifier = Modifier
-                .align(Alignment.End)
-                .size(48.dp)
-                .buttonSemantics("Más opciones", onClick = { showOverflow = true }),
-        ) {
-            Text(text = "…", style = FluentTheme.typography.body)
-        }
-
-        if (showOverflow) {
-            FluentDialog(
-                visible = true,
-                content = {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                    ) {
-                        Button(
-                            onClick = { onLock(); showOverflow = false },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .buttonSemantics(AppStrings.Bloquear, onClick = { onLock(); showOverflow = false }),
-                        ) {
-                            Text(text = AppStrings.Bloquear)
-                        }
-                    }
-                },
-            )
-        }
 
         // —— Banner de error integrado en la composición ——
         state.error?.let { error ->
@@ -371,7 +350,6 @@ fun DestinationsScreen(
                             onToggle = if (selectionMode) { { selectedIds = if (selectedIds.contains(destination.id)) selectedIds - destination.id else selectedIds + destination.id } } else null,
                             onLongClick = if (selectionMode) null else { { selectedIds = selectedIds + destination.id } },
                             onLongClickLabel = AppStrings.SeleccionarDestino,
-                            swipeEnabled = !selectionMode,
                             isFavorite = destination.favorite,
                         )
                     }
