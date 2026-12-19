@@ -34,6 +34,7 @@ import io.github.composefluent.FluentTheme
 import io.github.composefluent.component.AccentButton
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.CheckBox
+import io.github.composefluent.component.CommandBar
 import io.github.composefluent.component.FluentDialog
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
@@ -128,37 +129,46 @@ fun DestinationsScreen(
             )
         }
 
-        // —— Modo selección: barra de acciones superior ——
+        // —— Modo selección: barra de acciones (CommandBar) ——
         if (selectionMode) {
-            Row(
+            CommandBar(
+                expanded = false,
+                onExpandedChanged = {},
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = "${selectedIds.size} ${AppStrings.Seleccionados}",
-                    style = FluentTheme.typography.bodyStrong,
-                )
-                SubtleButton(
-                    onClick = { selectedIds = emptySet() },
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .buttonSemantics(AppStrings.CerrarSeleccion, onClick = { selectedIds = emptySet() }),
-                ) {
-                    Text(text = AppStrings.CerrarSeleccion)
-                }
-                SubtleButton(
-                    onClick = { confirmarEliminarLote = true },
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .buttonSemantics(
-                            AppStrings.Eliminar,
-                            onClick = { confirmarEliminarLote = true },
-                            enabled = selectedIds.isNotEmpty(),
-                        ),
-                    disabled = selectedIds.isEmpty(),
-                ) {
-                    Text(text = AppStrings.Eliminar)
+                items(3) { index ->
+                    when (index) {
+                        0 -> {
+                            Text(
+                                text = "${selectedIds.size} ${AppStrings.Seleccionados}",
+                                style = FluentTheme.typography.bodyStrong,
+                            )
+                        }
+                        1 -> {
+                            SubtleButton(
+                                onClick = { selectedIds = emptySet() },
+                                modifier = Modifier.heightIn(min = 48.dp).buttonSemantics(
+                                    AppStrings.CerrarSeleccion,
+                                    onClick = { selectedIds = emptySet() },
+                                ),
+                            ) {
+                                Text(text = AppStrings.CerrarSeleccion)
+                            }
+                        }
+                        else -> {
+                            SubtleButton(
+                                onClick = { confirmarEliminarLote = true },
+                                modifier = Modifier.heightIn(min = 48.dp).buttonSemantics(
+                                    AppStrings.Eliminar,
+                                    onClick = { confirmarEliminarLote = true },
+                                    enabled = selectedIds.isNotEmpty(),
+                                ),
+                                disabled = selectedIds.isEmpty(),
+                            ) {
+                                Text(text = AppStrings.Eliminar)
+                            }
+                        }
+                    }
                 }
             }
         }
