@@ -35,7 +35,8 @@ import io.github.composefluent.component.Icon
 import io.github.composefluent.component.InfoBar
 import io.github.composefluent.component.InfoBarSeverity
 import io.github.composefluent.component.ListItem
-import io.github.composefluent.component.SegmentedControl
+import io.github.composefluent.component.SelectorBar
+import io.github.composefluent.component.SelectorBarItem
 import io.github.composefluent.component.Text
 import io.github.composefluent.component.TextField
 import io.github.composefluent.icons.regular.QrCode
@@ -113,19 +114,17 @@ fun GlobalSearchScreen(
             // —— Filtros por tipo ——
             if (types.size > 1) {
                 val filterTypes: List<AgendaSearchResultType?> = listOf(null) + types
-                SegmentedControl(
+                SelectorBar(
                     modifier = Modifier.fillMaxWidth(),
-                    content = {
-                        filterTypes.forEach { type ->
-                            SelectedSegmentButton(
-                                checked = selectedFilter == type,
-                                onCheckedChanged = { selectedFilter = type },
-                                label = if (type == null) AppStrings.Todos else typeDisplayName(type),
-                                text = { Text(text = if (type == null) AppStrings.Todos else typeDisplayName(type)) },
-                            )
-                        }
-                    },
-                )
+                ) {
+                    filterTypes.forEach { type ->
+                        SelectorBarItem(
+                            selected = selectedFilter == type,
+                            onSelectedChange = { selectedFilter = type },
+                            text = { Text(text = if (type == null) AppStrings.Todos else typeDisplayName(type)) },
+                        )
+                    }
+                }
             }
 
             // —— Resultados agrupados por tipo ——
