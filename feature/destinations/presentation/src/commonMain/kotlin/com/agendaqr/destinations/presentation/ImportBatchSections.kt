@@ -29,11 +29,13 @@ import com.agendaqr.destinations.domain.ImportBatch
 import com.agendaqr.destinations.domain.ImportCandidate
 import com.agendaqr.destinations.domain.ImportKind
 import io.github.composefluent.FluentTheme
+import io.github.composefluent.component.Badge
+import io.github.composefluent.component.BadgeStatus
 import io.github.composefluent.component.Button
 import io.github.composefluent.component.FluentDialog
-import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Icon
 import io.github.composefluent.component.ProgressBar
+import io.github.composefluent.component.SubtleButton
 import io.github.composefluent.component.Text
 import io.github.composefluent.icons.regular.CheckmarkCircle
 import io.github.composefluent.icons.regular.Info
@@ -68,13 +70,15 @@ internal fun BatchResultContent(
         }
         if (batch.duplicates.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = AppStrings.PosiblesDuplicados, style = FluentTheme.typography.bodyStrong)
+                Badge(status = BadgeStatus.Attention)
+                Text(text = AppStrings.PosiblesDuplicados, style = FluentTheme.typography.body)
                 Text(text = batch.duplicates.size.toString(), style = FluentTheme.typography.body)
             }
         }
         if (batch.unknown.isNotEmpty()) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = AppStrings.PendientesDeRevision, style = FluentTheme.typography.bodyStrong)
+                Badge(status = BadgeStatus.Caution)
+                Text(text = AppStrings.PendientesDeRevision, style = FluentTheme.typography.body)
                 Text(text = batch.unknown.size.toString(), style = FluentTheme.typography.body)
             }
         }
@@ -174,11 +178,19 @@ internal fun PendingItemCell(
         ) {
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(text = pendingItemName(candidate, index), style = FluentTheme.typography.bodyStrong)
-                Text(
-                    text = if (isDuplicate) AppStrings.PosibleDuplicado else AppStrings.PendienteDeRevision,
-                    style = FluentTheme.typography.body,
-                    color = if (isDuplicate) FluentTheme.colors.system.attention else FluentTheme.colors.text.text.secondary,
-                )
+                Row(
+                    modifier = Modifier,
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Badge(
+                        status = if (isDuplicate) BadgeStatus.Attention else BadgeStatus.Caution
+                    )
+                    Text(
+                        text = if (isDuplicate) AppStrings.PosibleDuplicado else AppStrings.PendienteDeRevision,
+                        style = FluentTheme.typography.body,
+                    )
+                }
                 Text(
                     text = if (candidate.displayName?.isNotBlank() == true) {
                         (candidate.extension?.let { AppStrings.ArchivoPrefijo + it + " · " } ?: "") + when (candidate.kind) {
